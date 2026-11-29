@@ -593,10 +593,16 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI duplex receptacle"),
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling centre"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
-       ("ckt", "Wiring in ceiling or wall"), ("leg", "Switch leg"),
+       ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeders B and C turn up into the old\nchimney chase (conduit up)"),
+       ("ac", "Condenser circuits AC-A, AC-B, AC-C in the\nceiling, to junction box J (E-201)"), ("chase", "Old chimney: chase for feeders and pipes"), ("leg", "Switch leg"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
 POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
 LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "ckt", "leg", "hr", "P"}
+
+
+def feeder_up(a, x, y, s=1.0, z=13):
+    """Conduit turning up (Revit's conduit-up mark): a circle with a dot, drawn over the wall."""
+    a.add_patch(Circle((x, y), .26 * s, fc="white", ec=FD, lw=.7, zorder=z)); a.add_patch(Circle((x, y), .09 * s, fc=FD, ec=FD, zorder=z + .1))
 
 
 def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
@@ -605,6 +611,10 @@ def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
         if k == "leg": leg(bg, (x, y - .02), (x + .36, y - .02), .35)
         elif k == "ckt": wire(bg, (x, y - .02), (x + .36, y - .02), .35)
         elif k == "hr": homerun(bg, (x - .05, y - .02), (x + 1, y - .02), 1, True, L_=1.7, s=.25)
+        elif k == "fd": bg.plot([x - .03, x + .36], [y - .02, y - .02], color=FD, lw=1.6, ls=(0, (4, 1.6)), solid_capstyle="butt")
+        elif k == "fdu": feeder_up(bg, x + .16, y - .02, s=.3)
+        elif k == "ac": bg.plot([x - .03, x + .36], [y - .02, y - .02], color=FD, lw=1.0, ls=(0, (6, 2, 1.5, 2)))
+        elif k == "chase": bg.add_patch(Rectangle((x + .02, y - .1), .3, .16, fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5))))
         else:
             d = dict(k=k, x=x + .1, y=y - (.1 if k in ("R", "G", "D", "WP", "Q", "EX", "M", "H", "T", "P", "PB", "CH") else 0), n=(0, 1), gang=["S", "S3"], half=.9, lab={"Q": "50A"}.get(k, ""))
             if k == "S": d.update(x=x + .02, y=y - .02, n=(1, 0))
@@ -741,6 +751,26 @@ def conductors(fa, key):
     return 1, True
 
 
+FEEDER_UP = (18.35, 9.1)          # lower flat: where feeders B and C leave the ceiling and go up, under the old chimney chase
+
+
+def _hr_pick(p, tgt, own, walls, fxb, syms, arrows, texts, inside=None):
+    """A home run's arrow: pointing about toward the panel, the direction and length that cross the fewest walls, appliances,
+    symbols, other arrows and text (a drafter's judgement, as done in Revit by dragging the arrow)."""
+    th0 = math.atan2(tgt[1] - p[1], tgt[0] - p[0]); best = None
+    for dd in (0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 95, -95, 120, -120, 150, -150, 180):     # past 75 degrees only when walls leave no choice
+        th = th0 + math.radians(dd); u = (math.cos(th), math.sin(th))
+        for L_ in (1.7, 1.45, 1.25):
+            seg = LineString([(p[0] + u[0] * .35, p[1] + u[1] * .35), (p[0] + u[0] * (L_ + .35), p[1] + u[1] * (L_ + .35))]); body = seg.buffer(.08)
+            full = LineString([(p[0] + u[0] * .02, p[1] + u[1] * .02), seg.coords[-1]])                  # from the device itself: no jumping a wall
+            pen = 100 * full.intersection(walls).length + 1.5 * sum(seg.intersection(f_).length for f_ in fxb)
+            if inside is not None and not inside.contains(Point(seg.coords[-1])): pen += 200          # never out of the building
+            pen += 8 * sum(body.intersects(a_) for a_ in arrows) + 5 * sum(body.intersects(s_) for i_, s_ in syms if i_ != own)
+            pen += 3 * sum(body.intersects(t_) for t_ in texts) + .04 * abs(dd) + (6 if abs(dd) > 75 else 0) + 1.0 * (1.7 - L_)
+            if best is None or pen < best[0]: best = (pen, u, L_, body)
+    return best[1:]
+
+
 def plan_sheet(pdf, number, fl, mode="power"):
     light = mode == "light"; L = b.LV[fl]; D0, legs = all_devices()[fl]; fa = FLAT_OF[fl]
     D = [d for d in D0 if (d["k"] in LIGHT_K) == light or d["k"] == "P"] + ([] if light else level_extras(fl))
@@ -760,7 +790,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
                                  "Every kitchen counter outlet on its own", "20 A circuit in turn: two air fryers and a", "kettle can run at once.", "AFCI / GFCI: panel schedules E-005 to E-007."])]
     fig, bg, ax = b.bsheet(number, title, fl, notes, sub=f"Rear building · {L['name'].lower()}", view=VIEW[fl])
     b.draw_base(ax, fl, "trade", labels=False)
-    for d in D: sym(ax, d)
+    for d in D: sym(ax, dict(d, labels=False) if d["k"] == "Q" else d)
     kinds = ("R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC") if light else ("R", "G", "D", "Q", "WP", "J", "H")
     runs = circuit_runs(fl, D, kinds)
     if light:
@@ -779,12 +809,25 @@ def plan_sheet(pdf, number, fl, mode="power"):
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=FD, lw=1.6, ls=(0, (4, 1.6)), zorder=9.5, solid_capstyle="butt")
         if fl in (4, 5):
             c = b.CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
-        if fl == 3: ax.add_patch(Circle((18.35, 9.1), .2, fc=FD, ec=FD, zorder=9.6))
-    tips = []
+        if fl == 3: feeder_up(ax, *FEEDER_UP)
+    tips = []; fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted()
+    texts0 = []
+    for t in ax.texts:
+        bb = t.get_window_extent(rend); (u0, v0), (u1, v1) = inv.transform((bb.x0, bb.y0)), inv.transform((bb.x1, bb.y1))
+        texts0.append(box(min(u0, u1), min(v0, v1), max(u0, u1), max(v0, v1)))
+    walls_ = solid(fl).buffer(-.03); fxb = [box(*f[1:5]).buffer(-.08) for f in L["fx"] if f[0] != "panel" and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])]
+    syms = [(id(d), Point(d["x"] + d["n"][0] * .4, d["y"] + d["n"][1] * .4).buffer(.3 if d["k"] != "P" else d.get("half", .6))) for d in D]
+    if fl == 3 and not light: syms.append((0, Point(*FEEDER_UP).buffer(.3)))
+    routes = [] if light else [LineString(pts).buffer(.12) for pts, _l in feeder_route(fl)] + \
+        ([LineString(next(d for d in D if d["k"] == "JC")["path"]).buffer(.1)] if fl == 3 else [])     # feeders and the condenser route: kept clear
+    texts0 += routes
+    arrows = []; inside_ = q.interior_of(fl).buffer(-.3)
     for fa_, key, chain, tgt, edges in runs:
         for a_, c_ in edges: wire(ax, (a_["x"], a_["y"]), (c_["x"], c_["y"]))
-        s_ = chain[0]; h_, n_ = conductors(fa_, key)
-        tip, u = homerun(ax, (s_["x"], s_["y"]), tgt, h_, n_); tips.append((tip, u, ckt_no(fa_, key)))
+    for fa_, key, chain, tgt, edges in sorted(runs, key=lambda r_: math.dist((r_[2][0]["x"], r_[2][0]["y"]), r_[3])):   # the crowded ones by the panel first
+        s_ = chain[0]; h_, n_ = conductors(fa_, key); p_ = (s_["x"], s_["y"])
+        u, L_, body = _hr_pick(p_, tgt, id(s_), walls_, fxb, syms, arrows, texts0, inside_); arrows.append(body)
+        tip, u = homerun(ax, p_, (p_[0] + u[0] * 10, p_[1] + u[1] * 10), h_, n_, L_=L_ + .35); tips.append((tip, u, ckt_no(fa_, key)))
     if fl in PANEL_NOTE:
         t, (x, y) = PANEL_NOTE[fl]; ax.text(x, y, t, fontsize=4.0, color=FD, ha="center", va="center", fontweight="bold", zorder=14, path_effects=HALO)
     # home-run tags: just past each arrow, moved off other text and symbols
@@ -793,16 +836,29 @@ def plan_sheet(pdf, number, fl, mode="power"):
         bb = t.get_window_extent(rend); (u0, v0), (u1, v1) = inv.transform((bb.x0, bb.y0)), inv.transform((bb.x1, bb.y1))
         placed.append(box(min(u0, u1), min(v0, v1), max(u0, u1), max(v0, v1)))
     for d in D: placed.append(Point(d["x"] + d["n"][0] * .4, d["y"] + d["n"][1] * .4).buffer(.32 if d["k"] != "P" else d.get("half", .6) + .25))
-    for (tx_, ty_), (ux, uy), t in tips:
-        w = .15 * len(t) + .1
+    placed += arrows + routes + ([Point(*FEEDER_UP).buffer(.32)] if fl == 3 and not light else [])
+    for d in D:                                                   # 240 V receptacles: their rating beside them, on a clear side
+        if d["k"] != "Q" or not d.get("lab"): continue
+        nx, ny = d["n"]; tx, ty = -ny, nx; w = .14 * len(d["lab"]) + .1
+        for o, t_ in ((.42, .8), (.42, -.8), (1.05, .5), (1.05, -.5), (.42, 1.25), (.42, -1.25), (1.35, 0), (1.5, .8), (1.5, -.8)):
+            x_, y_ = d["x"] + nx * o + tx * t_, d["y"] + ny * o + ty * t_; bb = box(x_ - w / 2, y_ - .13, x_ + w / 2, y_ + .13)
+            if not any(bb.intersects(p) for p in placed) and not bb.intersects(walls_):
+                _lab(ax, x_, y_, d["lab"], 2.8, 13); placed.append(bb); break
+        else: _lab(ax, d["x"] + nx * .42 + tx * .8, d["y"] + ny * .42 + ty * .8, d["lab"], 2.8, 13)
+    for (tx_, ty_), (ux, uy), t in tips:                         # each tag: the nearest clear spot past its arrow (over an appliance only if much nearer)
+        w = .15 * len(t) + .1; best = None
         for off, side in ((.5, 0), (.5, .45), (.5, -.45), (.9, 0), (.2, .6), (.2, -.6), (1.2, 0), (.9, .7), (.9, -.7), (1.6, 0), (1.3, .9), (1.3, -.9),
-                          (.4, 1.0), (.4, -1.0), (2.0, 0), (-.4, .7), (-.4, -.7), (1.8, .9), (1.8, -.9)):
+                          (.4, 1.0), (.4, -1.0), (2.0, 0), (-.4, .7), (-.4, -.7), (1.8, .9), (1.8, -.9), (-.8, .9), (-.8, -.9),
+                          (2.4, .5), (2.4, -.5), (.9, 1.4), (.9, -1.4), (-1.2, .5), (-1.2, -.5)):
             x_, y_ = tx_ + ux * off - uy * side, ty_ + uy * off + ux * side
             bb = box(x_ - w / 2, y_ - .14, x_ + w / 2, y_ + .14)
-            if not any(bb.intersects(p) for p in placed):
-                ax.text(x_, y_, t, fontsize=3.6, color=FD, ha="center", va="center", fontweight="bold", zorder=14, path_effects=HALO); placed.append(bb); break
-        else:
-            print(number, "no room for home-run tag", t)
+            if any(bb.intersects(p) for p in placed) or bb.intersects(walls_) or LineString([(tx_, ty_), (x_, y_)]).intersects(walls_): continue
+            sc = math.hypot(off, side) + (.8 if any(bb.intersects(f_) for f_ in fxb) else 0)
+            if best is None or sc < best[0]: best = (sc, x_, y_, bb)
+        if best is None:                                          # last resort: just past the arrow
+            print(number, "home-run tag placed without a clear spot:", t); best = (0, tx_ + ux * .5, ty_ + uy * .5, None)
+        ax.text(best[1], best[2], t, fontsize=3.6, color=FD, ha="center", va="center", fontweight="bold", zorder=14, path_effects=HALO)
+        if best[3] is not None: placed.append(best[3])
     room_labels(fl, ax, placed)
     KN = (KEYN_L if light else KEYN_P).get(fl, [])
     def anchor(kn):
@@ -824,7 +880,8 @@ def plan_sheet(pdf, number, fl, mode="power"):
             if best: break
         best = best or (x0_, y0_); kpos.append(best); placed.append(Point(*best).buffer(.7))
         ekeynote(ax, i + 1, *best, to=anchor(kn))
-    y = legend(bg, 10.6, 9.95, keys=LEG_LIGHT if light else POWER_LEG) - .1
+    pk = POWER_LEG | ({"fd"} if feeder_route(fl) else set()) | ({"fdu", "ac"} if fl == 3 else set()) | ({"chase"} if fl in (4, 5) else set())
+    y = legend(bg, 10.6, 9.95, keys=LEG_LIGHT if light else pk) - .1
     bg.text(10.6, y, "KEYNOTES", fontsize=6.6, fontweight="bold", color=INK, va="center"); y -= .2
     for i, kn in enumerate(KN):
         hx, hy = 10.68, y; bg.add_patch(MPoly([(hx + .075 * math.cos(math.radians(a_)), hy + .075 * math.sin(math.radians(a_))) for a_ in range(0, 360, 60)], closed=True, fc="white", ec=FD, lw=.6))
@@ -1414,9 +1471,7 @@ def notes_sheet(pdf):
         y -= .13 * len(b.wrap(t, 112)) + .07
     bg.text(7.3, 9.95, "LEGEND", fontsize=7.0, fontweight="bold", color=INK, va="center")
     yl = legend(bg, 7.35, 9.68, fs=5.6, rh=.205)
-    bg.plot([7.35, 7.71], [yl - .02, yl - .02], color=FD, lw=1.6, ls=(0, (4, 1.6))); bg.text(7.82, yl - .02, "Feeder (heavy dashed)", fontsize=5.6, color=INK, va="center")
-    bg.add_patch(Rectangle((7.4, yl - .3), .26, .16, fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)))); bg.text(7.82, yl - .22, "Old chimney: chase for feeders and pipes", fontsize=5.6, color=INK, va="center")
-    S = schedules(); yy = yl - .55
+    S = schedules(); yy = yl - .25
     bg.text(7.3, yy, "CIRCUIT COUNT", fontsize=7.0, fontweight="bold", color=INK, va="center"); yy -= .2
     rows = [["Panel", "Flat", "Circuits", "2-pole", "Counter"]] + [[k, q.FLATS[k]["name"].split(" (")[0], f"{len(S[k][0])}", f"{sum(1 for r in S[k][0] if r[5] == 2)}", f"{q.FLATS[k]['sa']}"] for k in q.FLATS]
     table(bg, 7.3, yy, [.45, 1.15, .55, .5, .55], rows, fs=5.5, rh=.18)

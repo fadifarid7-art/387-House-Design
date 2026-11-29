@@ -63,7 +63,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   13.5 kA at the meter stack and 10.3 kA at panel A, so 22 kA meter-mains and panel A; B and C under 10 kA; the NEC 110.24 label), the
   equipment connection schedule that ties M-001 to the panels, and the internet entry; doorbells (button, chime, 16 V transformer on the
   common lighting circuit) on the power plans, E-101 to E-104 lighting and E-111 to E-114
-  power plans (each circuit's devices wired together with arcs, a home run arrow with conductor ticks and its panel-circuit tag such as A-14;
+  power plans (each circuit's devices wired together with arcs, a home run arrow with conductor ticks and its panel-circuit tag such as A-14,
+  each arrow and tag set clear of walls, appliances, feeders and the other arrows; a conduit-up mark where feeders B and C rise;
   switch legs dashed; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where
   needed; network box beside each panel), E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the
   lower flat's ceiling, through 390's south wall to three shutoffs on the wall at the deck's west end, buried
