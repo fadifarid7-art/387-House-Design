@@ -26,7 +26,10 @@ APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electr
             whv=("Gas water heater, power-vent fan", 200))
 # Gas furnace with a split air conditioner (outdoor condenser + coil on the furnace). MCA = minimum circuit ampacity on the
 # condenser nameplate (125 % of the compressor current + the fan); MOCP = largest breaker it allows. Blower = furnace fan current.
-AC = {"A": dict(ton=1.5, mca=10.0, mocp=15, blower=5.0), "B": dict(ton=2.0, mca=12.0, mocp=20, blower=6.0), "C": dict(ton=3.0, mca=18.0, mocp=30, blower=7.6)}
+# From the mechanical design (M-001; b390_mq.AC_ELEC): sizes 1.5 / 1.5 / 2 ton, MCA and MOCP the worst case of the condensers
+# compared (SK-203), so any unit bought fits the circuit; blower about 7 A (variable-speed furnace). b390_e checks these match.
+AC = {"A": dict(ton=1.5, mca=16.0, mocp=20, blower=7.0), "B": dict(ton=1.5, mca=16.0, mocp=20, blower=7.0), "C": dict(ton=2.0, mca=27.7, mocp=30, blower=7.0)}
+EWH = {"C": ("Electric wall heater EWH-1, stair hall 213", 1000)}         # 240 V, built-in thermostat (M-001): heat only, on panel C
 FLATS = {"A": dict(name="Lower flat", short="lower", levels=(3,), sa=3, baths=2, beds=2),
          "B": dict(name="Middle flat", short="middle", levels=(4,), sa=4, baths=2, beds=2),
          "C": dict(name="Upper flat (main floor, attic and its entrance stair hall)", short="upper", levels=(5, 6), sa=4, baths=3, beds=4)}
@@ -60,7 +63,7 @@ def ac_va(k):
 
 
 def heat_va(k):
-    return (AC[k]["blower"] + 1.0) * 120          # gas furnace: blower + inducer and igniter (about 1 A)
+    return (AC[k]["blower"] + 1.0) * 120 + EWH.get(k, ("", 0))[1]      # gas furnace: blower + inducer and igniter (about 1 A); + EWH-1 (C)
 
 
 def fixed_items(k):
@@ -83,7 +86,7 @@ def standard(k):
              ("Clothes dryer, 220.54", f"nameplate {APPL['dryer'][1]:,} VA (at least 5,000)", APPL["dryer"][1], max(5000, APPL["dryer"][1])),
              ("Range, Table 220.55 Column C", "one range, 12 kW or less: 8 kW", APPL["range"][1], 8000)]
     c, h = ac_va(k), heat_va(k)
-    rows.append(("Cooling or heating, larger only, 220.60", f"cooling {c:,.0f} (condenser MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120) vs gas heat {h:,.0f}", c, max(c, h)))
+    rows.append(("Cooling or heating, larger only, 220.60", f"cooling {c:,.0f} (condenser MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120) vs heat {h:,.0f}", c, max(c, h)))
     tot = d1 + dfx + max(5000, APPL["dryer"][1]) + 8000 + max(c, h)
     return rows, tot
 
@@ -268,10 +271,10 @@ def _flat_block(bg, x, y, k):
          ["Fixed appliances", fxt + f" = {sfx:,}; 75 % (220.53)", f"{sfx:,}", f"{dfx:,.0f}", f"{sfx:,}"],
          ["Refrigerator, own circuit", "standard: not counted (220.52(A) Exc.); optional: nameplate", "", "", f"{APPL['fridge'][1]:,}"],
          ["  Optional general load", f"{g:,.0f}: first 10,000 at 100 % + {max(0, g - 10000):,.0f} at 40 % (220.82(B))", "", "", f"{dg:,.0f}"],
-         ["Cooling (larger than gas heat)", f"MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120, {AC[k]['ton']:g} ton (220.60; 220.82(C))", f"{ac_va(k):,.0f}", f"{max(ac_va(k), heat_va(k)):,.0f}", f"{c:,.0f}"],
+         ["Cooling (larger than heat)", f"MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120, {AC[k]['ton']:g} ton; heat {heat_va(k):,.0f} (220.60; 220.82(C))", f"{ac_va(k):,.0f}", f"{max(ac_va(k), heat_va(k)):,.0f}", f"{c:,.0f}"],
          ["TOTAL", "VA / 240 V", "", f"{tot:,.0f} = {tot / V:,.0f} A", f"{ot:,.0f} = {ot / V:,.0f} A"]]
     y = table(bg, x, y, [1.6, 3.75, .55, .78, .78], T, fs=5.0, rh=.158) - .02
-    bg.text(x, y - .08, f"Panel {k} needs {ot / V:,.0f} A by the optional method ({tot / V:,.0f} A standard): a 125 A panel and feeder, with room for students' appliances.",
+    bg.text(x, y - .08, f"Panel {k} needs {ot / V:,.0f} A by the optional method ({tot / V:,.0f} A standard): a 125 A feeder and main; the panel is 200 A, 40 spaces, for later.",
             fontsize=5.1, color=INK, va="center", fontweight="bold"); return y - .3
 
 
@@ -280,11 +283,15 @@ def load_sheet(pdf):
     sa = dem / V; cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True); rating = next_rating(sa)
     notes = [("What this sheet does", ["Sizes each flat's panel and feeder, and the", "building's service, by the NEC. Every value", "is worked out in the tables: area x rate,", "nameplate, then the code's demand factor."]),
              ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.12).", "Appliances: electric range, electric dryer,", "dishwasher, over-range microwave, fridge,",
-                         "2 or 3 bath fans and LED anti-fog mirrors.", "Gas furnace and gas water heater (only", "their fans are electric). Central air:", "1.5, 2 and 3 ton condensers.",
+                         "2 or 3 bath fans and LED anti-fog mirrors.", "Gas furnace and gas water heater (only", "their fans are electric). Central air:", "1.5, 1.5 and 2 ton (M-001), at the worst-",
+                         "case nameplate. Upper flat: 1 kW heater.",
                          "Nameplates are typical: confirm when the", "equipment is bought, then rebuild."]),
-             ("Result", [f"Each flat: 125 A panel and feeder.", f"Building: {dem:,.0f} VA = {sa:,.0f} A calculated.", f"Service conductors: {cu_s} Cu or {al_s} Al", "(Table 310.16, 75 C). See E-004.",
+             ("Result", [f"Each flat: 125 A feeder; 200 A panel.", f"Building: {dem:,.0f} VA = {sa:,.0f} A calculated.", f"Service conductors: {cu_s} Cu or {al_s} Al", "(Table 310.16, 75 C). See E-004.",
                          "Existing cable: size not readable in the", "photos; replace it (E-004)."])]
     fig, bg, _ = b.bsheet("E-002", "Electrical load calculations", 0, notes, sub="Rear building · all three flats")
+    from matplotlib.text import Text
+    for t_ in fig.findobj(Text):
+        if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
     bg.text(0.5, 10.25, "ELECTRICAL LOAD CALCULATIONS · " + CODE + " · 120/240 V single phase", fontsize=9.5, fontweight="bold", color=INK, va="center")
     y = 9.98
     for k in ("A", "B", "C"):
@@ -331,6 +338,9 @@ def light_sheet(pdf):
                           "bedroom 10 fc + a desk lamp, hall and", "stair 10 fc at the floor, laundry 30 fc,", "mechanical 20 fc, closet 10 fc."]),
              ("Confirm", ["CU values are typical for a wide-beam LED", "downlight in a white room (80/50/20 %).", "Check against the chosen fixture's", "photometric file before ordering."])]
     fig, bg, _ = b.bsheet("E-003", "Lighting calculations", 0, notes, sub="Rear building · all rooms")
+    from matplotlib.text import Text
+    for t_ in fig.findobj(Text):
+        if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
     bg.text(0.5, 10.25, "LIGHTING CALCULATIONS · lumen method, every room", fontsize=9.5, fontweight="bold", color=INK, va="center")
     head = ["Room", "Area sf", "Ceiling", "Cavity", "RCR", "CU", "Target fc", "lm needed", "Fixtures drawn", "lm drawn", "Gives fc", "W", "W/sf"]
     wid = [1.55, 0.42, 0.42, 0.42, 0.33, 0.33, 0.46, 0.52, 1.05, 0.5, 0.48, 0.3, 0.36]

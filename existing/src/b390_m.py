@@ -13,7 +13,7 @@ import sys
 from functools import lru_cache
 
 import numpy as np
-from matplotlib.patches import Circle, FancyArrowPatch, Polygon as MPoly, Rectangle
+from matplotlib.patches import Arc as mpl_arc, Circle, FancyArrowPatch, Polygon as MPoly, Rectangle
 from matplotlib.patheffects import withStroke
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
@@ -1951,7 +1951,11 @@ def compare_sheet(pdf):
 # Frame: the bay frame (u west along 390's south wall from its south-east corner, v south toward 441), feet. 390's walls come from the
 # 3D scan; 441, the lot line and the ground from the county data (b390_site). The deck's west end is assumed: measure it on site.
 TD = dict(W=32 / 12, H=40 / 12, side=1.0, between=2.0, above=5.0, pad=4 / 12, padW=36 / 12, service=2.0)   # top-discharge 1.5-2 ton envelope
-POCKET = dict(u_deck=24.7, sleeve_h=7.5, deck_el=924.6, stand=(3.75, 7.5))          # deck's west end (assumed); sleeve height over the floor
+POCKET = dict(u_deck=24.7, sleeve_h=7.5, deck_el=924.6, gate=(8.6, 11.1))          # deck's west end (assumed); sleeve height over the floor
+# Shutoffs on 390's south wall at the deck's west end, facing the deck (u ranges on the wall; heights over the deck): the circuits come
+# straight through the wall from a junction box in the lower flat's ceiling (E-201). Working space 36 in. deep on the deck.
+SHUT = dict(gfci=(21.9, 22.2, 3.0, 3.45), d={"A": (22.45, 22.95), "B": (23.1, 23.6), "C": (23.75, 24.25)}, h=(3.833, 4.833), way=(22.3, 24.4, 6.833, 7.333),
+            work=(21.85, 24.45, 3.0), conduit_u=28.7, conduit_v=.55)
 
 
 @lru_cache(None)
@@ -2004,6 +2008,49 @@ def _north(bg, x, y, S):
     bg.annotate("", xy=(x + d_[0] * .14, y + d_[1] * .14), xytext=(x - d_[0] * .14, y - d_[1] * .14),
                 arrowprops=dict(arrowstyle="-|>,head_length=0.28,head_width=0.13", color=INK, lw=.9))
     bg.text(x + d_[0] * .27, y + d_[1] * .27, "N", fontsize=5.2, fontweight="bold", ha="center", va="center", color=INK)
+
+
+def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3):
+    """390's south wall at the deck's west end, looking north from the deck: the wireway, the three shutoffs, the service GFCI, the
+    conduits down and out to the pocket. u to the left (west), heights over the deck surface. Labels on the right (east)."""
+    import b390_site as st
+    P_ = POCKET; SH = SHUT; PK = pocket(); uc_ = PK["u_sw"]
+    Pe = lambda u, h: (Xe + (uc_ + .1 - u) * se_, Ye + h * se_)
+    def Re(u0, h0, u1, h1, **kw):
+        (a_, b_), (c_, d_) = Pe(u0, h0), Pe(u1, h1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
+    top = 7.7
+    Re(u_end, -.5, uc_, top, fc="#f1ede3", ec="#6b6555", lw=.6)
+    uu = np.linspace(P_["u_deck"], uc_ + .1, 12); gz = [st.ground(u, .3) - P_["deck_el"] for u in uu]
+    bg.add_patch(MPoly([Pe(uu[0], -.5)] + [Pe(u, z) for u, z in zip(uu, gz)] + [Pe(uu[-1], -.5)], closed=True, fc="#e9e2d2", ec="#7a5c36", lw=.4))
+    Re(u_end, -.45, P_["u_deck"], 0, fc="#d9c7a7", ec="#8a6a3a", lw=.5)
+    Re(P_["u_deck"] - .29, 0, P_["u_deck"], 3.0, fc="#c8ab7c", ec="#6b5235", lw=.5)
+    w0, w1, h0, h1 = SH["way"]; Re(w0, h0, w1, h1, fc="#b9bec4", ec="#4a5059", lw=.6)
+    bg.add_patch(Circle(Pe(23.9, (h0 + h1) / 2), .05, fc="white", ec=INK, lw=.6))
+    for i, (k, (a_, c_)) in enumerate(SH["d"].items()):
+        m_ = (a_ + c_) / 2; Re(a_, SH["h"][0], c_, SH["h"][1], fc="#4a5059", ec=INK, lw=.5)
+        bg.text(*Pe(m_, (SH["h"][0] + SH["h"][1]) / 2), f"D-{k}", fontsize=3.9, color="white", ha="center", va="center", fontweight="bold")
+        bg.plot([Pe(m_, 0)[0]] * 2, [Pe(0, h0)[1], Pe(0, SH["h"][1])[1]], color="#4a5059", lw=.8)
+        hz = .35 + i * .14
+        bg.plot([Pe(m_, SH["h"][0])[0], Pe(m_, hz)[0], Pe(uc_ + .1, hz)[0]], [Pe(0, SH["h"][0])[1], Pe(0, hz)[1], Pe(0, hz)[1]], color="#4a5059", lw=.8)
+    g0_, g1_, gh0, gh1 = SH["gfci"]; Re(g0_, gh0, g1_, gh1, fc="white", ec=INK, lw=.6)
+    bg.text(*Pe((g0_ + g1_) / 2, (gh0 + gh1) / 2), "GFCI", fontsize=2.9, color=INK, ha="center", va="center")
+    bg.plot([Pe((g0_ + g1_) / 2, 0)[0]] * 2, [Pe(0, h0)[1], Pe(0, gh1)[1]], color="#4a5059", lw=.8)
+    dl = lambda u, a_, b_, t_, s=1: _dimline(bg, Pe(u, a_), Pe(u, b_), t_, s, fs=3.8)
+    dl(u_end - .35, 0, gh0, ftin(gh0), -1); dl(u_end - .95, 0, SH["h"][1], ftin(SH["h"][1]), -1); dl(u_end - 1.55, 0, h0, ftin(h0), -1)
+    if not labels: return Pe
+    xl = Pe(u_end - 1.55, 0)[0] + .2
+    def le(h, t_, u_to, h_to):
+        bg.text(xl, Pe(0, h)[1], t_, fontsize=3.9, color=INK, ha="left", va="center", linespacing=1.1)
+        bg.plot([xl - .03, Pe(u_to, h_to)[0]], [Pe(0, h)[1], Pe(u_to, h_to)[1]], color=GREY, lw=.3)
+    le(7.3, "wireway 6 x 6 in., rain-tight: the circuits come through\nthe wall into it from a box in the lower flat's ceiling", w0, (h0 + h1) / 2)
+    le(4.9, "3 shutoffs, 30 A non-fused, rain-tight;\nhandles under 6'-7\"; 3'-0\" clear in front", SH["d"]["A"][0], 4.33)
+    le(3.6, "GFCI service outlet, in-use cover", g0_, (gh0 + gh1) / 2)
+    le(2.3, "rail's end post; gate beyond (south)", P_["u_deck"] - .15, 2.3)
+    le(1.1, "conduits down the wall, under the rail,\ninto the ground, up at each unit", P_["u_deck"] + .3, .49)
+    bg.text(*Pe(uc_ - .1, top + .25), "390's SW corner", fontsize=3.8, color=INK, ha="left", va="center")
+    bg.text(*Pe(u_end + 1.6, -.85), "deck surface", fontsize=3.8, color="#6b5235", ha="center", va="center")
+    bg.text(*Pe((P_["u_deck"] + uc_) / 2, max(gz) + .35), "pocket\nground", fontsize=3.5, color=GREY, ha="center", va="center", linespacing=1.0)
+    return Pe
 
 
 def pocket_sheet(pdf):
@@ -2073,12 +2120,18 @@ def pocket_sheet(pdf):
     pts = [(su, 0), (su, .4), (cu, .4), (cu, U[-1]["vc"])]
     bg.plot([Pp(*p)[0] for p in pts], [Pp(*p)[1] for p in pts], color=LS, lw=2.2, alpha=.55, solid_capstyle="butt")
     for x in U: bg.plot([Pp(cu, x["vc"])[0], Pp(x["u1"], x["vc"])[0]], [Pp(cu, x["vc"])[1]] * 2, color=LS, lw=1.2, alpha=.7)
-    # shutoff stand at the deck's west end, working space on the deck
-    s0, s1 = P_["stand"]
-    for vp in (s0, s1): R(P_["u_deck"] - .29, vp - .145, P_["u_deck"], vp + .145, fc="#8a6a3a", ec=INK, lw=.3)
-    for i, k in enumerate("CBA"): R(P_["u_deck"] - .25, 4.05 + i * .85, P_["u_deck"] - .03, 4.6 + i * .85, fc="#3a3f47", ec=INK, lw=.3)
-    R(P_["u_deck"] - .2, 6.7, P_["u_deck"] - .03, 7.05, fc="white", ec=INK, lw=.4)
-    R(P_["u_deck"] - 3.29, s0, P_["u_deck"] - .29, s1, fc="none", ec=INK, lw=.45, ls=(0, (1.5, 1.5)))
+    # shutoffs on 390's south wall at the deck's west end; working space on the deck; conduit on grade to the units; gate in the rail
+    SH = SHUT
+    for k, (a_, c_) in SH["d"].items(): R(a_, .02, c_, .3, fc="#3a3f47", ec=INK, lw=.3)
+    R(SH["gfci"][0], .02, SH["gfci"][1], .22, fc="white", ec=INK, lw=.4)
+    R(SH["work"][0], .3, SH["work"][1], SH["work"][2], fc="none", ec=INK, lw=.45, ls=(0, (1.5, 1.5)))
+    pc = [(24.0, .3), (24.0, SH["conduit_v"]), (SH["conduit_u"], SH["conduit_v"]), (SH["conduit_u"], U[-1]["vc"] + .3)]
+    bg.plot([Pp(*p)[0] for p in pc], [Pp(*p)[1] for p in pc], color="#3a3f47", lw=.9)
+    for x in U: bg.plot([Pp(SH["conduit_u"], x["vc"] + .3)[0], Pp(x["u1"], x["vc"] + .3)[0]], [Pp(0, x["vc"] + .3)[1]] * 2, color="#3a3f47", lw=.7, ls=(0, (2, 1)))
+    g0, g1 = P_["gate"]
+    bg.plot([Pp(P_["u_deck"], g0)[0], Pp(P_["u_deck"], g1)[0]], [Pp(P_["u_deck"], 0)[1]] * 2, color="#e3d3b3", lw=2.4, solid_capstyle="butt")
+    bg.add_patch(mpl_arc(Pp(P_["u_deck"], g1), 2 * (g1 - g0) * sc, 2 * (g1 - g0) * sc, theta1=270, theta2=360, color=INK, lw=.4))   # swings onto the deck
+    bg.plot([Pp(P_["u_deck"], g1)[0]] * 2, [Pp(P_["u_deck"], g1)[1], Pp(P_["u_deck"], g1)[1] - (g1 - g0) * sc], color=INK, lw=.6)
     lab = lambda u, v, t, fs=4.3, col=INK, rot=0, bold=False, ha="center": bg.text(*Pp(u, v), t, fontsize=fs, color=col, ha=ha, va="center", rotation=rot,
                                                                                    fontweight="bold" if bold else "normal", linespacing=1.1, path_effects=HALO)
     lab(23.0, -1.6, "390 FOREST AVE\nlower flat (scan)", bold=True, fs=4.2)
@@ -2086,15 +2139,17 @@ def pocket_sheet(pdf):
     lab(29.0, 17.15, "roof edge (county)", fs=3.6, col=GREY)
     lab(22.25, 2.2, "DECK (entrance)", col="#6b5235", fs=4.3, bold=True)
     lab(23.0, 13.8, "441 bedroom\nwindow", fs=3.6, col=RET)
-    lab(22.8, 5.6, "work here:\n3'-0\" clear\non the deck", fs=3.6)
-    lab(25.0, 9.0, "deck's west end\nand rail (measure)", fs=3.6, ha="left")
+    lab(23.15, 1.85, "work here: 3'-0\"\nclear on the deck", fs=3.6)
+    lab(24.2, 6.4, "deck's west end and rail (measure)", fs=3.6, ha="left")
     lab(PK["lot"] + .32, 8.1, "LOT LINE (county map: find the pins)", col="#b3261e", fs=3.9)
     lab(PK["lot"] + .85, 2.0, "386 Forest Ave (yard)", fs=3.8, col=GREY); lab(PK["lot"] + .85, 15.2, "387 Baird St", fs=3.8, col=GREY)
     lab(cu + .3, 12.6, "line set cover", col=LS, fs=3.7, ha="left")
     lab(su - .55, -.55, "sleeve", col=LS, fs=3.7)
     lab(PK["u_sw"] + .75, -.9, "390's SW\ncorner", fs=3.7)
     lab(PK["u1"] + 1.15, 5.6, "control boxes and valves on the west side: 24 in. clear", fs=3.6, col=LS)
-    lab(P_["u_deck"] - .9, 3.2, "shutoffs\nD-C, B, A\n+ GFCI", fs=3.6)
+    lab(23.2, 3.65, "shutoffs on 390's wall:\nGFCI, D-A, D-B, D-C (E-201)", fs=3.6)
+    lab(P_["u_deck"] - 1.9, (g0 + g1) / 2 + .2, "gate, swings onto\nthe deck; 2 steps\ndown to the pads", fs=3.6)
+    lab(SH["conduit_u"] + .2, 12.6, "conduits (buried)", fs=3.4, col="#3a3f47", ha="right")
     # dimensions
     _chain(bg, Pp, [0] + sum([[x["v0"], x["v1"]] for x in U], []) + [PK["f441"]], "v", 30.55, 1, fs=3.9)
     for vv_ in (0.0, PK["f441"]): bg.plot([Pp(30.35, vv_)[0]] * 2, [Pp(30.35, vv_)[1], Pp(30.75, vv_)[1]], color=GREY, lw=.25)
@@ -2147,39 +2202,16 @@ def pocket_sheet(pdf):
                "Clear: 12 in. on every side to walls, the deck and the lot line; 24 in. between",
                "units and on the control-box side (west); 5 ft open above. Out of the drip lines.",
                "Pads: 36 x 36 x 4 in., level, on 4 in. of compacted gravel, each at its own level.",
+               "Shutoffs: on 390's south wall at the deck's west end (5); gate in the rail for service.",
                "Sleeve: one sealed 4 in. sleeve in 390's south wall, at the lower flat's ceiling;",
                "UV-rated line-set cover down the wall and along the units' west side.",
                f"* {ftin(PK['to_lot'])} to the lot line on the county map. If the city needs 5 ft for air",
                f"conditioners, move the units {ftin(5.0 - PK['to_lot'])} east and pull the deck's west end back the same."]:
         bg.text(xt, yy, t_, fontsize=4.35, color=INK, va="center"); yy -= .118
 
-    # ============ 5 SHUTOFF STAND (1/2 in. = 1 ft), seen from the deck, looking west: south (441) on the left
-    se_ = .5; Xe, Ye = 1.0, 1.25; Pe = lambda v, h: (Xe + (s1 + .6 - v) * se_, Ye + h * se_)
-    head(.5, 5.55, "5  SHUTOFF STAND AT THE DECK'S WEST END, FROM THE DECK (1/2 in. = 1 ft)")
-    def Re(v0, h0, v1, h1, **kw):
-        (a_, b_), (c_, d_) = Pe(v0, h0), Pe(v1, h1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
-    Re(s0 - .9, -.45, s1 + 1.3, 0, fc="#d9c7a7", ec="#8a6a3a", lw=.5)
-    for vp in (s0, s1): Re(vp - .146, 0, vp + .146, 6.0, fc="#c8ab7c", ec="#6b5235", lw=.5)
-    Re(s0 + .146, 3.0 - .25, s1 - .146, 3.0, fc="#e7d7bb", ec="#6b5235", lw=.4)                       # the deck's guard rail, 36 in.
-    for v_ in np.arange(s0 + .55, s1 - .2, .45): Re(v_ - .06, .25, v_ + .06, 2.75, fc="#efe4cf", ec="#8a6a3a", lw=.25)
-    Re(s0 + .146, .1, s1 - .146, .25, fc="#e7d7bb", ec="#6b5235", lw=.3)
-    for h_ in (3.75, 4.92): Re(s0 + .146, h_ - .07, s1 - .146, h_ + .07, fc="#b9bec4", ec="#6b7480", lw=.4)    # strut channel
-    for i, k in enumerate("CBA"):
-        v_ = 4.33 + i * .85; Re(v_ - .29, 3.833, v_ + .29, 4.833, fc="#4a5059", ec=INK, lw=.4)
-        bg.text(*Pe(v_, 4.33), f"D-{k}", fontsize=4.0, color="white", ha="center", va="center", fontweight="bold")
-    Re(6.75, 3.25, 7.12, 3.7, fc="white", ec=INK, lw=.5); bg.text(*Pe(6.93, 3.475), "GFCI", fontsize=3.2, ha="center", va="center", color=INK)
-    _dimline(bg, Pe(s1 + .7, 0), Pe(s1 + .7, 3.0), "3'-0\"", 1, fs=3.9); _dimline(bg, Pe(s1 + 1.15, 0), Pe(s1 + 1.15, 4.833), "4'-10\"", 1, fs=3.9)
-    _dimline(bg, Pe(s0 - .5, 0), Pe(s0 - .5, 6.0), "6'-0\"", -1, fs=3.9)
-    xl = Pe(s0 - .9, 0)[0] + .12
-    def le(h, t, v_to, h_to):
-        bg.text(xl, Pe(0, h)[1], t, fontsize=3.9, color=INK, ha="left", va="center", linespacing=1.1)
-        bg.plot([xl - .03, Pe(v_to, h_to)[0]], [Pe(0, h)[1], Pe(v_to, h_to)[1]], color=GREY, lw=.3)
-    le(5.7, "4x4 treated posts: the rail's end\nposts, run up to 6 ft", s0 + .15, 5.7)
-    le(4.55, "3 shutoffs, 30 A non-fused, rain-tight,\non strut channel; handles under 6'-7\"", 4.33 + .29, 4.55)
-    le(3.4, "GFCI outlet, in-use cover", 7.12, 3.475)
-    le(2.2, "deck guard rail, 36 in.", s0 + .4, 2.2)
-    le(.9, "circuits from 390's panels in conduit\nunder the deck (E sheets); to each unit\na liquidtight whip, 6 ft max.", s0 + .4, .3)
-    bg.text(*Pe(s1 + 1.3, -.8), "deck surface; 3'-0\" clear in front", fontsize=3.8, color="#6b5235", ha="left", va="center")
+    # ============ 5 SHUTOFFS ON 390's SOUTH WALL, from the deck (shared with E-201)
+    head(.5, 5.55, "5  SHUTOFFS ON 390's SOUTH WALL AT THE DECK'S WEST END, FROM THE DECK (3/8 in. = 1 ft)")
+    shutoff_elev(bg, .75, 1.75, .375)
 
     # ============ 6 check on site
     xc, yc = 10.65, 4.55
@@ -2301,6 +2333,8 @@ def lineset_sheet(pdf):
     bg.plot([Pe(ua, PK["sleeve_z"] + .5)[0], Pe(PK["u_sw"], PK["sleeve_z"] + .5)[0]], [Pe(0, PK["sleeve_z"] + .5)[1]] * 2, color="#6b6555", lw=.5, ls=(0, (2, 1.5)))
     Rw(ua, P_["deck_el"] - .15, P_["u_deck"], P_["deck_el"], fc="#c8ab7c", ec="#6b5235", lw=.4)
     Rw(P_["u_deck"] - .29, P_["deck_el"], P_["u_deck"], P_["deck_el"] + 3.0, fc="#c8ab7c", ec="#6b5235", lw=.4)       # the west-end rail, end-on
+    w0, w1, h0, h1 = SHUT["way"]; Rw(w0, P_["deck_el"] + h0, w1, P_["deck_el"] + h1, fc="#b9bec4", ec="#4a5059", lw=.4)
+    for a_, c_ in SHUT["d"].values(): Rw(a_, P_["deck_el"] + SHUT["h"][0], c_, P_["deck_el"] + SHUT["h"][1], fc="#4a5059", ec=INK, lw=.3)
     su = PK["sleeve_u"]; cu = PK["cover_u"]; zg = st.ground(su, .3)
     Rw(su - .2, zg + .35, su + .2, PK["sleeve_z"], fc="#fbe3e1", ec=LS, lw=.5)
     Rw(su - .2, zg + .35, cu + .2, zg + .7, fc="#fbe3e1", ec=LS, lw=.5)
@@ -2308,6 +2342,7 @@ def lineset_sheet(pdf):
     x_ = U0 = PK["units"][0]; Rw(x_["u0"], x_["pad"], x_["u1"], x_["pad"] + TD["H"], fc="none", ec=SUP, lw=.7, ls=(0, (3, 2)))
     bg.text(*Pe((x_["u0"] + x_["u1"]) / 2, x_["pad"] + TD["H"] / 2), "AC-C\n(1 ft in\nfront)", fontsize=3.8, color=SUP, ha="center", va="center", linespacing=1.05)
     lw_ = lambda u, z, t, ha="left", col=INK: bg.text(*Pe(u, z), t, fontsize=3.9, color=col, ha=ha, va="center", linespacing=1.08, path_effects=HALO)
+    lw_(23.35, P_["deck_el"] + 5.6, "shutoffs\n(M-201, E-201)", ha="center")
     lw_(su + .35, PK["sleeve_z"] + .05, f"sleeve EL {PK['sleeve_z']:.1f}", col=LS)
     lw_(su + .35, PK["sleeve_z"] - 1.2, "cover down the wall", col=LS)
     lw_(21.5, PK["sleeve_z"] + 1.1, "390's south wall (lower flat)", ha="center")

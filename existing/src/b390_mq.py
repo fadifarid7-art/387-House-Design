@@ -325,7 +325,7 @@ def jump(cfm):
     return 14
 
 
-AC_ELEC = {1.5: (16.0, 20), 2.0: (27.7, 30), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / breaker: 1.5 and 2 ton are the worst case of the side-discharge units compared (b390_cond.py, M-203)
+AC_ELEC = {1.5: (16.0, 20), 2.0: (27.7, 30), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / breaker: 1.5 and 2 ton are the worst case of the units compared (b390_cond.py, SK-203); the electrical (b390_eq.AC) uses these
 LINESET = {1.5: ('3/8"', '3/4"'), 2.0: ('3/8"', '3/4"'), 2.5: ('3/8"', '7/8"'), 3.0: ('3/8"', '7/8"'), 3.5: ('3/8"', '7/8"')}
 
 

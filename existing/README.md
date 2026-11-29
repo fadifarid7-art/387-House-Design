@@ -43,13 +43,21 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   The chimney shaft is at the same coordinates on the middle flat, the upper flat and the attic (frames agree to about 1 in.): `CHIMNEY`
   and `STACK` in `src/build390.py` hold that position, and the upper flat's chase (rev 5) was moved onto it.
   Lesson for `scan_survey.py`: take wall faces from slices at 5 ft and higher; lower slices pick up furniture and mesh fill.
-- `drawings/390-Forest_Electrical_Rev1.pdf`: the electrical set for the agreed floor plans (`src/b390_e.py`, `src/b390_eq.py`): E-001 notes and
-  legend, E-002 load calculations (NEC 220 standard and 220.82 optional per flat, 220.84 for the building; every value with its arithmetic),
-  E-003 lighting calculations (lumen method, every room; the fixtures counted are the ones drawn), E-004 service entrance elevation, riser,
-  feeder route, grounding and a check of the old service cable, E-005 panel schedules, E-101 to E-104 power and lighting plans.
-  Design basis: electric ranges and dryers, gas furnaces and water heaters, central air (1.5 / 2 / 3 ton). Result: a 125 A panel and feeder
-  per flat; building service 200 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 A
-  meter-mains at the existing place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
+- `drawings/390-Forest_Electrical_Rev2.pdf`: the electrical set for the agreed floor plans and the mechanical design (`src/b390_e.py`,
+  `src/b390_eq.py`): E-001 notes and legend, E-002 load calculations (NEC 220 standard and 220.82 optional per flat, 220.84 for the building;
+  every value with its arithmetic), E-003 lighting calculations (lumen method, every room; the fixtures counted are the ones drawn), E-004
+  service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the meters,
+  E-005 and E-006 panel schedules in the usual form (header, circuits by phase, connected and calculated load), the feeder and service
+  schedule with voltage drop, and the equipment connection schedule that ties M-001 to the panels, E-101 to E-104 lighting plans (switch
+  legs; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where needed),
+  E-111 to E-114 power plans (each circuit's outlets wired together with a home run toward its panel; network box beside each panel),
+  E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the lower flat's ceiling, through 390's south
+  wall to three shutoffs and a GFCI service outlet on the wall at the deck's west end, buried conduit to each unit, lengths and voltage drop.
+  Design basis: electric ranges and dryers, gas furnaces and water heaters, central air 1.5 / 1.5 / 2 ton at the worst-case nameplate of the
+  units compared (MCA 16 / 16 / 27.7 A, breakers 20 / 20 / 30 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 94 to
+  112 A calculated, on a 125 A feeder and main in a 200 A, 40-space panel with 2 in. feeder conduit for a later upgrade; building service
+  210 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 A meter-mains at the existing
+  place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
   counter receptacles alternate over 3 or 4 circuits. The plumbing sheets in the builder set predate the floor-plan review.
 - `drawings/390-Forest_Mechanical_Rev3.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room
   by room: U x A x dT per surface, glass solar gain, people, lights, infiltration and the ASHRAE 62.2 ventilation rate), equipment (Manual S) and
@@ -59,8 +67,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   lines; then routes every branch, return, exhaust duct and vent on a 3 in. grid through its joist space, square to the walls, without crossing the
   trunk, another duct, the chase, a stair opening, another flat or a panel's space. `src/b390_m.py` draws M-001 notes, equipment and per-fan exhaust
   schedules, M-002 loads (with the extremes check), M-003 the register-by-register schedule, the outdoor units, line set sizes and lengths and the chase,
-  M-201 390's three condensers in the open pocket west of the deck, between 390 and 441 (key plan, 3/8 in. plan, view from the deck, shutoff
-  stand, unit schedule and site checks): ordinary top-discharge units, AC-A and AC-B any maker matched to their coils, AC-C communicating and the
+  M-201 390's three condensers in the open pocket west of the deck, between 390 and 441 (key plan, 3/8 in. plan, view from the deck, the
+  shutoffs on 390's south wall at the deck's west end with a gate in the rail, unit schedule and site checks): ordinary top-discharge units, AC-A and AC-B any maker matched to their coils, AC-C communicating and the
   same maker as F-C and its zone panel; each on its own level pad stepping down the slope; 390's walls from the scan, 441, the lot line and the
   ground from the county data (`src/b390_site.py`), so the lot line and the deck's west end must be found on site, and the city asked whether
   units may sit about 2'-10" from a side lot line. M-202 the line sets: a riser, the lower flat's ceiling route (`src/b390_mr.py` routes the
