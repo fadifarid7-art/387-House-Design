@@ -164,13 +164,13 @@ def next_rating(a, ratings=(100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 40
 
 
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
-FIXT = {"R6": ("6 in. LED wafer downlight, 3000 K, dimmable", 900, 12), "R6W": ("6 in. LED wafer, wet-location rated (over a tub)", 900, 12),
-        "C": ("LED flush ceiling fixture, damp rated", 1600, 20), "CL": ("LED closet fixture with motion sensor", 800, 10)}
+FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
+        "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15)}       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
 MIRROR_LM, MIRROR_CREDIT = 1600, 0.5          # LED mirror light; half counted, since it faces the user rather than the floor
 LLF = 0.80                                    # LED lumen depreciation x dirt: maintained light
 CU_TAB = [(0, 0.95), (1, 0.88), (2, 0.79), (3, 0.71), (4, 0.64), (5, 0.58), (6, 0.52), (7, 0.47), (8, 0.43), (9, 0.39), (10, 0.36)]
-TARGET = {"living": (15, 2.5, "R6"), "bed": (10, 2.5, "R6"), "kitchen": (20, 3.0, "R6"), "bath": (20, 2.5, "C"), "hall": (10, 0.0, "R6"), "stair": (10, 0.0, "R6"),
-          "mech": (20, 3.0, "C"), "laundry": (30, 3.0, "R6"), "laundrymech": (30, 3.0, "C"), "closet": (10, 0.0, "CL")}
+TARGET = {"living": (15, 2.5, "R6"), "bed": (10, 2.5, "R6"), "kitchen": (20, 3.0, "R6"), "bath": (20, 2.5, "FL"), "hall": (10, 0.0, "R6"), "stair": (10, 0.0, "R6"),
+          "mech": (20, 3.0, "R6"), "laundry": (30, 3.0, "R6"), "laundrymech": (30, 3.0, "R6")}          # closets: no light (owner)
 DEF_CEIL = {3: 7.0, 4: 7.33, 5: 7.42, 6: 7.75}
 CAB = ("base", "dw", "sinkbase", "range", "fridge", "washer", "dryer")
 
@@ -241,10 +241,7 @@ def layout(fl, r):
             else:
                 if abs(tub[2] - main[1]) < abs(main[3] - tub[4]): z[1] = tub[4]
                 else: z[3] = tub[2]
-        out = [("C", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2)]; credit = MIRROR_LM * MIRROR_CREDIT
-        while sum(FIXT[t][1] for t, _x, _y in out) + credit < g["need"] and tub:
-            out.append(("R6W", (tub[1] + tub[3]) / 2, (tub[2] + tub[4]) / 2)); break
-        return out, credit
+        return [("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2)], MIRROR_LM * MIRROR_CREDIT      # one fan/light in the middle of the open floor (owner)
     nmin = max(1, math.ceil(g["need"] / lm - 0.02))
     if k == "closet":
         return [("CL", (main[0] + main[2]) / 2, (main[1] + main[3]) / 2)], 0
@@ -304,7 +301,7 @@ def load_sheet(pdf):
     sa = dem / V; cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True); rating = next_rating(sa)
     notes = [("What this sheet does", ["Sizes each flat's panel and feeder, and the", "building's service, by the NEC. Every value", "is worked out in the tables: area x rate,", "nameplate, then the code's demand factor."]),
              ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.12).", "Appliances: electric range, electric dryer,", "dishwasher, over-range microwave, fridge,",
-                         "2 or 3 bath fans and LED anti-fog mirrors.", "Gas furnace and gas water heater (only", "their fans are electric). Central air:", "1.5, 1.5 and 2 ton (M-001), at the worst-",
+                         "2 or 3 bath fan / lights, LED anti-fog mirrors.", "Gas furnace and gas water heater (only", "their fans are electric). Central air:", "1.5, 1.5 and 2 ton (M-001), at the worst-",
                          "case nameplate. Upper flat: 1 kW heater.",
                          "Nameplates are typical: confirm when the", "equipment is bought, then rebuild."]),
              ("Result", [f"Each flat: 125 A feeder; 200 A panel.", f"Building: {dem:,.0f} VA = {sa:,.0f} A calculated.", f"Service conductors: {cu_s} Cu or {al_s} Al", "(Table 310.16, 75 C). See E-004.",
@@ -356,7 +353,7 @@ def light_sheet(pdf):
                          "so  N = E x area / (lumens x CU x LLF).", "RCR = 2.5 x cavity height x perimeter /", "  area. CU from the table below.",
                          f"LLF = {LLF:.2f} (LED depreciation x dirt).", "Cavity height = ceiling minus work plane."]),
              ("Targets", ["Residential values from the IES Lighting", "Handbook ranges: living 15 fc, kitchen 20 fc", "general + counters by under-cabinet LEDs,", "bath 20 fc + the LED mirror at the vanity,",
-                          "bedroom 10 fc + a desk lamp, hall and", "stair 10 fc at the floor, laundry 30 fc,", "mechanical 20 fc, closet 10 fc."]),
+                          "bedroom 10 fc + a desk lamp, hall and", "stair 10 fc at the floor, laundry 30 fc,", "mechanical 20 fc. Closets: no light."]),
              ("Confirm", ["CU values are typical for a wide-beam LED", "downlight in a white room (80/50/20 %).", "Check against the chosen fixture's", "photometric file before ordering."])]
     fig, bg, _ = b.bsheet("E-003", "Lighting calculations", 0, notes, sub="Rear building · all rooms")
     from matplotlib.text import Text
@@ -368,9 +365,9 @@ def light_sheet(pdf):
     rows = [head]
     for fl in (3, 4, 5, 6):
         for r in lit_rooms(fl):
-            c = calc(fl, r); ok = c["ach"] >= c["E"] * 0.97
+            c = calc(fl, r); ok = c["ach"] >= c["E"] * 0.97; mark = "" if ok else (" *" if kind(r) == "bath" else " !")
             rows.append([f"{r['no']} {r['name'].split(' (')[0][:22]}", f"{c['area']:.0f}", b.ftin(round(ceil_ft(fl, r) * 12) / 12), f"{c['h']:.1f} ft", f"{c['rcr']:.1f}", f"{c['cu']:.2f}",
-                         f"{c['E']}", f"{c['need']:,.0f}", c["desc"], f"{c['lm']:,.0f}", f"{c['ach']:.0f}" + ("" if ok else " !"), f"{c['w']}", f"{c['w'] / c['area']:.2f}"])
+                         f"{c['E']}", f"{c['need']:,.0f}", c["desc"], f"{c['lm']:,.0f}", f"{c['ach']:.0f}" + mark, f"{c['w']}", f"{c['w'] / c['area']:.2f}"])
     half = (len(rows) + 1) // 2
     y = table(bg, 0.5, 9.95, wid, rows[:half], fs=4.6, rh=0.16)
     if len(rows) > half:
@@ -381,12 +378,14 @@ def light_sheet(pdf):
     yy = table(bg, x, yy, [0.32, 1.65, 0.33, 0.25], [["Type", "Description", "lm", "W"]] + [[k, d, f"{lm}", f"{w}"] for k, (d, lm, w) in FIXT.items()], fs=4.6, rh=0.15) - 0.15
     bg.text(x, yy, "COEFFICIENT OF UTILISATION", fontsize=6.8, fontweight="bold", color=INK, va="center"); yy -= 0.2
     yy = table(bg, x, yy, [0.5, 0.5], [["RCR", "CU"]] + [[f"{a}", f"{u:.2f}"] for a, u in CU_TAB], fs=4.6, rh=0.14) - 0.15
-    for t in ("Baths: the LED mirror (about 1,600 lm) is counted", "at half, since it faces the user. Not counted:", "under-cabinet LEDs (counters), range-hood light,", "exterior lights: they add task light where needed.",
-              "", "Switching: dimmers in living rooms and", "bedrooms; closet fixtures switch on by motion.", "! = below target: none should appear."):
+    for t in ("All recessed downlights; plain switches, no dimmers", "or sensors; closets unlit (owner).", "FL: UL listed for tub / shower use on a GFCI",
+              "circuit (suite lights: dual-function breakers);", "typical 700 to 1,150 lm.",
+              "Baths: one fan / light combo in the middle (owner)", "plus the LED mirror (about 1,600 lm, counted at", "half, as it faces the user). * = below 20 fc by",
+              "that choice: the mirror lights the face; a combo", "of 1,100 lm or more brings them closer.", "Not counted: under-cabinet LEDs, hood light.", "! = below target otherwise: none should appear."):
         bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
     yy -= .15; xw = 7.85
     bg.text(xw, 9.95, "WORKED EXAMPLES", fontsize=6.8, fontweight="bold", color=INK, va="center"); y3 = 9.72
-    for fl, no in ((3, "101"), (6, "403")):
+    for fl, no in ((3, "101"), (3, "105")):
         r = next(r_ for r_ in b.LV[fl]["rooms"] if r_["no"] == no); c = calc(fl, r); P = unary_union([box(*q_) for q_ in r["rects"]])
         E, wp, ft = TARGET[kind(r)]
         lines = [f"{no} {r['name'].split(' (')[0]}, target {E} fc", f"Area {c['area']:.0f} sf, perimeter {P.length:.1f} ft", f"Cavity = {ceil_ft(fl, r):.2f} - {wp} = {c['h']:.2f} ft",
@@ -396,7 +395,7 @@ def light_sheet(pdf):
             lines += [f"Drawn: {c['desc']}", f"  = {c['lm'] - c['credit']:,.0f} + mirror {c['credit']:,.0f} (half of 1,600)", f"  = {c['lm']:,.0f} lm"]
         else:
             lines += [f"Drawn: {c['desc']} x {FIXT[ft][1]} lm = {c['lm']:,.0f} lm"]
-        lines += [f"Result = {c['lm']:,.0f} x {c['cu']:.2f} x {LLF:.2f} / {c['area']:.0f}", f"  = {c['ach']:.1f} fc (target {E}): OK"]
+        lines += [f"Result = {c['lm']:,.0f} x {c['cu']:.2f} x {LLF:.2f} / {c['area']:.0f}", f"  = {c['ach']:.1f} fc (target {E}): " + ("OK" if c["ach"] >= E * .97 else "owner's choice")]
         for ln in lines:
             bg.text(xw, y3, ln, fontsize=5.0, color=INK, va="center"); y3 -= .13
         y3 -= .15

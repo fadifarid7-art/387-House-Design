@@ -147,8 +147,8 @@ SW = {3: {"101": [("door", "100", ("EX",))], "102": [((15.2, 16.75), ("UC",))], 
 THREE_WAY = {(3, "107"), (4, "207"), (4, "210"), (5, "306"), (4, "213"), (5, "312"), (6, "405")}
 GROUP = {(4, "210"): (4, "207"), (5, "302"): (5, "301"), (5, "308"): (5, "301")}          # lights switched from another room's switch
 EXT = {3: [("100", "EX"), ("100", "WP")], 4: [("200", "EX"), ("200", "WP"), ("208", "EX"), ("208", "WP")]}
-SMOKE = {3: [("SD", "103"), ("SD", "104"), ("SC", "107")], 4: [("SD", "203"), ("SD", "204"), ("SC", "207"), ("SC", "210"), ("SD", "213")],
-         5: [("SD", "303"), ("SD", "304"), ("SC", "306")], 6: [("SD", "401"), ("SD", "402"), ("SC", "405")]}
+SMOKE = {3: [("SC", "103"), ("SC", "104"), ("SC", "107")], 4: [("SC", "203"), ("SC", "204"), ("SC", "207"), ("SC", "210"), ("SC", "213")],
+         5: [("SC", "303"), ("SC", "304"), ("SC", "306")], 6: [("SC", "401"), ("SC", "402"), ("SC", "405")]}          # smoke + CO everywhere
 DATA = {3: ["101", "103", "104"], 4: ["201", "203", "204"], 5: ["301", "303", "304"], 6: ["401", "402"]}
 SPACING = {"bed": 10.0, "living": 10.0}
 
@@ -228,25 +228,13 @@ def level_devices(fl):
     for r in q.lit_rooms(fl):
         fa = flat_of(fl, r); items, credit = q.layout(fl, r); lights[r["no"]] = []
         for t, x, y in items:
-            d = dev(t, x, y, flat=fa, ckt=lt_key(fl, r), room=r["no"]); D.append(d); lights[r["no"]].append(d)
+            d = dev("F" if t == "FL" else t, x, y, flat=fa, ckt=lt_key(fl, r), room=r["no"]); D.append(d); lights[r["no"]].append(d)
         if r["kind"] == "bath":
             van = next(f for f in L["fx"] if f[0] == "van" and any(box(*f[1:5]).intersects(box(*q_)) for q_ in r["rects"]))
             rect = next(q_ for q_ in r["rects"] if box(*van[1:5]).intersects(box(*q_)))
             w, n, ax_ = back(van[1:5], rect); c = ((van[1] + van[3]) / 2, (van[2] + van[4]) / 2)
             mp = (w, c[1]) if ax_ == 1 else (c[0], w); half = ((van[4] - van[2]) if ax_ == 1 else (van[3] - van[1])) / 2
-            md = dev("M", *mp, n=n, flat=fa, ckt="BA-" + r["no"], room=r["no"], half=half); D.append(md)
-            tub = next((f for f in L["fx"] if f[0] == "tub" and any(box(*f[1:5]).intersects(box(*q_)) for q_ in r["rects"])), None)
-            wc = next((f for f in L["fx"] if f[0] == "wc" and any(box(f[1] - .3, f[2] - .3, f[1] + .3, f[2] + .3).intersects(box(*q_).buffer(.2)) for q_ in r["rects"])), None)
-            cl = next(d for d in lights[r["no"]] if d["k"] == "C")
-            if tub and wc:
-                tc = ((tub[1] + tub[3]) / 2, (tub[2] + tub[4]) / 2); wx, wy = wc[1], wc[2]
-                fx_, fy = (tc[0] + wx) / 2, (tc[1] + wy) / 2
-            else:
-                fx_, fy = cl["x"] + 1.4, cl["y"]
-            if math.dist((fx_, fy), (cl["x"], cl["y"])) < 1.3:
-                ang = math.atan2(fy - cl["y"], fx_ - cl["x"]) if (fx_, fy) != (cl["x"], cl["y"]) else 0
-                fx_, fy = cl["x"] + 1.4 * math.cos(ang), cl["y"] + 1.4 * math.sin(ang)
-            fd = dev("F", fx_, fy, flat=fa, ckt="BA-" + r["no"], room=r["no"]); D.append(fd)
+            md = dev("M", *mp, n=n, flat=fa, ckt=lt_key(fl, r), room=r["no"], half=half); D.append(md); lights[r["no"]].append(md)
             # GFCI receptacle beside the vanity, within 3 ft of the basin (210.52(D))
             best = None
             for sgn in (1, -1):
@@ -271,9 +259,9 @@ def level_devices(fl):
             else:
                 (px, py), n = snap(fl, *spec[0]); extra = spec[1]
                 if bad_spot(fl, px, py): (px, py), n = clear_spot(fl, no, px, py)
-            gang = ["S3" if three else ("DIM" if r["kind"] in ("bed", "living") else "S")]
+            gang = ["S3" if three else "S"]                                   # no dimmers (owner)
             if r["kind"] == "bath": gang = ["S", "S", "FT"]
-            gang += [{"EX": "S", "UC": "S", "LD": "S", "KT": "DIM", "ST": "S3"}[e] for e in extra]
+            gang += [{"EX": "S", "UC": "S", "LD": "S", "KT": "S", "ST": "S3"}[e] for e in extra]
             sd = dev("S", px, py, n=n, flat=fa, ckt=lt_key(fl, r), room=no, gang=gang); D.append(sd)
             tgt = [d for g_ in grp for d in lights.get(g_, [])] + ([d for d in lights.get("302", [])] if fl == 5 and no == "301" else [])
             if fl == 5 and no == "312":
@@ -299,7 +287,7 @@ def level_devices(fl):
             runs = sorted(wall_runs(fl, r), key=len, reverse=True)
             if runs and len(runs[0]) >= 20:
                 x, y, nx, ny = runs[0][len(runs[0]) // 2]
-                D.append(dev("R", x, y, n=(nx, ny), flat=fa, ckt="LIV" if fa != "C" or fl == 5 else "LT2", room=r["no"]))
+                D.append(dev("R", x, y, n=(nx, ny), flat=fa, ckt="LIV", room=r["no"]))
     # -------------------------------------------------- kitchen: counters, fridge, range, microwave-hood, dishwasher
     for r in L["rooms"]:
         if r["kind"] != "kitchen": continue
@@ -360,14 +348,15 @@ def level_devices(fl):
         along = (a1 + .7 if hinge == "lo" else a0 - .7) if k == "EX" else (a0 - 1.3 if hinge == "lo" else a1 + 1.3)
         x, y = (w - swing * 1.2, along) if axis == "v" else (along, w - swing * 1.2)
         (px, py), n = snap(fl, x, y)
-        D.append(dev(k, px, py, n=n, flat=fa, ckt=("LT" if fa != "C" else "LT2") if k == "EX" else "EXT", room="ext"))
+        if k != "EX": continue                                           # no outdoor receptacles (owner, with Code Enforcement)
+        D.append(dev(k, px, py, n=n, flat=fa, ckt="LTC", room="ext"))
     # -------------------------------------------------- smoke / CO alarms and data outlets
     for k, no in SMOKE.get(fl, []):
         r = rooms[no]; fa = flat_of(fl, r); x0, y0, x1, y1 = r["rects"][0]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         occupied = [(d["x"], d["y"]) for d in D if d.get("room") == no and d["k"] in ("R6", "C", "R6W")]
         cand = [(cx, cy)] + [(cx + dx, cy + dy) for dx, dy in ((1.3, 0), (-1.3, 0), (0, 1.3), (0, -1.3), (1.0, 1.0), (-1.0, -1.0))]
         p = max(cand, key=lambda c_: min([math.dist(c_, o) for o in occupied] or [9]))
-        D.append(dev(k, *p, flat=fa, ckt=lt_key(fl, r), room=no))
+        D.append(dev(k, *p, flat=fa, ckt="LTC", room=no))
     for no in DATA.get(fl, []):
         r = rooms[no]; fa = flat_of(fl, r)
         fz = [f for f in L["furn"] if f[0] in ("desk", "tv") and any(box(*f[1:5]).intersects(box(*q_)) for q_ in r["rects"])]
@@ -396,10 +385,19 @@ def switch_check(fl):
     return bad
 
 
+def suite_of(fl, r):
+    """The bedroom a room's lights go with: the bedroom itself, or the bedroom a private bath belongs to ("Bath 1 (bedroom 1)")."""
+    import re
+    if r["kind"] == "bed": return r["no"]
+    m = re.search(r"\(bedroom (\d+)\)", r["name"].lower()) if r["kind"] == "bath" else None
+    if m: return next((x["no"] for x in b.LV[fl]["rooms"] if x["kind"] == "bed" and x["name"].lower() == f"bedroom {m.group(1)}"), None)
+    return None
+
+
 def lt_key(fl, r):
-    fa = flat_of(fl, r)
-    if fa == "C": return "LT2" if (fl == 6 or r["no"] in ("213", "312")) else "LT1"
-    return "LT"
+    """Lighting circuits: each bedroom with its own bath on a suite circuit (LS-<bedroom>); everything else on the flat's common lights (LTC)."""
+    s = suite_of(fl, r)
+    return f"LS-{s}" if s else "LTC"
 
 
 # ---------------------------------------------------------------------------------------------- circuits and panel schedules
@@ -428,12 +426,14 @@ def circuit_def(fa, key, devs):
     if key == "DW": return ("Dishwasher", q.APPL["dw"][1], 20, 1, "12/2 NM-B", "DF")
     if key == "MW": return ("Microwave / hood over the range", q.APPL["mw"][1], 20, 1, "12/2 NM-B", "DF")
     if key == "WSH": return ("Washer", 1500, 20, 1, "12/2 NM-B", "DF")
-    if key.startswith("BA-"): return (f"Bath {key[3:]}: recept., light, mirror, fan", 1500, 20, 1, "12/2 NM-B", "GFCI")
+    if key.startswith("BA-"): return (f"Bath {key[3:]} receptacle", 1500, 20, 1, "12/2 NM-B", "GFCI")
     if key.startswith("BR-"): return (f"{room_name(key[3:])} ({key[3:]}) receptacles", 180 * nrec, 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
     if key == "LIV": return ("Living room and hall receptacles", 180 * nrec, 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
-    if key in ("LT", "LT1", "LT2"):
-        what = {"LT": "Lights, smoke / CO alarms, entry light", "LT1": "Lights main floor, smoke / CO alarms", "LT2": "Lights attic + stair hall, alarms"}[key]
-        return (what, W + (180 * nrec), 15, 1, "14/2 NM-B", "DF" if base else "AFCI")
+    if key == "LTC":
+        bath = any(d["k"] == "F" for d in devs)
+        return ("Lights: living, kitchen, halls" + (", bath" if bath else "") + "; alarms", W, 15, 1, "14/2 NM-B", "DF" if bath else "AFCI")
+    if key.startswith("LS-"):
+        return (f"Lights: bedroom {key[3:]} + its bath", W, 15, 1, "14/2 NM-B", "DF")
     if key == "FUR": return (f"Furnace F-{fa} (service switch at it)", (ac["blower"] + 1.0) * 120, 15, 1, "14/2 NM-B", "AFCI")
     if key == "MECH": return ("Water heater fan, mech. receptacle", q.APPL["whv"][1] + 180, 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
     if key == "EXT": return ("Outdoor + A/C service receptacles" if fa == "A" else "Outdoor receptacles", 180 * max(1, nrec), 20, 1, "12/2 NM-B / UF", "GFCI")
@@ -450,7 +450,7 @@ def all_devices():
 
 def extra_devices():
     """Devices outside the plans' rooms: condensers, their disconnects, the HVAC service receptacle (drawn on E-101 and E-004)."""
-    return [dev("AC", 0, 0, flat=k, ckt="AC") for k in q.FLATS] + [dev("WP", 0, 0, flat="A", ckt="EXT", room="hvac")]
+    return [dev("AC", 0, 0, flat=k, ckt="AC") for k in q.FLATS]
 
 
 @lru_cache(None)
@@ -462,7 +462,7 @@ def schedules():
             if d["ckt"]: by[d["flat"]].setdefault(d["ckt"], []).append(d)
     for d in extra_devices(): by[d["flat"]].setdefault(d["ckt"], []).append(d)
     for k in q.FLATS:
-        for key in ("RNG", "DRY", "AC", "FR", "DW", "MW", "WSH", "FUR", "MECH", "EXT") + (("EWH",) if k in q.EWH else ()): by[k].setdefault(key, [])
+        for key in ("RNG", "DRY", "AC", "FR", "DW", "MW", "WSH", "FUR", "MECH") + (("EWH",) if k in q.EWH else ()): by[k].setdefault(key, [])
     out = {}
     for k, cs in by.items():
         keys = sorted(cs, key=lambda c: (ORDER.index(c) if c in ORDER else 50, c))
@@ -533,8 +533,9 @@ def sym(a, d, s=1.0, z=12):
         a.add_patch(MPoly([P(dd, e) for e, dd in ((-h, .04), (h, .04), (h, .2), (-h, .2))], closed=True, fc="white", ec=K, lw=lw, zorder=z))
         _lab(a, *P(.5), "M", 2.8, z + 1)
     elif k == "F":
-        a.add_patch(Rectangle((x - .34 * s, y - .34 * s), .68 * s, .68 * s, fc="white", ec=K, lw=lw, zorder=z))
-        a.plot([x - .34 * s, x + .34 * s], [y - .34 * s, y + .34 * s], color=K, lw=.45, zorder=z + .1); a.plot([x - .34 * s, x + .34 * s], [y + .34 * s, y - .34 * s], color=K, lw=.45, zorder=z + .1)
+        a.add_patch(Rectangle((x - .38 * s, y - .38 * s), .76 * s, .76 * s, fc="white", ec=K, lw=lw, zorder=z))         # fan / light combo: square + light
+        a.add_patch(Circle((x, y), .24 * s, fc="white", ec=K, lw=lw, zorder=z + .1))
+        for sx_, sy_ in ((1, 1), (1, -1), (-1, 1), (-1, -1)): a.plot([x + sx_ * .17 * s, x + sx_ * .38 * s], [y + sy_ * .17 * s, y + sy_ * .38 * s], color=K, lw=.4, zorder=z + .1)
     elif k == "EX":
         ang = math.degrees(math.atan2(ny, nx)); a.add_patch(Wedge((x, y), .32 * s, ang - 90, ang + 90, fc=K, ec=K, lw=lw, zorder=z))
     elif k in ("SD", "SC"):
@@ -578,17 +579,17 @@ def homerun(a, p, tgt, hots=1, neutral=True, L_=1.7, s=1.0):
     return a1, (ux, uy)
 
 
-LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI duplex receptacle"), ("WP", "Weatherproof GFCI receptacle, in-use cover"),
+LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI duplex receptacle"),
        ("D", "Dedicated receptacle: REF, DW, MW, W, WH"), ("Q", "240 V receptacle: range 50 A, dryer 30 A"), ("J", "Junction box / equipment connection"),
        ("X", "Disconnect switch"), ("P", "Panelboard, flush: 200 A, 40 sp., 125 A main"), ("H", "Electric wall heater EWH-1, 240 V"),
        ("N", "Structured media (network) box"), ("TEL", "Telecom entry box, outdoors"), ("T", "Data / TV outlet (Cat 6 + RG6)"),
-       ("S", "Switches: S single pole, S3 3-way,\nSD dimmer, ST bath fan timer"), ("R6", "Recessed LED downlight, 6 in."), ("R6W", "Recessed downlight, wet location (WL)"),
-       ("C", "Surface ceiling fixture, LED"), ("CL", "Closet light, occupancy sensor (OS)"), ("M", "LED mirror, anti-fog, hardwired"), ("F", "Exhaust fan, ducted outside"),
-       ("EX", "Exterior wall light, dusk to dawn"), ("SD", "Smoke alarm, hardwired, interconnected"), ("SC", "Smoke / CO alarm, combined"),
+       ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer"), ("R6", "Recessed LED downlight, 6 in."),
+       ("F", "Bath fan / LED light combo, ceiling centre"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
+       ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("uc", "LED strip under the wall cabinets"), ("ckt", "Wiring in ceiling or wall"), ("leg", "Switch leg"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
-POWER_LEG = {"R", "G", "WP", "D", "Q", "J", "P", "H", "N", "TEL", "T", "ckt", "hr"}
-LEG_LIGHT = {"S", "R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC", "uc", "ckt", "leg", "hr", "P"}
+POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "ckt", "hr"}
+LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "uc", "ckt", "leg", "hr", "P"}
 
 
 def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
@@ -651,8 +652,8 @@ def meter_pos():
 LIGHT_K = {"R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC", "S"}
 KEYN_P = {3: [("Meter stack, 3 positions with a 125 A main breaker each, on the east wall at the north end (the left side seen from Forest Ave), where the meters are today. "
                "Internet entry box beside it. See E-004.", (29.4, -3.6)),
-              ("Condenser circuits AC-A (panel A), AC-B (B), AC-C (C) and the A/C service outlet: with the line sets in this ceiling to junction box J at the south wall, "
-               "through the wall to the shutoffs at the deck's west end (E-201).", (3.6, 21.8), "JC"),
+              ("Condenser circuits AC-A (panel A), AC-B (B), AC-C (C): with the line sets in this ceiling to junction box J at the south wall, "
+               "through the wall to the shutoffs at the deck's west end (E-201). No outdoor receptacles.", (3.6, 21.8), "JC"),
               ("Lower flat is partly below grade: its receptacles are GFCI protected as a basement (210.8(A)(5)); dual-function breakers.", (8.0, 8.4)),
               ("Old electrical panel in the old laundry: removed. Its cables are not reused.", (27.8, 10.3)),
               ("Feeders in the lower flat's ceiling: A to panel A; B and C to the point marked, under the chase, then up it (E-004).", (21.0, 10.6), (18.35, 9.1))],
@@ -662,14 +663,15 @@ KEYN_P = {3: [("Meter stack, 3 positions with a 125 A main breaker each, on the 
           5: [("Panel C on the living room wall. Feeder C comes up the chase and down the closet wall. Keep 30 x 36 in. clear in front; no furniture.", (12.6, 4.2)),
               ("AC-C's circuit (30 A) runs down the chase to the lower flat's ceiling, then to its shutoff (E-201).", (21.8, 8.2), "CH")],
           6: [("Attic circuits are on panel C (main floor): cables come up the chase.", (17.3, 4.4))]}
-KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's swing or behind an open door: checked by the drawing program (E-001).", (6.0, 3.5)),
+KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's swing or behind an open door: checked by the drawing program (E-001). "
+               "Each bedroom and its bath on their own lighting circuit; the rest of the flat and all smoke / CO alarms on the common one.", (6.0, 3.5)),
               ("Exterior light at the deck door on this flat's lighting circuit; dusk to dawn.", (2.6, 17.0), "EXL")],
           4: [("Stair hall 213 belongs to the upper flat: its lights and alarm are on panel C. 3-way at the door and at the top of the stair.", (25.0, 25.2)),
-              ("Every switch on the latch side of its door, clear of every door swing (checked, E-001).", (7.0, 22.0))],
+              ("Every switch on the latch side of its door, clear of every door swing (checked, E-001). Bedroom + bath circuits as on E-101.", (7.0, 22.0))],
           5: [("Open kitchen / living / hall: one switch bank at the bath wall for living, kitchen, under-cabinet and laundry lights.", (11.6, 15.0)),
               ("Stair to the attic: 3-way switches at the bottom (here) and at the top (E-104); stair lights over the treads.", (22.6, 22.6))],
-          6: [("Bath fans ducted to the outside through the gable or roof, not into the eave.", (17.3, 4.4)),
-              ("Baths: LED anti-fog mirror on the vanity wall, light and fan on the ceiling; 3-gang switch at the door (light, mirror, fan timer).", (9.0, 13.0))]}
+          6: [("Bath fan / lights ducted to the outside through the gable or roof, not into the eave.", (17.3, 4.4)),
+              ("Baths: one fan / light combo in the middle of the ceiling, LED anti-fog mirror on the vanity wall; 3-gang switch at the door: light, mirror, fan boost.", (9.0, 13.0))]}
 TITLE = {3: "Lower flat", 4: "Middle flat", 5: "Upper flat main floor", 6: "Attic"}
 
 
@@ -703,12 +705,15 @@ def circuit_runs(fl, D, kinds=("R", "G", "D", "Q", "WP", "J", "H")):
     for d in D:
         if d["k"] in kinds and d["ckt"]: grp.setdefault((d["flat"], d["ckt"]), []).append(d)
     ch = ((b.CHIMNEY[0] + b.CHIMNEY[2]) / 2, (b.CHIMNEY[1] + b.CHIMNEY[3]) / 2); out = []
+    def cost(a_, c_):                                     # wire within a room first: a run to another room counts double
+        return math.dist((a_["x"], a_["y"]), (c_["x"], c_["y"])) * (1.0 if a_.get("room") == c_.get("room") else 2.0)
     for (fa, key), ds in sorted(grp.items(), key=lambda kv: (kv[0][0], kv[0][1])):
         tgt = (px, py) if fa == fa_here else ch
-        rest = ds[:]; cur = min(rest, key=lambda d: math.dist((d["x"], d["y"]), tgt)); rest.remove(cur); chain = [cur]
-        while rest:
-            nx_ = min(rest, key=lambda d: math.dist((d["x"], d["y"]), (cur["x"], cur["y"]))); rest.remove(nx_); chain.append(nx_); cur = nx_
-        out.append((fa, key, chain, tgt))
+        start = min(ds, key=lambda d: math.dist((d["x"], d["y"]), tgt)); done = [start]; rest = [d for d in ds if d is not start]; edges = []
+        while rest:                                       # a tree, as an electrician wires it: each device fed from its nearest wired neighbour
+            a_, c_ = min(((a_, c_) for a_ in done for c_ in rest), key=lambda e_: cost(*e_))
+            edges.append((a_, c_)); done.append(c_); rest.remove(c_)
+        out.append((fa, key, [start] + [c_ for _a, c_ in edges], tgt, edges))
     return out
 
 
@@ -765,8 +770,8 @@ def plan_sheet(pdf, number, fl, mode="power"):
             c = b.CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
         if fl == 3: ax.add_patch(Circle((18.35, 9.1), .2, fc=FD, ec=FD, zorder=9.6))
     tips = []
-    for fa_, key, chain, tgt in runs:
-        for a_, c_ in zip(chain[:-1], chain[1:]): wire(ax, (a_["x"], a_["y"]), (c_["x"], c_["y"]))
+    for fa_, key, chain, tgt, edges in runs:
+        for a_, c_ in edges: wire(ax, (a_["x"], a_["y"]), (c_["x"], c_["y"]))
         s_ = chain[0]; h_, n_ = conductors(fa_, key)
         tip, u = homerun(ax, (s_["x"], s_["y"]), tgt, h_, n_); tips.append((tip, u, ckt_no(fa_, key)))
     if fl in PANEL_NOTE:
@@ -796,7 +801,18 @@ def plan_sheet(pdf, number, fl, mode="power"):
         if kn[2] == "CH": c = b.CHIMNEY; return ((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)
         if kn[2] == "EXL": return next(((d["x"], d["y"]) for d in D if d["k"] == "EX"), None)
         return kn[2]
-    for i, kn in enumerate(KN): ekeynote(ax, i + 1, *kn[1], to=anchor(kn))
+    kpos = []; walls = solid(fl); (vx0, vx1), (vy0, vy1) = VIEW[fl]
+    for i, kn in enumerate(KN):                                  # each keynote on a clear spot near where it is wanted, apart from the others
+        x0_, y0_ = kn[1]; best = None
+        for r_ in (0, .7, 1.2, 1.7, 2.3, 3.0, 3.8):
+            for a_ in (range(0, 360, 30) if r_ else (0,)):
+                x_, y_ = x0_ + r_ * math.cos(math.radians(a_)), y0_ + r_ * math.sin(math.radians(a_)); c_ = Point(x_, y_).buffer(.7)
+                if not (vx0 + 1 < x_ < vx1 - 1 and vy0 + 1 < y_ < vy1 - 1): continue
+                if any(math.dist((x_, y_), k_) < 1.7 for k_ in kpos) or any(c_.intersects(p) for p in placed) or c_.intersects(walls): continue
+                best = (x_, y_); break
+            if best: break
+        best = best or (x0_, y0_); kpos.append(best); placed.append(Point(*best).buffer(.7))
+        ekeynote(ax, i + 1, *best, to=anchor(kn))
     y = legend(bg, 10.6, 9.95, keys=LEG_LIGHT if light else POWER_LEG) - .1
     bg.text(10.6, y, "KEYNOTES", fontsize=6.6, fontweight="bold", color=INK, va="center"); y -= .2
     for i, kn in enumerate(KN):
@@ -1198,11 +1214,11 @@ def condenser_sheet(pdf):
     import b390_m as m
     PK = m.pocket(); P_ = m.POCKET; SH = m.SHUT; S = PK["S"]; U = PK["units"]; face = PK["st"].face441; R_ = cond_runs()
     notes = [("This sheet", ["Power for 390's three condensers in the", "west pocket: where each circuit runs, the", "shutoffs on 390's south wall at the deck's", "west end, the service outlet, the wire."]),
-             ("Rules used", ["Shutoff within sight of each unit and", "readily reached (440.14); 3'-0\" clear in", "front (110.26). Service outlet within", "25 ft (210.63). Outdoor GFCI (210.8(F)).",
+             ("Rules used", ["Shutoff within sight of each unit and", "readily reached (440.14); 3'-0\" clear in", "front (110.26). No service outlet (Code", "Enforcement). Outdoor GFCI (210.8(F)).",
                              "Wire at least the unit's MCA; breaker no", "more than its MOCP (440.32, 440.22).", "Size every one to the nameplate bought."])]
     fig, bg, _ = b.bsheet("E-201", "Condensers: circuits and shutoffs", 0, notes, sub="Rear yard · west pocket and 390's south wall")
     _scale(fig, "Plan and elevation 3/8 in. = 1 ft · on 11 x 17")
-    bg.text(.5, 10.25, "CONDENSER CIRCUITS, SHUTOFFS AND THE SERVICE OUTLET", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    bg.text(.5, 10.25, "CONDENSER CIRCUITS AND SHUTOFFS", fontsize=9.5, fontweight="bold", color=INK, va="center")
     head = lambda x, y, t: bg.text(x, y, t, fontsize=6.4, fontweight="bold", color=INK, va="center")
 
     # ============ 1 how each circuit gets there (schematic)
@@ -1229,7 +1245,6 @@ def condenser_sheet(pdf):
         bx(wx + .95, y_ - .02, .38, .24, f"D-{k}", fs=3.8, col=INK, fc="#4a5059")
         bg.plot([wx + 1.33, wx + 1.6], [y_ + .1, y_ + .1], color=PW, lw=.8, ls=(0, (3, 1)))
         bx(wx + 1.6, y_ - .04, .42, .28, f"AC-{k}", fs=3.9, col=HV)
-    bg.plot([wx + .3, wx + .3, wx + .75], [ceil_y - .12, 6.1, 6.1], color=PW, lw=.8); bx(wx + .75, 5.98, .45, .24, "GFCI", fs=3.8, col=PW)
     for t_, (x_, y_) in (("NM-B inside", (2.6, 7.3)), ("THWN-2 in conduit outside", (wx + 1.45, ceil_y + .25))):
         bg.text(x_, y_, t_, fontsize=3.9, color=GREY, ha="center", va="center")
 
@@ -1258,7 +1273,6 @@ def condenser_sheet(pdf):
         bg.text(cx_, cy_ - .1, f"{ckt_no(x['k'], 'AC')}, {q.AC[x['k']]['mocp']} A 2P", fontsize=3.9, color=PW, ha="center", va="center", fontweight="bold")
     for k, (a_, c_) in SH["d"].items():
         R(a_, .02, c_, .3, fc="white", ec=INK, lw=.5); bg.plot([Pp(a_ + .08, .06)[0], Pp(c_ - .08, .26)[0]], [Pp(a_ + .08, .06)[1], Pp(c_ - .08, .26)[1]], color=INK, lw=.5); bg.text(*Pp((a_ + c_) / 2, .75), f"D-{k}", fontsize=3.6, color=INK, ha="center", va="center", rotation=90)
-    R(SH["gfci"][0], .02, SH["gfci"][1], .22, fc="white", ec=PW, lw=.6); bg.text(*Pp(sum(SH["gfci"][:2]) / 2, .75), "GFCI", fontsize=3.6, color=PW, ha="center", va="center", rotation=90)
     R(SH["way"][0], -.02, SH["way"][1], .12, fc="#b9bec4", ec="#4a5059", lw=.4)
     R(SH["work"][0], .35, SH["work"][1], SH["work"][2], fc="none", ec=INK, lw=.45, ls=(0, (1.5, 1.5)))
     bg.text(*Pp(sum(SH["work"][:2]) / 2, 2.15), "3'-0\" clear\n(110.26)", fontsize=3.6, color=INK, ha="center", va="center", linespacing=1.05)
@@ -1275,7 +1289,7 @@ def condenser_sheet(pdf):
     lab = lambda u, v, t, fs=4.0, col=INK, ha="center": bg.text(*Pp(u, v), t, fontsize=fs, color=col, ha=ha, va="center", linespacing=1.1, path_effects=HALO)
     lab(25.3, -2.4, "390: lower flat\n(scan)", fs=4.0)
     lab(21.8, 7.5, "DECK", fs=4.4, col="#6b5235")
-    bg.text(*Pp(22.2, vin - .45), "4 circuits in the ceiling (1)", fontsize=3.8, color=PW, ha="center", va="center", rotation=90, path_effects=HALO)
+    bg.text(*Pp(22.2, vin - .45), "3 circuits in the ceiling (1)", fontsize=3.8, color=PW, ha="center", va="center", rotation=90, path_effects=HALO)
     lab(cu + .5, 9.0, "3/4 in. Sch 80 PVC, buried 18 in.; LFNC whip into each unit", col=PW, ha="center", fs=3.8)
     lab(P_["u_deck"] - .5, (g0 + g1) / 2, "gate", fs=3.8)
     lab(PK["lot"] + .35, 6.0, "lot line (county map)", col="#444", fs=3.8)
@@ -1292,15 +1306,14 @@ def condenser_sheet(pdf):
         k = x["k"]; ac = q.AC[k]; wire = {20: "12", 30: "10"}[ac["mocp"]]; cmil = {"12": 6530, "10": 10380}[wire]; L_ = R_[k]["total"]
         vd = 100 * 2 * 12.9 * ac["mca"] * L_ / cmil / q.V
         rows.append([f"AC-{k}, MCA {ac['mca']:g} A", ckt_no(k, 'AC'), f"{ac['mocp']} A, 2 P, GFCI", f"{wire}/2 with ground", f"2 #{wire} + #{wire} G, 3/4 in.", f"D-{k}, 30 A", f"about {L_:.0f} ft", f"{vd:.1f} %"])
-    rows.append(["Service GFCI outlet", ckt_no('A', 'EXT'), "20 A, 1 P, GFCI", "12/2 with ground", "2 #12 + #12 G, 1/2 in.", "-", "about 50 ft", "-"])
     y = table(bg, .5, 5.4, [.95, .55, .7, .72, 1.05, .52, .52, .6], rows, fs=4.4, rh=.135) - .14
-    for t_ in ["Inside: the cables run with the line sets (M-202): B and C down the chase, all four across the lower flat's ceiling to a",
+    for t_ in ["Inside: the cables run with the line sets (M-202): B and C down the chase, all three across the lower flat's ceiling to a",
                "4-11/16 in. junction box at the south wall. Bundled, they still carry their load (334.80: 6 conductors at 80 % of the 90 C",
                "rating: 12 AWG 24 A, 10 AWG 32 A, kept to 20 A and 30 A). 1-1/4 in. nipple through the wall into the wireway.",
                "Outside: wireway 6 x 6 in. rain-tight; shutoffs 30 A, 240 V, non-fused, rain-tight (NEMA 3R), lockable; each load side in its",
                "own 3/4 in. Sch 80 PVC, west along the wall just above the deck, into the ground past the rail post, buried 18 in. (Table 300.5)",
                "along the units' west side; up at each pad into a 3/4 in. liquidtight whip (LFNC, 6 ft max.) to the control box.",
-               "Service outlet: 20 A GFCI, weather-resistant, in-use cover, on the same wall (210.63: within 25 ft of the units).",
+               "No service outlet at the units: Morgantown Code Enforcement agreed to no outdoor receptacles (210.63); keep that approval with the permit.",
                "The A/C breakers are GFCI (210.8(F), NEC 2020); if the inspector accepts the 2023 exception, standard 2-pole breakers.",
                "Breakers and wire are drawn to the worst case of the units compared (SK-203): a unit with a lower MCA / MOCP still fits."]:
         bg.text(.5, y, t_, fontsize=4.55, color=INK, va="center"); y -= .122
@@ -1326,25 +1339,29 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Kitchens: 3 or 4 counter circuits per flat, 20 A each, counter receptacles alternating between them so high-wattage appliances "
        "(air fryers, kettles, toasters) are spread out; refrigerator, dishwasher and microwave-hood each on their own 20 A circuit; range 50 A, 240 V.",
        "Laundry: washer 20 A circuit of its own; dryer 30 A, 240 V, 4-wire receptacle; dryer vent ducted outside.",
-       "Baths: one 20 A GFCI circuit per bath for its receptacle, ceiling light, LED anti-fog mirror and exhaust fan. Mirror hardwired from a box "
-       "behind it (centred, 60 in. to the box); fan 80 cfm, humidity-sensing, ducted to the outside; wet-rated light over a tub.",
+       "Baths: one fan / LED light combination in the middle of the ceiling (UL listed for tub / shower use on a GFCI circuit: the suite lighting "
+       "circuits are dual-function AFCI + GFCI), and an LED anti-fog mirror hardwired from a box behind it (centred, 60 in. to the box) on its own "
+       "switch; 3-gang at the door: light, mirror, fan boost. The bath's receptacle has its own 20 A GFCI circuit (210.11(C)(3)).",
+       "Circuit groups: each bedroom with its own bath has a suite lighting circuit (bedroom lights, the bath's fan / light and mirror) and a "
+       "separate bedroom receptacle circuit; the living room, kitchen, halls, laundry, shared baths, entry light and all smoke / CO alarms are "
+       "on the flat's common lighting circuit; living room and hall receptacles share one circuit.",
        "Heating and cooling (M-001): gas furnace on its own 15 A circuit with a service switch at the unit. Condensers in the west pocket on 2-pole "
-       "circuits at the worst-case nameplate (A 20 A, B 20 A, C 30 A), shutoffs and a GFCI service outlet on 390's south wall at the deck's west end (E-201). "
+       "circuits at the worst-case nameplate (A 20 A, B 20 A, C 30 A), shutoffs on 390's south wall at the deck's west end (E-201). "
        "Upper flat's stair hall: 1,000 W wall heater EWH-1 on panel C. Zone panel, dampers and thermostats are 24 V from the furnaces. Condensate pump "
        "(if needed) on the mechanical circuit. Equipment connection schedule: E-008.",
        "Switches: on the latch side of each door, 48 in. to the centre; never behind a door or inside its swing. The drawing program checks every "
        "switch against every door; where the latch side has no wall, the switch goes on the nearest clear wall (E-101 to E-104).",
-       "Lighting: LED throughout, counts from the lumen-method calculation (E-003). Dimmers in living rooms and bedrooms. Closets: motion-sensor "
-       "fixtures. Exterior: dusk-to-dawn light at each entrance on the flat's own lighting circuit.",
-       "Smoke and CO alarms: hardwired with battery backup, interconnected within each flat; smoke in every bedroom, combined smoke/CO outside each "
-       "sleeping area and on every level (gas appliances in each flat).",
+       "Lighting: LED recessed downlights throughout, counts from the lumen-method calculation (E-003). Plain switches: no dimmers or sensors. "
+       "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
+       "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "
+       "battery backup, interconnected within each flat, on its common lighting circuit.",
        "Internet, cable and phone: one entry box beside the meters for the provider; a 1 in. conduit to a network box (28 in. structured-media "
        "enclosure) beside each panel; a data / TV outlet (Cat 6 and RG6) in each bedroom and living room, home-run to it (E-004, E-008). Doorbell at each entrance.",
        "Plans, drawn the way Revit draws them: lighting E-101 to E-104, power E-111 to E-114. The devices of one circuit are wired together with arcs; "
        "the home run arrow toward the panel carries the panel-circuit tag (A-14, or A-1,3 for a 2-pole breaker), and its ticks are the conductors "
        "(short = hot, long = neutral; every cable has a ground). Dashed arcs: switch legs. Symbols: the legend on this sheet.",
-       "Mounting heights to the centre: receptacles 16 in., counters 44 in., switches 48 in., outdoor receptacles 18 in. above grade or deck. "
-       "Receptacles tamper resistant (406.12); outdoor ones weather resistant with in-use covers (406.9).",
+       "Mounting heights to the centre: receptacles 16 in., counters 44 in., switches 48 in. Receptacles tamper resistant (406.12). "
+       "No outdoor receptacles, including at the condensers: agreed with Morgantown Code Enforcement (210.52(E), 210.63); keep their approval with the permit.",
        "Gas appliances: the furnace and water heater need power only for their blower, inducer, igniter and vent fan. Boxes for the furnace "
        "and water heater placed so the gas pipe, flue and ducts can run clear of them (see the HVAC and plumbing sheets)."]
 
@@ -1352,8 +1369,9 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
 def notes_sheet(pdf):
     notes = [("Read with", ["E-002 loads, E-003 lighting calculations,", "E-004 service, E-005 to E-007 panel", "schedules, E-008 feeders and equipment,", "E-101 to E-104 lighting and E-111 to",
                             "E-114 power plans, E-201 condenser", "circuits. Mechanical: M-001, M-201."]),
-             ("Owner's choices built in", ["Electric ranges and dryers; gas furnaces", "and gas water heaters; central air.", "Students: 3 or 4 kitchen counter circuits,", "a data outlet in each bedroom, USB-C",
-                                         "combination receptacle at each desk.", "Every bath: LED anti-fog mirror, ceiling", "light and exhaust fan."])]
+             ("Owner's choices built in", ["Electric ranges and dryers; gas furnaces", "and gas water heaters; central air.", "Students: 3 or 4 kitchen counter circuits,", "a data outlet in each bedroom.",
+                                         "Every bath: one fan / light combo and an", "LED anti-fog mirror on its own switch.", "All recessed lights; no dimmers, sensors,", "closet lights or outdoor receptacles;",
+                                         "smoke / CO alarms everywhere."])]
     fig, bg, _ = b.bsheet("E-001", "Electrical general notes and legend", 0, notes, sub="Rear building · all flats"); _scale(fig, "No scale · on 11 x 17")
     bg.text(.5, 10.25, "ELECTRICAL GENERAL NOTES AND LEGEND", fontsize=9.5, fontweight="bold", color=INK, va="center")
     y = 9.95

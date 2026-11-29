@@ -398,7 +398,7 @@ def exhaust_rows():
         for i, x_ in enumerate(sorted(D["exh"], key=lambda x_: (x_["fl"], x_["room"]))):
             k = FLAT_LEV[x_["fl"]]; Ld = sum(math.dist(a, c) for a, c in zip(x_["path"][:-1], x_["path"][1:]))
             cap = {"wall": f"{ {'N': 'north', 'S': 'south', 'E': 'east', 'W': 'west'}.get(side(x_['fl'], x_['cap']), '?') } wall cap", "eave": "roof cap via the eave space", "roof": "roof cap above"}[x_["to"]]
-            rows.append([f"EF-{k}{i + 1}", f"{k}: bath {x_['room']}", "Ceiling fan, 0.3 sone, DC motor", f"80 boost / {vent[k]:.0f} continuous",
+            rows.append([f"EF-{k}{i + 1}", f"{k}: bath {x_['room']}", "Fan / LED light combo, DC, mid-ceiling", f"80 boost / {vent[k]:.0f} continuous",
                          f"4 in. smooth, about {Ld:.0f} ft" if x_["to"] == "wall" else "4 in. insulated, straight up", cap, "humidity sensor + timer"])
         for x_ in D["dry"]:
             k = FLAT_LEV[x_["fl"]]
@@ -2011,7 +2011,7 @@ def _north(bg, x, y, S):
 
 
 def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3):
-    """390's south wall at the deck's west end, looking north from the deck: the wireway, the three shutoffs, the service GFCI, the
+    """390's south wall at the deck's west end, looking north from the deck: the wireway, the three shutoffs (no outdoor receptacle), the
     conduits down and out to the pocket. u to the left (west), heights over the deck surface. Labels on the right (east)."""
     import b390_site as st
     P_ = POCKET; SH = SHUT; PK = pocket(); uc_ = PK["u_sw"]
@@ -2032,19 +2032,15 @@ def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3):
         bg.plot([Pe(m_, 0)[0]] * 2, [Pe(0, h0)[1], Pe(0, SH["h"][1])[1]], color="#4a5059", lw=.8)
         hz = .35 + i * .14
         bg.plot([Pe(m_, SH["h"][0])[0], Pe(m_, hz)[0], Pe(uc_ + .1, hz)[0]], [Pe(0, SH["h"][0])[1], Pe(0, hz)[1], Pe(0, hz)[1]], color="#4a5059", lw=.8)
-    g0_, g1_, gh0, gh1 = SH["gfci"]; Re(g0_, gh0, g1_, gh1, fc="white", ec=INK, lw=.6)
-    bg.text(*Pe((g0_ + g1_) / 2, (gh0 + gh1) / 2), "GFCI", fontsize=2.9, color=INK, ha="center", va="center")
-    bg.plot([Pe((g0_ + g1_) / 2, 0)[0]] * 2, [Pe(0, h0)[1], Pe(0, gh1)[1]], color="#4a5059", lw=.8)
     dl = lambda u, a_, b_, t_, s=1: _dimline(bg, Pe(u, a_), Pe(u, b_), t_, s, fs=3.8)
-    dl(u_end - .35, 0, gh0, ftin(gh0), -1); dl(u_end - .95, 0, SH["h"][1], ftin(SH["h"][1]), -1); dl(u_end - 1.55, 0, h0, ftin(h0), -1)
+    dl(u_end - .45, 0, SH["h"][1], ftin(SH["h"][1]), -1); dl(u_end - 1.05, 0, h0, ftin(h0), -1)
     if not labels: return Pe
-    xl = Pe(u_end - 1.55, 0)[0] + .2
+    xl = Pe(u_end - 1.05, 0)[0] + .2
     def le(h, t_, u_to, h_to):
         bg.text(xl, Pe(0, h)[1], t_, fontsize=3.9, color=INK, ha="left", va="center", linespacing=1.1)
         bg.plot([xl - .03, Pe(u_to, h_to)[0]], [Pe(0, h)[1], Pe(u_to, h_to)[1]], color=GREY, lw=.3)
     le(7.3, "wireway 6 x 6 in., rain-tight: the circuits come through\nthe wall into it from a box in the lower flat's ceiling", w0, (h0 + h1) / 2)
     le(4.9, "3 shutoffs, 30 A non-fused, rain-tight;\nhandles under 6'-7\"; 3'-0\" clear in front", SH["d"]["A"][0], 4.33)
-    le(3.6, "GFCI service outlet, in-use cover", g0_, (gh0 + gh1) / 2)
     le(2.3, "rail's end post; gate beyond (south)", P_["u_deck"] - .15, 2.3)
     le(1.1, "conduits down the wall, under the rail,\ninto the ground, up at each unit", P_["u_deck"] + .3, .49)
     bg.text(*Pe(uc_ - .1, top + .25), "390's SW corner", fontsize=3.8, color=INK, ha="left", va="center")
@@ -2123,7 +2119,6 @@ def pocket_sheet(pdf):
     # shutoffs on 390's south wall at the deck's west end; working space on the deck; conduit on grade to the units; gate in the rail
     SH = SHUT
     for k, (a_, c_) in SH["d"].items(): R(a_, .02, c_, .3, fc="#3a3f47", ec=INK, lw=.3)
-    R(SH["gfci"][0], .02, SH["gfci"][1], .22, fc="white", ec=INK, lw=.4)
     R(SH["work"][0], .3, SH["work"][1], SH["work"][2], fc="none", ec=INK, lw=.45, ls=(0, (1.5, 1.5)))
     pc = [(24.0, .3), (24.0, SH["conduit_v"]), (SH["conduit_u"], SH["conduit_v"]), (SH["conduit_u"], U[-1]["vc"] + .3)]
     bg.plot([Pp(*p)[0] for p in pc], [Pp(*p)[1] for p in pc], color="#3a3f47", lw=.9)
@@ -2147,7 +2142,7 @@ def pocket_sheet(pdf):
     lab(su - .55, -.55, "sleeve", col=LS, fs=3.7)
     lab(PK["u_sw"] + .75, -.9, "390's SW\ncorner", fs=3.7)
     lab(PK["u1"] + 1.15, 5.6, "control boxes and valves on the west side: 24 in. clear", fs=3.6, col=LS)
-    lab(23.2, 3.65, "shutoffs on 390's wall:\nGFCI, D-A, D-B, D-C (E-201)", fs=3.6)
+    lab(23.2, 3.65, "shutoffs on 390's wall:\nD-A, D-B, D-C (E-201)", fs=3.6)
     lab(P_["u_deck"] - 1.9, (g0 + g1) / 2 + .2, "gate, swings onto\nthe deck; 2 steps\ndown to the pads", fs=3.6)
     lab(SH["conduit_u"] + .2, 12.6, "conduits (buried)", fs=3.4, col="#3a3f47", ha="right")
     # dimensions

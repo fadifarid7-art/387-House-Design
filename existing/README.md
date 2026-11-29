@@ -56,6 +56,13 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   needed; network box beside each panel), E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the
   lower flat's ceiling, through 390's south wall to three shutoffs and a GFCI service outlet on the wall at the deck's west end, buried
   conduit to each unit, lengths and voltage drop.
+  Circuit groups: each bedroom with its own bath has a suite lighting circuit (bedroom lights, the bath's fan / light combo and anti-fog
+  mirror, dual-function breaker) apart from its receptacle circuit; the bath's receptacle keeps its own 20 A GFCI circuit; living room,
+  kitchen, halls, laundry, shared baths, entry lights and every smoke / CO alarm share the flat's common lighting circuit. Wiring is drawn
+  as a tree (each device fed from its nearest wired neighbour, within the room first). Owner's simplifications: recessed downlights only,
+  plain switches (no dimmers or sensors), no closet lights, combination smoke / CO alarms everywhere, one fan / light combo in the middle of
+  each bath (the baths come to about 11-17 fc with the mirror, below the 20 fc target, by that choice; the exhaust ducts on the mechanical
+  sheets follow the combo's position), and no outdoor receptacles, including at the condensers (agreed with Code Enforcement).
   Design basis: electric ranges and dryers, gas furnaces and water heaters, central air 1.5 / 1.5 / 2 ton at the worst-case nameplate of the
   units compared (MCA 16 / 16 / 27.7 A, breakers 20 / 20 / 30 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 94 to
   112 A calculated, on a 125 A feeder and main in a 200 A, 40-space panel with 2 in. feeder conduit for a later upgrade; building service
