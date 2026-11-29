@@ -1588,17 +1588,17 @@ def deck_sheet(pdf):
     for x0_, v0_, v1_ in G["units"]: R3(x0_, v0_, x0_ + FIT["W"] / 12, v1_, fc="none", ec=SUP, lw=.6, ls=(0, (2, 1.5)))
     bg.plot([P3(0, G["vedge"])[0]] * 2, [P3(0, 0)[1], P3(18.0, 0)[1]], color=GREY, lw=.5, ls=(0, (1.5, 1.5)))
     R3(door[0], -.35, door[1], 0, fc="white", ec="none"); R3(door[0], 0, door[1], 3.0, fc="#ece2cd", ec="#8a6a3a", lw=.4)
-    d4 = (20.0, 23.0); f4 = face(21.5); R3(d4[0], f4, d4[1], f4 + .35, fc="white", ec="none"); R3(d4[0], f4 - 3.0, d4[1], f4, fc="#ece2cd", ec="#8a6a3a", lw=.4, ls=(0, (2, 1.5)))
+    d4 = st.scan441()["entry"]; f4 = face(sum(d4) / 2); R3(d4[0], f4, d4[1], f4 + .35, fc="white", ec="none"); R3(d4[0], f4 - 3.0, d4[1], f4, fc="#ece2cd", ec="#8a6a3a", lw=.4, ls=(0, (2, 1.5)))
     lab3 = lambda u, v, t, fs=4.0, col=INK, rot=0, bold=False: bg.text(*P3(u, v), t, fontsize=fs, color=col, ha="center", va="center", rotation=rot, fontweight="bold" if bold else "normal", linespacing=1.08, path_effects=HALO)
     lab3(8.0, -1.6, "390 FOREST AVE: lower flat", rot=90, bold=True); lab3(8.5, face(8.5) + 1.6, "441 BAIRD ST", rot=90, bold=True)
-    lab3((door[0] + door[1]) / 2, 1.5, "390 lower flat\nentrance\n(landing)", fs=3.6); lab3(sum(d4) / 2, f4 - 1.5, "441 entrance\n(assumed:\nlocate)", fs=3.6)
+    lab3((door[0] + door[1]) / 2, 1.5, "390 lower flat\nentrance\n(landing)", fs=3.6); lab3(sum(d4) / 2, f4 - 1.5, "441 entrance\n(scan)", fs=3.6)
     lab3((pan["u0"] + pan["u1"]) / 2, (pan["v0"] + pan["v1"]) / 2, f"WOOD SLAT PANEL {ftin(4.0)} x {ftin(pan['u1'] - pan['u0'])}", fs=4.0, rot=90, bold=True)
     lab3(9.0, 1.2, "solid decking", fs=3.7, rot=90); lab3(9.0, face(9.0) - 1.0, "solid decking over the units", fs=3.7, rot=90)
     lab3(-.8, face(0) / 2, "east end", fs=3.7); lab3(25.4, 8.5, "west end", fs=3.7)
     lab3(16.3, G["units"][2][1] - .4, "units below (dashed)", fs=3.5, col=SUP)
     lab3(16.6, G["vedge"] - .45, "low edge below", fs=3.4, col=GREY, rot=90)
     pv_ = [0, pan["v0"], pan["v1"], face(pan["u1"] + .5)]
-    _chain(bg, P3, pv_, "v", pan["u1"] + 2.4, 1, labels=[ftin(pan["v0"]), ftin(4.0), ftin(face(pan["u1"] + .5) - pan["v1"])], fs=3.7)
+    _chain(bg, P3, pv_, "v", pan["u1"] + 1.0, 1, labels=[ftin(pan["v0"]), ftin(4.0), ftin(face(pan["u1"] + .5) - pan["v1"])], fs=3.7)
     _chain(bg, P3, [0, pan["u0"], pan["u1"], door[0], door[1]], "u", -3.5, -1, labels=[ftin(pan["u0"]), ftin(pan["u1"] - pan["u0"]), ftin(door[0] - pan["u1"]), "door"], fs=3.7)
     north(.85, 6.65)
     yy = .98
@@ -1664,7 +1664,7 @@ def deck_sheet(pdf):
     sc.fit(9.55, 6.75, 12.95, 9.6); sc.draw()
     head(9.3, 9.95, "5  THE DECK IN 3D, FROM THE WEST END (441 see-through)")
     for anc, t_, dx_, dy_, ha_ in (((pan["u1"] - 2, (pan["v0"] + pan["v1"]) / 2, 0), "wood slat panel", .35, .35, "left"), ((door[1] - .5, 0, 5.0), "390 lower flat door", -.3, .3, "right"),
-                                    ((d4[0] + 1.0, f4, 5.0), "441 door (assumed)", .25, .35, "left")):
+                                    ((d4[0] + 1.0, f4, 5.0), "441 door (scan)", .25, .35, "left")):
         sc.note(anc, dx_, dy_, t_, ha=ha_, fs=4.0)
 
     # ============ 6 DOES IT FIT?
@@ -1688,6 +1688,185 @@ def deck_sheet(pdf):
         bg.text(xt, yy, t_, fontsize=4.4, color=INK, va="center"); yy -= .122
     bad = b.clarity(fig, None, None, bg); print("M-204 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:25]]
     b.save(fig, "M-204", pdf)
+
+
+def deck_detail_sheet(pdf):
+    """M-205: the deck over the bay in detail: plan at 1/4 in., both doors, landings, guards, the slat panel, the units under it; a 3D view
+    from the open (east) end; the two walls as seen from the deck."""
+    G = deck_geom(); st = G["st"]; S = st.site(); D_ = DECK; door = G["door"]; pan = G["pan"]; face = st.face441; zdk = G["zdk"]; LY = bay_layout()
+    sc4 = st.scan441(); d4 = sc4["entry"]; HOT = "#c2570c"
+    zf = G["floor_fit"] - zdk                                                   # bay floor, relative to the deck surface
+    notes = [("This sheet", ["The deck over the condenser bay in", "detail: both entrance doors, landings,", "guards, the wood slat panel, the units", "under it, and both walls seen from it."]),
+             ("Doors", ["390: lower flat entrance, 3'-0\" (scan).", "441: first-floor flat, the opening", "between its bedrooms (441 scan, U5:", "confirm it is a door), 2'-8\" drawn."]),
+             ("Levels", ["Deck at the lower flat's door sill.", "Ground from the state LiDAR; walls", "from the county outline and the scans.", "Verify everything on site."])]
+    fig, bg, _ = b.bsheet("M-205", "Deck over the bay: doors, plan and 3D", 0, notes, sub="Rear yard · 390 Forest Ave and 441 Baird St")
+    _scale(fig, "Plan 1/4 in. = 1 ft; elevations 1/8 in. = 1 ft · on 11 x 17")
+    bg.text(.5, 10.25, "THE DECK OVER THE CONDENSER BAY IN DETAIL: BOTH ENTRANCES, THE SLAT PANEL AND THE UNITS UNDER IT", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    head = lambda x, y, t: bg.text(x, y, t, fontsize=6.2, fontweight="bold", color=INK, va="center")
+    from shapely.geometry import box as sbox
+    def arrow(p, q_, col, lw=.7):
+        bg.annotate("", xy=q_, xytext=p, arrowprops=dict(arrowstyle="-|>,head_length=0.28,head_width=0.13", color=col, lw=lw))
+    def poly_(T, g, **kw):
+        for P_ in (g.geoms if hasattr(g, "geoms") else [g]): bg.add_patch(MPoly([T(x, y) for x, y in P_.exterior.coords], closed=True, **kw))
+    drop = lambda u, v: zdk - st.ground(u, max(v, .3))
+    deckg = Polygon([(0, 0), (24.7, 0), (24.7, face(24.0)), (18.7, face(19.0)), (18.7, face(18.0)), (0, face(0.0))])
+    f0 = face(0)
+
+    # ============ 1 PLAN at 1/4 in.
+    sc = .25; X, Y = 4.95, 2.2; P = lambda u, v: (X - v * sc, Y + u * sc)
+    head(.5, 9.95, "1  DECK PLAN (1/4 in. = 1 ft), turned like the floor plans")
+    def R(u0, v0, u1, v1, **kw):
+        (a_, b_), (c_, d_) = P(u0, v0), P(u1, v1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
+    bg.add_patch(MPoly([P(-1.5, -3.0), P(26.0, -3.0), P(26.0, 0), P(-1.5, 0)], closed=True, fc="#e7e2d3", ec="#6b6555", lw=.7))
+    poly_(P, S["b441"].intersection(sbox(-1.5, 0, 26.0, 16.6)), fc="#eef0f2", ec="#6b7480", lw=.7)
+    poly_(P, deckg, fc="#e6d7b8", ec="#8a6a3a", lw=.8)
+    for v_ in np.arange(.25, 16.0, 6.0 / 12):                                    # 5/4 x 6 boards, 1/4 in. gaps, east-west
+        seg = LineString([(0, v_), (24.7, v_)]).intersection(deckg)
+        for L_ in (seg.geoms if hasattr(seg, "geoms") else [seg]):
+            if L_.is_empty or L_.length < .1: continue
+            a_, c_ = list(L_.coords)[0], list(L_.coords)[-1]; bg.plot([P(*a_)[0], P(*c_)[0]], [P(*a_)[1], P(*c_)[1]], color="#b39a6e", lw=.25)
+    for k_ in range(0, 19):                                                      # joists dashed, 16 in. o.c.
+        uj = .75 + k_ * 16 / 12
+        if uj > 24.5: break
+        vt = face(uj) if uj < 18.7 else face(22)
+        bg.plot([P(uj, .1)[0], P(uj, vt - .1)[0]], [P(uj, 0)[1]] * 2, color="#8a6a3a", lw=.25, ls=(0, (3, 3)), alpha=.6)
+    R(pan["u0"], pan["v0"], pan["u1"], pan["v1"], fc="#cdb48a", ec="#5b4426", lw=.9)
+    for v_ in np.arange(pan["v0"] + .06, pan["v1"], (D_["slat_w"] + D_["gap"]) / 12):
+        bg.plot([P(pan["u0"], v_)[0]] * 2, [P(pan["u0"], v_)[1], P(pan["u1"], v_)[1]], color="#5b4426", lw=.15)
+    for k_ in range(1, 10): uj = pan["u0"] + k_ * D_["jsp"] / 12; bg.plot([P(uj, pan["v0"])[0], P(uj, pan["v1"])[0]], [P(uj, 0)[1]] * 2, color="#3d2d17", lw=.45)
+    bg.plot([P(pan["u0"], (pan["v0"] + pan["v1"]) / 2)[0]] * 2, [P(pan["u0"], 0)[1], P(pan["u1"], 0)[1]], color="#3d2d17", lw=.45)
+    # doors with swings, landings
+    def door_(u0, u1, vw, sgn, col):
+        R(u0, vw, u1, vw - sgn * .4, fc="white", ec="none")
+        L_ = u1 - u0; hx, hy = P(u1, vw); a_ = np.linspace(0, math.pi / 2, 24)
+        bg.plot([hx + sgn * L_ * sc * math.sin(t) for t in a_], [hy - L_ * sc * math.cos(t) for t in a_], color=INK, lw=.35)
+        bg.plot([hx, hx + sgn * L_ * sc], [hy, hy], color=col, lw=1.1)
+    door_(door[0], door[1], 0, 1, "#6b4a2b")
+    dw = 32 / 12; dc = sum(d4) / 2; e4 = (dc - dw / 2, dc + dw / 2); fv = face(dc)
+    door_(e4[0], e4[1], fv, -1, "#6b4a2b")
+    R(door[0] - .5, 0, door[1] + .5, 3.0, fc="none", ec="#5b4426", lw=.6, ls=(0, (2, 1.2)))
+    R(e4[0] - .5, fv - 3.0, e4[1] + .5, fv, fc="none", ec="#5b4426", lw=.6, ls=(0, (2, 1.2)))
+    for (u0_, u1_), vw in ((sc4["windows"][0], fv), (sc4["windows"][1], face(21.3))):
+        R(u0_, vw, u1_, vw + .3, fc="#dfe9f3", ec="#6b7480", lw=.6)
+    # guards where the deck is 30 in. or more above the ground (or over the bay)
+    gv0 = next(v for v in np.arange(0, f0, .25) if drop(0, v) >= 2.5 or v >= G["vedge"] - .1)
+    gw0 = next((v for v in np.arange(0, face(24), .25) if drop(24.7, v) >= 2.5), face(24))
+    for (ua, va, ub, vb) in ((0, gv0, 0, f0), (24.7, gw0, 24.7, face(24))):
+        bg.plot([P(ua, va)[0], P(ub, vb)[0]], [P(ua, va)[1], P(ub, vb)[1]], color=INK, lw=2.2, solid_capstyle="butt")
+        for t in np.linspace(0, 1, max(2, int(abs(vb - va) / 4) + 1)): bg.add_patch(Rectangle((P(ua, va + t * (vb - va))[0] - .03, P(ua, 0)[1] - .03), .06, .06, fc=INK, ec="none"))
+    # units under the deck, the low edge
+    for x0_, v0_, v1_ in G["units"]: R(x0_, v0_, x0_ + FIT["W"] / 12, v1_, fc="none", ec=SUP, lw=.7, ls=(0, (2, 1.5)))
+    bg.plot([P(0, G["vedge"])[0]] * 2, [P(0, 0)[1], P(18.0, 0)[1]], color=GREY, lw=.5, ls=(0, (1.5, 1.5)))
+    lab = lambda u, v, t, fs=4.2, col=INK, rot=0, bold=False: bg.text(*P(u, v), t, fontsize=fs, color=col, ha="center", va="center", rotation=rot, fontweight="bold" if bold else "normal", linespacing=1.08, path_effects=HALO)
+    lab(8.0, -1.6, "390 FOREST AVE: lower flat", rot=90, bold=True); lab(7.0, f0 + 1.9, "441 BAIRD ST: first-floor flat", rot=90, bold=True)
+    lab((door[0] + door[1]) / 2, 1.55, "390 LOWER FLAT\nENTRANCE\nlanding 3'-0\"", fs=3.8, bold=True); lab(dc, fv - 1.55, "441 FIRST-FLOOR\nENTRANCE\nlanding 3'-0\"", fs=3.8, bold=True)
+    lab((pan["u0"] + pan["u1"]) / 2, (pan["v0"] + pan["v1"]) / 2, f"WOOD SLAT PANEL {ftin(4.0)} x {ftin(pan['u1'] - pan['u0'])}: 20 lift-out modules", fs=4.0, rot=90, bold=True)
+    lab(9.0, 1.3, "solid decking", fs=3.8, rot=90); lab(9.0, f0 - 1.0, "solid decking (units below)", fs=3.8, rot=90)
+    lab(-1.0, (gv0 + f0) / 2, "GUARD 36 in.: east end, open below (cool air in)", fs=3.8)
+    lab(25.4, (gw0 + face(24)) / 2, "guard", fs=3.8); lab(25.4, 3.0, "deck meets the ground (west end)", fs=3.7)
+    lab(-1.0, gv0 / 2, "way on?", fs=3.7, col=GREY)
+    lab(9.3, sc4["windows"][0][0] and fv + .75, "441 bedroom window", fs=3.5, col="#4a5866")
+    lab(21.3, face(21.3) + .75, "441 bedroom window", fs=3.5, col="#4a5866")
+    lab(15.6, G["units"][2][1] - .35, "low units under the deck (dashed)", fs=3.5, col=SUP)
+    # dimensions
+    _chain(bg, P, [0, pan["u0"], pan["u1"], door[0], door[1], 24.7], "u", -3.7, -1, labels=[ftin(pan["u0"]), ftin(pan["u1"] - pan["u0"]), ftin(door[0] - pan["u1"]), "3'-0\" door", ftin(24.7 - door[1])], fs=3.9)
+    _chain(bg, P, [0, e4[0], e4[1]], "u", face(18.7) + 4.3, 1, labels=[ftin(e4[0]) + " to 441's door", "2'-8\""], fs=3.9)
+    pv_ = [0, 3.0, pan["v0"], pan["v1"], f0]
+    _chain(bg, P, pv_, "v", -2.1, -1, labels=[ftin(3.0), ftin(pan["v0"] - 3.0), ftin(4.0), ftin(f0 - pan["v1"])], fs=3.8)
+    _dimline(bg, P(-2.9, 0), P(-2.9, f0), f"{ftin(f0)} at the east end (county outline, roof edges)", -1, fs=3.9)
+    _dimline(bg, P(26.4, 0), P(26.4, face(24)), f"{ftin(face(24))} at the west end", 1, fs=3.9)
+    d_ = np.array([-S["s"][1], S["w"][1]]); d_ /= np.linalg.norm(d_)
+    arrow((5.6 - d_[0] * .14, 9.4 - d_[1] * .14), (5.6 + d_[0] * .14, 9.4 + d_[1] * .14), INK, .9); bg.text(5.6 + d_[0] * .28, 9.4 + d_[1] * .28, "N", fontsize=5.2, fontweight="bold", color=INK, ha="center", va="center")
+    for i, t_ in enumerate([f"Decking 5/4 x 6 on 2x10 joists at 16 in. (dashed); ledger on 390, beam or ledger at 441 (engineer). Landings: solid decking, 3'-0\" deep.",
+                            "Guards 36 in. high, balusters 4 in. clear, where the deck is 30 in. or more above the ground, and across the east end over the bay."]):
+        bg.text(.5, 1.15 - i * .12, t_, fontsize=4.1, color=GREY, va="center")
+
+    # ============ 2 3D from the open (east) end, above
+    s3 = Scene(bg, 0, 0, 1.0, az=158, el=27)
+    s3.face([(-1, G["vedge"], zf), (24.7, G["vedge"], zf), (24.7, f0, zf), (-1, f0, zf)], "#ddd6c6", ec="#8a7f68", lw=.4, cull=False, z=-60)
+    s3.face([(-1, 0, st.ground(0, .5) - zdk), (24.7, 0, st.ground(24, .5) - zdk), (24.7, G["vedge"], st.ground(24, G["vedge"]) - zdk), (-1, G["vedge"], st.ground(0, G["vedge"]) - zdk)], "#d8c9a8", ec="#7a5c36", lw=.4, cull=False, z=-59)
+    s3.face([(-1.0, 0, zf), (26.0, 0, zf), (26.0, 0, 9.5), (-1.0, 0, 9.5)], "#e7e2d3", ec="#6b6555", lw=.7, cull=False, z=-40)
+    s3.face([(door[0] - .3, -.01, 0), (door[1] + .3, -.01, 0), (door[1] + .3, -.01, 7.0), (door[0] - .3, -.01, 7.0)], "#f4f1ea", ec="#6b6555", lw=.4, cull=False, z=40)
+    s3.face([(door[0], -.02, 0), (door[1], -.02, 0), (door[1], -.02, 6.67), (door[0], -.02, 6.67)], "#8d6e4f", ec="#4a3a2a", lw=.6, cull=False, z=41)
+    s3.face([(door[0] + .6, -.03, 3.8), (door[1] - .6, -.03, 3.8), (door[1] - .6, -.03, 6.0), (door[0] + .6, -.03, 6.0)], "#cfe0ee", ec="#4a3a2a", lw=.3, cull=False, z=42)
+    s3.face([(-1.0, f0, zf), (18.7, face(18.7), zf), (18.7, face(18.7), 9.5), (-1.0, f0, 9.5)], "#eef0f2", ec="#6b7480", lw=.7, alpha=.5, cull=False, z=30)
+    s3.face([(18.7, face(22), zf), (26.0, face(25), zf), (26.0, face(25), 9.5), (18.7, face(22), 9.5)], "#eef0f2", ec="#6b7480", lw=.7, alpha=.5, cull=False, z=30)
+    s3.face([(e4[0], fv - .02, 0), (e4[1], fv - .02, 0), (e4[1], fv - .02, 6.67), (e4[0], fv - .02, 6.67)], "#9c8063", ec="#4a3a2a", lw=.6, cull=False, z=31)
+    for (u0_, u1_) in sc4["windows"]:
+        vw = face((u0_ + u1_) / 2); s3.face([(u0_, vw - .02, 3.0), (u1_, vw - .02, 3.0), (u1_, vw - .02, 6.7), (u0_, vw - .02, 6.7)], "#cfe0ee", ec="#4a5866", lw=.5, alpha=.8, cull=False, z=31)
+    pts = [(0, 0, 0), (24.7, 0, 0), (24.7, face(24), 0), (18.7, face(19), 0), (18.7, face(18.7), 0), (0, f0, 0)]
+    s3.face(pts, "#e3d3b3", ec="#8a6a3a", lw=.7, cull=False, z=-5)
+    s3.face([(0, 0, 0), (0, f0, 0), (0, f0, -.85), (0, 0, -.85)], "#cdb48a", ec="#8a6a3a", lw=.5, cull=False, z=-4)
+    s3.face([(pan["u0"], pan["v0"], .01), (pan["u1"], pan["v0"], .01), (pan["u1"], pan["v1"], .01), (pan["u0"], pan["v1"], .01)], "#b99a68", ec="#5b4426", lw=.7, cull=False, z=-3)
+    for v_ in np.arange(.5, 15.5, .5):
+        if v_ < f0 - .1: s3.line([(0, v_, .005), (24.7, v_, .005)], color="#b39a6e", lw=.25)
+        elif v_ < face(24) - .1: s3.line([(18.8, v_, .005), (24.7, v_, .005)], color="#b39a6e", lw=.25)
+    for v_ in np.arange(pan["v0"] + .1, pan["v1"], .2): s3.line([(pan["u0"], v_, .02), (pan["u1"], v_, .02)], color="#4a3820", lw=.22)
+    for (ua, va, vb) in ((0, gv0, f0), (24.7, gw0, face(24))):
+        s3.line([(ua, va, 3.0), (ua, vb, 3.0)], color=INK, lw=1.0)
+        for v_ in np.arange(va, vb + .01, .5): s3.line([(ua, v_, 0), (ua, v_, 3.0)], color=INK, lw=.35)
+    for x0_, v0_, v1_ in G["units"]:
+        x1_ = x0_ + FIT["W"] / 12; h_ = FIT["H"] / 12; z0_ = zf + .25
+        for e_ in ([(x0_, v0_, z0_), (x1_, v0_, z0_), (x1_, v0_, z0_ + h_), (x0_, v0_, z0_ + h_), (x0_, v0_, z0_)], [(x0_, v0_, z0_ + h_), (x0_, v1_, z0_ + h_), (x1_, v1_, z0_ + h_), (x1_, v0_, z0_ + h_)]):
+            s3.line(e_, color=SUP, lw=.7, ls=(0, (2, 1.4)))
+    s3.fit(7.3, 4.55, 12.3, 9.55); s3.draw()
+    head(6.45, 9.95, "2  THE DECK IN 3D FROM THE EAST END (the open end), 441 drawn see-through")
+    s3.margin_notes([
+        (((door[0] + door[1]) / 2, 0, 6.0), "R", "390 lower flat entrance\n(glass in the door shown)", INK, True),
+        ((dc, fv, 5.5), "L", "441 first-floor entrance\n(opening in the 441 scan)", INK, True),
+        (((pan["u0"] + pan["u1"]) / 2, pan["v1"], 0), "L", "wood slat panel: warm air\nrises through it in summer", "#6b4a2b", False),
+        ((0, (gv0 + f0) / 2, 3.0), "L", "guard 36 in. at the east end;\nopen below for cool air in", INK, False),
+        ((G["units"][0][0] + 1.5, G["units"][0][1], zf + 1.0), "L", "low units under the deck,\nagainst 441's wall (dashed)", SUP, False),
+        ((sum(sc4["windows"][0]) / 2, face(9), 5.0), "L", "441 bedroom window", "#4a5866", False),
+        ((5.0, 0, 7.5), "R", "390 FOREST AVE, south wall", INK, True),
+        ((24.7, face(24) - .5, 3.0), "R", "guard at the west end", INK, False),
+        ((9.0, 1.5, 0), "R", "solid decking by 390", INK, False)],
+        7.25, 12.35, 9.6, 4.6, fs=4.4)
+
+    # ============ 3, 4 elevations of both walls seen from the deck (1/8 in. = 1 ft)
+    se = .125
+    def elev(x0, y0, title, west_left, wall, items):
+        head(x0 - .05, 4.2, title)
+        E = (lambda u, z: (x0 + (26.0 - u) * se, y0 + (z - zf + .6) * se)) if west_left else (lambda u, z: (x0 + (u + 1.0) * se, y0 + (z - zf + .6) * se))
+        def Re(u0, z0, u1, z1, **kw):
+            (a_, b_), (c_, d_) = E(u0, z0), E(u1, z1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
+        Re(-1.0, zf - .6, 26.0, 16.5, fc="#f1f2f4" if wall == "441" else "#efeadf", ec="#9aa1a9", lw=.4)
+        gl = [(u, st.ground(u, .5 if wall == "390" else face(u) - .5) - zdk) for u in np.linspace(-1, 26, 28)]
+        bg.add_patch(MPoly([E(-1.0, zf - .6)] + [E(u, z) for u, z in gl] + [E(26.0, zf - .6)], closed=True, fc="#e4dccb", ec="#7a5c36", lw=.6))
+        Re(0, -D_["board"] - D_["joist"], 24.7, 0, fc="#d9c7a7", ec="#8a6a3a", lw=.5)
+        for it in items: it(E, Re)
+        bg.text(*E(25.6 if west_left else -.6, 15.8), "W" if west_left else "E", fontsize=4.3, ha="center", va="center", color=GREY)
+        bg.text(*E(-.6 if west_left else 25.6, 15.8), "E" if west_left else "W", fontsize=4.3, ha="center", va="center", color=GREY)
+        return E
+    def it390(E, Re):
+        Re(door[0] - .3, 0, door[1] + .3, 7.0, fc="#f4f1ea", ec="#6b6555", lw=.4); Re(door[0], 0, door[1], 6.67, fc="#8d6e4f", ec="#4a3a2a", lw=.6)
+        Re(door[0] + .6, 3.8, door[1] - .6, 6.0, fc="#cfe0ee", ec="#4a3a2a", lw=.3)
+        w4 = [w for w in mq.windows(4) if abs(w[0] - q.outline(4).bounds[0]) < 1.5]
+        for w in w4: uc = w[1] - LY["ye"]; Re(uc - w[2] / 2, 8.3 + 2.6, uc + w[2] / 2, 8.3 + 2.6 + w[3], fc="#dfe9f3", ec="#6b7480", lw=.5)
+        bg.plot([E(-1, 8.3)[0], E(26, 8.3)[0]], [E(0, 8.3)[1]] * 2, color=GREY, lw=.3, ls=(0, (3, 2)))
+        bg.text(*E(3.0, 8.75), "middle flat floor (about)", fontsize=3.6, color=GREY, ha="center", va="center")
+        bg.text(*E((door[0] + door[1]) / 2, 7.6), "lower flat door", fontsize=3.8, color=INK, ha="center", va="center")
+        bg.text(*E(6.0, -2.6), "ground along 390's wall (LiDAR)", fontsize=3.6, color="#7a5c36", ha="center", va="center")
+    def it441(E, Re):
+        Re(e4[0] - .3, 0, e4[1] + .3, 7.0, fc="#f4f1ea", ec="#6b7480", lw=.4); Re(e4[0], 0, e4[1], 6.67, fc="#9c8063", ec="#4a3a2a", lw=.6)
+        for (u0_, u1_) in sc4["windows"]: Re(u0_, 3.0, u1_, 6.7, fc="#dfe9f3", ec="#6b7480", lw=.5)
+        bg.text(*E(dc, 7.6), "441 entrance", fontsize=3.8, color=INK, ha="center", va="center")
+        bg.text(*E(9.3, 7.3), "bedroom window", fontsize=3.6, color="#4a5866", ha="center", va="center")
+        Re(-1.0, zf, 18.0, -D_["board"] - D_["joist"], fc="white", ec="none")
+        for x0_, v0_, v1_ in G["units"]:
+            Re(x0_ - .15, zf, x0_ + FIT["W"] / 12 + .15, zf + .25, fc="#d3d7dc", ec="#6b7480", lw=.4)
+            Re(x0_, zf + .25, x0_ + FIT["W"] / 12, zf + .25 + FIT["H"] / 12, fc="white", ec=SUP, lw=.8)
+        bg.plot([E(-1.0, zf)[0], E(18.0, zf)[0]], [E(0, zf)[1]] * 2, color=INK, lw=.6)
+        bg.text(*E(8.0, zf - .45), "bay floor: low units against 441's wall, under the deck", fontsize=3.6, color=SUP, ha="center", va="center")
+        bg.text(*E(21.5, -3.1), "ground along 441's wall", fontsize=3.6, color="#7a5c36", ha="center", va="center")
+    E3 = elev(6.55, 1.0, "3  390's WALL SEEN FROM THE DECK (1/8 in. = 1 ft)", True, "390", [it390])
+    E4 = elev(9.95, 1.0, "4  441's WALL SEEN FROM THE DECK (1/8 in. = 1 ft)", False, "441", [it441])
+    for E_, ul in ((E3, -.6), (E4, 15.7)):
+        _dimline(bg, E_(ul, zf), E_(ul, 0), f"{ftin(-zf)}", 1 if E_ is E3 else -1, fs=3.6)
+    bg.text(*E4(1.2, 12.5), "second floor above: not scanned on this wall", fontsize=3.5, color=GREY, ha="left", va="center")
+    bg.text(*E3(26.3, -.4), "deck", fontsize=3.6, color="#6b5235", ha="right", va="center")
+    bad = b.clarity(fig, None, None, bg); print("M-205 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:25]]
+    b.save(fig, "M-205", pdf)
 
 
 def compare_sheet(pdf):
@@ -1758,7 +1937,7 @@ def compare_sheet(pdf):
 
 
 SHEETS = [("M-001", "Mechanical notes and schedules", notes_sheet), ("M-002", "Heating and cooling loads", loads_sheet),
-          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay: dimensions and positions", cond_sheet), ("M-202", "Condenser bay: 3D, unit and airflow", site_sheet), ("M-203", "Condensers compared: the worst case", compare_sheet), ("M-204", "Deck over the bay: top view and slat panel", deck_sheet),
+          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay: dimensions and positions", cond_sheet), ("M-202", "Condenser bay: 3D, unit and airflow", site_sheet), ("M-203", "Condensers compared: the worst case", compare_sheet), ("M-204", "Deck over the bay: top view and slat panel", deck_sheet), ("M-205", "Deck over the bay: doors, plan and 3D", deck_detail_sheet),
           ("M-501", "Mechanical details", details_sheet), ("M-502", "Duct systems in 3D", iso_sheet)] + [
           (n, t, (lambda fl_, n_: (lambda pdf: plan_sheet(pdf, n_, fl_)))(fl, n)) for n, t, fl in
           (("M-101", "Lower flat: HVAC plan", 3), ("M-102", "Middle flat: HVAC plan", 4), ("M-103", "Upper flat main floor: HVAC plan", 5), ("M-104", "Attic: HVAC plan", 6))]
@@ -1766,7 +1945,10 @@ SHEETS = [("M-001", "Mechanical notes and schedules", notes_sheet), ("M-002", "H
 if __name__ == "__main__":
     from matplotlib.backends.backend_pdf import PdfPages
     only = sys.argv[1:]
-    out = os.path.join(b.HERE, "drawings", "390-Forest_Mechanical_Rev2.pdf" if not only else "_test_m.pdf")
+    if only == ["deck"]:
+        out = os.path.join(b.HERE, "drawings", "390-Forest_Deck-Over-Condenser-Bay.pdf"); only = ["M-204", "M-205"]
+    else:
+        out = os.path.join(b.HERE, "drawings", "390-Forest_Mechanical_Rev2.pdf" if not only else "_test_m.pdf")
     with PdfPages(out) as pdf:
         for n, _t, fn in SHEETS:
             if not only or n in only: fn(pdf)

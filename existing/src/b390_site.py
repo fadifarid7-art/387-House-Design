@@ -83,3 +83,23 @@ def ground(u, v):
 if __name__ == "__main__":
     S = site(); print("north on paper (deg from +v toward +u):", round(S["north"], 1))
     for u in (0, 6, 12, 18, 20, 24): print(u, "gap to 441's roof edge", round(face441(u), 2), "ground at 390", round(ground(u, .5), 1), "at 441", round(ground(u, face441(u) - .5), 1))
+
+
+@lru_cache(None)
+def scan441():
+    """441's first-floor flat from its phone scan (existing/data/441_polycam_plan.json, level 2, inches), placed on the county outline:
+    its east wall about 1 ft inside the outline's north-east roof corner. Returns the entry opening and the bedroom windows on the
+    north wall (the wall facing 390), as u ranges in feet, and the wall's v."""
+    P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "441_polycam_plan.json")))["2"]
+    xs = [p[0] for w in P["walls"] for p in w["pts"]]; ys = [p[1] for w in P["walls"] for p in w["pts"]]
+    xe, yn = max(xs), max(ys)                                                # east wall, north wall (scan axes)
+    g = site()["b441"]; ue = min(x for x, y in g.exterior.coords if y < face441(0.0) + 3) + 1.0
+    U = lambda x: ue + (xe - x) / 12
+    ent = next(r for r in P["rooms"] if r["name"] == "Other 6")
+    ex = [p[0] for p in ent["pts"]]
+    wins = []
+    for o in P["windows"]:
+        oy = [p[1] for p in o["pts"]]; ox = [p[0] for p in o["pts"]]
+        if min(oy) > yn - 6 and max(ox) - min(ox) > 12: wins.append((round(U(max(ox)), 2), round(U(min(ox)), 2)))
+    wins = sorted(set(wins))
+    return dict(entry=(U(max(ex)), U(min(ex))), windows=wins, ue=ue, v=face441(U((max(ex) + min(ex)) / 2)) + 1.0)

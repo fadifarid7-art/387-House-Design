@@ -69,7 +69,10 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   metal grate, how the panel is built, and a fit check against the real gap: `src/b390_site.py` reads the county building outlines, parcel
   lines and the 1 m LiDAR ground model in the repository's `data/` folder (11'-7 5/8" to 12'-4 7/8" roof edge to roof edge along the bay; the
   ground falls about 3 1/2 to 4 ft from 390 to 441). Result: one row of worst-case units fits the width but not the height under a deck at
-  the lower flat's door; a row of low units (Daikin Fit size, deck allowed) on 441's side does. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  the lower flat's door; a row of low units (Daikin Fit size, deck allowed) on 441's side does; M-205 the same deck in detail at 1/4 in.: both entrances (390's lower flat door from its scan; 441's first-floor
+  door at the opening between its bedrooms in the 441 scan), 3'-0" landings, guards, the slat panel modules, the units under the deck, a 3D view
+  from the open east end, and both walls as seen from the deck. `python3 src/b390_m.py deck` writes M-204 and M-205 alone to
+  `drawings/390-Forest_Deck-Over-Condenser-Bay.pdf`. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
   M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with
