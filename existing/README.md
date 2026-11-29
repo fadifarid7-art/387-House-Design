@@ -46,32 +46,42 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/390-Forest_Electrical_Rev3.pdf`: the electrical set for the agreed floor plans and the mechanical design, drawn in the look of a
   Revit set (`src/b390_e.py`, `src/b390_eq.py`): black line work on a grey background, the US symbols of Revit's default electrical families,
   schedules ruled like Revit schedules. E-001 notes and legend, E-002 load calculations by the NEC 220 standard method only, for each flat
-  and for the whole building (the more conservative of the code's methods; every value with its arithmetic): 106 / 109 / 124 A per flat
-  with mains of 125 / 125 / 150 A (calculated load 90 % of the main or less), 281 A for the building (300 kcmil Cu or 500 kcmil Al service),
+  and for the whole building (the more conservative of the code's methods; every value with its arithmetic): 106 / 107 / 124 A per flat
+  with mains of 125 / 125 / 150 A (calculated load 90 % of the main or less), 279 A for the building (300 kcmil Cu or 500 kcmil Al service),
   E-003 the lighting calculation summary and E-301 to E-304 the calculation points of every room, laid out like an ElumTools / AGi32 report:
-  point by point on a 2 ft grid (direct light by the inverse-square and cosine laws plus the room's interreflected light), each room's
+  point by point on a 2 ft grid (1 ft in rooms under 25 sf, points 0.5 ft clear of tall equipment; direct light by the inverse-square and cosine laws plus the room's interreflected light), each room's
   average, maximum, minimum and uniformity, the grid centred in each room and cut to its real shape (walls, bays and angled walls as
   scanned). Targets in foot-candles, average / never below: living rooms, bedrooms, halls and stairs 15 / 10; kitchens 30 / 20 on the
   counters; laundry 30 / 20; mechanical 20 / 10; baths as the owner chose (one fan / light). The light layout comes from the same
   calculation: the fewest lights in one full, even grid across the room (two rows or more across any room 8 ft or wider, cells near
-  square, lights falling in the missing part of an L dropped) that meets the targets; kitchens get cans over the counters' front edge,
-  2 ft from the wall, one at each corner and about 4 ft apart, plus an even row down the aisle; every light clear of the walls (1.5 ft, or
-  half a grid cell in a small room); no under-cabinet lights. 111 downlights in all. E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
+  square, rows kept in line, lights falling in the missing part of an L dropped, one more light in an alcove where needed) that meets
+  the targets; rooms where that search gave a crowded or uneven result (102, 105, 107, 202, 203, 208, 213, 302, 304, 307, 312, 401, 402) laid out by hand and checked the same way; kitchens get cans over the
+  counters' front edge, 2 ft from the wall, one at each corner, 4.5 ft apart or less, plus an even row down the aisle; every light 1.5 ft
+  from walls and closet openings (centered in stair flights and closet-size rooms), none over tall equipment (fridge, range and hood,
+  stacked washer / dryer, furnace, water heater, drain stack, chase); walls block direct light in the calculation; rooms that overlap in
+  the plan data give the overlap to the smaller room, and two unassigned spaces (the stair flight beside 213, the corridor by bath 305)
+  are lit; no under-cabinet lights. 109 downlights in all. The build stops if a room no longer meets its target. E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
   meters, E-005 to E-007 one panel schedule per sheet in Revit's branch-panel layout with wire and AFCI / GFCI columns (header, circuits by
   phase, total load and amps, load classification, panel totals with the 220.82 demand), E-008 the feeder and service schedule with voltage
-  drop, a point-to-point available fault current study (assumed 100 kVA, 1.5 % Z transformer until Mon Power gives its figure: about
+  drop, an available fault current study (ohmic R + jX method) (assumed 100 kVA, 1.5 % Z transformer until Mon Power gives its figure: about
   13.5 kA at the meter stack and 10.3 kA at panel A, so 22 kA meter-mains and panel A; B and C under 10 kA; the NEC 110.24 label), the
   equipment connection schedule that ties M-001 to the panels, and the internet entry; doorbells (button, chime, 16 V transformer on the
   common lighting circuit) on the power plans, E-101 to E-104 lighting and E-111 to E-114
-  power plans (each circuit's devices wired together with arcs, a home run arrow with conductor ticks and its panel-circuit tag such as A-14,
-  each arrow and tag set clear of walls, appliances, feeders and the other arrows; a conduit-up mark where feeders B and C rise;
+  power plans (each circuit's devices wired together with arcs bowing into the building, a home run arrow with conductor ticks and its
+  panel-circuit tag such as A-14, each arrow and tag set clear of walls, appliances, feeders and the other arrows and nearer its own
+  device than any other; receptacle tags (GFCI, REF, DW, MW, W, WH, 30A, 50A) beside their own symbol; a conduit-up mark where feeders
+  B and C rise inside the old chimney's footprint; hallways 10 ft or longer and the angled bay walls get receptacles; legends list only
+  what is on the sheet; 3-way pairs across floors named in keynotes;
   switch legs dashed; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where
   needed; network box beside each panel), E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the
   lower flat's ceiling, through 390's south wall to three shutoffs on the wall at the deck's west end, buried
   conduit to each unit, lengths and voltage drop.
   Circuit groups: each bedroom with its own bath has a suite lighting circuit (bedroom lights, the bath's fan / light combo and anti-fog
-  mirror, dual-function breaker) apart from its receptacle circuit; the bath's receptacle keeps its own 20 A GFCI circuit; living room,
-  kitchen, halls, laundry, shared baths, entry lights and every smoke / CO alarm share the flat's common lighting circuit. Wiring is drawn
+  mirror, dual-function breaker) apart from its receptacle circuit; bedrooms without a bath (303, 304) share one bedroom lighting
+  circuit; the bath's receptacle keeps its own 20 A GFCI circuit; living room, kitchen, halls, laundry, the shared bath (its fan / light
+  through a GFCI dead-front), entry lights, the doorbell transformer and every smoke / CO alarm share the flat's common lighting circuit,
+  AFCI only (NFPA 72: alarms never on a GFCI). GFCI protection at the breaker; A/C on GFCI breakers. Every switch on the latch side,
+  on its room's own wall face, clear of door swings, the wall behind an open door and tall equipment. Wiring is drawn
   as a tree (each device fed from its nearest wired neighbour, within the room first). Owner's simplifications: recessed downlights only,
   plain switches (no dimmers or sensors), no closet lights, combination smoke / CO alarms everywhere, one fan / light combo in the middle of
   each bath (the baths come to about 11-17 fc with the mirror, below the 20 fc target, by that choice; the exhaust ducts on the mechanical
@@ -79,7 +89,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   Design basis: electric ranges and dryers, gas furnaces and water heaters, central air 1.5 / 1.5 / 2 ton at the worst-case nameplate of the
   units compared (MCA 16 / 16 / 27.7 A, breakers 20 / 20 / 30 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 106 to
   124 A calculated (standard method), on 125 / 125 / 150 A feeders and mains in 200 A, 40-space panels with 2 in. feeder conduit for a later
-  upgrade; building service 281 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 / 125 / 150 A meter-mains at the existing
+  upgrade; building service 279 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 / 125 / 150 A meter-mains at the existing
   place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
   counter receptacles alternate over 3 or 4 circuits. The plumbing sheets in the builder set predate the floor-plan review.
 - `drawings/390-Forest_Mechanical_Rev3.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room

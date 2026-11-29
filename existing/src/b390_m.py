@@ -391,7 +391,7 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
 
 def exhaust_rows():
     """One row per fan, dryer and hood, from the plan layout."""
-    rows = []; vent = {k: SYS[k]["vent"] / q.FLATS[k]["baths"] for k in SYS}
+    rows = []; vent = {k: math.ceil(SYS[k]["vent"] / q.FLATS[k]["baths"]) for k in SYS}
     side = lambda fl, p: mr.side(np.array(p) - np.array(nearest_points(q.outline(fl).buffer(-1.0).exterior, Point(p))[0].coords[0]))
     for sp in (3, 4, 5):
         D = mr.layout(sp)
@@ -559,9 +559,9 @@ def dist_sheet(pdf):
     bg.text(xx, y, "Registers: high on an inside wall, top 6 in. below the ceiling, face blades set to throw across the room. Tags as on the plans.", fontsize=4.9, color=GREY, va="center"); y -= .14
     bg.text(xx, y, "Upper flat zones: 1 main floor (T1, MD-1 on the trunk), 2 attic (T2, MD-2 and MD-3 on its own ducts from the plenum).", fontsize=4.9, color=GREY, va="center"); y -= .22
     # ventilation
-    bg.text(.5, y, "WHOLE-HOUSE VENTILATION (IRC M1505.4.3: 0.03 x floor area + 7.5 x (bedrooms + 1))", fontsize=6.0, fontweight="bold", color=INK, va="center"); y -= .12
-    rows = [["Flat", "Floor sf", "Bedrooms", "Required CFM", "Provided by"]] + [[k, f"{q.AREA[k]:,}", f"{q.FLATS[k]['beds']}", f"{0.03 * q.AREA[k]:.0f} + {7.5 * (q.FLATS[k]['beds'] + 1):.1f} = {SYS[k]['vent']:.0f}",
-                                                                              f"{q.FLATS[k]['baths']} bath fans on continuous low, {SYS[k]['vent'] / q.FLATS[k]['baths']:.0f} CFM each"] for k in SYS]
+    bg.text(.5, y, "WHOLE-HOUSE VENTILATION (ASHRAE 62.2: 0.03 x floor area + 7.5 x (bedrooms + 1); more than IRC M1505.4.3 asks)", fontsize=6.0, fontweight="bold", color=INK, va="center"); y -= .12
+    rows = [["Flat", "Floor sf", "Bedrooms", "Required CFM", "Provided by"]] + [[k, f"{q.AREA[k]:,}", f"{q.FLATS[k]['beds']}", f"{0.03 * q.AREA[k]:.1f} + {7.5 * (q.FLATS[k]['beds'] + 1):.1f} = {SYS[k]['vent']:.1f}",
+                                                                              f"{q.FLATS[k]['baths']} bath fans on continuous low, {math.ceil(SYS[k]['vent'] / q.FLATS[k]['baths'])} CFM each (rounded up)"] for k in SYS]
     table(bg, .5, y, [.35, .55, .55, 1.3, 2.4], rows, fs=4.8, rh=.14)
     # outdoor units: M-201, line sets M-202
     x0 = 6.0; yy = 9.98; Ls = lineset_lengths()
@@ -1209,7 +1209,7 @@ def cond_sheet(pdf):
         rows.append([tag, "441 (assumed)", f"{t:g} ton", f"{ftin(x)} to {ftin(x + B['W'])}", f"back {ftin(B['rear'])}, front {ftin(B['rear'] + B['D'])} (441)"])
     yy = table(bg, 5.4, 3.42, [.45, .75, .45, 1.05, 1.6], rows, fs=4.4, rh=.13) - .1
     for t in ["* From the line of 390's east wall (its south-east corner), toward the west.",
-              f"Pads {B['padW'] * 12:.0f} x {B['padD'] * 12:.0f} x 3 in., unit centred on its pad. A smaller unit sits centred in its space.",
+              f"Pads {B['padW'] * 12:.0f} x {B['padD'] * 12:.0f} x 3 in., unit centered on its pad. A smaller unit sits centered in its space.",
               f"441's units: {ftin(Wb - B['rear'] - B['D'])} to {ftin(Wb - B['rear'])} out from 390's wall if 441 is {ftin(Wb)} away."]:
         bg.text(5.4, yy, t, fontsize=4.3, color=INK, va="center"); yy -= .12
     head(10.15, 3.55, "6  ELECTRICAL AND SLEEVES")
@@ -1954,7 +1954,7 @@ TD = dict(W=32 / 12, H=40 / 12, side=1.0, between=2.0, above=5.0, pad=4 / 12, pa
 POCKET = dict(u_deck=24.7, sleeve_h=7.5, deck_el=924.6, gate=(8.6, 11.1))          # deck's west end (assumed); sleeve height over the floor
 # Shutoffs on 390's south wall at the deck's west end, facing the deck (u ranges on the wall; heights over the deck): the circuits come
 # straight through the wall from a junction box in the lower flat's ceiling (E-201). Working space 36 in. deep on the deck.
-SHUT = dict(gfci=(21.9, 22.2, 3.0, 3.45), d={"A": (22.45, 22.95), "B": (23.1, 23.6), "C": (23.75, 24.25)}, h=(3.833, 4.833), way=(22.3, 24.4, 6.833, 7.333),
+SHUT = dict(gfci=(21.9, 22.2, 3.0, 3.45), d={"C": (22.45, 22.95), "B": (23.1, 23.6), "A": (23.75, 24.25)}, h=(3.833, 4.833), way=(22.3, 24.4, 6.833, 7.333),
             work=(21.85, 24.45, 3.0), conduit_u=28.7, conduit_v=.55)
 
 
@@ -2010,7 +2010,7 @@ def _north(bg, x, y, S):
     bg.text(x + d_[0] * .27, y + d_[1] * .27, "N", fontsize=5.2, fontweight="bold", ha="center", va="center", color=INK)
 
 
-def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3):
+def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3, dims_west=False):
     """390's south wall at the deck's west end, looking north from the deck: the wireway, the three shutoffs (no outdoor receptacle), the
     conduits down and out to the pocket. u to the left (west), heights over the deck surface. Labels on the right (east)."""
     import b390_site as st
@@ -2020,31 +2020,42 @@ def shutoff_elev(bg, Xe, Ye, se_, labels=True, u_end=21.3):
         (a_, b_), (c_, d_) = Pe(u0, h0), Pe(u1, h1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
     top = 7.7
     Re(u_end, -.5, uc_, top, fc="#f1ede3", ec="#6b6555", lw=.6)
-    uu = np.linspace(P_["u_deck"], uc_ + .1, 12); gz = [st.ground(u, .3) - P_["deck_el"] for u in uu]
-    bg.add_patch(MPoly([Pe(uu[0], -.5)] + [Pe(u, z) for u, z in zip(uu, gz)] + [Pe(uu[-1], -.5)], closed=True, fc="#e9e2d2", ec="#7a5c36", lw=.4))
+    uu = np.linspace(P_["u_deck"], uc_ + .1, 12); gz = [st.ground(u, .3) - P_["deck_el"] for u in uu]; bot = min(gz) - 2.0
+    bg.add_patch(MPoly([Pe(uu[0], bot)] + [Pe(u, z) for u, z in zip(uu, gz)] + [Pe(uu[-1], bot)], closed=True, fc="#e9e2d2", ec="#7a5c36", lw=.4))
     Re(u_end, -.45, P_["u_deck"], 0, fc="#d9c7a7", ec="#8a6a3a", lw=.5)
-    Re(P_["u_deck"] - .29, 0, P_["u_deck"], 3.0, fc="#c8ab7c", ec="#6b5235", lw=.5)
+    Re(P_["u_deck"] - .29, 0, P_["u_deck"], 3.0, fc="#c8ab7c", ec="#6b5235", lw=.5, zorder=6)          # the post stands in front of the conduits
     w0, w1, h0, h1 = SH["way"]; Re(w0, h0, w1, h1, fc="#b9bec4", ec="#4a5059", lw=.6)
     bg.add_patch(Circle(Pe(23.9, (h0 + h1) / 2), .05, fc="white", ec=INK, lw=.6))
-    for i, (k, (a_, c_)) in enumerate(SH["d"].items()):
+    cov = min(gz) - 1.5 - .05                                     # top conduit: 18 in. under the pocket's lowest ground (Table 300.5)
+    for i, (k, (a_, c_)) in enumerate(SH["d"].items()):          # C, B, A: nested, none crossing; the lowest on the wall turns down first and runs deepest
         m_ = (a_ + c_) / 2; Re(a_, SH["h"][0], c_, SH["h"][1], fc="#4a5059", ec=INK, lw=.5)
         bg.text(*Pe(m_, (SH["h"][0] + SH["h"][1]) / 2), f"D-{k}", fontsize=3.9, color="white", ha="center", va="center", fontweight="bold")
         bg.plot([Pe(m_, 0)[0]] * 2, [Pe(0, h0)[1], Pe(0, SH["h"][1])[1]], color="#4a5059", lw=.8)
-        hz = .35 + i * .14
-        bg.plot([Pe(m_, SH["h"][0])[0], Pe(m_, hz)[0], Pe(uc_ + .1, hz)[0]], [Pe(0, SH["h"][0])[1], Pe(0, hz)[1], Pe(0, hz)[1]], color="#4a5059", lw=.8)
+        hz = .35 + i * .14; ut = P_["u_deck"] - .45 + i * .14; dz = cov - (2 - i) * .14      # down at the deck's end, behind the post, before the pocket's soil
+        pts = [(m_, SH["h"][0]), (m_, hz), (ut, hz), (ut, 0)]
+        bg.plot([Pe(*p)[0] for p in pts], [Pe(*p)[1] for p in pts], color="#4a5059", lw=.8)
+        pts = [(ut, 0), (ut, dz), (uc_ + .1, dz)]                                       # below the deck and the ground: hidden (dashed)
+        bg.plot([Pe(*p)[0] for p in pts], [Pe(*p)[1] for p in pts], color="#4a5059", lw=.8, ls=(0, (3, 1.5)), zorder=1.6)
+    ud = P_["u_deck"] + .75; gc = float(np.interp(ud, uu, gz))
+    _dimline(bg, Pe(ud, gc), Pe(ud, cov + .05), "18 in. min.", 1, fs=3.4)
     dl = lambda u, a_, b_, t_, s=1: _dimline(bg, Pe(u, a_), Pe(u, b_), t_, s, fs=3.8)
-    dl(u_end - .45, 0, SH["h"][1], ftin(SH["h"][1]), -1); dl(u_end - 1.05, 0, h0, ftin(h0), -1)
+    if dims_west: dl(uc_ + .55, 0, SH["h"][1], ftin(SH["h"][1]), 1); dl(uc_ + 1.15, 0, h0, ftin(h0), 1)     # dimensions clear of the leaders
+    else: dl(u_end - .45, 0, SH["h"][1], ftin(SH["h"][1]), -1); dl(u_end - 1.05, 0, h0, ftin(h0), -1)
     if not labels: return Pe
-    xl = Pe(u_end - 1.05, 0)[0] + .2
+    xl = Pe(u_end, 0)[0] + .2 if dims_west else Pe(u_end - 1.05, 0)[0] + .2
     def le(h, t_, u_to, h_to):
         bg.text(xl, Pe(0, h)[1], t_, fontsize=3.9, color=INK, ha="left", va="center", linespacing=1.1)
         bg.plot([xl - .03, Pe(u_to, h_to)[0]], [Pe(0, h)[1], Pe(u_to, h_to)[1]], color=GREY, lw=.3)
     le(7.3, "wireway 6 x 6 in., rain-tight: the circuits come through\nthe wall into it from a box in the lower flat's ceiling", w0, (h0 + h1) / 2)
-    le(4.9, "3 shutoffs, 30 A non-fused, rain-tight;\nhandles under 6'-7\"; 3'-0\" clear in front", SH["d"]["A"][0], 4.33)
-    le(2.3, "rail's end post; gate beyond (south)", P_["u_deck"] - .15, 2.3)
-    le(1.1, "conduits down the wall, under the rail,\ninto the ground, up at each unit", P_["u_deck"] + .3, .49)
+    near_ = min(SH["d"].values(), key=lambda ac_: ac_[0])
+    le(4.9, "3 shutoffs, 30 A non-fused, rain-tight;\nhandles under 6'-7\"; 3'-0\" clear in front", near_[0], 4.33)
+    def le2(h, t_, pts):                                          # a leader that runs under the conduits (no crossings)
+        bg.text(xl, Pe(0, h)[1], t_, fontsize=3.9, color=INK, ha="left", va="center", linespacing=1.1)
+        q_ = [(xl - .03, Pe(0, h)[1])] + [Pe(*p) for p in pts]; bg.plot([p[0] for p in q_], [p[1] for p in q_], color=GREY, lw=.3)
+    le2(.17, "rail's end post (in front); gate beyond (south)", [(P_["u_deck"] - .15, .17)])
+    le2(-.75, "conduits along the wall, down behind the post at the deck's\nend, 18 in. of cover in the pocket, up at each unit (dashed: buried)", [(P_["u_deck"] - .45, -.75)])
     bg.text(*Pe(uc_ - .1, top + .25), "390's SW corner", fontsize=3.8, color=INK, ha="left", va="center")
-    bg.text(*Pe(u_end + 1.6, -.85), "deck surface", fontsize=3.8, color="#6b5235", ha="center", va="center")
+    bg.text(*Pe(u_end + 1.6, -1.05), "deck surface", fontsize=3.8, color="#6b5235", ha="center", va="center")
     bg.text(*Pe((P_["u_deck"] + uc_) / 2, max(gz) + .35), "pocket\nground", fontsize=3.5, color=GREY, ha="center", va="center", linespacing=1.0)
     return Pe
 
@@ -2120,9 +2131,11 @@ def pocket_sheet(pdf):
     SH = SHUT
     for k, (a_, c_) in SH["d"].items(): R(a_, .02, c_, .3, fc="#3a3f47", ec=INK, lw=.3)
     R(SH["work"][0], .3, SH["work"][1], SH["work"][2], fc="none", ec=INK, lw=.45, ls=(0, (1.5, 1.5)))
-    pc = [(24.0, .3), (24.0, SH["conduit_v"]), (SH["conduit_u"], SH["conduit_v"]), (SH["conduit_u"], U[-1]["vc"] + .3)]
-    bg.plot([Pp(*p)[0] for p in pc], [Pp(*p)[1] for p in pc], color="#3a3f47", lw=.9)
-    for x in U: bg.plot([Pp(SH["conduit_u"], x["vc"] + .3)[0], Pp(x["u1"], x["vc"] + .3)[0]], [Pp(0, x["vc"] + .3)[1]] * 2, color="#3a3f47", lw=.7, ls=(0, (2, 1)))
+    for i, k in enumerate("ABC"):                                # three conduits, nested: A nearest the wall turns farthest out (E-201 view 2)
+        x = next(x_ for x_ in U if x_["k"] == k); m_ = sum(SH["d"][k]) / 2; v_ = SH["conduit_v"] + .12 * i; u_ = SH["conduit_u"] + .12 - .1 * i
+        pc = [(m_, .3), (m_, v_), (u_, v_), (u_, x["vc"] + .3), (x["u1"], x["vc"] + .3)]
+        bg.plot([Pp(*p)[0] for p in pc], [Pp(*p)[1] for p in pc], color="#3a3f47", lw=.7)
+    R(P_["u_deck"] - .29, .85, P_["u_deck"], 1.14, fc="#c8ab7c", ec="#6b5235", lw=.5, zorder=6)          # the rail's end post, set off the wall
     g0, g1 = P_["gate"]
     bg.plot([Pp(P_["u_deck"], g0)[0], Pp(P_["u_deck"], g1)[0]], [Pp(P_["u_deck"], 0)[1]] * 2, color="#e3d3b3", lw=2.4, solid_capstyle="butt")
     bg.add_patch(mpl_arc(Pp(P_["u_deck"], g1), 2 * (g1 - g0) * sc, 2 * (g1 - g0) * sc, theta1=270, theta2=360, color=INK, lw=.4))   # swings onto the deck
@@ -2134,7 +2147,7 @@ def pocket_sheet(pdf):
     lab(29.0, 17.15, "roof edge (county)", fs=3.6, col=GREY)
     lab(22.25, 2.2, "DECK (entrance)", col="#6b5235", fs=4.3, bold=True)
     lab(23.0, 13.8, "441 bedroom\nwindow", fs=3.6, col=RET)
-    lab(23.15, 1.85, "work here: 3'-0\"\nclear on the deck", fs=3.6)
+    lab(22.8, 1.85, "work here: 3'-0\"\nclear on the deck", fs=3.6)
     lab(24.2, 6.4, "deck's west end and rail (measure)", fs=3.6, ha="left")
     lab(PK["lot"] + .32, 8.1, "LOT LINE (county map: find the pins)", col="#b3261e", fs=3.9)
     lab(PK["lot"] + .85, 2.0, "386 Forest Ave (yard)", fs=3.8, col=GREY); lab(PK["lot"] + .85, 15.2, "387 Baird St", fs=3.8, col=GREY)
@@ -2142,9 +2155,10 @@ def pocket_sheet(pdf):
     lab(su - .55, -.55, "sleeve", col=LS, fs=3.7)
     lab(PK["u_sw"] + .75, -.9, "390's SW\ncorner", fs=3.7)
     lab(PK["u1"] + 1.15, 5.6, "control boxes and valves on the west side: 24 in. clear", fs=3.6, col=LS)
-    lab(23.2, 3.65, "shutoffs on 390's wall:\nD-A, D-B, D-C (E-201)", fs=3.6)
+    lab(23.4, 4.45, "shutoffs on 390's wall:\nD-A, D-B, D-C (E-201)", fs=3.6)
+    bg.plot([Pp(23.4, 3.1)[0], Pp(23.35, .38)[0]], [Pp(23.4, 3.1)[1], Pp(23.35, .38)[1]], color=GREY, lw=.3)      # leader to the middle shutoff
     lab(P_["u_deck"] - 1.9, (g0 + g1) / 2 + .2, "gate, swings onto\nthe deck; 2 steps\ndown to the pads", fs=3.6)
-    lab(SH["conduit_u"] + .2, 12.6, "conduits (buried)", fs=3.4, col="#3a3f47", ha="right")
+    lab(SH["conduit_u"] + .2, 12.6, "3 conduits (buried)", fs=3.4, col="#3a3f47", ha="right")
     # dimensions
     _chain(bg, Pp, [0] + sum([[x["v0"], x["v1"]] for x in U], []) + [PK["f441"]], "v", 30.55, 1, fs=3.9)
     for vv_ in (0.0, PK["f441"]): bg.plot([Pp(30.35, vv_)[0]] * 2, [Pp(30.35, vv_)[1], Pp(30.75, vv_)[1]], color=GREY, lw=.25)
@@ -2187,13 +2201,13 @@ def pocket_sheet(pdf):
     # ============ 4 schedule and rules (left column)
     xt, yt = .5, 7.75
     head(xt, yt, "4  THE UNITS AND WHAT EACH NEEDS")
-    rows = [["Tag", "Serves", "Type", "Size", "Pad EL", "Shutoff", "Line set"]]
-    for x in U:
+    rows = [["Tag", "Serves", "Type", "Size", "Pad EL", "Shutoff", "Breaker", "Line set"]]
+    for x in sorted(U, key=lambda x_: x_["k"]):
         typ = "communicating, same maker as F-C" if x["k"] == "C" else "any maker, matched to CC-" + x["k"]
-        rows.append([x["tag"], SERVES[x["k"]], typ, f"{x['tons']:g} ton", f"{x['pad']:.2f}", f"D-{x['k']}, {cd.breaker(ENV['mocp' + format(x['tons'], 'g')])} A max.", f"LS-{x['k']}, M-202"])
-    yy = table(bg, xt, yt - .13, [.38, .55, 1.2, .38, .42, .78, .6], rows, fs=4.3, rh=.128) - .12
+        rows.append([x["tag"], SERVES[x["k"]], typ, f"{x['tons']:g} ton", f"{x['pad']:.2f}", f"D-{x['k']}, 30 A", f"{cd.breaker(ENV['mocp' + format(x['tons'], 'g')])} A max.", f"LS-{x['k']}, M-202"])
+    yy = table(bg, xt, yt - .13, [.38, .55, 1.2, .38, .42, .5, .5, .6], rows, fs=4.3, rh=.128) - .12
     for t_ in ["Top-discharge (fan on top), R-454B or R-32, 1.5-2 ton, up to 32 x 32 in.",
-               "and 40 in. tall: drawn at that size. Smaller units sit centred on the same pads.",
+               "and 40 in. tall: drawn at that size. Smaller units sit centered on the same pads.",
                "Clear: 12 in. on every side to walls, the deck and the lot line; 24 in. between",
                "units and on the control-box side (west); 5 ft open above. Out of the drip lines.",
                "Pads: 36 x 36 x 4 in., level, on 4 in. of compacted gravel, each at its own level.",
@@ -2206,7 +2220,7 @@ def pocket_sheet(pdf):
 
     # ============ 5 SHUTOFFS ON 390's SOUTH WALL, from the deck (shared with E-201)
     head(.5, 5.55, "5  SHUTOFFS ON 390's SOUTH WALL AT THE DECK'S WEST END, FROM THE DECK (3/8 in. = 1 ft)")
-    shutoff_elev(bg, .75, 1.75, .375)
+    shutoff_elev(bg, 1.15, 1.75, .375, dims_west=True)
 
     # ============ 6 check on site
     xc, yc = 10.65, 4.55
