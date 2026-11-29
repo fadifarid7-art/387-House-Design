@@ -4,7 +4,7 @@ M-003 (air distribution schedule, outdoor units, venting) and M-101 to M-104 (du
 One direct-vent gas furnace with a cased cooling coil and an outdoor condenser per flat. Supply trunk in the ceiling framing, round
 branches to a register per room, one central filter return per flat (plus an attic return for the upper flat), jump ducts from the
 bedrooms, bath fans for exhaust and continuous ventilation, dryer and range-hood exhaust, PVC venting up the old chimney chase.
-Loads and airflows: b390_mq.py. Condensers: Daikin Fit side-discharge inverters in a bay under the rear deck (M-201 dimensions, M-202 airflow).
+Loads and airflows: b390_mq.py. Condensers: side-discharge inverters in a bay under the rear deck, designed to the worst case of many models (M-201 to M-203).
 Line set routes are NOT final until the bay is measured on site."""
 import math
 import os
@@ -424,7 +424,7 @@ def notes_sheet(pdf):
         rows += [[f"F-{k}", q.FLATS[k]["name"].split(" (")[0], "Gas furnace, Daikin One+ communicating, 96 % AFUE, direct vent, upflow, " + ("modulating (e.g. DM97MC)" if k in mq.ZONES else "2-stage or modulating (e.g. DM96VC)"),
                   f"{s['furn'] / 1000:.0f}k Btu/h in, {s['furn'] * .96 / 1000:.1f}k out", f"{s['cfm']} CFM cool", "120 V, 15 A circuit, about 7 A", loc],
                  [f"CC-{k}", "", "Cased cooling coil on top of F-" + k + ", Daikin R-32, the AHRI-listed match for AC-" + k, f"{s['tons']:g} ton", "", "", "on F-" + k],
-                 [f"AC-{k}", "", f"Air conditioner, Daikin Fit side-discharge inverter, R-32, {FIT['models'][s['tons']]} or equal; 36 5/8 x 13 3/4 x 27 3/8 in.", f"{s['tons']:g} ton", "", f"240 V, MCA about {mca:g} A, {mocp} A breaker", "rear deck bay, M-201"]]
+                 [f"AC-{k}", "", f"AC, side-discharge inverter, R-454B/R-32, within M-203's worst case, deck allowed (e.g. Fit {FIT['models'][s['tons']]})", f"{s['tons']:g} ton", "", f"240 V, MCA up to {mca:g} A, {mocp} A breaker", "rear deck bay, M-201"]]
     rows += [["EWH-1", "Upper flat stair hall 213", "Electric wall heater with built-in thermostat", "1,000 W", "", "240 V, 4.2 A, panel C", "stair hall 213 wall"],
              ["ZP-C", "Upper flat", "Zone panel Daikin DOZP-6-ADA-A or equal (same maker as F-C and AC-C), communicating; 2 zones used", "2 zones", "300 CFM min.", "24 V from F-C", "on F-C"],
              ["MD-1..3", "Upper flat", "Motorized dampers, 24 V power-open / power-close (as ZP-C needs): MD-1 14 x 8 trunk (zone 1); MD-2, MD-3 8 in. round (zone 2)", "", "", "24 V from ZP-C", "mech. 307 ceiling"],
@@ -558,8 +558,8 @@ def dist_sheet(pdf):
     # outdoor units: see M-201
     x0 = 6.0; yy = 9.98
     bg.text(x0, yy, "OUTDOOR UNITS", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= .16
-    for t in ["Daikin Fit side-discharge inverter condensers (R-32) in a bay under the rebuilt rear deck: every position, height",
-              "and sleeve on M-201; the 3D, the unit and the airflow (CFM) calculation on M-202. 441's two units sit opposite 390's gaps."]:
+    for t in ["Side-discharge inverter condensers (R-454B or R-32) in a bay under the rebuilt rear deck, designed for the worst case",
+              "of the units compared on M-203: every position, height and sleeve on M-201; the 3D and the airflow (CFM) calculation on M-202."]:
         bg.text(x0, yy, t, fontsize=5.0, color=INK, va="center"); yy -= .13
     yy -= .08
     bg.text(x0, yy, TBD, fontsize=5.0, color=LS, va="center", fontweight="bold"); yy -= .22
@@ -892,16 +892,24 @@ def iso(bg, k, fls, box_, num):
 
 
 # ---------------------------------------------------------------------------------------------- M-201: the condenser bay, every dimension
-# Selected unit: Daikin Fit side-discharge inverter air conditioner, R-32 (DC6VS series): 1.5 ton DC6VSS1810A, 2 ton DC6VSS2410A, both
-# 36-5/8 in. wide, 13-3/4 in. deep, 27-3/8 in. high. Daikin's clearances: 4 in. min. behind, 70 in. clear in front of the fan to anything
-# taller than 47 in., 20 in. min. between units side by side.
+# The bay is designed to the WORST CASE of many side-discharge condensers that pair with a gas furnace and coil (b390_cond.py, M-203):
+# the biggest cabinet, the largest clearances, the least efficient (most heat), the most and the least fan air, the largest breaker.
+# Any unit that fits inside that envelope, and whose manual allows a deck over it, can go in without changing the drawings.
+import b390_cond as cd  # noqa: E402
+WC = cd.worst()
+ENV = {k: v for k, (v, _who) in WC.items()}
 FIT = dict(name="Daikin Fit side-discharge inverter, R-32 (DC6VS)", W=36.625, D=13.75, H=27.375, models={1.5: "DC6VSS1810A", 2.0: "DC6VSS2410A"},
-           wt="about 112-130 lb", eer2=12.5, mca={1.5: (12.7, 15), 2.0: (17.4, 20)})
-BAY = dict(W=FIT["W"] / 12, H=FIT["H"] / 12, D=FIT["D"] / 12, pad=3 / 12, padW=40 / 12, padD=18 / 12, rear=1.0, gap=2.0, end=1.25, disc=3.0,
-           front=70 / 12, clear=6.5, frame=.8, sleeve=6.0, dbot=4.0, gfci=1.5)
-DT_COND = 15.0                                                               # air warms about 15 F through a condenser coil at full load
+           wt="about 112-130 lb", eer2=12.0, mca={1.5: (12.8, 15), 2.0: (16.8, 20)})        # the example unit; the design is the envelope
+_in = lambda x, n=8: math.ceil(x * n - 1e-9) / n / 12                                   # inches up to the next 1/8 in., in feet
+BAY = dict(W=_in(ENV["W"]), H=_in(ENV["H"]), D=_in(ENV["D"]), pad=3 / 12, padW=math.ceil(ENV["W"] + 4) / 12, padD=math.ceil(ENV["D"] + 4) / 12,
+           rear=max(12, math.ceil(ENV["rear"])) / 12, gap=math.ceil(max(ENV["between"], ENV["service"])) / 12, end=math.ceil(ENV["side"]) / 12,
+           front=_in(ENV["facing"]), front1=_in(ENV["front"]), above=_in(ENV["above"]), frame=.8, sleeve=6.0, dbot=4.0, gfci=1.5, disc=2.5)
+BAY["clear"] = math.ceil((BAY["pad"] + BAY["H"] + BAY["above"]) * 12 - 1e-9) / 12          # deck framing above the gravel, to the next inch
+DT_COND = 15.0                                                               # typical rise through a condenser coil at full load (for reference)
 UNITS_441 = [("441-1", 2.0), ("441-2", 2.0)]                                 # not designed yet: 2 ton each assumed
 SERVES = {"A": "lower flat", "B": "middle flat", "C": "upper flat"}
+NUSE = sum(1 for u_ in cd.UNITS if u_["status"] == "use")
+GRATE_OPEN = .6                                                              # heel-proof bar grating (people walk on it): about 60 % open
 
 
 def bay_units():
@@ -909,12 +917,21 @@ def bay_units():
 
 
 def cond_heat(t):
-    """Heat a condenser throws out at full load: the cooling it does plus the power its compressor and fan use (cooling / EER2)."""
-    cap = t * 12000; w = cap / FIT["eer2"]; return cap, w, cap + w * 3.412
+    """Heat a condenser throws out at full load: the cooling it does plus the power its compressor and fan use (cooling / EER2),
+    at the worst (lowest) EER2 of the units compared."""
+    cap = t * 12000; w = cap / ENV["eer2"]; return cap, w, cap + w * 3.412
+
+
+def cfm_hi(t):
+    return ENV["cfm_ton_hi"] * t                                             # the most fan air per ton found: sizes the grate and open end
+
+
+def cfm_lo(t):
+    return ENV["cfm_ton_lo"] * t                                             # the least: the hottest air out of the fan
 
 
 def cond_cfm(t):
-    return cond_heat(t)[2] / (1.08 * DT_COND)
+    return cfm_hi(t)
 
 
 def ftin(v, den=8):
@@ -923,6 +940,13 @@ def ftin(v, den=8):
     sgn = "-" if v < 0 else ""; tot = round(abs(v) * 12 * den); ft_, rem = divmod(tot, 12 * den); whole, fr = divmod(rem, den)
     s = f"{whole}" if fr == 0 else f"{whole} {fr // gcd(fr, den)}/{den // gcd(fr, den)}"
     return f"{sgn}{ft_}'-{s}\""
+
+
+def inch(v):
+    """Inches (float) to 39 5/16 in. style."""
+    from math import gcd
+    n = round(v * 16); w_, f_ = divmod(n, 16)
+    return f"{w_} in." if f_ == 0 else f"{w_} {f_ // gcd(f_, 16)}/{16 // gcd(f_, 16)} in."
 
 
 @lru_cache(None)
@@ -937,13 +961,14 @@ def bay_layout():
     jog1 = min(cy for cx, cy in coords if abs(cx - xs) < .02) - ye
     u390 = bay_units(); xs390 = [B["end"] + i * (B["W"] + B["gap"]) for i in range(len(u390))]
     xs441 = [x + B["W"] + B["gap"] / 2 - B["W"] / 2 for x in xs390[:-1]]
-    need = xs390[-1] + B["W"] + B["disc"]; Lb = door[0]
+    Lb = door[0]; row_end = xs390[-1] + B["W"]; need = row_end + B["disc"]
+    assert need <= Lb + 1e-6, f"the worst-case row needs {need:.2f} ft but the door is at {Lb:.2f} ft"
     Wb = B["rear"] + B["D"] + B["front"] + B["D"] + B["rear"]
-    gy = B["rear"] + B["D"] + B["front"] / 2; g0 = B["end"]
-    dx = [xs390[-1] + B["W"] + .75 + i * .75 for i in range(3)]
-    return dict(Lb=Lb, need=need, Wb=Wb, door=door, back=back, jog=jog, jog1=jog1, xs390=xs390, xs441=xs441, u390=u390, grate=(g0, g0 + 15.0, gy - 1.25, gy + 1.25),
-                disc390=dx, disc441=dx[:2], gfci=dx[1] + .1, sleeves=[x + B["W"] - .4 for x in xs390], light=((xs390[0] + xs390[1] + B["W"]) / 2, gy + 2.0),
-                xs=xs, ye=ye, only390=B["rear"] + B["D"] + B["front"])
+    gy = B["rear"] + B["D"] + B["front"] / 2; g0 = B["end"]; gw = 4.0
+    dx = [row_end + .4 + i * .75 for i in range(3)]
+    return dict(Lb=Lb, need=need, row_end=row_end, Wb=Wb, door=door, back=back, jog=jog, jog1=jog1, xs390=xs390, xs441=xs441, u390=u390,
+                grate=(g0, g0 + 15.0, gy - gw / 2, gy + gw / 2), disc390=dx, disc441=dx[:2], gfci=dx[1] + .1, sleeves=[x + B["W"] - .4 for x in xs390],
+                light=((xs390[0] + xs390[1] + B["W"]) / 2, gy + 2.6), xs=xs, ye=ye, only390=B["rear"] + B["D"] + B["front1"])
 
 
 def _dimline(bg, P1, P2, txt, side=1, fs=4.3, gap=.07, col=INK, ext=None):
@@ -969,25 +994,23 @@ def _chain(bg, P, pts, along, at, side, fs=4.2, labels=None, alt=False):
 
 def cond_sheet(pdf):
     B = BAY; LY = bay_layout(); Lb, Wb, door = LY["Lb"], LY["Wb"], LY["door"]; xs390, xs441 = LY["xs390"], LY["xs441"]; g0, g1, gy0, gy1 = LY["grate"]
-    u390 = LY["u390"]; u441 = UNITS_441; back, jog = LY["back"], LY["jog"]; HOT, COOL = "#c2570c", RET
+    u390 = LY["u390"]; u441 = UNITS_441; back, jog = LY["back"], LY["jog"]; HOT, COOL = "#c2570c", RET; cl, fr = B["clear"], B["frame"]
     notes = [("This sheet", ["Where every condenser goes under the", "rear deck, with all dimensions to set", "them out: plan, a wall elevation, a", "section and two tables."]),
              ("Measure from", ["Along the wall: 390's south-east", "corner (outside face of its east wall).", "Out from the wall: the face of 390's", "south wall at the living room.", "Up: the top of the gravel."]),
-             ("Unit", ["Daikin Fit side-discharge inverter,", "R-32: DC6VSS1810A (1.5 ton),", "DC6VSS2410A (2 ton), 36 5/8 x 13 3/4", "x 27 3/8 in. Or equal, same size and", "clearances. Airflow calc: M-202."])]
+             ("Worst case", ["Each unit's space is the largest of", f"{NUSE} usable models ({len(cd.UNITS)} compared,", "M-203), with the largest clearances. Any", "unit that fits it, and whose manual", "allows a deck over it, can go in."])]
     fig, bg, _ = b.bsheet("M-201", "Condenser bay: dimensions and positions", 0, notes, sub="Rear yard · under the rear deck, south of the lower flat")
-    _scale(fig, "1/4 in. = 1 ft; key plan 1/16 in. = 1 ft · on 11 x 17")
-    bg.text(.5, 10.25, "CONDENSER BAY UNDER THE REAR DECK: DIMENSIONS AND POSITIONS", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    _scale(fig, "3/16 in. = 1 ft; key plan 1/16 in. = 1 ft · on 11 x 17")
+    bg.text(.5, 10.25, "CONDENSER BAY UNDER THE REAR DECK: DIMENSIONS AND POSITIONS (designed for the worst-case unit, M-203)", fontsize=9.5, fontweight="bold", color=INK, va="center")
     head = lambda x, y, t: bg.text(x, y, t, fontsize=6.4, fontweight="bold", color=INK, va="center")
 
     def arrow(p, q_, col, lw=.7, hl=.28, hw=.13):
         bg.annotate("", xy=q_, xytext=p, arrowprops=dict(arrowstyle=f"-|>,head_length={hl},head_width={hw}", color=col, lw=lw))
 
-    def north(x, y, ang):                                             # ang: direction of north on the paper, degrees from +x
-        a_ = math.radians(ang); dx_, dy_ = math.cos(a_) * .28, math.sin(a_) * .28
-        arrow((x - dx_ / 2, y - dy_ / 2), (x + dx_ / 2, y + dy_ / 2), INK, .9)
-        bg.text(x + dx_ * .95, y + dy_ * .95 + (.0 if abs(dy_) < .1 else 0), "N", fontsize=5.4, fontweight="bold", color=INK, ha="center", va="center")
+    def north(x, y):
+        arrow((x - .14, y), (x + .14, y), INK, .9); bg.text(x + .27, y, "N", fontsize=5.4, fontweight="bold", color=INK, ha="center", va="center")
 
     # ============ 1 KEY PLAN (1/16 in. = 1 ft): building frame x north (paper right), y west (paper up)
-    sk = 1 / 16; xk0, yk0 = 1.55, 7.95; K = lambda x, y: (xk0 + x * sk, yk0 + y * sk)
+    sk = 1 / 16; xk0, yk0 = 1.65, 7.95; K = lambda x, y: (xk0 + x * sk, yk0 + y * sk)
     head(.5, 9.95, "1  KEY PLAN: WHERE THE BAY IS (1/16 in. = 1 ft)")
     o3 = q.outline(3); xs, ye = LY["xs"], LY["ye"]
     bg.add_patch(MPoly([K(*c) for c in o3.exterior.coords], closed=True, fc="#e7e2d3", ec="#6b6555", lw=.6))
@@ -1002,18 +1025,18 @@ def cond_sheet(pdf):
     bg.plot([K(bx0, 0)[0]] * 2, [K(0, ye - 1.5)[1], K(0, ye + Lb + 2.0)[1]], color="#6b7480", lw=.6, ls=(0, (3, 2)))
     bg.plot([K(xs, ye + door[0])[0]] * 2, [K(0, ye + door[0])[1], K(0, ye + door[1])[1]], color="white", lw=1.6)
     bg.text(*K(15.5, 14.0), "390 FOREST AVE\nrear building, lower flat", fontsize=4.6, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.1)
-    bg.text(*K(bx0 - 1.6, 14.5), "441 DALLAS ST\n(north wall:\nmeasure)", fontsize=4.2, color=INK, ha="right", va="center", linespacing=1.1)
-    bg.text(*K(bx0 + Wb / 2, ye + Lb - 2.0), "BAY", fontsize=4.6, fontweight="bold", color=INK, ha="center", va="center")
-    dm = ye + (door[0] + door[1]) / 2; bg.text(*K(xs - 1.5, dm + 4.5), "flat entrance door (scan)", fontsize=3.9, color=INK, ha="right", va="center")
-    bg.plot([K(xs - 1.3, 0)[0], K(xs, 0)[0]], [K(0, dm + 4.5)[1], K(0, dm)[1]], color=GREY, lw=.3)
+    bg.text(*K(bx0 - 1.0, ye + 9.0), "441 DALLAS ST north wall (measure)", fontsize=3.9, color=INK, ha="center", va="center", rotation=90)
+    bg.text(*K(bx0 + Wb / 2, ye + Lb - 1.5), "BAY", fontsize=4.6, fontweight="bold", color=INK, ha="center", va="center")
+    dm = ye + (door[0] + door[1]) / 2; bg.text(*K(xs - 2.0, dm + 5.0), "flat entrance door (scan)", fontsize=3.9, color=INK, ha="right", va="center")
+    bg.plot([K(xs - 1.8, 0)[0], K(xs, 0)[0]], [K(0, dm + 5.0)[1], K(0, dm)[1]], color=GREY, lw=.3)
     bg.text(*K(bx0 - .6, ye - .45), "dirt wall", fontsize=3.8, color=INK, ha="right", va="center")
-    bg.text(*K(-6.0, -2.4), "south-east corner of 390 = the 0 point", fontsize=3.9, color=INK, ha="left", va="center")
-    bg.add_patch(Circle(K(xs + (back), ye), .03, fc=LS, ec="none"))
-    north(3.95, 9.4, 0)
+    bg.text(*K(-4.0, -2.6), "south-east corner of 390 = the 0 point", fontsize=3.9, color=INK, ha="left", va="center")
+    bg.add_patch(Circle(K(xs + back, ye), .03, fc=LS, ec="none"))
+    north(4.35, 9.45)
 
-    # ============ 2 PLAN (1/4 in. = 1 ft), turned like the floor plans: north to the right, west up
-    sc = .25; xp0, yp0 = 3.78, 1.33; P = lambda u, v: (xp0 - v * sc, yp0 + u * sc)
-    head(.5, 7.6, "2  PLAN (1/4 in. = 1 ft), turned like the floor plans")
+    # ============ 2 PLAN (3/16 in. = 1 ft), turned like the floor plans: north to the right, west up
+    sc = .1875; xp0, yp0 = 4.05, 2.55; P = lambda u, v: (xp0 - v * sc, yp0 + u * sc)
+    head(.5, 7.45, "2  PLAN (3/16 in. = 1 ft), turned like the floor plans")
 
     def R(u0, v0, u1, v1, **kw):
         (a_, b_), (c_, d_) = P(u0, v0), P(u1, v1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
@@ -1024,164 +1047,166 @@ def cond_sheet(pdf):
     R(0, Wb, top, Wb + 1.0, fc="#eef0f2", ec="#6b7480", lw=.5, ls=(0, (3, 2)))
     bg.plot([P(Lb, 0)[0], P(Lb, Wb)[0]], [P(Lb, 0)[1]] * 2, color=INK, lw=.6, ls=(0, (4, 2)))
     R(g0, gy0, g1, gy1, fc="#e3e6ea", ec="#a7aeb6", lw=.5, hatch="//"); R(g0, gy0, g1, gy1, fc="none", ec=INK, lw=.5)
-    lab = lambda u, v, t, fs=4.4, col=INK, ha="center", bold=False, rot=0, halo=False: bg.text(*P(u, v), t, fontsize=fs, color=col, ha=ha, va="center", fontweight="bold" if bold else "normal", rotation=rot, linespacing=1.1, path_effects=HALO if halo else None)
-    lab(6.5, -2.0, "390 FOREST AVE: lower flat, bedroom 1", bold=True, rot=90); lab(15.6, -1.75, "living room", rot=90, fs=4.2)
-    lab(door[1] - 1.1, Wb + .5, "441 DALLAS ST: north wall", bold=True, rot=90, fs=4.2)
-    lab(-.5, Wb / 2 - .3, "DIRT WALL (face on the line of 390's east wall)", fs=4.1, halo=True)
-    lab((g0 + g1) / 2 + 1.2, (gy0 + gy1) / 2, f"GRATE in the deck above, {ftin(gy1 - gy0)} x {ftin(g1 - g0)}", fs=4.1, rot=90, halo=True)
-    # the door and its landing
+    lab = lambda u, v, t, fs=4.3, col=INK, ha="center", bold=False, rot=0, halo=False: bg.text(*P(u, v), t, fontsize=fs, color=col, ha=ha, va="center", fontweight="bold" if bold else "normal", rotation=rot, linespacing=1.1, path_effects=HALO if halo else None)
+    lab(6.0, -2.0, "390 FOREST AVE: lower flat, bedroom 1", bold=True, rot=90, fs=4.1); lab(15.6, -1.75, "living room", rot=90, fs=4.0)
+    lab(door[1] - 2.0, Wb + .5, "441 DALLAS ST: north wall", bold=True, rot=90, fs=4.0)
+    lab(-.5, Wb / 2, "DIRT WALL (face on the line of 390's east wall)", fs=4.0, halo=True)
+    lab((g0 + g1) / 2, (gy0 + gy1) / 2, f"GRATE in the deck above, {ftin(gy1 - gy0)} x {ftin(g1 - g0)}", fs=4.1, rot=90, halo=True)
     R(door[0], -.45, door[1], 0, fc="white", ec="none")
     dl = door[1] - door[0]; hx, hy = P(door[1], 0); ang = np.linspace(0, math.pi / 2, 30)
     bg.plot([hx + dl * sc * math.sin(a_) for a_ in ang], [hy - dl * sc * math.cos(a_) for a_ in ang], color=INK, lw=.35)
     bg.plot([hx, hx + dl * sc], [hy, hy], color=INK, lw=.8)
     R(door[0], 0, door[1], 3.0, fc="none", ec=INK, lw=.45, ls=(0, (2, 1.5)))
-    lab((door[0] + door[1]) / 2, 1.5, "door\nlanding:\nkeep clear", fs=3.9)
-    lab(Lb + .45, 6.9, "OPEN END: keep open", fs=4.2, bold=True)
+    lab((door[0] + door[1]) / 2, 1.5, "door\nlanding:\nkeep clear", fs=3.7)
+    lab(Lb + .55, Wb / 2 + 2.6, "OPEN END: keep open", fs=4.1, bold=True)
 
     def unit_plan(x, yb, face, tag, t):
         yf = yb + face * B["D"]; pm = (B["padD"] - B["D"]) / 2
         R(x - (B["padW"] - B["W"]) / 2, min(yb, yf) - pm, x + B["W"] + (B["padW"] - B["W"]) / 2, max(yb, yf) + pm, fc="#d3d7dc", ec="#6b7480", lw=.4)
         R(x, min(yb, yf), x + B["W"], max(yb, yf), fc="white", ec=SUP, lw=.9)
-        lab(x + B["W"] / 2, (yb + yf) / 2, f"{tag}\n{t:g} ton", fs=3.9, col=SUP, bold=True, rot=90)
-        for k_ in (.3, .7):
-            arrow(P(x + B["W"] * k_, yf + face * (pm + .1)), P(x + B["W"] * k_, yf + face * 1.5), HOT, .7)
+        lab(x + B["W"] / 2, (yb + yf) / 2, f"{tag}\n{t:g} ton", fs=3.8, col=SUP, bold=True, rot=90)
+        for k_ in (.3, .7): arrow(P(x + B["W"] * k_, yf + face * (pm + .1)), P(x + B["W"] * k_, yf + face * 1.6), HOT, .7)
     for (tag, k, t), x in zip(u390, xs390): unit_plan(x, B["rear"], 1, tag, t)
     for (tag, t), x in zip(u441, xs441): unit_plan(x, Wb - B["rear"], -1, tag, t)
     for s_ in LY["sleeves"]:
-        vv = -back if s_ < jog else 0.0; bg.add_patch(Circle(P(s_, vv - .25), .04, fc="#fbe3e1", ec=LS, lw=.6))
-    for v_ in (3.6, Wb - 3.6): arrow(P(door[1] + .9, v_), P(g1 + .35, v_), COOL, .8)
+        vv = -back if s_ < jog else 0.0; bg.add_patch(Circle(P(s_, vv - .3), .035, fc="#fbe3e1", ec=LS, lw=.6))
+    for v_ in (gy0 - .8, gy1 + .8): arrow(P(door[1] + .9, v_), P(g1 + .4, v_), COOL, .8)
     for (dl_, vw, sg) in ((LY["disc390"], 0, 1), (LY["disc441"], Wb, -1)):
         for d_ in dl_: R(d_, vw, d_ + .5, vw + sg * .25, fc="#3a3f47", ec=INK, lw=.3)
-        R(dl_[0] - .25, vw, dl_[-1] + .75, vw + sg * 3.0, fc="none", ec=INK, lw=.4, ls=(0, (1.5, 1.5)))
-    lab(LY["disc390"][1] + .25, 1.55, "D-A B C\n3'-0\" clear\nin front", fs=3.8); lab(LY["disc441"][0] + .62, Wb - 1.55, "441's\ndisconnects", fs=3.8)
+        R(LY["row_end"], vw, Lb, vw + sg * 3.0, fc="none", ec=INK, lw=.4, ls=(0, (1.5, 1.5)))
+    lab((LY["row_end"] + Lb) / 2, 1.7, "D-A B C\n3'-0\"\nclear", fs=3.6); lab((LY["row_end"] + Lb) / 2, Wb - 1.7, "441's\ndisc.", fs=3.6)
     R(LY["gfci"], 0, LY["gfci"] + .3, .2, fc="white", ec=INK, lw=.5)
-    lx, ly = P(*LY["light"]); bg.add_patch(Circle((lx, ly), .06, fc="white", ec=INK, lw=.5))
-    for s1 in (1, -1): bg.plot([lx - .042, lx + .042], [ly - .042 * s1, ly + .042 * s1], color=INK, lw=.5)
-    lab(LY["light"][0] + .75, LY["light"][1] + .1, "light", fs=3.9)
-    north(4.3, 7.12, 0)
-    # dimensions: 390's row (right), 441's row (left), across (top, beyond the door), grate
+    lx, ly = P(*LY["light"]); bg.add_patch(Circle((lx, ly), .05, fc="white", ec=INK, lw=.5))
+    for s1 in (1, -1): bg.plot([lx - .035, lx + .035], [ly - .035 * s1, ly + .035 * s1], color=INK, lw=.5)
+    lab(LY["light"][0] + .9, LY["light"][1], "light", fs=3.7)
+    north(4.35, 7.2)
     p390 = [0] + sum([[x, x + B["W"]] for x in xs390], []) + [Lb, door[1]]
-    _chain(bg, P, p390, "u", -3.75, -1, labels=[ftin(c_ - a_) for a_, c_ in zip(p390[:-1], p390[1:])])
-    _dimline(bg, P(0, -4.55), P(Lb, -4.55), f"{ftin(Lb)}: corner to the door (open end)", -1)
-    _dimline(bg, P(Lb, -4.55), P(door[1], -4.55), "door", -1, fs=3.9)
+    _chain(bg, P, p390, "u", -3.75, -1, labels=[ftin(c_ - a_) for a_, c_ in zip(p390[:-1], p390[1:])], fs=3.9)
+    _dimline(bg, P(0, -4.6), P(Lb, -4.6), f"{ftin(Lb)}: corner to the door (open end)", -1, fs=4.0)
+    _dimline(bg, P(Lb, -4.6), P(door[1], -4.6), "door", -1, fs=3.7)
     p441 = [0] + sum([[x, x + B["W"]] for x in xs441], []) + [Lb]
-    _chain(bg, P, p441, "u", Wb + 1.5, 1)
-    _chain(bg, P, [0, g0, g1], "u", Wb + 2.3, 1, labels=[ftin(g0), ftin(g1 - g0) + " grate"])
+    _chain(bg, P, p441, "u", Wb + 1.5, 1, fs=3.9)
+    _chain(bg, P, [0, g0, g1], "u", Wb + 2.4, 1, labels=[ftin(g0), ftin(g1 - g0) + " grate"], fs=3.9)
     pv = [0, B["rear"], B["rear"] + B["D"], B["rear"] + B["D"] + B["front"], Wb - B["rear"], Wb]
-    _chain(bg, P, pv, "v", top + .6, 1)
-    _dimline(bg, P(top + 1.4, 0), P(top + 1.4, Wb), f"{ftin(Wb)} between the house walls", 1)
-    _chain(bg, P, [0, gy0, gy1, Wb], "v", .55, -1, labels=[ftin(gy0), ftin(gy1 - gy0) + " grate", ftin(Wb - gy1)], fs=3.9)
-    for u_ in (top + .6, top + 1.4):
-        for v_ in (0, Wb): bg.plot([P(u_ - .25, v_)[0]] * 2, [P(door[1], v_)[1], P(u_ + .15, v_)[1]], color=GREY, lw=.25)
+    _chain(bg, P, pv, "v", top + .7, 1, fs=3.8)
+    _dimline(bg, P(top + 1.7, 0), P(top + 1.7, Wb), f"{ftin(Wb)} between the house walls", 1, fs=4.0)
+    _chain(bg, P, [0, gy0, gy1, Wb], "v", .5, -1, labels=[ftin(gy0), ftin(gy1 - gy0) + " grate", ftin(Wb - gy1)], fs=3.8)
+    for u_ in (top + .7, top + 1.7):
+        for v_ in (0, Wb): bg.plot([P(u_ - .3, v_)[0]] * 2, [P(door[1], v_)[1], P(u_ + .2, v_)[1]], color=GREY, lw=.25)
 
     # ============ 3 ELEVATION of 390's wall from the bay, looking north (west on the left, dirt wall on the right)
-    se = .25; xe0, ye0 = 11.55, 7.75; E = lambda u, z: (xe0 - u * se, ye0 + z * se)
-    head(5.4, 9.95, "3  ELEVATION OF 390's SOUTH WALL, SEEN FROM THE BAY LOOKING NORTH (1/4 in. = 1 ft)")
+    se = .1875; xe0, ye0 = 5.45 + (door[1] + 3.0) * se, 7.72; E = lambda u, z: (xe0 - u * se, ye0 + z * se)
+    head(5.4, 9.95, "3  ELEVATION OF 390's SOUTH WALL FROM THE BAY, LOOKING NORTH (3/16 in. = 1 ft)")
 
     def Re(u0, z0, u1, z1, **kw):
         (a_, b_), (c_, d_) = E(u0, z0), E(u1, z1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
-    Re(0, 0, door[1] + 1.2, 7.4, fc="#f1f2f4", ec="#9aa1a9", lw=.4); Re(-1.0, -.35, door[1] + 1.2, 0, fc="#d8d2c4", ec="#8a7f68", lw=.4)
-    Re(-1.0, B["clear"], Lb + .3, B["clear"] + B["frame"], fc="#f1e7d6", ec="#8a6a3a", lw=.5); Re(-1.0, 0, 0, 7.4, fc="#c8a97e", ec="#7a5c36", lw=.5, hatch="..")
+    zt = cl + fr + .6
+    Re(0, 0, door[1] + 1.2, zt, fc="#f1f2f4", ec="#9aa1a9", lw=.4); Re(-1.0, -.35, door[1] + 1.2, 0, fc="#d8d2c4", ec="#8a7f68", lw=.4)
+    Re(-1.0, cl, Lb + .3, cl + fr, fc="#f1e7d6", ec="#8a6a3a", lw=.5); Re(-1.0, 0, 0, zt, fc="#c8a97e", ec="#7a5c36", lw=.5, hatch="..")
     Re(door[0], 0, door[1], 6.67, fc="#efe4d4", ec="#6b5235", lw=.5, ls=(0, (3, 1.5)))
-    bg.text(*E((door[0] + door[1]) / 2, 3.6), "flat\nentrance\n(scan:\nverify\nheights)", fontsize=3.8, color=INK, ha="center", va="center", linespacing=1.05)
+    bg.text(*E((door[0] + door[1]) / 2, 3.6), "flat\nentrance\n(scan:\nverify\nheights)", fontsize=3.6, color=INK, ha="center", va="center", linespacing=1.05)
     for (tag, k, t), x in zip(u390, xs390):
         Re(x - (B["padW"] - B["W"]) / 2, 0, x + B["W"] + (B["padW"] - B["W"]) / 2, B["pad"], fc="#d3d7dc", ec="#6b7480", lw=.4)
         Re(x, B["pad"], x + B["W"], B["pad"] + B["H"], fc="white", ec=SUP, lw=.9)
-        fx, fz = E(x + B["W"] * .58, B["pad"] + B["H"] / 2); r_ = .9 * se; bg.add_patch(Circle((fx, fz), r_, fc="white", ec=SUP, lw=.5))
+        fx, fz = E(x + B["W"] * .55, B["pad"] + B["H"] / 2); r_ = 1.1 * se; bg.add_patch(Circle((fx, fz), r_, fc="white", ec=SUP, lw=.5))
         for ang_ in range(0, 180, 30):
             ca, sa = math.cos(math.radians(ang_)) * r_, math.sin(math.radians(ang_)) * r_; bg.plot([fx - ca, fx + ca], [fz - sa, fz + sa], color=SUP, lw=.25)
-        bg.text(*E(x + B["W"] / 2, B["pad"] + B["H"] + .35), f"{tag}  {FIT['models'][t]}", fontsize=3.9, color=SUP, ha="center", va="center", fontweight="bold")
+        bg.text(*E(x + B["W"] / 2, B["pad"] + B["H"] + .45), f"{tag}  {t:g} ton", fontsize=3.9, color=SUP, ha="center", va="center", fontweight="bold")
     for s_ in LY["sleeves"]:
         Re(s_ - .17, B["pad"] + B["H"], s_ + .17, B["sleeve"], fc="#fbe3e1", ec=LS, lw=.5)
-        bg.add_patch(Circle(E(s_, B["sleeve"]), .05, fc="white", ec=LS, lw=.6))
+        bg.add_patch(Circle(E(s_, B["sleeve"]), .04, fc="white", ec=LS, lw=.6))
     for d_ in LY["disc390"]: Re(d_, B["dbot"], d_ + .5, B["dbot"] + .75, fc="#3a3f47", ec=INK, lw=.4)
     Re(LY["gfci"], B["gfci"], LY["gfci"] + .3, B["gfci"] + .4, fc="white", ec=INK, lw=.5)
-    bg.text(*E(LY["disc390"][1] + .25, B["dbot"] + 1.05), "D-A  D-B  D-C", fontsize=3.9, ha="center", va="center", color=INK)
-    bg.text(*E(LY["gfci"] + .15, B["gfci"] - .45), "GFCI", fontsize=3.9, ha="center", va="center", color=INK)
-    bg.text(*E(xs390[1] + B["W"] / 2, B["clear"] + .4), "new deck framing over the bay", fontsize=3.9, ha="center", va="center", color="#6b5235")
-    bg.text(*E(LY["sleeves"][0] + .4, B["sleeve"] - .5), "line set cover up to its sleeve", fontsize=3.8, ha="right", va="center", color=LS)
-    _chain(bg, E, p390, "u", -1.0, -1, labels=[ftin(c_ - a_) for a_, c_ in zip(p390[:-1], p390[1:])], fs=3.9)
-    _chain(bg, E, [0, LY["sleeves"][0], LY["sleeves"][1], LY["sleeves"][2]], "u", 7.85, 1, labels=["sleeve A " + ftin(LY["sleeves"][0]), ftin(LY["sleeves"][1] - LY["sleeves"][0]), ftin(LY["sleeves"][2] - LY["sleeves"][1])], fs=3.9)
-    for s_ in [0] + LY["sleeves"]: bg.plot([E(s_, 0)[0]] * 2, [E(0, B["sleeve"] + .1)[1], E(0, 7.95)[1]], color=GREY, lw=.25)
-    zx = [0, B["pad"], B["pad"] + B["H"], B["clear"]]
-    _chain(bg, E, zx, "v", -1.55, -1, labels=["", ftin(B["H"]), ftin(B["clear"] - B["pad"] - B["H"])], fs=3.9)
-    _dimline(bg, E(-2.35, 0), E(-2.35, B["clear"]), "6'-6\" min. clear", -1, fs=3.9)
-    _dimline(bg, E(door[1] + 1.7, 0), E(door[1] + 1.7, B["sleeve"]), "6'-0\" sleeves", 1, fs=3.9)
-    _dimline(bg, E(door[1] + 2.5, 0), E(door[1] + 2.5, B["dbot"]), "4'-0\" disc.", 1, fs=3.9)
-    bg.text(*E(-1.75, B["pad"] / 2 - .55), "3\" pad", fontsize=3.8, ha="left", va="center", color=INK)
+    bg.text(*E(LY["disc390"][1] + .25, B["dbot"] + 1.2), "D-A D-B D-C", fontsize=3.7, ha="center", va="center", color=INK)
+    bg.text(*E(LY["gfci"] + .15, B["gfci"] - .5), "GFCI", fontsize=3.7, ha="center", va="center", color=INK)
+    bg.text(*E(xs390[1] + B["W"] / 2, cl + fr / 2), "new deck framing over the bay", fontsize=3.8, ha="center", va="center", color="#6b5235")
+    bg.text(*E(LY["sleeves"][0] + .45, B["sleeve"] - .55), "line set cover to its sleeve", fontsize=3.7, ha="right", va="center", color=LS)
+    _chain(bg, E, p390, "u", -1.0, -1, labels=[ftin(c_ - a_) for a_, c_ in zip(p390[:-1], p390[1:])], fs=3.6)
+    _chain(bg, E, [0] + LY["sleeves"], "u", zt + .55, 1, labels=["sleeve A " + ftin(LY["sleeves"][0]), ftin(LY["sleeves"][1] - LY["sleeves"][0]), ftin(LY["sleeves"][2] - LY["sleeves"][1])], fs=3.7)
+    for s_ in [0] + LY["sleeves"]: bg.plot([E(s_, 0)[0]] * 2, [E(0, B["sleeve"] + .1)[1], E(0, zt + .65)[1]], color=GREY, lw=.25)
+    zx = [0, B["pad"], B["pad"] + B["H"], cl]
+    _chain(bg, E, zx, "v", -1.6, -1, labels=["", ftin(B["H"]), ftin(cl - B["pad"] - B["H"])], fs=3.7)
+    _dimline(bg, E(-2.5, 0), E(-2.5, cl), f"{ftin(cl)} min. clear", -1, fs=3.7)
+    _dimline(bg, E(door[1] + 1.6, 0), E(door[1] + 1.6, B["sleeve"]), "6'-0\" sleeves", 1, fs=3.7)
+    _dimline(bg, E(door[1] + 2.5, 0), E(door[1] + 2.5, B["dbot"]), "4'-0\" disc.", 1, fs=3.7)
+    bg.text(*E(-1.75, -.75), "3\" pad", fontsize=3.6, ha="left", va="center", color=INK)
 
     # ============ 4 SECTION across the bay through AC-C, looking west (390 on the right, as in the plan)
-    ss = .25; xs0, ys0 = 8.3, 4.4; S = lambda v, z: (xs0 - v * ss, ys0 + z * ss)
-    head(5.4, 7.05, "4  SECTION ACROSS THE BAY AT AC-C, LOOKING WEST (1/4 in. = 1 ft)")
+    ss = .1875; xs0, ys0 = 8.55, 4.55; S = lambda v, z: (xs0 - v * ss, ys0 + z * ss)
+    head(5.4, 7.3, "4  SECTION ACROSS THE BAY AT AC-C, LOOKING WEST (3/16 in. = 1 ft)")
 
     def Rs(v0, z0, v1, z1, **kw):
         (a_, b_), (c_, d_) = S(v0, z0), S(v1, z1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
-    Rs(-1.3, -.4, 0, 9.0, fc="#e7e2d3", ec="#6b6555", lw=.5); Rs(Wb, -.4, Wb + 1.0, 9.0, fc="#eef0f2", ec="#6b7480", lw=.5, ls=(0, (3, 2)))
+    zw = cl + fr + 1.4
+    Rs(-1.3, -.4, 0, zw, fc="#e7e2d3", ec="#6b6555", lw=.5); Rs(Wb, -.4, Wb + 1.0, zw, fc="#eef0f2", ec="#6b7480", lw=.5, ls=(0, (3, 2)))
     Rs(0, -.4, Wb, 0, fc="#ddd6c6", ec="#8a7f68", lw=.4)
-    cl, fr = B["clear"], B["frame"]
     Rs(0, cl, Wb, cl + fr, fc="#f1e7d6", ec="#8a6a3a", lw=.5); Rs(0, cl + fr, gy0, cl + fr + .15, fc="#d9c7a7", ec="#8a6a3a", lw=.4); Rs(gy1, cl + fr, Wb, cl + fr + .15, fc="#d9c7a7", ec="#8a6a3a", lw=.4)
     Rs(gy0, cl, gy1, cl + fr + .15, fc="#e3e6ea", ec=INK, lw=.4, hatch="||||")
     pm = (B["padD"] - B["D"]) / 2
     Rs(B["rear"] - pm, 0, B["rear"] + B["D"] + pm, B["pad"], fc="#d3d7dc", ec="#6b7480", lw=.4)
     Rs(B["rear"], B["pad"], B["rear"] + B["D"], B["pad"] + B["H"], fc="white", ec=SUP, lw=.9)
     Rs(Wb - B["rear"] - B["D"], B["pad"], Wb - B["rear"], B["pad"] + B["H"], fc="none", ec=SUP, lw=.5, ls=(0, (2, 1.5)))
-    arrow(S(B["rear"] + B["D"] + .1, 1.4), S(B["rear"] + B["D"] + 2.0, 1.6), HOT, .9); arrow(S(Wb - B["rear"] - B["D"] - .1, 1.4), S(Wb - B["rear"] - B["D"] - 2.0, 1.6), HOT, .9)
-    arrow(S((gy0 + gy1) / 2, 2.6), S((gy0 + gy1) / 2, cl + fr + 1.4), HOT, 1.1)
-    arrow(S(.45, 5.2), S(.45, 3.2), COOL, .7)
-    bg.add_patch(Circle(S(-.3, B["sleeve"]), .05, fc="#fbe3e1", ec=LS, lw=.6))
-    Rs(Wb / 2 + 2.1, cl - .06, Wb / 2 + 1.75, cl, fc="white", ec=INK, lw=.4)
-    lb = lambda v, z, t, ha="center", col=INK, fs=4.0: bg.text(*S(v, z), t, fontsize=fs, color=col, ha=ha, va="center", linespacing=1.08)
-    lb(-.65, 8.2, "390", fs=4.6); lb(Wb + .5, 8.2, "441", fs=4.6); lb((gy0 + gy1) / 2, cl + fr + 1.7, "hot air out the grate", col=HOT)
-    lb(B["rear"] + B["D"] / 2, B["pad"] + B["H"] + .35, "AC-C", col=SUP); lb(Wb - B["rear"] - B["D"] / 2, B["pad"] + B["H"] + .35, "441-2\nbeyond", col=SUP)
-    lb(Wb / 2, -1.6, "gravel 4 in. on fabric, sloped 1/4 in. per ft to a drain at the open end", col=GREY, fs=3.8)
-    lb(Wb / 2 + 1.9, cl - .35, "light", fs=3.8)
-    _chain(bg, S, pv, "u", -.95, -1, fs=3.8)
+    arrow(S(B["rear"] + B["D"] + .1, 1.6), S(B["rear"] + B["D"] + 2.6, 1.9), HOT, .9); arrow(S(Wb - B["rear"] - B["D"] - .1, 1.6), S(Wb - B["rear"] - B["D"] - 2.6, 1.9), HOT, .9)
+    arrow(S((gy0 + gy1) / 2, 2.8), S((gy0 + gy1) / 2, cl + fr + 1.4), HOT, 1.1)
+    arrow(S(.45, 6.0), S(.45, 4.0), COOL, .7)
+    bg.add_patch(Circle(S(-.3, B["sleeve"]), .04, fc="#fbe3e1", ec=LS, lw=.6))
+    lv = LY["light"][1]; Rs(lv - .2, cl - .06, lv + .2, cl, fc="white", ec=INK, lw=.4)
+    lb = lambda v, z, t, ha="center", col=INK, fs=3.9: bg.text(*S(v, z), t, fontsize=fs, color=col, ha=ha, va="center", linespacing=1.08)
+    lb(-.65, zw - .6, "390", fs=4.5); lb(Wb + .5, zw - .6, "441", fs=4.5); lb((gy0 + gy1) / 2, cl + fr + 1.75, "hot air out the grate", col=HOT)
+    lb(B["rear"] + B["D"] / 2, B["pad"] + B["H"] + .5, "AC-C", col=SUP); lb(Wb - B["rear"] - B["D"] / 2, B["pad"] + B["H"] + .7, "441-2\nbeyond", col=SUP)
+    lb(Wb / 2, -2.35, "gravel 4 in. on fabric, sloped 1/4 in. per ft to a drain at the open end", col=GREY, fs=3.6)
+    lb(lv, cl - .45, "light", fs=3.6)
+    _chain(bg, S, pv, "u", -1.0, -1, fs=3.6)
     zz = [0, B["pad"], B["pad"] + B["H"], cl]
     for (a_, c_), t in zip(zip(zz[:-1], zz[1:]), ["", ftin(B["H"]) + " unit", ftin(cl - B["pad"] - B["H"]) + " above"]):
-        _dimline(bg, S(-1.75, a_), S(-1.75, c_), t, -1, fs=3.8)
-    _dimline(bg, S(-2.55, 0), S(-2.55, cl), "6'-6\" min. clear", -1, fs=3.8)
-    _dimline(bg, S(-3.35, 0), S(-3.35, B["sleeve"]), "6'-0\" to the sleeve", -1, fs=3.8)
-    _dimline(bg, S(Wb + 1.5, cl), S(Wb + 1.5, cl + fr), "framing", 1, fs=3.6)
+        _dimline(bg, S(-1.8, a_), S(-1.8, c_), t, -1, fs=3.6)
+    _dimline(bg, S(-2.7, 0), S(-2.7, cl), f"{ftin(cl)} min. clear", -1, fs=3.6)
+    _dimline(bg, S(-3.6, 0), S(-3.6, B["sleeve"]), "6'-0\" to the sleeve", -1, fs=3.6)
+    _dimline(bg, S(Wb + 1.5, cl), S(Wb + 1.5, cl + fr), "framing", 1, fs=3.4)
 
-    # ============ text beside the section
-    xt, yt = 9.55, 6.95
-    rules = ["WHAT THE LAYOUT KEEPS (Daikin's minimums in brackets)",
-             f"Behind each unit 1'-0\" to its wall [4 in.]; AC-A, AC-B {ftin(B['rear'] + back)}.",
-             f"Between units in a row 2'-0\" [20 in.]. Dirt wall to AC-A {ftin(B['end'])}.",
-             f"In front of every fan {ftin(B['front'])} clear [70 in. to anything over 47 in.].",
-             "441's units sit opposite 390's gaps, so no fan blows straight at another.",
-             f"Above the units {ftin(cl - B['pad'] - B['H'])} clear; deck framing 6'-6\" min. over the gravel.",
-             f"Disconnects in a 3'-0\" deep, 2'-6\" wide clear space at the open end.",
+    # ============ the rules, beside the section
+    xt, yt = 9.75, 7.05
+    rules = ["WHAT THE LAYOUT KEEPS (the worst case in brackets, M-203)",
+             f"Space for each unit {inch(ENV['W'])} wide, {inch(ENV['D'])} deep, {inch(ENV['H'])} high.",
+             f"Behind each unit 1'-0\" [12 in.]; AC-A and AC-B get {ftin(B['rear'] + back)}.",
+             f"Between units 2'-0\" [24 in., service side]; dirt wall to AC-A {ftin(B['end'])} [12 in.].",
+             f"Fan fronts of facing units {ftin(B['front'])} apart [{inch(ENV['facing'])}].",
+             f"Above the units {ftin(cl - B['pad'] - B['H'])} [{inch(ENV['above'])}]: deck framing {ftin(cl)} over the gravel.",
+             "Control-box (service) side of every unit toward the open end.",
+             f"Disconnects in a 3'-0\" deep, {ftin(Lb - LY['row_end'])} wide clear space by the door.",
+             "441's units sit opposite 390's gaps.",
              "",
-             "IF THE GAP IS SMALLER",
-             f"The two house walls need {ftin(Wb)} for both rows. If 441 is closer,",
-             f"only 390's three units go here: {ftin(LY['only390'])} from 390's wall clear to 441",
-             "(1'-0\" + unit + 70 in.), and 441's units go in its own yard.",
+             "IF THE GAP OR THE DECK IS SMALLER",
+             f"Both rows need {ftin(Wb)} between the house walls. If 441 is",
+             f"closer, only 390's three go here: {ftin(LY['only390'])} clear from 390's",
+             f"wall (1'-0\" + unit + {inch(ENV['front'])} to a wall in front).",
+             f"The deck must give {ftin(cl)} clear. A smaller unit with smaller",
+             "clearances (e.g. the Daikin Fit, M-203) needs less: re-check it.",
              "",
              "MEASURE BEFORE DIGGING",
-             "The gap to 441's wall; the door's sill height and swing; where",
-             "the dirt wall face really is (on the line of 390's east wall or",
-             "further east). Units stay where they are measured from 390."]
+             "The gap to 441's wall; the deck height; the door's sill height",
+             "and swing; where the dirt wall face is (on the line of 390's",
+             "east wall or further east). Units are measured from 390."]
     for i, t in enumerate(rules):
-        bg.text(xt, yt - i * .13, t, fontsize=4.6 if t.isupper() is False else 5.0, color=INK, va="center", fontweight="bold" if t and t == t.upper() else "normal")
+        bg.text(xt, yt - i * .128, t, fontsize=4.5, color=INK, va="center", fontweight="bold" if t and t == t.upper() else "normal")
 
     # ============ 5 + 6 tables
-    head(5.4, 3.55, "5  UNIT POSITIONS (outside of each unit)")
-    rows = [["Unit", "Model", "Along the wall *", "Out from its house wall", "Serves"]]
+    head(5.4, 3.55, "5  UNIT POSITIONS (outside of each unit's space)")
+    rows = [["Unit", "Serves", "Size", "Along the wall *", "Out from its house wall"]]
     for (tag, k, t), x in zip(u390, xs390):
         bk = B["rear"] + (back if x + B["W"] < jog else 0)
-        rows.append([tag, f"{FIT['models'][t]} {t:g} t", f"{ftin(x)} to {ftin(x + B['W'])}", f"back {ftin(bk)}, front {ftin(bk + B['D'])} (390)", SERVES[k]])
+        rows.append([tag, SERVES[k], f"{t:g} ton", f"{ftin(x)} to {ftin(x + B['W'])}", f"back {ftin(bk)}, front {ftin(bk + B['D'])} (390)"])
     for (tag, t), x in zip(u441, xs441):
-        rows.append([tag, f"{FIT['models'][t]} {t:g} t", f"{ftin(x)} to {ftin(x + B['W'])}", f"back {ftin(B['rear'])}, front {ftin(B['rear'] + B['D'])} (441)", "441 (assumed)"])
-    yy = table(bg, 5.4, 3.42, [.45, 1.0, .95, 1.45, .7], rows, fs=4.4, rh=.13) - .1
+        rows.append([tag, "441 (assumed)", f"{t:g} ton", f"{ftin(x)} to {ftin(x + B['W'])}", f"back {ftin(B['rear'])}, front {ftin(B['rear'] + B['D'])} (441)"])
+    yy = table(bg, 5.4, 3.42, [.45, .75, .45, 1.05, 1.6], rows, fs=4.4, rh=.13) - .1
     for t in ["* From the line of 390's east wall (its south-east corner), toward the west.",
-              "Pads 40 x 18 x 3 in., unit centred on its pad. Unit 36 5/8 x 13 3/4 x 27 3/8 in.",
+              f"Pads {B['padW'] * 12:.0f} x {B['padD'] * 12:.0f} x 3 in., unit centred on its pad. A smaller unit sits centred in its space.",
               f"441's units: {ftin(Wb - B['rear'] - B['D'])} to {ftin(Wb - B['rear'])} out from 390's wall if 441 is {ftin(Wb)} away."]:
         bg.text(5.4, yy, t, fontsize=4.3, color=INK, va="center"); yy -= .12
     head(10.15, 3.55, "6  ELECTRICAL AND SLEEVES")
     rows2 = [["Item", "Wall", "Along *", "Up", "Note"]]
-    for i, (k, d_) in enumerate(zip("ABC", LY["disc390"])):
-        rows2.append([f"D-{k}", "390", ftin(d_), "4'-0\"", f"{FIT['mca'][SYS[k]['tons']][1]} A, per nameplate"])
+    for k, d_ in zip("ABC", LY["disc390"]):
+        tn = SYS[k]["tons"]; rows2.append([f"D-{k}", "390", ftin(d_), "4'-0\"", f"{cd.breaker(ENV[f'mocp{tn:g}'])} A max. (worst case)"])
     for i, d_ in enumerate(LY["disc441"]): rows2.append([f"D-441-{i + 1}", "441", ftin(d_), "4'-0\"", "by 441"])
     rows2.append(["GFCI", "390", ftin(LY["gfci"]), "1'-6\"", "WR, in-use cover"])
     rows2.append(["Light", "deck", ftin(LY["light"][0]), "framing", f"{ftin(LY['light'][1])} out from 390"])
@@ -1189,6 +1214,7 @@ def cond_sheet(pdf):
     table(bg, 10.15, 3.42, [.55, .35, .55, .45, 1.1], rows2, fs=4.3, rh=.118)
     bad = b.clarity(fig, None, None, bg); print("M-201 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:20]]
     b.save(fig, "M-201", pdf)
+
 
 # ---------------------------------------------------------------------------------------------- M-202: the bay between 390 and 441, in 3D
 
@@ -1255,14 +1281,17 @@ class Scene:
 
 
 def bay_air():
-    """The airflow calculation for the bay with the selected units (M-202)."""
+    """The airflow calculation for the bay with the worst-case unit (M-202)."""
     LY = bay_layout(); B = BAY; rows = []
-    for tag, k, t in LY["u390"]: rows.append((tag, SERVES[k], t) + cond_heat(t) + (cond_cfm(t),))
-    for tag, t in UNITS_441: rows.append((tag, "441 (assumed)", t) + cond_heat(t) + (cond_cfm(t),))
-    n390 = len(LY["u390"]); s390 = [sum(r[i] for r in rows[:n390]) for i in (3, 4, 5, 6)]; sall = [sum(r[i] for r in rows) for i in (3, 4, 5, 6)]
-    g0, g1, gy0, gy1 = LY["grate"]; inlet = LY["Wb"] * B["clear"]; grate = (g1 - g0) * (gy1 - gy0); free = grate * .7
+    for tag, k, t in LY["u390"]: rows.append((tag, SERVES[k], t) + cond_heat(t) + (cfm_hi(t), cfm_lo(t)))
+    for tag, t in UNITS_441: rows.append((tag, "441 (assumed)", t) + cond_heat(t) + (cfm_hi(t), cfm_lo(t)))
+    n390 = len(LY["u390"]); s390 = [sum(r[i] for r in rows[:n390]) for i in (3, 4, 5, 6, 7)]; sall = [sum(r[i] for r in rows) for i in (3, 4, 5, 6, 7)]
+    g0, g1, gy0, gy1 = LY["grate"]; inlet = LY["Wb"] * B["clear"]; grate = (g1 - g0) * (gy1 - gy0); free = grate * GRATE_OPEN
     inlet390 = (LY["only390"]) * B["clear"]; alt = .964                                          # Morgantown about 1,000 ft: air 3.6 % thinner
-    return dict(rows=rows, s390=s390, sall=sall, inlet=inlet, grate=grate, free=free, inlet390=inlet390, alt=alt,
+    rise = max(r[5] / (1.08 * r[7]) for r in rows)
+    # warm air that a single opening lets out by itself (two-way flow, Cd 0.6): Q = Cd/3 x W x sqrt(g dT H^3 / T)
+    Wm, Hm = LY["Wb"] * .3048, B["clear"] * .3048; exch = .6 / 3 * Wm * math.sqrt(9.81 * rise / 1.8 * Hm ** 3 / 313) * 2118.9
+    return dict(rows=rows, s390=s390, sall=sall, inlet=inlet, grate=grate, free=free, inlet390=inlet390, alt=alt, rise=rise, exch=exch,
                 v_in=sall[3] / inlet, v_gr=sall[3] / free, v_in390=s390[3] / inlet390, v_gr390=s390[3] / free, vp=(sall[3] / free / 4005) ** 2)
 
 
@@ -1272,7 +1301,7 @@ def site_sheet(pdf):
     cl = B["clear"]; dk = cl + B["frame"] + .15
     notes = [("This sheet", ["The bay under the rear deck between", "390 and 441 in 3D, the unit picked", "for it, and the airflow (CFM)", "calculation done with that unit."]),
              ("Dimensions", ["Every position and height is on", "M-201. Measure the real gap to", "441 and the deck height before", "digging."]),
-             ("Unit", ["Daikin Fit side-discharge inverter,", "R-32, or equal with the same size,", "clearances and airflow."])]
+             ("Unit", [f"Designed for the worst case of {NUSE}", f"usable units ({len(cd.UNITS)} compared, M-203); any", "unit inside it whose manual allows", "a deck over it can go in."])]
     fig, bg, _ = b.bsheet("M-202", "Condenser bay: 3D, unit and airflow", 0, notes, sub="Rear yard · 390 Forest Ave and 441 Dallas St")
     _scale(fig, "3D not to scale; unit 1/2 in. = 1 ft · on 11 x 17")
     bg.text(.5, 10.25, "CONDENSER BAY BETWEEN 390 AND 441: 3D VIEW, THE UNIT AND THE AIRFLOW (CFM) CALCULATION", fontsize=9.5, fontweight="bold", color=INK, va="center")
@@ -1310,14 +1339,14 @@ def site_sheet(pdf):
     for xa in (4.0, 8.5, 13.0): sc.arrow((xa, (gy0 + gy1) / 2, 3.4), (xa, (gy0 + gy1) / 2, dk + 3.0), HOT, 1.2)
     sc.margin_notes([
         ((Lb / 2, -3.5, 12.5), "L", "390 FOREST AVE (rear building)\nits lower flat's south wall is\none side of the bay", INK, True),
-        ((xs390[0] + B["W"] / 2, B["rear"], B["pad"] + B["H"] * .6), "L", "AC-A, AC-B, AC-C: Daikin Fit\non pads, 1'-0\" off 390's wall", INK, False),
+        ((xs390[0] + B["W"] / 2, B["rear"], B["pad"] + B["H"] * .6), "L", "AC-A, AC-B, AC-C (worst-case\nsize) on pads, 1'-0\" off 390's wall", INK, False),
         ((-.1, Wb * .45, dk * .55), "L", "DIRT WALL at the back:\nretaining wall, drained\nbehind (engineer)", INK, False),
         ((LY["disc390"][1], 0, B["dbot"] + .4), "L", "Disconnects at the open end,\nboth walls, 3'-0\" clear in front", INK, False),
         (((door[0] + door[1]) / 2, 0, 3.0), "L", "Lower flat's entrance door,\njust past the open end", INK, False),
         ((Lb + 3, Wb * .55, .1), "L", "OPEN END: cool air comes in.\nNever closed in, no lattice,\nnothing stored", INK, False),
         ((Lb / 2, Wb + 4.5, 13), "R", "441 DALLAS ST (see-through)\nits north wall is the\nother side of the bay", INK, True),
         (((g0 + g1) / 2, gy1, dk), "R", f"GRATE in the deck over the\nmiddle, {ftin(gy1 - gy0)} x {ftin(g1 - g0)}:\nhot air goes out the top", "#8a3d0a", False),
-        ((Lb, Wb, cl + .4), "R", "New deck framing 6'-6\" min.\nabove the gravel; posts at\nthe open-end corners", INK, False),
+        ((Lb, Wb, cl + .4), "R", f"New deck framing {ftin(cl)} min.\nabove the gravel; posts at\nthe open-end corners", INK, False),
         ((xs441[1] + B["W"] / 2, Wb - 1.7, B["pad"] + B["H"]), "R", "441's two units on 441's wall,\nopposite the gaps in 390's row", INK, False)],
         2.3, 6.4, 9.75, 6.05)
     bg.annotate("", xy=(6.85, 5.93), xytext=(6.45, 5.93), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.15", color=RET, lw=1)); bg.text(6.92, 5.93, "cool air in", fontsize=5.0, color=INK, va="center")
@@ -1325,77 +1354,75 @@ def site_sheet(pdf):
 
     # ---------------- 2 the airflow calculation
     xc, yc = 8.6, 9.95
-    head(xc, yc, "2  AIRFLOW (CFM) CALCULATION WITH THE SELECTED UNIT")
+    head(xc, yc, "2  AIRFLOW (CFM) CALCULATION FOR THE WORST-CASE UNIT (M-203)")
     yy = yc - .2
-    bg.text(xc, yy, "A. Heat each unit throws out and the air its fan must move to carry it (full load, hottest day)", fontsize=5.0, fontweight="bold", color=INK, va="center"); yy -= .1
-    hdr = ["Unit", "Serves", "Model", "Cooling", "Power", "Heat out", "Air"]
-    rows = [hdr, ["", "", "", "Btu/h", "W = cool / EER2", "Btu/h = cool + W x 3.412", "CFM = heat/(1.08 x 15)"]]
-    for tag, sv, t, cap, w, h, cfm in A["rows"]:
-        rows.append([tag, sv, f"{FIT['models'][t]} ({t:g} t)", f"{cap:,.0f}", f"{w:,.0f}", f"{h:,.0f}", f"{cfm:,.0f}"])
-        if tag == u390[-1][0]: rows.append(["390", "three flats", "", f"{A['s390'][0]:,.0f}", f"{A['s390'][1]:,.0f}", f"{A['s390'][2]:,.0f}", f"{A['s390'][3]:,.0f}"])
-    rows.append(["BAY", "all five", "", f"{A['sall'][0]:,.0f}", f"{A['sall'][1]:,.0f}", f"{A['sall'][2]:,.0f}", f"{A['sall'][3]:,.0f}"])
-    yy = table(bg, xc, yy - .02, [.36, .56, 1.0, .42, .55, .78, .78], rows, fs=4.4, rh=.13) - .14
-    steps = [("B. Fresh air in at the open end", [
+    bg.text(xc, yy, f"A. Heat each unit throws out (full load, hottest day) and the air its fan moves: worst EER2 {ENV['eer2']:g}, most and least fan air found", fontsize=4.9, fontweight="bold", color=INK, va="center"); yy -= .1
+    rows = [["Unit", "Serves", "Size", "Cooling", "Power", "Heat out", "Fan air, most", "Fan air, least", "Rise F"],
+            ["", "", "", "Btu/h", "W = cool / EER2", "Btu/h = cool + W x 3.412", f"CFM ({ENV['cfm_ton_hi']:,.0f} / ton)", f"CFM ({ENV['cfm_ton_lo']:,.0f} / ton)", "least air"]]
+    for tag, sv, t, cap, w, h, hi, lo in A["rows"]:
+        rows.append([tag, sv, f"{t:g} t", f"{cap:,.0f}", f"{w:,.0f}", f"{h:,.0f}", f"{hi:,.0f}", f"{lo:,.0f}", f"{h / (1.08 * lo):.1f}"])
+        if tag == u390[-1][0]: rows.append(["390", "three flats", "", f"{A['s390'][0]:,.0f}", f"{A['s390'][1]:,.0f}", f"{A['s390'][2]:,.0f}", f"{A['s390'][3]:,.0f}", f"{A['s390'][4]:,.0f}", ""])
+    rows.append(["BAY", "all five", "", f"{A['sall'][0]:,.0f}", f"{A['sall'][1]:,.0f}", f"{A['sall'][2]:,.0f}", f"{A['sall'][3]:,.0f}", f"{A['sall'][4]:,.0f}", ""])
+    yy = table(bg, xc, yy - .02, [.34, .52, .3, .42, .55, .8, .62, .62, .38], rows, fs=4.3, rh=.128) - .14
+    steps = [("B. Fresh air in at the open end (most air)", [
                  f"Opening = width x clear height = {ftin(Wb)} x {ftin(cl)} = {A['inlet']:.1f} sf.",
                  f"Speed = {A['sall'][3]:,.0f} CFM / {A['inlet']:.1f} sf = {A['v_in']:.0f} ft/min (about {A['v_in'] * 60 / 5280:.1f} mph). Target under 300: OK."]),
-             ("C. Hot air out through the grate", [
-                 f"Grate = {ftin(gy1 - gy0)} x {ftin(g1 - g0)} = {A['grate']:.1f} sf; bar grating about 70 % open = {A['free']:.2f} sf free.",
-                 f"Speed = {A['sall'][3]:,.0f} / {A['free']:.2f} = {A['v_gr']:.0f} ft/min. Target under 400: OK. Pressure lost = ({A['v_gr']:.0f} / 4005)²",
-                 f"= {A['vp']:.3f} in. of water: tiny, the fans push it easily. Air leaves about {DT_COND:.0f} F above outdoors."]),
-             ("D. If some hot air loops back to the coils", [
-                 f"Say 20 % does: the coils take in air 0.20 x {DT_COND:.0f} F = {.2 * DT_COND:.0f} F above outdoors; output drops about 1 % per F = 3 %.",
-                 f"Upper flat (AC-C) on a 105 F day: {mq.CAP_105 * 24000:,.0f} Btu/h x 0.97 = {mq.CAP_105 * 24000 * .97:,.0f} against {SYS['C']['ext']['Ct']:,.0f} needed (M-002)",
-                 f"= {mq.CAP_105 * 24000 * .97 / SYS['C']['ext']['Ct']:.0%}: still above the 90 % the sizing allows on a record day. AC-A and AC-B have more to spare."]),
+             ("C. Hot air out through the grate (most air)", [
+                 f"Grate = {ftin(gy1 - gy0)} x {ftin(g1 - g0)} = {A['grate']:.1f} sf; heel-proof bar grating about {GRATE_OPEN:.0%} open = {A['free']:.1f} sf free.",
+                 f"Speed = {A['sall'][3]:,.0f} / {A['free']:.1f} = {A['v_gr']:.0f} ft/min. Target under 400: OK. Pressure lost = ({A['v_gr']:.0f} / 4005)²",
+                 f"= {A['vp']:.3f} in. of water: tiny, the fans push it easily."]),
+             ("D. If some hot air loops back to the coils (least air: the hottest)", [
+                 f"Air leaves the fans {A['rise']:.0f} F above outdoors. Say 20 % loops back: coils take in air {.2 * A['rise']:.1f} F hotter; output drops about 1 % per F.",
+                 f"Upper flat (AC-C) on a 105 F day: {mq.CAP_105 * 24000:,.0f} Btu/h x {1 - .01 * .2 * A['rise']:.3f} = {mq.CAP_105 * 24000 * (1 - .01 * .2 * A['rise']):,.0f} against {SYS['C']['ext']['Ct']:,.0f} needed (M-002)",
+                 f"= {mq.CAP_105 * 24000 * (1 - .01 * .2 * A['rise']) / SYS['C']['ext']['Ct']:.0%}: still above the 90 % the sizing allows on a record day. Coils see {105 + .2 * A['rise']:.0f} F: under the {ENV['tmax']:.0f} F limit."]),
              ("E. Checks", [
                  f"Morgantown is about 1,000 ft up: air 3.6 % thinner, so about {A['sall'][3] / A['alt']:,.0f} CFM; speeds {A['v_in'] / A['alt']:.0f} and {A['v_gr'] / A['alt']:.0f} ft/min, still OK.",
-                 f"Only 390's three units here: {A['s390'][3]:,.0f} CFM; open end {ftin(LY['only390'])} x 6'-6\" = {A['inlet390']:.1f} sf, {A['v_in390']:.0f} ft/min; grate {A['v_gr390']:.0f} ft/min.",
-                 "Daikin does not list the Fit's fan CFM in its brochure: get it from the DC6VS product data. A smaller",
-                 "figure means hotter air out (rise = heat / (1.08 x CFM)) but slower air in the grate; the heat is the same.",
-                 f"EER2 {FIT['eer2']} is typical for this unit: use the AHRI rating of the actual condenser, coil and furnace match."])]
+                 f"Only 390's three units here: {A['s390'][3]:,.0f} CFM; open end {ftin(LY['only390'])} x {ftin(cl)} = {A['inlet390']:.1f} sf, {A['v_in390']:.0f} ft/min; grate {A['v_gr390']:.0f} ft/min.",
+                 f"Without the grate the open end alone lets out only about {A['exch']:,.0f} CFM of warm air (natural flow): the rest would loop back.",
+                 "The unit bought: use its AHRI EER2 and listed fan CFM; anything better than these worst cases only adds margin."])]
     for hd, lines in steps:
         bg.text(xc, yy, hd, fontsize=5.0, fontweight="bold", color=INK, va="center"); yy -= .125
-        for ln in lines: bg.text(xc + .1, yy, ln, fontsize=4.6, color=INK, va="center"); yy -= .115
+        for ln in lines: bg.text(xc + .1, yy, ln, fontsize=4.5, color=INK, va="center"); yy -= .113
         yy -= .04
 
-    # ---------------- 3 the unit
+    # ---------------- 3 the worst-case unit space
     xu, yu = 8.6, 4.85
-    head(xu, yu, "3  THE SELECTED UNIT: DAIKIN FIT, SIDE DISCHARGE")
-    su = .5; fx0, fy0 = 8.95, 3.3; W_, H_, D_ = B["W"], B["H"], B["D"]
+    head(xu, yu, "3  THE WORST-CASE UNIT SPACE AND ITS CLEARANCES (Daikin Fit dashed inside, for scale)")
+    su = .32; fx0, fy0 = 8.95, 3.15; W_, H_, D_ = B["W"], B["H"], B["D"]
     bg.add_patch(Rectangle((fx0, fy0), W_ * su, H_ * su, fc="white", ec=SUP, lw=.9))
-    cx_, cy_, r_ = fx0 + W_ * su * .58, fy0 + H_ * su / 2, .42
-    bg.add_patch(Circle((cx_, cy_), r_, fc="white", ec=SUP, lw=.5))
-    for ang_ in range(0, 180, 30):
-        ca, sa = math.cos(math.radians(ang_)) * r_, math.sin(math.radians(ang_)) * r_; bg.plot([cx_ - ca, cx_ + ca], [cy_ - sa, cy_ + sa], color=SUP, lw=.25)
-    bg.text(fx0 + W_ * su / 2, fy0 + H_ * su + .1, "FRONT: the fan, hot air out", fontsize=4.2, color=SUP, ha="center", va="center")
-    _dimline(bg, (fx0, fy0 - .12), (fx0 + W_ * su, fy0 - .12), "36 5/8 in. wide", -1, fs=4.2)
-    _dimline(bg, (fx0 - .12, fy0), (fx0 - .12, fy0 + H_ * su), "27 3/8 in. high", 1, fs=4.2)
-    sx0 = fx0 + W_ * su + .4
+    fw, fh = FIT["W"] / 12 * su, FIT["H"] / 12 * su
+    bg.add_patch(Rectangle((fx0 + (W_ * su - fw) / 2, fy0), fw, fh, fc="none", ec=GREY, lw=.6, ls=(0, (2, 1.5))))
+    bg.text(fx0 + W_ * su / 2, fy0 + fh + .07, "Daikin Fit", fontsize=3.8, color=GREY, ha="center", va="center")
+    bg.text(fx0 + W_ * su / 2, fy0 + H_ * su + .1, "FRONT: the fan side", fontsize=4.2, color=SUP, ha="center", va="center")
+    _dimline(bg, (fx0, fy0 - .12), (fx0 + W_ * su, fy0 - .12), inch(ENV["W"]) + " wide", -1, fs=4.1)
+    _dimline(bg, (fx0 - .12, fy0), (fx0 - .12, fy0 + H_ * su), inch(ENV["H"]) + " high", 1, fs=4.1)
+    sx0 = fx0 + W_ * su + .45
     bg.add_patch(Rectangle((sx0, fy0), D_ * su, H_ * su, fc="#eef0f2", ec=SUP, lw=.9))
-    for k_ in range(1, 6): bg.plot([sx0 + D_ * su * k_ / 6] * 2, [fy0 + .05, fy0 + H_ * su - .05], color="#9aa1a9", lw=.3)
     bg.text(sx0 + D_ * su / 2, fy0 + H_ * su + .1, "SIDE", fontsize=4.2, color=SUP, ha="center", va="center")
-    _dimline(bg, (sx0, fy0 - .12), (sx0 + D_ * su, fy0 - .12), "13 3/4 in.", -1, fs=4.2)
-    bg.annotate("", xy=(sx0 + D_ * su + .02, fy0 + H_ * su * .5), xytext=(sx0 + D_ * su + .32, fy0 + H_ * su * .5), arrowprops=dict(arrowstyle="-|>,head_length=0.2,head_width=0.1", color=RET, lw=.7))
-    bg.text(sx0 + D_ * su + .1, fy0 + H_ * su * .5 + .13, "air in", fontsize=3.9, color=INK, ha="left", va="center")
-    # clearance plan at 1/5 in. = 1 ft: one unit, the next one dashed
-    sp = .2; px0, py0 = 11.9, 2.6; Q = lambda u, v: (px0 + u * sp, py0 + v * sp); nx = W_ + 20 / 12; ue = nx + 1.0
+    _dimline(bg, (sx0, fy0 - .12), (sx0 + D_ * su, fy0 - .12), inch(ENV["D"]), -1, fs=4.1)
+    bg.annotate("", xy=(sx0 + D_ * su + .2, fy0 + H_ * su + .32), xytext=(sx0 + D_ * su + .2, fy0 + H_ * su), arrowprops=dict(arrowstyle="-|>,head_length=0.2,head_width=0.1", color=INK, lw=.5))
+    bg.text(sx0 + D_ * su + .28, fy0 + H_ * su + .16, f"{inch(ENV['above'])} clear\nabove (deck)", fontsize=3.8, color=INK, ha="left", va="center", linespacing=1.05)
+    sp = .14; px0, py0 = 11.5, 2.4; Q = lambda u, v: (px0 + u * sp, py0 + v * sp); nx = W_ + B["gap"]; ue = nx + 1.0
+    rr = B["rear"]
     bg.add_patch(Rectangle(Q(-.3, -.6), (ue + .3) * sp, .6 * sp, fc="#e7e2d3", ec="#6b6555", lw=.4))
-    bg.add_patch(Rectangle(Q(0, 4 / 12), W_ * sp, D_ * sp, fc="white", ec=SUP, lw=.8))
-    bg.plot([Q(ue, 0)[0], Q(nx, 0)[0], Q(nx, 0)[0], Q(ue, 0)[0]], [Q(0, 4 / 12)[1], Q(0, 4 / 12)[1], Q(0, 4 / 12 + D_)[1], Q(0, 4 / 12 + D_)[1]], color=SUP, lw=.6, ls=(0, (2, 1.5)))
-    for k_ in (.3, .7): bg.annotate("", xy=Q(W_ * k_, 4 / 12 + D_ + 2.2), xytext=Q(W_ * k_, 4 / 12 + D_ + .1), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color=HOT, lw=.6))
-    yf = 4 / 12 + D_; bg.plot([Q(-.3, 0)[0], Q(ue, 0)[0]], [Q(0, yf + 70 / 12)[1]] * 2, color=INK, lw=.5, ls=(0, (3, 2)))
-    bg.text(*Q(ue / 2 - .15, yf + 70 / 12 + .55), "nothing over 47 in. tall inside this line", fontsize=3.9, color=INK, ha="center", va="center")
-    _dimline(bg, Q(-.6, yf), Q(-.6, yf + 70 / 12), "70 in. min. in front", 1, fs=3.9)
-    _dimline(bg, Q(W_, 4 / 12 + D_ + .5), Q(nx, 4 / 12 + D_ + .5), "20 in. min.", 1, fs=3.8)
-    bg.text(*Q(-.45, 2 / 12), "4 in. min. behind", fontsize=3.8, color=INK, ha="right", va="center")
-    bg.plot([Q(-.42, 0)[0], Q(0, 0)[0]], [Q(0, 2 / 12)[1]] * 2, color=GREY, lw=.3)
-    bg.text(*Q(ue / 2, -1.05), "house wall (plan)", fontsize=3.9, color=INK, ha="center", va="center")
-    bg.text(*Q(W_ / 2, 4 / 12 + D_ / 2), "unit", fontsize=3.8, color=SUP, ha="center", va="center")
-    spec = ["DC6VSS1810A: 1.5 ton, lower and middle flats.  DC6VSS2410A: 2 ton, upper flat.",
-            "Inverter (variable speed), R-32 refrigerant, communicating with a Daikin One+",
-            f"gas furnace, cased coil and thermostat. {FIT['wt']} each.",
-            "Breakers 15 A, 15 A and 20 A per the nameplate (verify MCA/MOCP on the unit).",
-            "Here: 1'-0\" behind, 2'-0\" between, 5'-10\" in front (M-201)."]
-    for i, t_ in enumerate(spec): bg.text(xu, 2.8 - i * .115, t_, fontsize=4.4, color=INK, va="center")
+    bg.add_patch(Rectangle(Q(0, rr), W_ * sp, D_ * sp, fc="white", ec=SUP, lw=.8))
+    bg.plot([Q(ue, 0)[0], Q(nx, 0)[0], Q(nx, 0)[0], Q(ue, 0)[0]], [Q(0, rr)[1], Q(0, rr)[1], Q(0, rr + D_)[1], Q(0, rr + D_)[1]], color=SUP, lw=.6, ls=(0, (2, 1.5)))
+    yf = rr + D_
+    for k_ in (.3, .7): bg.annotate("", xy=Q(W_ * k_, yf + 2.4), xytext=Q(W_ * k_, yf + .1), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color=HOT, lw=.6))
+    for yl_, t_ in ((yf + B["front1"], f"a wall: {inch(ENV['front'])}"), (yf + B["front"], f"facing units: {inch(ENV['facing'])}")):
+        bg.plot([Q(-.3, 0)[0], Q(ue, 0)[0]], [Q(0, yl_)[1]] * 2, color=INK, lw=.5, ls=(0, (3, 2)))
+        bg.text(*Q(ue + .2, yl_), t_, fontsize=3.8, color=INK, ha="left", va="center")
+    _dimline(bg, Q(W_, rr + D_ / 2), Q(nx, rr + D_ / 2), "24 in.", 1, fs=3.7)
+    bg.text(*Q(-.5, rr / 2), "12 in. behind", fontsize=3.7, color=INK, ha="right", va="center")
+    bg.plot([Q(-.45, 0)[0], Q(0, 0)[0]], [Q(0, rr / 2)[1]] * 2, color=GREY, lw=.3)
+    bg.text(*Q(ue / 2, -1.6), "house wall (plan, 1/7 in. = 1 ft)", fontsize=3.8, color=INK, ha="center", va="center")
+    bg.text(*Q(W_ / 2, rr + D_ / 2), "unit", fontsize=3.7, color=SUP, ha="center", va="center")
+    bg.text(*Q(-.5, yf + B["front"] / 2), "in front\nof the fan", fontsize=3.7, color=INK, ha="right", va="center", linespacing=1.05)
+    spec = [f"The space each unit gets: the largest width (Rheem), depth (Rheem) and height (Samsung) of the",
+            f"{NUSE} usable R-454B / R-32 side-discharge units ({len(cd.UNITS)} compared), with the largest clearances (Samsung, Midea, Rheem).",
+            f"Electrical worst case: 1.5 ton {ENV['mca1.5']:g} A MCA, {cd.breaker(ENV['mocp1.5'])} A breaker; 2 ton {ENV['mca2']:g} A MCA, {cd.breaker(ENV['mocp2'])} A breaker.",
+            f"Pads {B['padW'] * 12:.0f} x {B['padD'] * 12:.0f} x 3 in. for up to {ENV['wt']:.0f} lb. Example that fits: Daikin Fit DC6VSS1810A / 2410A (R-32)."]
+    for i, t_ in enumerate(spec): bg.text(xu, 2.0 - i * .115, t_, fontsize=4.4, color=INK, va="center")
 
     # ---------------- 4 condenser types
     xt, yt = .55, 5.35
@@ -1413,17 +1440,17 @@ def site_sheet(pdf):
         bg.annotate("", xy=(x - .02, y + .25), xytext=(x - .35, y + .25), arrowprops=dict(arrowstyle="-|>,head_length=0.2,head_width=0.1", color=RET, lw=.7))
     unit_icon(xt + .45, yt - 1.45, "top"); unit_icon(xt + 4.35, yt - 1.4, "side")
     t1 = ["TOP-DISCHARGE (the usual round or square unit, fan on top)", "Hot air blows straight up. Under a deck it hits the boards and", "comes back into the coil: the unit overheats, loses capacity and", "shuts off on hot days. Needs about 5 ft open above it.", "NOT FOR THIS BAY."]
-    t2 = ["SIDE-DISCHARGE (low, wide unit, fan on the front)", "Hot air blows out the front, so a deck over it is fine. Made", "for tight spots. SELECTED: Daikin Fit, inverter, R-32. Pairs", "with a Daikin One+ gas furnace and coil; the upper flat's zone", "board is Daikin's too (DOZP-6), all communicating."]
+    t2 = ["SIDE-DISCHARGE (low, wide unit, fan on the front)", "Hot air blows out the front, so a deck over it is fine. Made", "for tight spots. USE ONE whose manual allows a deck over", "it (Daikin Fit, Samsung Hylex: M-203). Mitsubishi, LG and", "Lennox limit what may hang over them: not under this deck."]
     for j_, t in enumerate(t1): bg.text(xt + 1.4, yt - .3 - j_ * .13, t, fontsize=4.8 if j_ else 5.0, color="#b3261e" if j_ == 4 else INK, va="center", fontweight="bold" if j_ in (0, 4) else "normal")
     for j_, t in enumerate(t2): bg.text(xt + 5.3, yt - .3 - j_ * .13, t, fontsize=4.8 if j_ else 5.0, color=INK, va="center", fontweight="bold" if j_ == 0 else "normal")
 
     # ---------------- 5 needs
     yy = 3.35; xx = .55
     head(xx, yy, "5  WHAT THE BAY NEEDS (minimums; bigger is fine)"); yy -= .16
-    needs = [f"Size: {ftin(Wb)} between 390's and 441's walls, {ftin(Lb)} from the dirt wall to the lower flat's door, 6'-6\" clear under the deck framing.",
-             f"Units: Daikin Fit side-discharge only, 1'-0\" off each house wall, 2'-0\" apart, {ftin(B['front'])} clear in front of every fan; 441's opposite 390's gaps.",
-             f"Grate {ftin(gy1 - gy0)} x {ftin(g1 - g0)} over the middle aisle: bar grating about 70 % open, safe to walk on. Keep it clear of rugs, planters and furniture.",
-             f"Airflow (section 2): {A['sall'][3]:,.0f} CFM and {A['sall'][2]:,.0f} Btu/h with all five units; {A['v_in']:.0f} ft/min in at the open end, {A['v_gr']:.0f} ft/min out the grate.",
+    needs = [f"Size: {ftin(Wb)} between 390's and 441's walls, {ftin(Lb)} from the dirt wall to the lower flat's door, {ftin(B['clear'])} clear under the deck framing.",
+             f"Units: side-discharge, R-454B or R-32, inside the worst case of M-203 and allowed under a deck; 1'-0\" off each wall, 2'-0\" apart, fronts {ftin(B['front'])} apart.",
+             f"Grate {ftin(gy1 - gy0)} x {ftin(g1 - g0)} over the middle aisle: heel-proof bar grating about 60 % open, safe to walk on. Keep it clear of rugs, planters and furniture.",
+             f"Airflow (section 2): {A['sall'][3]:,.0f} CFM (most) and {A['sall'][2]:,.0f} Btu/h with all five worst-case units; {A['v_in']:.0f} ft/min in at the open end, {A['v_gr']:.0f} ft/min out the grate.",
              "Open end: fully open to the yard, no lattice or door; disconnects there with 3'-0\" clear in front; GFCI receptacle and a light in the bay.",
              "Dirt wall: a real retaining wall (block or concrete, drained behind) designed for the cut; deck posts at the open-end corners only.",
              "Floor: 4 in. gravel on fabric, sloped to a drain or daylight at the open end; pads 3 in. above it. No dryer or bath caps into the bay.",
@@ -1435,8 +1462,75 @@ def site_sheet(pdf):
     b.save(fig, "M-202", pdf)
 
 
+def compare_sheet(pdf):
+    notes = [("This sheet", ["Side-discharge condensers that pair", "with a gas furnace and coil, from 16", "makers' published data, and the worst", "case the bay is designed to."]),
+             ("Buying a unit", ["Any R-454B or R-32 side-discharge", "unit inside the worst case below,", "whose manual allows a deck over it,", "fits the bay as drawn (M-201)."]),
+             ("Data", ["Read Nov 2026 from submittals,", "manuals and distributor listings;", "blank = not published where seen.", "Check the unit bought against its", "own manual and nameplate."])]
+    fig, bg, _ = b.bsheet("M-203", "Condensers compared: the worst case", 0, notes, sub="Rear yard · condenser bay")
+    _scale(fig, "Not to scale · on 11 x 17")
+    bg.text(.5, 10.25, "SIDE-DISCHARGE CONDENSERS COMPARED, AND THE WORST CASE THE BAY IS DESIGNED TO", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    head = lambda x, y, t: bg.text(x, y, t, fontsize=6.4, fontweight="bold", color=INK, va="center")
+    f_ = lambda v, d=0: "" if v is None else (f"{v:.{d}f}" if isinstance(v, float) and d else (f"{v:g}" if isinstance(v, (int, float)) else str(v)))
+    dims = lambda u: "" if u["W"] is None and u["H"] is None else " x ".join(("?" if u[k] is None else inch(u[k]).replace(" in.", "")) for k in ("W", "H", "D"))
+    def clr(u):
+        p_ = [f"{f_(u['rear'])}" if u["rear"] is not None else "-", f"{f_(u['front'])}" if u["front"] is not None else "-",
+              f"{f_(u['facing'])}" if u["facing"] is not None else "-", f"{f_(u['between'])}" if u["between"] is not None else "-", f"{f_(u['above'])}" if u["above"] is not None else "-"]
+        return " / ".join(p_)
+    head(.5, 9.95, "1  THE UNITS (1.5 and 2 ton; sizes in inches)")
+    rows = [["#", "Maker and model", "Refrig.", "Tons", "W x H x D", "lb", "Deck over it", "Behind / front / facing / between / above", "EER2", "Fan CFM", "MCA / max. A", "Max F", "In the worst case?"]]
+    for i, u in enumerate(cd.UNITS):
+        mca = ", ".join(f"{u['mca'][t]:g}" for t in sorted(u["mca"])) if u["mca"] else ""; mo = ", ".join(f"{u['mocp'][t]:g}" for t in sorted(u["mocp"])) if u["mocp"] else ""
+        rows.append([str(i + 1), f"{u['brand']} {u['model']}", u["ref"], ", ".join(f"{t:g}" for t in u["tons"]), dims(u), f_(u["wt"]) if u["wt"] else "",
+                     {"yes": "allowed", "no": "NOT allowed", "?": "not found"}[u["deck"]], clr(u), f_(u["eer2"]) if u["eer2"] else "", f"{u['cfm']:,}" if u["cfm"] else "",
+                     (mca + " / " + mo) if (mca or mo) else "", f_(u["tmax"]) if u["tmax"] else "", "yes" if u["status"] == "use" else "no: " + u["status"]])
+    yy = table(bg, .5, 9.82, [.22, 2.25, .45, .4, 1.25, .38, .7, 1.85, .38, .5, .9, .38, 2.75], rows, fs=4.1, rh=.116) - .1
+    bg.text(.5, yy, "Behind / front / facing / between / above: the maker's minimum clearances in inches behind the unit, in front of the fan (to a wall), between the fronts of facing units, "
+            "between units side by side, and above it under a deck or roof; - = not published.", fontsize=4.3, color=GREY, va="center"); yy -= .12
+    notes_ = [f"{i + 1}: {u['note']}" for i, u in enumerate(cd.UNITS) if u["note"]]
+    line_, lines_ = "", []
+    for n_ in notes_:
+        if len(line_) + len(n_) > 235: lines_.append(line_); line_ = ""
+        line_ += ("" if not line_ else ";  ") + n_
+    lines_.append(line_)
+    for ln in lines_: bg.text(.5, yy, ln, fontsize=4.1, color=INK, va="center"); yy -= .115
+    yy -= .12
+    # worst case table
+    head(.5, yy, "2  THE WORST CASE THE BAY IS DESIGNED TO (over the units marked yes)"); yy -= .14
+    W = cd.worst(); who = lambda k: ", ".join(W[k][1])[:70]
+    rows = [["Item", "Worst case", "Set by", "What it sizes on M-201 / M-202"],
+            ["Width", inch(W["W"][0]), who("W"), "bay length: 3 units + 2 gaps fit before the door"],
+            ["Depth", inch(W["D"][0]), who("D"), "bay width"],
+            ["Height", inch(W["H"][0]), who("H"), "clear height under the deck"],
+            ["Weight", f"{W['wt'][0]:.0f} lb", who("wt") + " (retail figure)", f"pads {BAY['padW'] * 12:.0f} x {BAY['padD'] * 12:.0f} x 3 in."],
+            ["Behind the unit", inch(W["rear"][0]), who("rear"), "units 1'-0\" off the house walls"],
+            ["Between units / service side", f"{inch(W['between'][0])} / {inch(W['service'][0])}", who("between") + "; " + who("service"), "2'-0\" gaps, control box toward the open end"],
+            ["Front, facing units", inch(W["facing"][0]), who("facing"), f"aisle {ftin(BAY['front'])}: {ftin(bay_layout()['Wb'])} between the walls"],
+            ["Front, a wall in front", inch(W["front"][0]), who("front"), f"390's units only: {ftin(bay_layout()['only390'])} from 390's wall"],
+            ["Above, under a deck", inch(W["above"][0]), who("above"), f"deck framing {ftin(BAY['clear'])} above the gravel"],
+            ["Lowest EER2 (most heat)", f"{W['eer2'][0]:g}", who("eer2"), "heat out of each unit, M-202"],
+            ["Most fan air", f"{W['cfm_ton_hi'][0]:,.0f} CFM / ton", who("cfm_ton_hi"), f"grate {ftin(bay_layout()['grate'][3] - bay_layout()['grate'][2])} x 15'-0\", open-end speed"],
+            ["Least fan air (hottest)", f"{W['cfm_ton_lo'][0]:,.0f} CFM / ton", who("cfm_ton_lo"), "air temperature out of the fans, loop-back check"],
+            ["Electrical, 1.5 ton", f"MCA {W['mca1.5'][0]:g} A, max. {W['mocp1.5'][0]:g} A", who("mca1.5"), f"{cd.breaker(W['mocp1.5'][0])} A breaker and wire for AC-A, AC-B"],
+            ["Electrical, 2 ton", f"MCA {W['mca2'][0]:g} A, max. {W['mocp2'][0]:g} A", who("mca2") + "; " + who("mocp2"), f"{cd.breaker(W['mocp2'][0])} A breaker and wire for AC-C (441: same)"],
+            ["Hottest day it runs to", f"{W['tmax'][0]:.0f} F", who("tmax"), "check at 105 F plus loop-back"]]
+    table(bg, .5, yy, [1.55, 1.25, 3.6, 3.5], rows, fs=4.4, rh=.125)
+    # left out
+    xl = 10.65; yl = yy
+    bg.text(xl, yl, "LEFT OUT OF THE WORST CASE, AND WHY", fontsize=5.6, fontweight="bold", color=INK, va="center"); yl -= .16
+    for t_ in ["R-410A units: as I read the EPA refrigerant rule, new R-410A", "split systems cannot be installed after 1 Jan 2026. Listed", "for reference; confirm with the supplier.", "",
+               "Mitsubishi, LG and Lennox: their manuals allow only a short", "overhang above the unit (12 to 36 in. deep), not a deck over", "the whole bay. Do not use them here.", "",
+               "Trane 5HCL9024: only a search extract (52.7 in. tall, two", "fans) was found; check it before use.", "",
+               "'Not found' for a deck: the maker's rule was not published", "where seen. Usable only once its manual is checked against", "the worst case on the left."]:
+        bg.text(xl, yl, t_, fontsize=4.5, color=INK, va="center"); yl -= .122
+    yl -= .05
+    for ln in b.wrap("Sources: " + cd.SOURCES, 62):
+        bg.text(xl, yl, ln, fontsize=3.8, color=GREY, va="center"); yl -= .1
+    bad = b.clarity(fig, None, None, bg); print("M-203 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:20]]
+    b.save(fig, "M-203", pdf)
+
+
 SHEETS = [("M-001", "Mechanical notes and schedules", notes_sheet), ("M-002", "Heating and cooling loads", loads_sheet),
-          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay: dimensions and positions", cond_sheet), ("M-202", "Condenser bay: 3D, unit and airflow", site_sheet),
+          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay: dimensions and positions", cond_sheet), ("M-202", "Condenser bay: 3D, unit and airflow", site_sheet), ("M-203", "Condensers compared: the worst case", compare_sheet),
           ("M-501", "Mechanical details", details_sheet), ("M-502", "Duct systems in 3D", iso_sheet)] + [
           (n, t, (lambda fl_, n_: (lambda pdf: plan_sheet(pdf, n_, fl_)))(fl, n)) for n, t, fl in
           (("M-101", "Lower flat: HVAC plan", 3), ("M-102", "Middle flat: HVAC plan", 4), ("M-103", "Upper flat main floor: HVAC plan", 5), ("M-104", "Attic: HVAC plan", 6))]

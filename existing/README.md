@@ -60,16 +60,18 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   trunk, another duct, the chase, a stair opening, another flat or a panel's space. `src/b390_m.py` draws M-001 notes, equipment and per-fan exhaust
   schedules, M-002 loads (with the extremes check), M-003 the register-by-register schedule, condenser airflow under the rear deck and the chase,
   M-201 the condenser bay fully dimensioned (key plan, plan, wall elevation, section, unit position and electrical/sleeve tables, all set out
-  from 390's south-east corner and ending at the lower flat's entrance door), M-202 the bay in a cut-away 3D view, the selected unit (Daikin Fit
-  side-discharge inverter, R-32: DC6VSS1810A 1.5 ton, DC6VSS2410A 2 ton, 36 5/8 x 13 3/4 x 27 3/8 in.) with its clearances, and the airflow (CFM)
-  calculation done with it, M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  from 390's south-east corner and ending at the lower flat's entrance door), M-202 the bay in a cut-away 3D view, the worst-case unit space
+  with its clearances, and the airflow (CFM) calculation, M-203 the comparison of 32 side-discharge condensers from 16 makers (`src/b390_cond.py`)
+  and the worst case the bay is designed to (largest cabinet 40 3/8 W x 39 5/16 H x 19 13/16 D in., 12 in. behind, 24 in. between, 118 1/8 in.
+  between facing fronts, 59 1/16 in. above under the deck, EER2 10, 883 to 1,342 CFM per ton, 2 ton MCA 27.7 A / 30 A): bay 15'-1 7/8" between
+  the house walls, 17'-11 1/8" long, 8'-6" clear under the deck, grate 4'-0" x 15'-0"; M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
   M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with
   long-radius elbows). Upper flat: two zones on its one furnace and one condenser (main floor
   T1 and damper MD-1 on the trunk; attic T2 and dampers MD-2, MD-3 on two ducts straight off the plenum; Daikin DOZP-6 communicating zone
   panel, 24 V power-open / power-close dampers, modulating furnace, no bypass), attic slopes R-38 and knee walls R-30. Bay airflow with all five
-  units: about 8,500 CFM, 129 ft/min in at the open end, 323 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
+  worst-case units: about 12,100 CFM, 94 ft/min in at the open end, 336 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
 - `data/evidence/`: pictures used on PR-105 (aerial photo supplied by the owner, views from the scan).
 - `data/*_polycam_plan.json`: rooms, walls, doors and windows read from the Polycam floor-plan DXF.
 - `data/390_registration.json`, `data/390_fixed.json`: how each level of 390 Forest lines up with the
