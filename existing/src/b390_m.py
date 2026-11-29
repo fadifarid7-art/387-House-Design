@@ -861,7 +861,7 @@ def cond_sheet(pdf):
              "Disconnects within sight of each unit, 3'-0\" x 3'-0\" clear in front; GFCI weatherproof receptacle and a light in the bay (E sheets).",
              "No dryer, bath or hood caps and no furnace vents into the bay; drain the pit so the pads never stand in water.",
              "Line sets in a cover up the wall to one sealed sleeve per unit, then through the lower flat ceiling to the chase: NOT FINALIZED.",
-             "441 Dallas's two units: same spacing; in this same bay only if it is 11'-0\" longer."]
+             "441 Dallas's two units: in the same bay as two rows facing a middle aisle with a grate over it: sheet M-202."]
     for i, t in enumerate(rules):
         for j_, ln in enumerate(b.wrap(t, 86)): bg.text(xx + (.15 if j_ else 0), yy - j_ * .12, (f"{i + 1}  " if not j_ else "") + ln, fontsize=4.9, color=INK, va="center")
         yy -= .12 * len(b.wrap(t, 86)) + .03
@@ -869,8 +869,244 @@ def cond_sheet(pdf):
     b.save(fig, "M-201", pdf)
 
 
+# ---------------------------------------------------------------------------------------------- M-202: the bay between 390 and 441, in 3D
+SITE = dict(Lb=20.0, Wb=10.0, clear=6.5, deck=7.5, grate=(2.0, 17.0, 3.75, 6.25))     # bay length, width between the house walls, heights; grate x0,x1,y0,y1
+UNITS_441 = [("441-1", 2.0), ("441-2", 2.0)]                                          # not designed yet: 2 ton each assumed
+
+
+def _proj(az=32, el=30):
+    a, e = math.radians(az), math.radians(el)
+    d = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])
+    r = np.array([-math.sin(a), math.cos(a), 0.0]); up = np.cross(d, r)
+    return d, r, up
+
+
+class Scene:
+    """A small painter's-algorithm drawing in true axonometric: faces sorted back to front."""
+    def __init__(self, bg, ox, oy, sc, az=32, el=30):
+        self.bg, self.ox, self.oy, self.sc = bg, ox, oy, sc; self.d, self.r, self.up = _proj(az, el); self.faces = []; self.lines = []
+    def P(self, p):
+        p = np.array(p, float); return (self.ox + p @ self.r * self.sc, self.oy + p @ self.up * self.sc)
+    def face(self, pts, fc, ec="#4a4f57", lw=.4, alpha=1.0, cull=True, z=0.0):
+        pts = np.array(pts, float); n = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+        if cull and n @ self.d < 0: return
+        self.faces.append((float(pts.mean(0) @ self.d) + z, pts, fc, ec, lw, alpha))
+    def box(self, x0, y0, z0, x1, y1, z1, fc, ec="#4a4f57", lw=.4, alpha=1.0, sides=None):
+        F = {"bottom": [(x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0)], "top": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
+             "y0": [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], "y1": [(x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0)],
+             "x0": [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], "x1": [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]}
+        for k, f in F.items():
+            if sides is None or k in sides:
+                self.face(f, fc if not isinstance(fc, dict) else fc.get(k, "white"), ec, lw, alpha)
+    def line(self, pts, **kw): self.lines.append((pts, kw))
+    def fit(self, x0, y0, x1, y1):
+        """Scale and place the scene so all its faces fill the box (inches)."""
+        self.ox = self.oy = 0.0; self.sc = 1.0
+        pts = np.array([self.P(p) for _d, ps, *_r in self.faces for p in ps])
+        w, h = np.ptp(pts[:, 0]), np.ptp(pts[:, 1]); s = min((x1 - x0) / w, (y1 - y0) / h)
+        self.sc = s; self.ox = x0 - pts[:, 0].min() * s + ((x1 - x0) - w * s) / 2; self.oy = y0 - pts[:, 1].min() * s + ((y1 - y0) - h * s) / 2
+    def note(self, anchor, dx, dy, t, ha="left", fs=5.0, col=INK, bold=False):
+        ax_, ay_ = self.P(anchor); x, y = ax_ + dx, ay_ + dy
+        self.bg.text(x, y, t, fontsize=fs, color=col, ha=ha, va="center", fontweight="bold" if bold else "normal", linespacing=1.15)
+        self.bg.plot([x + (.04 if ha == "right" else -.04), ax_], [y, ay_], color=GREY, lw=.35); self.bg.add_patch(Circle((ax_, ay_), .025, fc=GREY, ec="none"))
+    def margin_notes(self, notes, xl, xr, ytop, ybot, fs=4.9):
+        """Labels stacked in the left and right margins, each with a leader to its point: notes = [(anchor, side, text, colour, bold)]."""
+        for sd in ("L", "R"):
+            items = sorted([n_ for n_ in notes if n_[1] == sd], key=lambda n_: -self.P(n_[0])[1])
+            y = ytop
+            for anchor, _s, t, col, bold in items:
+                nl = t.count("\n") + 1; h = nl * .12; ax_, ay_ = self.P(anchor)
+                yc = min(y - h / 2, max(ay_, ybot + h / 2)); y = yc - h / 2 - .1
+                x = xl if sd == "L" else xr
+                self.bg.text(x, yc, t, fontsize=fs, color=col, ha="right" if sd == "L" else "left", va="center", fontweight="bold" if bold else "normal", linespacing=1.15)
+                self.bg.plot([x + (.05 if sd == "L" else -.05), ax_], [yc, ay_], color=GREY, lw=.35)
+                self.bg.add_patch(Circle((ax_, ay_), .025, fc=GREY, ec="none"))
+    def draw(self):
+        for _dp, pts, fc, ec, lw, al in sorted(self.faces, key=lambda t: t[0]):
+            self.bg.add_patch(MPoly([self.P(p) for p in pts], closed=True, fc=fc, ec=ec, lw=lw, alpha=al))
+        for pts, kw in self.lines:
+            q_ = [self.P(p) for p in pts]; self.bg.plot([a_[0] for a_ in q_], [a_[1] for a_ in q_], **kw)
+    def arrow(self, p, q_, col, lw=.9):
+        self.bg.annotate("", xy=self.P(q_), xytext=self.P(p), arrowprops=dict(arrowstyle="-|>,head_length=0.4,head_width=0.2", color=col, lw=lw))
+    def text(self, p, t, to=None, ha="left", fs=5.0, col=INK, bold=False):
+        x, y = self.P(p)
+        self.bg.text(x, y, t, fontsize=fs, color=col, ha=ha, va="center", fontweight="bold" if bold else "normal", linespacing=1.15)
+        if to is not None:
+            tx, ty = self.P(to); self.bg.plot([x + (.05 if ha == "right" else -.05), tx], [y, ty], color=GREY, lw=.35)
+
+
+def site_sheet(pdf):
+    S_ = SITE; Lb, Wb = S_["Lb"], S_["Wb"]; B = BAY
+    u390 = bay_units(); u441 = UNITS_441
+    notes = [("This sheet", ["The space under the rear deck between", "390 and 441, cut open so you can see", "in: what has to be dug, built and kept", "clear for five condensers to breathe."]),
+             ("As understood", ["A U: 390's back wall, 441's back wall", "and a dirt wall at the back, the deck", "over it, one end open to the yard.", "Distances are what the bay needs;", "measure the real ones before digging."]),
+             ("Units", ["Side-discharge (front fan) inverter", "condensers only (panel 4)."])]
+    fig, bg, _ = b.bsheet("M-202", "Condenser bay between 390 and 441", 0, notes, sub="Rear yard · 390 Forest Ave and 441 Dallas St")
+    bg.text(.5, 10.25, "CONDENSER BAY UNDER THE REAR DECK, BETWEEN 390 AND 441: WHAT IT NEEDS", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    bg.text(.5, 9.95, "1  CUT-AWAY 3D VIEW FROM THE OPEN END (441 drawn see-through)", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    sc = Scene(bg, 0, 0, 1.0, az=38, el=33)
+    dk, cl = S_["deck"], S_["clear"]
+    # earth behind the dirt wall, the yard beyond the open end
+    sc.box(-7, -2, 0, 0, Wb + 2, dk, {"x1": "#c8a97e", "top": "#9fbf87", "y0": "#b9976a", "y1": "#b9976a"}, ec="#7a5c36")
+    sc.face([(Lb, -2, 0), (Lb + 6, -2, 0), (Lb + 6, Wb + 2, 0), (Lb, Wb + 2, 0)], "#cfe3bf", ec="#8aa374", cull=False, z=-40)
+    sc.face([(0, 0, 0), (Lb, 0, 0), (Lb, Wb, 0), (0, Wb, 0)], "#ddd6c6", ec="#8a7f68", cull=False, z=-30)            # gravel floor
+    # 390: solid, its back wall forms one side of the bay
+    sc.box(-4, -7, 0, Lb + 6, 0, 12.5, {"y1": "#e7e2d3", "top": "#cfc8b4", "x1": "#d9d3c1"}, ec="#6b6555")
+    sc.face([(-4, 0, 0), (Lb + 6, 0, 0), (Lb + 6, 0, dk), (-4, 0, dk)], "#c9c2b0", ec="#6b6555", z=.05)              # stone foundation band
+    sc.face([(Lb + .8, 0, 0), (Lb + 3.4, 0, 0), (Lb + 3.4, 0, 6.8), (Lb + .8, 0, 6.8)], "#8d6e4f", ec="#4a3a2a", z=.1)   # lower flat door (verify)
+    # units against 390
+    xs390 = [B["end"] + i * (B["W"] + B["gap"]) for i in range(len(u390))]
+    for x0 in xs390:
+        sc.box(x0 - .1, B["rear"] - .1, 0, x0 + B["W"] + .1, B["rear"] + B["D"] + .1, B["pad"], "#bfc4ca", ec="#6b7480", lw=.3)
+        sc.box(x0, B["rear"], B["pad"], x0 + B["W"], B["rear"] + B["D"], B["pad"] + B["H"], {"y1": "white", "top": "#eef0f2", "x1": "#e3e6ea", "x0": "#e3e6ea"}, ec=SUP, lw=.7)
+    # 441's units against 441's wall, staggered so no fan blows at another
+    xs441 = [B["end"] + B["W"] + B["gap"] / 2 - B["W"] / 2 + i * (B["W"] + B["gap"]) for i in range(len(u441))]
+    for x0 in xs441:
+        sc.box(x0 - .1, Wb - B["rear"] - B["D"] - .1, 0, x0 + B["W"] + .1, Wb - B["rear"] + .1, B["pad"], "#bfc4ca", ec="#6b7480", lw=.3)
+        sc.box(x0, Wb - B["rear"] - B["D"], B["pad"], x0 + B["W"], Wb - B["rear"], B["pad"] + B["H"], {"y1": "#e3e6ea", "top": "#eef0f2", "x1": "#e3e6ea", "x0": "#e3e6ea", "y0": "white"}, ec=SUP, lw=.7)
+    # disconnects at the open end
+    for yy_, sgn in ((0.02, 1), (Wb - .02, -1)):
+        for i in range(3 if sgn > 0 else 2):
+            x_ = Lb - 2.6 + i * .8; sc.face([(x_, yy_, 4.0), (x_ + .5, yy_, 4.0), (x_ + .5, yy_, 5.0), (x_, yy_, 5.0)], "#3a3f47", ec=INK, cull=False, z=.2)
+    # the deck over it: framing at the open end, boards see-through, grate strip over the middle
+    sc.box(-.2, -.2, cl, Lb + .3, Wb + .2, cl + .8, {"x1": "#e7d7b8", "top": "#e7d7b8", "y1": "#e7d7b8"}, ec="#8a6a3a", lw=.5, alpha=.22, sides=("x1",))
+    g0, g1, gy0, gy1 = S_["grate"]
+    sc.face([(-.2, -.2, dk), (Lb + .3, -.2, dk), (Lb + .3, Wb + .2, dk), (-.2, Wb + .2, dk)], "#d9c7a7", ec="#8a6a3a", lw=.6, alpha=.28, cull=False, z=30)
+    sc.face([(g0, gy0, dk + .02), (g1, gy0, dk + .02), (g1, gy1, dk + .02), (g0, gy1, dk + .02)], "#6b7480", ec=INK, lw=.6, alpha=.55, cull=False, z=31)
+    for xg in np.arange(g0 + .5, g1, .5): sc.line([(xg, gy0, dk + .03), (xg, gy1, dk + .03)], color="white", lw=.35, alpha=.9)
+    for pp in ((Lb + .1, 0, 0), (Lb + .1, Wb, 0)):
+        sc.box(pp[0] - .25, pp[1] - .25 + (.25 if pp[1] == 0 else -.25), 0, pp[0] + .25, pp[1] + .25 + (.25 if pp[1] == 0 else -.25), cl, "#b08d5a", ec="#6b5235", lw=.4)
+    # 441: see-through
+    for e_ in ([(-2, Wb, 0), (Lb + 4, Wb, 0), (Lb + 4, Wb, 13), (-2, Wb, 13), (-2, Wb, 0)], [(Lb + 4, Wb, 0), (Lb + 4, Wb + 9, 0), (Lb + 4, Wb + 9, 13), (Lb + 4, Wb, 13)],
+               [(-2, Wb, 13), (-2, Wb + 9, 13), (Lb + 4, Wb + 9, 13)]):
+        sc.line(e_, color="#6b7480", lw=.6, ls=(0, (4, 2)))
+    sc.fit(2.45, 6.05, 6.25, 9.75); sc.draw()
+    # air: cool in at the open end along the walls, hot out of the fans into the middle and up through the grate
+    for yy_ in (.45, Wb - .45):
+        sc.arrow((Lb + 5.5, yy_, 1.2), (Lb - 3.0, yy_, 1.2), RET, 1.1)
+    for x0 in xs390:
+        sc.arrow((x0 + B["W"] / 2, B["rear"] + B["D"] + .1, 2.0), (x0 + B["W"] / 2, 4.6, 2.6), "#c2570c", 1.1)
+    for x0 in xs441:
+        sc.arrow((x0 + B["W"] / 2, Wb - B["rear"] - B["D"] - .1, 2.0), (x0 + B["W"] / 2, 5.4, 2.6), "#c2570c", 1.1)
+    for xa in (4.5, 9.0, 13.5):
+        sc.arrow((xa, 5.0, 3.6), (xa, 5.0, dk + 3.2), "#c2570c", 1.2)
+    # labels in the margins, each with a leader to what it names
+    sc.margin_notes([
+        ((Lb / 2, -3.5, 12.5), "L", "390 FOREST AVE (rear building)\nits lower flat's south wall is\none side of the bay", INK, True),
+        ((xs390[0] + B["W"] / 2, B["rear"], B["pad"] + B["H"] * .6), "L", "390's three units AC-A, B, C\non pads, 12 in. off its wall", INK, False),
+        ((-.1, Wb * .45, dk * .55), "L", "DIRT WALL at the back:\nretaining wall, drained\nbehind (engineer)", INK, False),
+        ((Lb - 1.5, 0, 4.5), "L", "Disconnects at the open end,\nboth walls, 3'-0\" clear in front;\nGFCI outlet and a light", INK, False),
+        ((Lb + 3, Wb * .4, .1), "L", "OPEN END to the yard: cool air\ncomes in here. Never closed in,\nno lattice, nothing stored", INK, False),
+        ((Lb / 2, Wb + 4.5, 13), "R", "441 DALLAS ST (see-through)\nits back wall is the\nother side of the bay", INK, True),
+        (((g0 + g1) / 2, gy1, dk), "R", "GRATE STRIP in the deck over\nthe middle, 2'-6\" x 15'-0\":\nhot air goes out the top", "#8a3d0a", False),
+        ((Lb, Wb, cl + .4), "R", "New deck framing 6'-6\" min.\nabove the gravel; posts at\nthe corners only", INK, False),
+        ((xs441[1] + B["W"] / 2, Wb - 1.7, B["pad"] + B["H"]), "R", "441's two units on 441's wall,\nstaggered between 390's three", INK, False)],
+        2.3, 6.4, 9.75, 6.05)
+    bg.annotate("", xy=(6.85, 5.98), xytext=(6.45, 5.98), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.15", color=RET, lw=1)); bg.text(6.92, 5.98, "cool air in", fontsize=5.0, color=INK, va="center")
+    bg.annotate("", xy=(7.75, 5.98), xytext=(7.35, 5.98), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.15", color="#c2570c", lw=1)); bg.text(7.82, 5.98, "hot air out (+13 F)", fontsize=5.0, color=INK, va="center")
+    # ---------------- plan to scale
+    x0p, y0p, scp = 9.1, 6.3, .18
+    bg.text(8.6, 9.95, "2  PLAN OF THE BAY (scale about 1/5 in. = 1 ft)", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    T = lambda u, v: (x0p + u * scp, y0p + v * scp)
+    def Rp(u0, v0, u1, v1, **kw):
+        (a_, b_), (c_, d_) = T(u0, v0), T(u1, v1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
+    Rp(-1.2, -1.0, Lb + 1.5, 0, fc="#e7e2d3", ec="#6b6555", lw=.5); Rp(-1.2, Wb, Lb + 1.5, Wb + 1.0, fc="#f3f4f6", ec="#6b7480", lw=.5, ls=(0, (3, 2)))
+    Rp(-1.2, 0, 0, Wb, fc="#c8a97e", ec="#7a5c36", lw=.5)
+    Rp(0, 0, Lb, Wb, fc="#f4f1ea", ec="none")
+    Rp(g0, gy0, g1, gy1, fc="#d5d9de", ec=INK, lw=.4, hatch="////")
+    for x0 in xs390: Rp(x0, B["rear"], x0 + B["W"], B["rear"] + B["D"], fc="white", ec=SUP, lw=.8)
+    for x0 in xs441: Rp(x0, Wb - B["rear"] - B["D"], x0 + B["W"], Wb - B["rear"], fc="white", ec=SUP, lw=.8)
+    for (tag, k, t), x0 in zip(u390, xs390):
+        cx, cy = T(x0 + B["W"] / 2, B["rear"] + B["D"] / 2); bg.text(cx, cy, tag, fontsize=3.9, color=SUP, ha="center", va="center", fontweight="bold")
+        bg.annotate("", xy=T(x0 + B["W"] / 2, gy0 - .1), xytext=T(x0 + B["W"] / 2, B["rear"] + B["D"] + .1), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color="#c2570c", lw=.6))
+    for (tag, t), x0 in zip(u441, xs441):
+        cx, cy = T(x0 + B["W"] / 2, Wb - B["rear"] - B["D"] / 2); bg.text(cx, cy, tag, fontsize=3.9, color=SUP, ha="center", va="center", fontweight="bold")
+        bg.annotate("", xy=T(x0 + B["W"] / 2, gy1 + .1), xytext=T(x0 + B["W"] / 2, Wb - B["rear"] - B["D"] - .1), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color="#c2570c", lw=.6))
+    for v_ in (.45, Wb - .45):
+        bg.annotate("", xy=T(Lb - 4, v_), xytext=T(Lb + 1.4, v_), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color=RET, lw=.6))
+    for v_ in (0, Wb):
+        for i in range(3 if v_ == 0 else 2):
+            Rp(Lb - 2.6 + i * .8, v_ + (0 if v_ == 0 else -.25), Lb - 2.1 + i * .8, v_ + (.25 if v_ == 0 else 0), fc="#3a3f47", ec=INK, lw=.3)
+    def dh(u0, u1, v, t):
+        (a_, yy), (c_, _) = T(u0, v), T(u1, v); bg.plot([a_, c_], [yy, yy], color=INK, lw=.35)
+        for xx in (a_, c_): bg.plot([xx, xx], [yy - .03, yy + .03], color=INK, lw=.35)
+        bg.text((a_ + c_) / 2, yy - .07, t, fontsize=4.2, color=INK, ha="center", va="center")
+    def dv(v0, v1, u, t):
+        (xx, a_), (_, c_) = T(u, v0), T(u, v1); bg.plot([xx, xx], [a_, c_], color=INK, lw=.35)
+        for yy in (a_, c_): bg.plot([xx - .03, xx + .03], [yy, yy], color=INK, lw=.35)
+        bg.text(xx + .05, (a_ + c_) / 2, t, fontsize=4.2, color=INK, ha="left", va="center")
+    dh(0, Lb, -2.0, f"{Lb:.0f}'-0\" long (19'-0\" minimum)")
+    dv(0, Wb, Lb + 2.0, "10'-0\"")
+    dv(0, B["rear"] + B["D"], -2.6, "") ; dv(gy0, gy1, Lb + .7, "")
+    lbl = lambda u, v, t, ha="center", col=INK, fs=4.2: bg.text(*T(u, v), t, fontsize=fs, color=col, ha=ha, va="center")
+    lbl(Lb / 2, -.5, "390: lower flat south wall"); lbl(Lb / 2, Wb + .5, "441: north wall")
+    lbl(-.6, Wb / 2, "DIRT WALL", fs=3.8); lbl((g0 + g1) / 2, (gy0 + gy1) / 2, "grate 2'-6\" x 15'-0\" over the hot aisle", fs=3.9)
+    lbl(Lb + .6, Wb + 1.6, "open end", ha="left")
+    # ---------------- cross-section through the bay
+    x0s, y0s, scs = 9.6, 1.25, .2
+    bg.text(8.6, 4.85, "3  SECTION ACROSS THE BAY (390 left, 441 right)", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    T3 = lambda v, z: (x0s + v * scs, y0s + z * scs)
+    def Rs(v0, z0, v1, z1, **kw):
+        (a_, b_), (c_, d_) = T3(v0, z0), T3(v1, z1); bg.add_patch(Rectangle((min(a_, c_), min(b_, d_)), abs(c_ - a_), abs(d_ - b_), **kw))
+    Rs(-2.0, -.4, 0, 14, fc="#e7e2d3", ec="#6b6555", lw=.5); Rs(Wb, -.4, Wb + 2.0, 12, fc="#f3f4f6", ec="#6b7480", lw=.5)
+    Rs(0, -.4, Wb, 0, fc="#ddd6c6", ec="#8a7f68", lw=.4)
+    Rs(0, cl, Wb, cl + .8, fc="#f1e7d6", ec="#8a6a3a", lw=.5); Rs(0, cl + .8, gy0, dk, fc="#d9c7a7", ec="#8a6a3a", lw=.4); Rs(gy1, cl + .8, Wb, dk, fc="#d9c7a7", ec="#8a6a3a", lw=.4)
+    Rs(gy0, cl + .8, gy1, dk, fc="#d5d9de", ec=INK, lw=.4, hatch="||||")
+    Rs(B["rear"], B["pad"], B["rear"] + B["D"], B["pad"] + B["H"], fc="white", ec=SUP, lw=.8); Rs(Wb - B["rear"] - B["D"], B["pad"], Wb - B["rear"], B["pad"] + B["H"], fc="white", ec=SUP, lw=.8)
+    def ar(p, q_, col, lw=.8): bg.annotate("", xy=T3(*q_), xytext=T3(*p), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.14", color=col, lw=lw))
+    ar((B["rear"] + B["D"] + .1, 2.0), (4.6, 2.6), "#c2570c"); ar((Wb - B["rear"] - B["D"] - .1, 2.0), (5.4, 2.6), "#c2570c"); ar((5.0, 3.2), (5.0, dk + 2.5), "#c2570c", 1.1)
+    ar((.5, 4.2), (.5, 3.0), RET); ar((Wb - .5, 4.2), (Wb - .5, 3.0), RET)
+    def dz(z0, z1, v, t, ha="left"):
+        (xx, a_), (_, c_) = T3(v, z0), T3(v, z1); bg.plot([xx, xx], [a_, c_], color=INK, lw=.35)
+        for yy in (a_, c_): bg.plot([xx - .03, xx + .03], [yy, yy], color=INK, lw=.35)
+        bg.text(xx + (.05 if ha == "left" else -.05), (a_ + c_) / 2, t, fontsize=4.2, color=INK, ha=ha, va="center")
+    dz(0, cl, Wb + 2.4, "6'-6\" min.\nclear")
+    lb3 = lambda v, z, t, ha="center", col=INK: bg.text(*T3(v, z), t, fontsize=4.2, color=col, ha=ha, va="center", linespacing=1.1)
+    lb3(-1.0, 10, "390", "center"); lb3(Wb + 1.0, 10, "441"); lb3(5.0, dk + 3.1, "hot air out", col="#8a3d0a")
+    lb3(5.0, -1.1, "gravel 4 in., sloped to a drain at the open end"); lb3(2.0, 4.6, "1'-0\"", col=INK); lb3(5.0, 1.3, "hot aisle 5'-0\"", col="#8a3d0a")
+    # ---------------- condenser types
+    xt, yt = .55, 5.35
+    bg.text(xt, yt, "4  TYPES OF CONDENSER: WHICH ONE GOES UNDER A DECK", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    def unit_icon(x, y, kind):
+        bg.add_patch(Rectangle((x, y), .55, .55 if kind == "top" else .5, fc="white", ec=SUP, lw=.8))
+        bg.plot([x - .15, x + .75], [y + 1.05, y + 1.05], color="#8a6a3a", lw=2.0)                     # deck above
+        if kind == "top":
+            bg.add_patch(Circle((x + .275, y + .55), .17, fc="white", ec=SUP, lw=.5))
+            bg.annotate("", xy=(x + .275, y + 1.0), xytext=(x + .275, y + .6), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color="#c2570c", lw=.9))
+            bg.annotate("", xy=(x + .08, y + .62), xytext=(x + .22, y + .98), arrowprops=dict(arrowstyle="-|>,head_length=0.2,head_width=0.1", color="#c2570c", lw=.6, ls=(0, (2, 1))))
+        else:
+            bg.add_patch(Circle((x + .55, y + .25), .17, fc="white", ec=SUP, lw=.5))
+            bg.annotate("", xy=(x + 1.15, y + .25), xytext=(x + .6, y + .25), arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color="#c2570c", lw=.9))
+        bg.annotate("", xy=(x - .02, y + .25), xytext=(x - .35, y + .25), arrowprops=dict(arrowstyle="-|>,head_length=0.2,head_width=0.1", color=RET, lw=.7))
+    unit_icon(xt + .45, yt - 1.45, "top"); unit_icon(xt + 4.35, yt - 1.4, "side")
+    t1 = ["TOP-DISCHARGE (the usual round or square unit, fan on top)", "Hot air blows straight up. Under a deck it hits the boards and", "comes back into the coil: the unit overheats, loses capacity and", "shuts off on hot days. Needs about 5 ft open above it.", "NOT FOR THIS BAY."]
+    t2 = ["SIDE-DISCHARGE (low, wide unit, fan on the front)", "Hot air blows out the front, so a roof or deck over it is fine.", "Made for tight spots. Inverter (variable speed) models pair with", "a gas furnace and coil. USE THESE. For the upper flat, furnace,", "condenser and zone board from one maker (communicating)."]
+    for j_, t in enumerate(t1): bg.text(xt + 1.4, yt - .3 - j_ * .13, t, fontsize=4.8 if j_ else 5.0, color="#b3261e" if j_ == 4 else INK, va="center", fontweight="bold" if j_ in (0, 4) else "normal")
+    for j_, t in enumerate(t2): bg.text(xt + 5.3, yt - .3 - j_ * .13, t, fontsize=4.8 if j_ else 5.0, color="#2e6b2e" if j_ == 3 else INK, va="center", fontweight="bold" if j_ == 0 else "normal")
+    bg.text(xt, yt - 1.75, "Typical side-discharge size for 1.5 to 2 ton: about 37-42 in. wide, 34-40 in. tall, 13-18 in. deep, 140-200 lb. The bay is drawn for 42 x 40 x 18 in.", fontsize=4.8, color=GREY, va="center")
+    # ---------------- needs and airflow
+    yy = 3.35; xx = .55
+    bg.text(xx, yy, "5  WHAT THE BAY NEEDS (minimums; bigger is fine)", fontsize=6.4, fontweight="bold", color=INK, va="center"); yy -= .16
+    fans = [UNIT_FAN[t] for _a, _b, t in u390] + [UNIT_FAN[t] for _a, t in u441]; heat = [UNIT_HEAT[t] for _a, _b, t in u390] + [UNIT_HEAT[t] for _a, t in u441]
+    tc, th = sum(fans), sum(heat); free = (g1 - g0) * (gy1 - gy0) * .7; inlet = Wb * cl
+    needs = [f"Size: {Lb:.0f}'-0\" x 10'-0\" (19'-0\" x 9'-0\" minimum) between 390's wall, 441's wall and the dirt wall; 6'-6\" clear under the deck framing.",
+             "Units: side-discharge inverter only; 12 in. off each house wall, 2'-0\" apart, 441's staggered so no fan blows straight at another.",
+             f"Hot aisle 5'-0\" down the middle; grate strip 2'-6\" x 15'-0\" over it (bar grating about 70 % open, safe to walk on).",
+             f"Airflow: {tc:,} CFM, {th:,} Btu/h. Hot air out the grate: {tc:,} / {free:.0f} sf free = {tc / free:.0f} fpm (under 400). Cool air in at the open",
+             f"end: {tc:,} / {inlet:.0f} sf = {tc / inlet:.0f} fpm, a light breeze. Fans throw the air about +{th / (1.08 * tc):.0f} F; with the grate it leaves, it does not loop back.",
+             "Open end: fully open to the yard, no lattice or door; disconnects and a GFCI receptacle there, 3'-0\" clear; a light in the bay.",
+             "Dirt wall: a real retaining wall (block or concrete, drained behind) designed for the cut; deck posts at the corners only.",
+             "Floor: 4 in. gravel on fabric, sloped to a drain or daylight at the open end; pads 3 in. above it. No dryer or bath caps into the bay.",
+             "If the gap between the houses is under 9'-0\": only 390's three units here (one row, 7'-6\" minimum); 441's go in its own yard."]
+    for i, t in enumerate(needs):
+        for j_, ln in enumerate(b.wrap(t, 150)): bg.text(xx + (.15 if j_ else 0), yy - j_ * .12, (f"{i + 1}  " if not j_ else "") + ln, fontsize=4.8, color=INK, va="center")
+        yy -= .12 * len(b.wrap(t, 150)) + .02
+    bad = b.clarity(fig, None, None, bg); print("M-202 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:12]]
+    b.save(fig, "M-202", pdf)
+
+
 SHEETS = [("M-001", "Mechanical notes and schedules", notes_sheet), ("M-002", "Heating and cooling loads", loads_sheet),
-          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay under the rear deck", cond_sheet), ("M-501", "Mechanical details and 3D views", details_sheet)] + [
+          ("M-003", "Air distribution, outdoor units and venting", dist_sheet), ("M-201", "Condenser bay under the rear deck", cond_sheet), ("M-202", "Condenser bay between 390 and 441", site_sheet), ("M-501", "Mechanical details and 3D views", details_sheet)] + [
           (n, t, (lambda fl_, n_: (lambda pdf: plan_sheet(pdf, n_, fl_)))(fl, n)) for n, t, fl in
           (("M-101", "Lower flat: HVAC plan", 3), ("M-102", "Middle flat: HVAC plan", 4), ("M-103", "Upper flat main floor: HVAC plan", 5), ("M-104", "Attic: HVAC plan", 6))]
 
