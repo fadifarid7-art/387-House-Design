@@ -59,12 +59,17 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   lines; then routes every branch, return, exhaust duct and vent on a 3 in. grid through its joist space, square to the walls, without crossing the
   trunk, another duct, the chase, a stair opening, another flat or a panel's space. `src/b390_m.py` draws M-001 notes, equipment and per-fan exhaust
   schedules, M-002 loads (with the extremes check), M-003 the register-by-register schedule, condenser airflow under the rear deck and the chase,
-  M-201 the condenser bay under the rear deck (side-discharge units: positions, spacing, clear height, airflow check), M-202 the same bay between 390 and 441 in a cut-away 3D view with 441's two units, the dirt wall, the deck grate and the types of condenser, M-501 construction details and 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
+  M-201 the condenser bay fully dimensioned (key plan, plan, wall elevation, section, unit position and electrical/sleeve tables, all set out
+  from 390's south-east corner and ending at the lower flat's entrance door), M-202 the bay in a cut-away 3D view, the selected unit (Daikin Fit
+  side-discharge inverter, R-32: DC6VSS1810A 1.5 ton, DC6VSS2410A 2 ton, 36 5/8 x 13 3/4 x 27 3/8 in.) with its clearances, and the airflow (CFM)
+  calculation done with it, M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with
   long-radius elbows). Upper flat: two zones on its one furnace and one condenser (main floor
-  T1 and damper MD-1 on the trunk; attic T2 and dampers MD-2, MD-3 on two ducts straight off the plenum; communicating zoning, modulating
-  furnace, no bypass), attic slopes R-38 and knee walls R-30. Line sets are NOT final: they wait for the size of the walled area under the rear deck.
+  T1 and damper MD-1 on the trunk; attic T2 and dampers MD-2, MD-3 on two ducts straight off the plenum; Daikin DOZP-6 communicating zone
+  panel, 24 V power-open / power-close dampers, modulating furnace, no bypass), attic slopes R-38 and knee walls R-30. Bay airflow with all five
+  units: about 8,500 CFM, 129 ft/min in at the open end, 323 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
 - `data/evidence/`: pictures used on PR-105 (aerial photo supplied by the owner, views from the scan).
 - `data/*_polycam_plan.json`: rooms, walls, doors and windows read from the Polycam floor-plan DXF.
 - `data/390_registration.json`, `data/390_fixed.json`: how each level of 390 Forest lines up with the

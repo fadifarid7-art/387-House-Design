@@ -325,7 +325,7 @@ def jump(cfm):
     return 14
 
 
-AC_ELEC = {1.5: (10.0, 15), 2.0: (12.0, 20), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # typical MCA / MOCP: verify with the unit bought
+AC_ELEC = {1.5: (12.7, 15), 2.0: (17.4, 20), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / MOCP: 1.5 and 2 ton from Daikin's side-discharge inverter line (DX17VSS); verify on the Fit DC6VS nameplate
 LINESET = {1.5: ('3/8"', '3/4"'), 2.0: ('3/8"', '3/4"'), 2.5: ('3/8"', '7/8"'), 3.0: ('3/8"', '7/8"'), 3.5: ('3/8"', '7/8"')}
 
 
