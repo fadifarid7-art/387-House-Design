@@ -135,13 +135,13 @@ def ext_face(fl, x=None, y=None, side="y-"):
 
 # ---------------------------------------------------------------------------------------------- design data per level
 # Switches: room -> ("door", tag) for the latch side of that door, inside the room it opens into; or a point inside the room near the wall
-# wanted (snapped to the nearest wall face). Extra gangs: "EX" exterior light, "UC" under-cabinet LEDs, "LD" laundry lights.
-SW = {3: {"101": [("door", "100", ("EX",))], "102": [((15.2, 16.75), ("UC",))], "107": [((15.75, 15.6), ()), ((23.95, 12.4), ())],
+# wanted (snapped to the nearest wall face). Extra gangs: "EX" exterior light, "KT" kitchen lights, "LD" laundry lights.
+SW = {3: {"101": [("door", "100", ("EX",))], "102": [((15.2, 16.75), ())], "107": [((15.75, 15.6), ()), ((23.95, 12.4), ())],
           "103": [("door", "107", ())], "104": [("door", "102", ())], "106": [("door", "101", ())], "108": [("door", "106", ())], "105": [("door", "103", ())]},
-      4: {"201": [("door", "200", ("EX",))], "202": [((20.1, 17.9), ("UC",))], "207": [((10.6, 13.2), ())], "210": [((19.1, 17.3), ())], "209": [((17.5, 14.6), ())],
+      4: {"201": [("door", "200", ("EX",))], "202": [((20.1, 17.9), ())], "207": [((10.6, 13.2), ())], "210": [((19.1, 17.3), ())], "209": [((17.5, 14.6), ())],
           "208": [((12.6, 10.15), ())], "203": [("door", "206", ())], "204": [("door", "201", ())], "205": [("door", "205", ())], "206": [("door", "202", ())],
           "213": [("door", "208", ("EX",))]},
-      5: {"301": [((11.3, 17.4), ("KT", "UC", "LD"))], "306": [((16.95, 19.0), ("ST",)), ((23.4, 14.2), ())], "312": [((23.5, 20.6), ())],
+      5: {"301": [((11.3, 17.4), ("KT", "LD"))], "306": [((16.95, 19.0), ("ST",)), ((23.4, 14.2), ())], "312": [((23.5, 20.6), ())],
           "303": [("door", "305", ())], "304": [("door", "301", ())], "305": [("door", "306", ())], "307": [((20.6, 14.05), ())]},
       6: {"401": [("door", "404", ())], "402": [("door", "403", ())], "403": [("door", "401", ())], "404": [("door", "402", ())], "405": [((17.3, 17.9), ())]}}
 THREE_WAY = {(3, "107"), (4, "207"), (4, "210"), (5, "306"), (4, "213"), (5, "312"), (6, "405")}
@@ -261,7 +261,7 @@ def level_devices(fl):
                 if bad_spot(fl, px, py): (px, py), n = clear_spot(fl, no, px, py)
             gang = ["S3" if three else "S"]                                   # no dimmers (owner)
             if r["kind"] == "bath": gang = ["S", "S", "FT"]
-            gang += [{"EX": "S", "UC": "S", "LD": "S", "KT": "S", "ST": "S3"}[e] for e in extra]
+            gang += [{"EX": "S", "LD": "S", "KT": "S", "ST": "S3"}[e] for e in extra]
             sd = dev("S", px, py, n=n, flat=fa, ckt=lt_key(fl, r), room=no, gang=gang); D.append(sd)
             tgt = [d for g_ in grp for d in lights.get(g_, [])] + ([d for d in lights.get("302", [])] if fl == 5 and no == "301" else [])
             if fl == 5 and no == "312":
@@ -593,10 +593,10 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI duplex receptacle"),
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling centre"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
-       ("uc", "LED strip under the wall cabinets"), ("ckt", "Wiring in ceiling or wall"), ("leg", "Switch leg"),
+       ("ckt", "Wiring in ceiling or wall"), ("leg", "Switch leg"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
 POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
-LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "uc", "ckt", "leg", "hr", "P"}
+LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "ckt", "leg", "hr", "P"}
 
 
 def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
@@ -605,7 +605,6 @@ def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
         if k == "leg": leg(bg, (x, y - .02), (x + .36, y - .02), .35)
         elif k == "ckt": wire(bg, (x, y - .02), (x + .36, y - .02), .35)
         elif k == "hr": homerun(bg, (x - .05, y - .02), (x + 1, y - .02), 1, True, L_=1.7, s=.25)
-        elif k == "uc": bg.add_patch(Rectangle((x, y - .05), .36, .06, fc="white", ec=FD, lw=.5, hatch="//////"))
         else:
             d = dict(k=k, x=x + .1, y=y - (.1 if k in ("R", "G", "D", "WP", "Q", "EX", "M", "H", "T", "P", "PB", "CH") else 0), n=(0, 1), gang=["S", "S3"], half=.9, lab={"Q": "50A"}.get(k, ""))
             if k == "S": d.update(x=x + .02, y=y - .02, n=(1, 0))
@@ -675,7 +674,7 @@ KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's sw
               ("Exterior light at the deck door on this flat's lighting circuit; dusk to dawn.", (2.6, 17.0), "EXL")],
           4: [("Stair hall 213 belongs to the upper flat: its lights and alarm are on panel C. 3-way at the door and at the top of the stair.", (25.0, 25.2)),
               ("Every switch on the latch side of its door, clear of every door swing (checked, E-001). Bedroom + bath circuits as on E-101.", (7.0, 22.0))],
-          5: [("Open kitchen / living / hall: one switch bank at the bath wall for living, kitchen, under-cabinet and laundry lights.", (11.6, 15.0)),
+          5: [("Open kitchen / living / hall: one switch bank at the bath wall for living, kitchen and laundry lights.", (11.6, 15.0)),
               ("Stair to the attic: 3-way switches at the bottom (here) and at the top (E-104); stair lights over the treads.", (22.6, 22.6))],
           6: [("Bath fan / lights ducted to the outside through the gable or roof, not into the eave.", (17.3, 4.4)),
               ("Baths: one fan / light combo in the middle of the ceiling, LED anti-fog mirror on the vanity wall; 3-gang switch at the door: light, mirror, fan boost.", (9.0, 13.0))]}
@@ -768,12 +767,6 @@ def plan_sheet(pdf, number, fl, mode="power"):
         sws = {(round(d["x"], 3), round(d["y"], 3)) for d in D if d["k"] == "S"}
         for p, q_, _no in legs:
             if (round(p[0], 3), round(p[1], 3)) in sws: leg(ax, p, q_)
-        for r in L["rooms"]:                                   # LED strips under the wall cabinets
-            if r["kind"] != "kitchen": continue
-            for w, n, ax_, s0, s1, sink, fs in counter_runs(fl, r):
-                d_ = 1.75
-                if ax_ == 1: ax.add_patch(Rectangle((w + n[0] * d_ - .12, s0 + .2), .24, s1 - s0 - .4, fc="white", ec=FD, lw=.5, hatch="//////", zorder=9))
-                else: ax.add_patch(Rectangle((s0 + .2, w + n[1] * d_ - .12), s1 - s0 - .4, .24, fc="white", ec=FD, lw=.5, hatch="//////", zorder=9))
     else:
         if fl == 3:
             mx, my = meter_pos(); sym(ax, dict(k="MTR", x=mx, y=my, n=(0, -1)))
@@ -1384,8 +1377,10 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "(if needed) on the mechanical circuit. Equipment connection schedule: E-008.",
        "Switches: on the latch side of each door, 48 in. to the centre; never behind a door or inside its swing. The drawing program checks every "
        "switch against every door; where the latch side has no wall, the switch goes on the nearest clear wall (E-101 to E-104).",
-       "Lighting: LED recessed downlights throughout, laid out and checked point by point (E-003, E-301 to E-304): at least the target average, no point "
-       "below half of it, lights 1.5 ft or more from every wall. Stairs lit over every flight with 3-way switches top and bottom (IBC 1205.4, IRC R303.7). "
+       "Lighting: LED recessed downlights throughout, laid out and checked point by point (E-003, E-301 to E-304) on each room's real shape: average "
+       "at the target, never below the minimum (fc, average / minimum: living rooms, bedrooms, halls and stairs 15 / 10; kitchens 30 / 20 on the counters; "
+       "laundry 30 / 20; mechanical 20 / 10), lights in full, even rows, 1.5 ft or more from every wall. Kitchen cans over the counters' front edge, "
+       "2 ft from the wall; no under-cabinet lights. Stairs lit over every flight with 3-way switches top and bottom (IBC 1205.4, IRC R303.7). "
        "Plain switches: no dimmers or sensors. "
        "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
        "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "

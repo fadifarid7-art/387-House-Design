@@ -214,8 +214,10 @@ FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
 MIRROR_LM, MIRROR_CREDIT = 1600, 0.5          # LED mirror light; half counted, since it faces the user rather than the floor
 LLF = 0.80                                    # LED lumen depreciation x dirt: maintained light
 CU_TAB = [(0, 0.95), (1, 0.88), (2, 0.79), (3, 0.71), (4, 0.64), (5, 0.58), (6, 0.52), (7, 0.47), (8, 0.43), (9, 0.39), (10, 0.36)]
-TARGET = {"living": (15, 2.5, "R6"), "bed": (10, 2.5, "R6"), "kitchen": (20, 3.0, "R6"), "bath": (20, 2.5, "FL"), "hall": (10, 0.0, "R6"), "stair": (10, 0.0, "R6"),
-          "mech": (20, 3.0, "R6"), "laundry": (30, 3.0, "R6"), "laundrymech": (30, 3.0, "R6")}          # closets: no light (owner)
+TARGET = {"living": (15, 2.5, "R6"), "bed": (15, 2.5, "R6"), "kitchen": (30, 3.0, "R6"), "bath": (20, 2.5, "FL"), "hall": (15, 0.0, "R6"), "stair": (15, 0.0, "R6"),
+          "mech": (20, 3.0, "R6"), "laundry": (30, 3.0, "R6"), "laundrymech": (30, 3.0, "R6")}          # average to stay near (fc); closets: no light (owner)
+MIN_FC = {"living": 10, "bed": 10, "hall": 10, "stair": 10, "kitchen": 20, "mech": 10, "laundry": 20, "laundrymech": 20}   # never below (fc); kitchens: on the counters
+CAN_OFF = 2.0                                 # kitchen cans: over the counter's front edge, 2 ft out from the wall (in front of the wall cabinets)
 DEF_CEIL = {3: 7.0, 4: 7.33, 5: 7.42, 6: 7.75}
 CAB = ("base", "dw", "sinkbase", "range", "fridge", "washer", "dryer")
 
@@ -277,7 +279,6 @@ REFL = dict(ceiling=.80, wall=.50, floor=.20)
 GRID = 2.0                    # ft between calculation points (ElumTools' usual room grid)
 N_EXP = 1.0                   # generic wide-beam downlight: I(theta) = I0 cos^n(theta); replace with the IES file of the fixture bought
 U_MAX = 3.0                   # uniformity: average / minimum on the grid no more than this (baths: owner's one fan / light)
-MIN_FRAC = 0.5                # and no point below half the target: every part of an odd-shaped room gets its light
 WALL_CLR = 1.5                # ft from a light's centre to any wall (never on a stud or a wall)
 MIRROR_STYLE = (60, 28, 2200)  # the owner's mirror style: 60 x 28 in., about 2,200 lm (comparable listings); sized to each vanity
 
@@ -305,19 +306,54 @@ def mirror_lm(fl, r):
 
 
 @lru_cache(None)
+def interior_of(fl):
+    """The level's floor as scanned (room outlines plus new floor): a room's real shape is its rectangles cut to this, less its walls."""
+    L = b.LV[fl]
+    return unary_union([Polygon(r_["pts"]).buffer(0) for r_ in b.geom(fl)["rooms"] if len(r_["pts"]) >= 3] + [box(*f[:4]) for f in L.get("floor", [])]).buffer(.25).buffer(-.25)
+
+
+@lru_cache(None)
+def shape_of(fl, no):
+    """A room's open floor: its rectangles inside the scanned walls (an angled bay cuts the corners off), less any wall standing in it."""
+    r = next(x for x in b.LV[fl]["rooms"] if x["no"] == no); S = room_poly(r).intersection(interior_of(fl)).difference(walls_of(fl))
+    parts = sorted((g for g in getattr(S, "geoms", [S]) if g.geom_type == "Polygon"), key=lambda g: -g.area)
+    parts = parts[:1] + [g for g in parts[1:] if g.area >= 20]                 # the room plus any real alcove; corners outside an angled wall dropped
+    return unary_union(parts) if parts else room_poly(r)
+
+
+@lru_cache(None)
 def calc_points(fl, no):
-    r = next(x for x in b.LV[fl]["rooms"] if x["no"] == no); P = room_poly(r).difference(walls_of(fl)); Pi = P.buffer(-.5, join_style=2)
-    x0, y0, x1, y1 = P.bounds; pts = []
-    for x in np.arange(x0 + GRID / 2, x1, GRID):
-        for y in np.arange(y0 + GRID / 2, y1, GRID):
-            if Pi.contains(Point(x, y)): pts.append((float(x), float(y)))
-    return pts or [(P.representative_point().x, P.representative_point().y)]
+    """The calculation grid: GRID apart, centred in the room both ways, every point at least 0.5 ft inside the room's real shape."""
+    S = shape_of(fl, no); Pi = S.buffer(-.5, join_style=2); x0, y0, x1, y1 = S.bounds
+
+    def axis(a0, a1):
+        n = max(1, int(math.floor((a1 - a0 - 1.0) / GRID + 1e-9)) + 1); s0 = a0 + (a1 - a0 - (n - 1) * GRID) / 2
+        return [s0 + i * GRID for i in range(n)]
+    pts = [(x, y) for y in axis(y0, y1) for x in axis(x0, x1) if Pi.contains(Point(x, y))]
+    return pts or [(S.representative_point().x, S.representative_point().y)]
+
+
+def counters(fl, r):
+    return unary_union([box(*f[1:5]) for f in b.LV[fl]["fx"] if f[0] in ("base", "dw", "sinkbase") and box(*f[1:5]).intersects(room_poly(r))])
+
+
+def min_vals(fl, r, pts, vals):
+    """The values the minimum applies to: a kitchen's points over its counters; every point elsewhere."""
+    if kind(r) == "kitchen":
+        C = counters(fl, r).buffer(.01); v = [v_ for p_, v_ in zip(pts, vals) if C.contains(Point(p_))]
+        if v: return v
+    return list(vals)
+
+
+def meets(fl, r, pts, vals):
+    k = kind(r); E = TARGET[k][0]; s = stats(vals)
+    return s["avg"] >= E * .97 and s["avgmin"] <= U_MAX and round(min(min_vals(fl, r, pts, vals)), 1) >= MIN_FC[k]
 
 
 def pbp(fl, r, lights, credit=0.0):
     """Illuminance (fc) at each calculation point: direct from each light (inverse square and cosine) plus the room's average
     interreflected light, Phi x LLF x rho / (A_surfaces x (1 - rho)). lights: [(x, y, lumens)]."""
-    E_, wp, _ft = TARGET[kind(r)]; Hc = ceil_ft(fl, r); h = max(1.0, Hc - wp); P = room_poly(r); A = P.area; Pm = P.length
+    E_, wp, _ft = TARGET[kind(r)]; Hc = ceil_ft(fl, r); h = max(1.0, Hc - wp); P = shape_of(fl, r["no"]); A = P.area; Pm = P.length
     As = 2 * A + Pm * Hc; rho = (REFL["ceiling"] * A + REFL["floor"] * A + REFL["wall"] * Pm * Hc) / As
     e_ir = (sum(l for _x, _y, l in lights) + credit) * LLF * rho / (As * (1 - rho))
     pts = calc_points(fl, r["no"]); out = []
@@ -335,16 +371,70 @@ def stats(v):
     return dict(avg=avg, max=mx, min=mn, avgmin=avg / mn if mn > 0 else float("inf"), maxmin=mx / mn if mn > 0 else float("inf"))
 
 
-def _push(W, P, p, z):
-    """Move a light at least WALL_CLR from every wall (or as far as the space allows), staying in the room."""
-    pt = Point(p); d = W.distance(pt); want = min(WALL_CLR, (min(z[2] - z[0], z[3] - z[1])) / 2 - .05)
-    if d >= want - 1e-6: return p
-    for w_ in (want, want * .75, want * .5):                       # the nearest spot of open ceiling that far from every wall
-        free = box(*z).intersection(P).difference(W.buffer(w_))
-        if not free.is_empty:
-            from shapely.ops import nearest_points as _np
-            q_ = _np(free, pt)[0]; return (q_.x, q_.y)
+def _push(W, P, p, z, want=None):
+    """Move a light WALL_CLR from every wall, staying within about 1.25 ft of where the grid put it; in a space too narrow for that
+    (a stair flight, a closet-size room) the clearance steps down so the light ends up centred in it."""
+    from shapely.ops import nearest_points as _np
+    pt = Point(p); want = want or min(WALL_CLR, (min(z[2] - z[0], z[3] - z[1])) / 2 - .05)
+    if W.distance(pt) >= want - 1e-6 and P.buffer(1e-6).contains(pt): return p
+    area_ = box(*z).intersection(P); last = None
+    for w_ in (want, want * .75, want * .5, want * .3):
+        free = area_.difference(W.buffer(w_))
+        if free.is_empty: continue
+        loc = free.intersection(pt.buffer(1.25)); last = last or free
+        if not loc.is_empty:
+            q_ = _np(loc, pt)[0]; return (q_.x, q_.y)
+    if last is not None:
+        q_ = _np(last, pt)[0]; return (q_.x, q_.y)
     return p
+
+
+def even_grid(z, n):
+    """At least n lights in a full, even grid over rectangle z: two or more rows across any side of 8 ft or more, every cell filled,
+    cells as square as possible (no single row where 2 x 2 fits)."""
+    x0, y0, x1, y1 = z; W, H = x1 - x0, y1 - y0; best = None
+    cmin = 2 if (n >= 2 and W >= 8) else 1; rmin = 2 if (n >= 2 and H >= 8) else 1
+    for c in range(cmin, max(cmin, n) + 1):
+        for r_ in range(rmin, max(rmin, n) + 1):
+            if c * r_ < n: continue
+            key = 0.6 * (c * r_ - n) + abs(math.log((W / c) / (H / r_)))
+            if best is None or key < best[0]: best = (key, c, r_)
+    _k, c, r_ = best
+    return [(x0 + W * (i + 0.5) / c, y0 + H * (j + 0.5) / r_) for j in range(r_) for i in range(c)]
+
+
+def counter_lines(fl, r):
+    """Where a kitchen's cans go: a line CAN_OFF out from the wall along each counter run (over its front edge), runs meeting at a corner joined."""
+    import b390_e as e_
+    from shapely.geometry import LineString
+    runs = e_.counter_runs(fl, r); lines, bands = [], []
+    for w, n, ax_, s0, s1, _sink, _fs in runs:
+        if ax_ == 1:
+            x = w + n[0] * CAN_OFF; lines.append([(x, s0), (x, s1)]); bands.append(box(min(w, x), s0 - 2.5, max(w, x), s1 + 2.5))
+        else:
+            y = w + n[1] * CAN_OFF; lines.append([(s0, y), (s1, y)]); bands.append(box(s0 - 2.5, min(w, y), s1 + 2.5, max(w, y)))
+    segs = []
+    for i, ln in enumerate(lines):                                   # stop each line where it meets a run around the corner
+        g_ = LineString(ln)
+        for j, bd in enumerate(bands):
+            if j != i and g_.intersects(bd.buffer(-.01)): g_ = g_.difference(bd)
+        segs += [list(q_.coords) for q_ in getattr(g_, "geoms", [g_]) if q_.length >= .5]
+    merged = True
+    while merged:                                                    # join lines whose ends meet at a corner
+        merged = False
+        for i in range(len(segs)):
+            for j in range(i + 1, len(segs)):
+                a_, c_ = segs[i], segs[j]
+                for A_, C_ in ((a_, c_), (a_, c_[::-1]), (a_[::-1], c_), (a_[::-1], c_[::-1])):
+                    if math.dist(A_[-1], C_[0]) < .4:
+                        (p1, p2), (c1, c2) = A_[-2:], C_[:2]
+                        if abs(p1[0] - p2[0]) < 1e-6 and abs(c1[1] - c2[1]) < 1e-6: corner = [(p2[0], c1[1])]
+                        elif abs(p1[1] - p2[1]) < 1e-6 and abs(c1[0] - c2[0]) < 1e-6: corner = [(c1[0], p2[1])]
+                        else: corner = None
+                        segs[i] = (A_[:-1] + corner + C_[1:]) if corner else (A_ + C_); del segs[j]; merged = True; break
+                if merged: break
+            if merged: break
+    return [LineString(q_) for q_ in segs]
 
 
 @lru_cache(None)
@@ -361,24 +451,108 @@ def _layout(fl, no):
                 if abs(tub[2] - main[1]) < abs(main[3] - tub[4]): z[1] = tub[4]
                 else: z[3] = tub[2]
         return (("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2),), mirror_lm(fl, r)[1] * MIRROR_CREDIT      # one fan / light mid-floor (owner)
-    W = walls_of(fl); P = room_poly(r); area = lambda q: (q[2] - q[0]) * (q[3] - q[1])
-    zones = []                                                     # the open ceiling: each rectangle less any wall inside it (a stair's middle wall)
-    for q_ in ([aisle(fl, r)] if k == "kitchen" else r["rects"]):
-        g_ = box(*q_).difference(W)
-        zones += [G_.bounds for G_ in (g_.geoms if hasattr(g_, "geoms") else [g_]) if G_.area >= 8]
-    zones = sorted(set(zones), key=area, reverse=True) or [r["rects"][0]]
-    At = sum(area(z) for z in zones); n0 = max(1, math.ceil(geo(fl, r)["need"] / lm - .02))
-    counts = [max(1, round(n0 * area(zones[0]) / At))] + [0] * (len(zones) - 1)        # the main area first; nooks get a light when they need one
-    for _it in range(20):
-        lights = [(*_push(W, P, p, z), lm) for z, n in zip(zones, counts) if n for p in grid(z, n)]
-        pts, vals = pbp(fl, r, lights); s = stats(vals)
-        if s["avg"] >= E_ * .97 and s["avgmin"] <= U_MAX and s["min"] >= MIN_FRAC * E_: break
-        if s["avg"] >= E_ * .97 or s["min"] < MIN_FRAC * E_:                    # a dark spot: one more light in the area it is in
-            dark = Point(pts[int(np.argmin(vals))]); i = min(range(len(zones)), key=lambda j: box(*zones[j]).distance(dark) * 1000 - area(zones[j]) * 1e-6)
-        else:                                                                   # too little light overall: the least-lit area per square foot
-            i = min(range(len(zones)), key=lambda j: counts[j] / area(zones[j]))
-        counts[i] += 1
-    return tuple((ft, x, y) for x, y, _l in lights), 0.0
+    W = walls_of(fl); S = shape_of(fl, no)
+    if k == "kitchen": return _kitchen(fl, r, W, S, ft, lm), 0.0
+    x0, y0, x1, y1 = S.bounds; Wd, Ht = x1 - x0, y1 - y0; best, near = None, None
+    keep = unary_union([Polygon(g.exterior) for g in getattr(S, "geoms", [S])])     # a light drops out only where most of its cell is outside the room (an L)
+    for c in range(1, 9):                                          # one even grid across the whole room; lights falling outside an L dropped
+        for rr in range(1, 9):
+            if (Wd >= 8 and c < 2) or (Ht >= 8 and rr < 2): continue      # two rows or more across any side of 8 ft or more
+            asp = (Wd / c) / (Ht / rr)
+            if not .4 <= asp <= 2.5: continue                          # cells near square: no long thin rows of lights
+            raw = [(x0 + Wd * (i + .5) / c, y0 + Ht * (j + .5) / rr) for j in range(rr) for i in range(c)]
+            cw, ch = Wd / c, Ht / rr
+            raw = [p_ for p_ in raw if keep.intersection(box(p_[0] - cw / 2, p_[1] - ch / 2, p_[0] + cw / 2, p_[1] + ch / 2)).area >= .5 * cw * ch]
+            if not raw: continue
+            want = max(.9, min(WALL_CLR, .5 * min(Wd / c, Ht / rr) - .05))                 # half a cell from a wall is as even as it gets
+            ls_ = [_push(W, S, p_, S.bounds, want) for p_ in raw]; mv_ = [math.dist(p_, q_) for p_, q_ in zip(raw, ls_)]; moved = sum(mv_)
+            if max(mv_) > 1.5 or any(math.dist(ls_[i_], ls_[j_]) < max(1.0, min(2.0, .8 * math.dist(raw[i_], raw[j_])))
+                                     for i_ in range(len(ls_)) for j_ in range(i_ + 1, len(ls_))): continue   # the grid has to fit the room
+            pts, vals = pbp(fl, r, [(*q_, lm) for q_ in ls_]); key = len(ls_) + .5 * moved + abs(math.log(asp))
+            if meets(fl, r, pts, vals):
+                if best is None or key < best[0]: best = (key, ls_)
+            elif near is None or min(vals) > near[0]: near = (min(vals), ls_)
+    if best: return tuple((ft, x, y) for x, y in best[1]), 0.0
+    ls_ = list(near[1])                                            # no plain grid does it: one more light at the darkest point until it does
+    for _it in range(12):
+        pts, vals = pbp(fl, r, [(*q_, lm) for q_ in ls_])
+        if meets(fl, r, pts, vals): break
+        far = [(v_, p_) for p_, v_ in zip(pts, vals) if min(math.dist(p_, q_) for q_ in ls_) >= 2.0] or [(v_, p_) for p_, v_ in zip(pts, vals)]
+        ls_.append(_push(W, S, min(far)[1], S.bounds))
+    return tuple((ft, x, y) for x, y in ls_), 0.0
+
+
+def line_spots(ln, n):
+    """n cans along a counter line: one at each inside corner, the rest spread evenly along each stretch, half a space in from a free end."""
+    pts = list(ln.coords); corners = pts[1:-1]; L = ln.length
+    if not corners: return [(q_.x, q_.y) for q_ in (ln.interpolate((i + .5) / n, normalized=True) for i in range(n))]
+    segs = [(pts[i], pts[i + 1], i == 0, i == len(pts) - 2) for i in range(len(pts) - 1)]; k_ = [0] * len(segs)
+    space = lambda i: math.dist(segs[i][0], segs[i][1]) / (k_[i] + (.5 if (segs[i][2] or segs[i][3]) else 1.0))
+    for _ in range(max(0, n - len(corners))):
+        i = max(range(len(segs)), key=space); k_[i] += 1
+    out = list(corners)
+    for i, (a_, b_, af, bf) in enumerate(segs):
+        L = math.dist(a_, b_); sp = space(i)
+        ds = [L - sp * j for j in range(1, k_[i] + 1)] if af else [sp * j for j in range(1, k_[i] + 1)]
+        out += [(a_[0] + (b_[0] - a_[0]) * d / L, a_[1] + (b_[1] - a_[1]) * d / L) for d in ds]
+    return out
+
+
+def line_start(ln, most=4.5):
+    """The fewest cans along a counter line with none more than `most` ft apart."""
+    n = max(1, len(ln.coords) - 2)
+    while True:
+        sp = line_spots(ln, n); pts = list(ln.coords)
+        order = sorted(sp, key=lambda q_: ln.project(Point(q_)))
+        gaps = [ln.project(Point(order[0]))] + [ln.project(Point(b_)) - ln.project(Point(a_)) for a_, b_ in zip(order, order[1:])] + [ln.length - ln.project(Point(order[-1]))]
+        if max(gaps[1:-1] + [2 * gaps[0], 2 * gaps[-1]]) <= most + 1e-6 or n > 12: return n
+        n += 1
+
+
+def _kitchen(fl, r, W, S, ft, lm):
+    """Kitchens: cans over the counters' front edge (one at each corner, about 4 ft apart, never closer than 2.5 ft), plus the fewest aisle
+    lights in an even grid, each 2 ft or more from every can, that bring the kitchen to its target."""
+    lines = counter_lines(fl, r); a_ = aisle(fl, r); C = counters(fl, r).buffer(.01)
+    import itertools
+    cands, seen = [((1, 1, 1, 1), [])], set()
+    for base, ins in itertools.product((a_, S.bounds), itertools.product((0, 1.5, 2.5), repeat=4)):   # the aisle or the whole kitchen, either set in from a counter
+        bx = (base[0] + ins[0], base[1] + ins[1], base[2] - ins[2], base[3] - ins[3]); aw, ah = bx[2] - bx[0], bx[3] - bx[1]
+        if aw < 1 or ah < 1: continue
+        for c in range(1, 5):
+            for rr in range(1, 5):
+                asp = (aw / c) / (ah / rr)
+                if (c > 1 and rr > 1) and not .4 <= asp <= 2.5: continue
+                A = [_push(W, S, (bx[0] + aw * (i + .5) / c, bx[1] + ah * (j + .5) / rr), bx) for j in range(rr) for i in range(c)]
+                k_ = tuple(sorted((round(x, 1), round(y, 1)) for x, y in A))
+                if any(math.dist(A[i_], A[j_]) < 2.2 for i_ in range(len(A)) for j_ in range(i_ + 1, len(A))): continue   # aisle lights 2.2 ft apart or more
+                if k_ not in seen: seen.add(k_); cands.append(((aw / c, ah / rr, c, rr), A))
+    best = None
+    for (cw, ch, c, rr), A in sorted(cands, key=lambda t: len(t[1])):
+        if best and len(A) >= best[0]: break
+        counts = [line_start(ln) for ln in lines]
+        for _it in range(10):
+            cans = [_push(W, S, q_, S.bounds) for ln, n in zip(lines, counts) for q_ in line_spots(ln, n)]
+            if any(math.dist(p_, q_) < 2.0 for p_ in A for q_ in cans): break
+            pts, vals = pbp(fl, r, [(*q_, lm) for q_ in cans + A])
+            if meets(fl, r, pts, vals):
+                key = (len(cans) + len(A), abs(math.log(cw / ch)))
+                if best is None or key < best[:2]: best = (*key, cans + A)
+                break
+            cv = [(p_, v_) for p_, v_ in zip(pts, vals) if C.contains(Point(p_))]
+            if not (cv and round(min(v_ for _p, v_ in cv), 1) < MIN_FC["kitchen"]): break        # the counters are fine: the aisle needs more
+            dark = Point(min(cv, key=lambda t: t[1])[0]); j = min(range(len(lines)), key=lambda j_: lines[j_].distance(dark))
+            sp = line_spots(lines[j], counts[j] + 1)
+            if min((math.dist(a2, b2) for i2, a2 in enumerate(sp) for b2 in sp[i2 + 1:]), default=9) < 2.5: break   # cans no closer than 2.5 ft
+            counts[j] += 1
+    if best is None:                                               # nothing fits: the counter cans plus the darkest points
+        ls_ = [_push(W, S, q_, S.bounds) for ln in lines for q_ in line_spots(ln, line_start(ln))]
+        for _it in range(12):
+            pts, vals = pbp(fl, r, [(*q_, lm) for q_ in ls_])
+            if meets(fl, r, pts, vals): break
+            far = [(v_, p_) for p_, v_ in zip(pts, vals) if min(math.dist(p_, q_) for q_ in ls_) >= 2.2] or list(zip(vals, pts))
+            ls_.append(_push(W, S, min(far)[1], S.bounds))
+        return tuple((ft, x, y) for x, y in ls_)
+    return tuple((ft, x, y) for x, y in best[2])
 
 
 def layout(fl, r):
@@ -392,7 +566,8 @@ def calc(fl, r):
     for t, _x, _y in items: cnt[t] = cnt.get(t, 0) + 1
     pts, vals = pbp(fl, r, [(x, y, FIXT[t][1]) for t, x, y in items], credit); s = stats(vals)
     lm = sum(FIXT[t][1] for t, _x, _y in items) + credit
-    g.update(items=items, cnt=cnt, credit=credit, lm=lm, pts=pts, vals=vals, ach=s["avg"], st=s, w=sum(FIXT[t][2] for t, _x, _y in items) + (40 if credit else 0),
+    g.update(items=items, cnt=cnt, credit=credit, lm=lm, pts=pts, vals=vals, ach=s["avg"], st=s, Emin=MIN_FC.get(kind(r)),
+             cmin=min(min_vals(fl, r, pts, vals)) if kind(r) == "kitchen" else None, w=sum(FIXT[t][2] for t, _x, _y in items) + (40 if credit else 0),
              desc=" + ".join(f"{n} {t}" for t, n in cnt.items()) + (" + mirror" if credit else ""))
     return g
 
@@ -461,25 +636,25 @@ def load_sheet(pdf):
     b.save(fig, "E-002", pdf)
 
 
-def _ok(r, c):
+def _ok(fl, r, c):
     s = c["st"]; E = c["E"]
     if kind(r) == "bath": return "owner: 1 fan / light" if s["avg"] < E * .97 else "meets"
-    return "meets" if (s["avg"] >= E * .97 and s["avgmin"] <= U_MAX and s["min"] >= MIN_FRAC * E) else "check"
+    return "meets" if meets(fl, r, c["pts"], c["vals"]) else "check"
 
 
 def light_sheet(pdf):
     """E-003: calculation summary and luminaire schedule, laid out like an ElumTools / AGi32 report."""
     notes = [("Method", ["Point by point: light at every point of a", f"{GRID:g} ft grid on the work plane, direct from", "each luminaire (inverse square and", "cosine laws) plus the room's",
                          "interreflected light. Same rule as", "ElumTools (Revit) and AGi32."]),
-             ("Criteria", ["Average at least the target (IES", "residential); average / minimum 3 or less;", "no point below half the target, so", "every part of an L-shaped room is lit.",
-                           "Lights 1.5 ft or more from every wall."]),
+             ("Criteria", ["Average at the target (within 3 %) or a", "little over; no point below the minimum", "(kitchens: on the counters); average /", "minimum 3 or less. Lights 1.5 ft or more",
+                           "from every wall, in full, even rows."]),
              ("Before ordering", ["Load the chosen fixtures' IES files in", "ElumTools or AGi32 and rerun: the", "generic wide-beam downlight here is", "for the layout."])]
     fig, bg, _ = b.bsheet("E-003", "Lighting calculation summary", 0, notes, sub="Rear building · all rooms")
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
     bg.text(0.5, 10.25, "LIGHTING CALCULATIONS · POINT BY POINT · CALCULATION SUMMARY", fontsize=9.5, fontweight="bold", color=INK, va="center")
-    rows = [["Label", "Calc type", "Units", "Avg", "Max", "Min", "Avg/Min", "Max/Min", "Target", "Work plane", "Pts", "Luminaires", "Result"]]
+    rows = [["Label", "Calc type", "Units", "Avg", "Max", "Min", "Avg/Min", "Max/Min", "Avg / min", "Work plane", "Pts", "Luminaires", "Result"]]
     qty = {}; nm = 0; mir = []
     for fl in (3, 4, 5, 6):
         for r in lit_rooms(fl):
@@ -487,27 +662,32 @@ def light_sheet(pdf):
             for t, n in c["cnt"].items(): qty[t] = qty.get(t, 0) + n
             if c["credit"]: nm += 1; mir.append(mirror_lm(fl, r)[0])
             rows.append([f"{r['no']} {r['name'].split(' (')[0][:20]}", "Illuminance", "Fc", f"{s['avg']:.1f}", f"{s['max']:.1f}", f"{s['min']:.1f}", f"{s['avgmin']:.2f}", f"{s['maxmin']:.2f}",
-                         f"{E}", "floor" if wp == 0 else f"{wp:g} ft", f"{len(c['pts'])}", c["desc"], _ok(r, c)])
+                         f"{E} / {c['Emin']}" if c["Emin"] else f"{E} / -", "floor" if wp == 0 else f"{wp:g} ft", f"{len(c['pts'])}", c["desc"],
+                         _ok(fl, r, c) + (f", counters {c['cmin']:.1f}" if c["cmin"] is not None else "")])
     y = table(bg, .5, 9.98, [1.45, .62, .36, .42, .42, .42, .52, .52, .45, .62, .32, .95, 1.05], rows, fs=4.5, rh=.148, title="CALCULATION SUMMARY")
     bg.text(.5, y - .14, "Baths: one fan / light combo in the middle by the owner's choice, plus the LED mirror (counted at half, as it faces the user): below the 20 fc target.",
             fontsize=4.9, color=INK, va="center")
-    bg.text(.5, y - .27, "Same size and ceiling height give the same count; an L-shaped room or a higher ceiling needs more, as the minimum sets it there.", fontsize=4.9, color=INK, va="center")
-    x = 8.85; yy = 9.98
+    bg.text(.5, y - .27, "Targets (fc, average / never below): living rooms, bedrooms, halls and stairs 15 / 10; kitchens 30 / 20 on the counters; laundry 30 / 20; mechanical 20 / 10.",
+            fontsize=4.9, color=INK, va="center")
+    bg.text(.5, y - .40, "Lights in full, even rows (two rows or more across any room 8 ft or wider); kitchens: cans over the counters' front edge, 2 ft from the wall, about 4 ft apart.",
+            fontsize=4.9, color=INK, va="center")
+    x = 8.8; yy = 9.98
     ws = sorted(set(mir)); mtxt = ", ".join(f"{w} in." for w in ws)
     sched = [["Label", "Qty", "Description", "Lumens", "LLF", "Watts"],
              ["R6", f"{qty.get('R6', 0)}", "6 in. LED recessed downlight, 3000 K, damp", f"{FIXT['R6'][1]}", f"{LLF:.2f}", f"{FIXT['R6'][2]}"],
              ["FL", f"{qty.get('FL', 0)}", "Bath fan / LED light combo, mid-ceiling", f"{FIXT['FL'][1]}", f"{LLF:.2f}", f"{FIXT['FL'][2]}"],
              ["M", f"{nm}", f"LED mirror, front + back lit ({mtxt} wide)", "about 1,400-1,700", f"{LLF:.2f}", "about 40"]]
-    yy = table(bg, x, yy, [.38, .32, 2.25, .8, .35, .45], sched, fs=4.6, rh=.15, title="LUMINAIRE SCHEDULE") - .2
+    yy = table(bg, x, yy, [.36, .3, 2.2, .75, .35, .45], sched, fs=4.6, rh=.15, title="LUMINAIRE SCHEDULE") - .2
     for t in ["FL: UL listed for tub / shower use on a GFCI circuit; typical 700 to 1,150 lm.", "M: the owner's style (60 x 28 in., about 2,200 lm, IP44) is too wide for these",
               f"vanities ({mtxt}): the same style sized to each vanity, 32 in. high.", "Exterior wall lights at the entrances are not in the interior calculations."]:
         bg.text(x, yy, t, fontsize=4.8, color=INK, va="center"); yy -= .13
     yy -= .15
-    sett = [["Setting", "Value"], ["Calculation grid", f"{GRID:g} ft x {GRID:g} ft, 0.5 ft in from the walls"], ["Work plane", "2.5 ft rooms; 3.0 ft kitchens, laundry, mech.; floor in halls, stairs"],
+    sett = [["Setting", "Value"], ["Calculation grid", f"{GRID:g} ft x {GRID:g} ft, centred in the room, 0.5 ft in from the walls"],
+            ["Room shape", "as scanned: walls, bays and angled walls cut the grid"], ["Work plane", "2.5 ft rooms; 3.0 ft kitchens, laundry, mech.; floor in halls, stairs"],
             ["Reflectances", f"ceiling {REFL['ceiling']:.0%}, walls {REFL['wall']:.0%}, floor {REFL['floor']:.0%}"], ["Light loss factor", f"{LLF:.2f} (LED depreciation x dirt)"],
             ["Distribution", f"generic wide-beam downlight, I = I0 cos^{N_EXP:g}(angle)"], ["Interreflection", "room average: lumens x LLF x rho / (surface area x (1 - rho))"],
-            ["Criteria", f"avg at least target; avg / min {U_MAX:g} or less; min at least {MIN_FRAC:.0%} of target"]]
-    table(bg, x, yy, [1.1, 3.45], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")
+            ["Criteria", f"avg at the target (within 3 %); min as listed (kitchens: counters); avg / min {U_MAX:g} or less"]]
+    table(bg, x, yy, [1.05, 3.36], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")
     bad = b.clarity(fig, None, None, bg); print("E-003 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "E-003", pdf)
 
@@ -517,30 +697,48 @@ def light_plan(pdf, number, fl):
     import b390_e as e_
     L = b.LV[fl]; title = {3: "Lower flat", 4: "Middle flat", 5: "Upper flat main floor", 6: "Attic"}[fl] + ": lighting calculation points"
     notes = [("This sheet", ["Foot-candles at each calculation point", f"({GRID:g} ft grid) on the work plane, with the", "luminaires as on the lighting plan.", "Summary and settings: E-003."]),
-             ("Reading it", ["+ = calculation point and its value.", "Under each room name: average,", "minimum and average / minimum.", "Baths: one fan / light by the owner."])]
+             ("Reading it", ["+ = calculation point and its value.", "By each room number: average,", "minimum and average / minimum.", "Targets: E-003. Baths: one fan / light", "by the owner."])]
     fig, bg, ax = b.bsheet(number, title, fl, notes, sub=f"Rear building · {L['name'].lower()}", view=e_.VIEW[fl])
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("Scale 1/4 in. = 1 ft on 11 x 17 · values in foot-candles")
     b.draw_base(ax, fl, "trade", labels=False)
-    rows = [["Room", "Avg", "Max", "Min", "Avg/Min", "Result"]]; cs = []
+    rows = [["Room", "Avg", "Max", "Min", "Avg/Min", "Result"]]; cs = []; labs = []
     for r in lit_rooms(fl):
         c = calc(fl, r); s = c["st"]; cs.append((r, c))
         for t, x, y in c["items"]: e_.sym(ax, dict(k="F" if t == "FL" else t, x=x, y=y, n=(0, 1)))
         lx, ly = r["lab"]; lab = f"{r['no']}  avg {s['avg']:.1f} / min {s['min']:.1f} / {s['avgmin']:.1f}:1"
-        ax.text(lx, ly, lab, fontsize=3.0, color="#111", ha="center", va="center", fontweight="bold", zorder=15, path_effects=e_.HALO)
-    fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted(); placed = []
-    for t_ in ax.texts:
+        labs.append((r, c, ax.text(lx, ly, lab, fontsize=3.0, color="#111", ha="center", va="center", fontweight="bold", zorder=17, path_effects=e_.HALO)))
+    fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted()
+
+    def ext(t_, pad=.05):
         bb = t_.get_window_extent(rend); (u0, v0), (u1, v1) = inv.transform((bb.x0, bb.y0)), inv.transform((bb.x1, bb.y1))
-        placed.append(box(min(u0, u1) - .05, min(v0, v1) - .05, max(u0, u1) + .05, max(v0, v1) + .05))
+        return box(min(u0, u1) - pad, min(v0, v1) - pad, max(u0, u1) + pad, max(v0, v1) + pad)
+    allfx = [Point(x, y).buffer(.9 if t == "FL" else .5) for _r, c, _t in labs for t, x, y in c["items"]]
+    mine = {id(t_) for _r, _c, t_ in labs}; other = [ext(t_) for t_ in ax.texts if id(t_) not in mine]     # the plan's own text (UP, appliance tags)
+    for r, c, t_ in labs:                                          # each room's label between two rows of points, clear of its fixtures, inside the room
+        lx, ly = r["lab"]; S = shape_of(fl, r["no"]); rows_y = sorted({round(p_[1], 3) for p_ in c["pts"]})
+        ys = sorted({round(y_ + d_, 3) for y_ in rows_y for d_ in (-GRID / 2, GRID / 2)}, key=lambda y_: abs(y_ - ly))[:6]
+        cand = sorted(((dx, y_) for y_ in ys for dx in (0, -.5, .5, -1, 1, -1.5, 1.5, -2, 2)), key=lambda t: abs(t[0]) + abs(t[1] - ly))
+        best = None
+        for dx, y_ in cand:
+            t_.set_position((lx + dx, y_)); bb = ext(t_)
+            hit = sum(bb.intersection(f_).area for f_ in allfx) + 4 * bb.difference(S).area + 4 * sum(bb.intersection(o_).area for o_ in other)
+            if best is None or hit < best[0] - 1e-9: best = (hit, (lx + dx, y_))
+            if hit == 0: break
+        t_.set_position(best[1]); other.append(ext(t_))
+    placed = [ext(t_) for t_ in ax.texts]
     for r, c in cs:
-        s = c["st"]; fx = [Point(x, y).buffer(.45) for _t, x, y in c["items"]]
-        for (px, py), v in zip(c["pts"], c["vals"]):
-            ax.plot([px - .1, px + .1], [py, py], color="#555", lw=.3, zorder=14); ax.plot([px, px], [py - .1, py + .1], color="#555", lw=.3, zorder=14)
-            tb = box(px - .4, py - .42, px + .4, py - .12)
-            if not any(tb.intersects(p_) for p_ in placed) and not any(tb.intersects(f_) for f_ in fx):
-                ax.text(px, py - .27, f"{v:.1f}", fontsize=2.5, color="#111", ha="center", va="center", zorder=14)
-        rows.append([f"{r['no']} {r['name'].split(' (')[0][:14]}", f"{s['avg']:.1f}", f"{s['max']:.1f}", f"{s['min']:.1f}", f"{s['avgmin']:.2f}", _ok(r, c).split(":")[0]])
+        s = c["st"]; fx = [Point(x, y).buffer(.9 if t == "FL" else .45) for t, x, y in c["items"]]
+        for (px, py), v in zip(c["pts"], c["vals"]):                # points over the fixtures, values beside them where there is room
+            ax.plot([px - .1, px + .1], [py, py], color="#555", lw=.3, zorder=18); ax.plot([px, px], [py - .1, py + .1], color="#555", lw=.3, zorder=18)
+            for oy, ox in ((-.27, 0), (.27, 0), (0, .55), (0, -.55)):
+                tb = box(px + ox - .4, py + oy - .15, px + ox + .4, py + oy + .15)
+                if not any(tb.intersects(p_) for p_ in placed) and not any(tb.intersects(f_) for f_ in fx):
+                    ax.text(px + ox, py + oy, f"{v:.1f}", fontsize=2.5, color="#111", ha="center", va="center", zorder=18); placed.append(tb); break
+        rows.append([f"{r['no']} {r['name'].split(' (')[0][:14]}", f"{s['avg']:.1f}", f"{s['max']:.1f}", f"{s['min']:.1f}", f"{s['avgmin']:.2f}", _ok(fl, r, c).split(":")[0]])
+        if c["cmin"] is not None:
+            rows.append([f"   {r['no']} on the counters", "", "", f"{c['cmin']:.1f}", "", "meets" if c["cmin"] >= c["Emin"] else "check"])
     table(bg, 10.45, 9.98, [1.05, .3, .3, .3, .4, .42], rows, fs=4.4, rh=.15, title="STATISTICS (fc)")
     bad = b.clarity(fig, ax, None, bg); print(number, "text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, number, pdf)
