@@ -4,6 +4,7 @@ Every number on the two sheets is computed here from the plan model in build390.
 so the sheets show their own arithmetic. Change an input (a nameplate, an area rule, a target) and rebuild.
 """
 import math
+from functools import lru_cache
 import os
 import sys
 
@@ -137,12 +138,12 @@ def service():
 
 
 def service_standard():
-    """For comparison: NEC 220 Part III applied to the whole building."""
+    """The building service: NEC 220 Part III applied to the whole building (the conservative method, owner's choice)."""
     s = sum(3 * AREA[k] + 1500 * FLATS[k]["sa"] + 1500 for k in FLATS); d1 = 3000 + 0.35 * (s - 3000)
     fx = sum(v for k in FLATS for _n, v in fixed_items(k)); dfx = 0.75 * fx
-    dry = 3 * max(5000, APPL["dryer"][1]); rng = 14000; c = sum(ac_va(k) for k in FLATS)
+    dry = 3 * max(5000, APPL["dryer"][1]); rng = 14000; c = sum(max(ac_va(k), heat_va(k)) for k in FLATS)
     rows = [("Lighting, small-appliance and laundry, Table 220.42", s, d1), ("Fixed appliances at 75 %", fx, dfx), ("Dryers, Table 220.54 (3 dryers: 100 %)", dry, dry),
-            ("Ranges, Table 220.55 Column C (3 ranges: 14 kW)", 3 * APPL["range"][1], rng), ("Air conditioning, 100 %", c, c)]
+            ("Ranges, Table 220.55 Column C (3 ranges: 14 kW)", 3 * APPL["range"][1], rng), ("Cooling (larger than heat), 100 %, 220.60", c, c)]
     return rows, d1 + dfx + dry + rng + c
 
 
@@ -161,6 +162,50 @@ def smallest(amps, al=False):
 
 def next_rating(a, ratings=(100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 400)):
     return next(r for r in ratings if r >= a)
+
+
+CONDUCTOR_AREA = {"1": .1562, "1/0": .1855, "2/0": .2223, "3/0": .2679, "4/0": .3237, "250 kcmil": .3970, "300 kcmil": .4608, "350 kcmil": .5242,
+                  "400 kcmil": .5863, "500 kcmil": .7073}                                    # THWN-2 / XHHW-2, sq in (Chapter 9 Table 5)
+SCH80_40 = [("1-1/4 in.", .495), ("1-1/2 in.", .684), ("2 in.", 1.150), ("2-1/2 in.", 1.647), ("3 in.", 2.577), ("3-1/2 in.", 3.475), ("4 in.", 4.503)]   # 40 % fill
+
+
+def conduit(size, al=False, n=3):
+    """Smallest Sch 80 PVC conduit for n conductors of a size at 40 % fill (Chapter 9 Tables 1, 4, 5)."""
+    a = n * CONDUCTOR_AREA[size]
+    return next(c for c, f in SCH80_40 if f >= a)
+
+
+# ---------------------------------------------------------------------------------------------- available fault current (point-to-point, NEC 110.9, 110.10, 110.24)
+R_CU = {"2": .19, "1": .15, "1/0": .12, "2/0": .10, "3/0": .077, "4/0": .062, "250 kcmil": .052, "300 kcmil": .044, "350 kcmil": .038, "500 kcmil": .027}
+R_AL = {"2": .31, "1": .25, "1/0": .20, "2/0": .16, "3/0": .13, "4/0": .10, "250 kcmil": .085, "300 kcmil": .071, "350 kcmil": .061, "500 kcmil": .043}
+X_PVC = {"2": .045, "1": .046, "1/0": .044, "2/0": .043, "3/0": .042, "4/0": .041, "250 kcmil": .041, "300 kcmil": .041, "350 kcmil": .040, "500 kcmil": .039}   # ohms / 1,000 ft, Ch. 9 Table 9
+SOURCE = dict(kva=100, z=1.5, tol=.9, xr=2.0, drop=("4/0", 40), sec=25)       # assumed utility transformer and drop until Mon Power gives its figure
+RATINGS = (10000, 22000, 42000, 65000)
+
+
+def fault_study():
+    """Available fault current at the meter stack and each panel, 120/240 V single phase, copper conductors (the higher-current case).
+    Transformer: Z = %Z x 0.9 (tolerance) of its base; L-N fault at a centre-tapped secondary taken as 1.5 x the L-L fault (Z_T / 3).
+    Conductors: both legs (L-L) or leg + neutral (L-N): 2 x length x (R + jX)."""
+    S = SOURCE; zb = 240 ** 2 / (S["kva"] * 1000); zt = zb * S["z"] / 100 * S["tol"]
+    rt = zt / math.sqrt(1 + S["xr"] ** 2); ZT = complex(rt, rt * S["xr"])
+    def run(r, x, L): return complex(2 * L * r / 1000, 2 * L * x / 1000)
+    drop = run(R_AL[S["drop"][0]], .030, S["drop"][1])                              # overhead triplex: lower reactance than in conduit
+    svc = smallest(service_standard()[1] / V)[0]; sec = run(R_CU[svc], X_PVC[svc], S["sec"])
+    buses = []; zs = drop + sec
+    def bus(name, z_up, note):
+        ill, iln = 240 / abs(ZT + z_up), 120 / abs(ZT / 3 + z_up); top = max(ill, iln)
+        buses.append(dict(name=name, z=abs(ZT + z_up), ill=ill, iln=iln, top=top, need=next(r for r in RATINGS if r >= top), note=note))
+    bus("Transformer terminals", 0, f"{S['kva']} kVA, {S['z']} % Z (assumed)")
+    bus("Meter stack (service)", zs, f"drop {S['drop'][1]} ft {S['drop'][0]} Al + {S['sec']} ft {svc} Cu")
+    import b390_e as e_                                                                # feeder lengths live with the schedules
+    for k in FLATS:
+        cu = T31012[MAIN[k]][0]; bus(f"Panel {k}", zs + run(R_CU[cu], X_PVC[cu], e_.FEEDER_LEN[k]), f"+ {e_.FEEDER_LEN[k]} ft {cu} Cu feeder")
+    return buses
+
+
+MARGIN = 0.90                         # each flat's main and feeder: the calculated load (standard method) is 90 % of it or less
+MAIN = {k: next_rating(standard(k)[1] / V / MARGIN) for k in FLATS}
 
 
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
@@ -227,189 +272,286 @@ def aisle(fl, r):
     return tuple(z)
 
 
-def layout(fl, r):
-    """Ceiling fixtures drawn in a room: list of (type, x, y), plus lumens credited from an LED mirror. The calc and the plans both use this."""
-    g = geo(fl, r); k = kind(r); ft = g["ft"]; lm = FIXT[ft][1]; main = r["rects"][0]
+# ---------------------------------------------------------------------------------------------- lighting: point by point (the way ElumTools / AGi32 report it)
+REFL = dict(ceiling=.80, wall=.50, floor=.20)
+GRID = 2.0                    # ft between calculation points (ElumTools' usual room grid)
+N_EXP = 1.0                   # generic wide-beam downlight: I(theta) = I0 cos^n(theta); replace with the IES file of the fixture bought
+U_MAX = 3.0                   # uniformity: average / minimum on the grid no more than this (baths: owner's one fan / light)
+MIN_FRAC = 0.5                # and no point below half the target: every part of an odd-shaped room gets its light
+WALL_CLR = 1.5                # ft from a light's centre to any wall (never on a stud or a wall)
+MIRROR_STYLE = (60, 28, 2200)  # the owner's mirror style: 60 x 28 in., about 2,200 lm (comparable listings); sized to each vanity
+
+
+@lru_cache(None)
+def walls_of(fl):
+    L = b.LV[fl]
+    return unary_union([b.geom(fl)["walls"]] + [b.wshape(x) for x in L["new"] + L["fix"]])
+
+
+def room_poly(r):
+    return unary_union([box(*q) for q in r["rects"]])
+
+
+def vanity(fl, r):
+    return next((f for f in b.LV[fl]["fx"] if f[0] == "van" and any(box(*f[1:5]).intersects(box(*q)) for q in r["rects"])), None)
+
+
+def mirror_lm(fl, r):
+    """The LED mirror's light: the owner's style sized to the vanity (width = vanity, 32 in. high), lumens in proportion to its edge length."""
+    v = vanity(fl, r)
+    if not v: return 0, 0
+    w = round(max(v[3] - v[1], v[4] - v[2]) * 12); W0, H0, L0 = MIRROR_STYLE
+    return w, L0 * (w + 32) / (W0 + H0)
+
+
+@lru_cache(None)
+def calc_points(fl, no):
+    r = next(x for x in b.LV[fl]["rooms"] if x["no"] == no); P = room_poly(r).difference(walls_of(fl)); Pi = P.buffer(-.5, join_style=2)
+    x0, y0, x1, y1 = P.bounds; pts = []
+    for x in np.arange(x0 + GRID / 2, x1, GRID):
+        for y in np.arange(y0 + GRID / 2, y1, GRID):
+            if Pi.contains(Point(x, y)): pts.append((float(x), float(y)))
+    return pts or [(P.representative_point().x, P.representative_point().y)]
+
+
+def pbp(fl, r, lights, credit=0.0):
+    """Illuminance (fc) at each calculation point: direct from each light (inverse square and cosine) plus the room's average
+    interreflected light, Phi x LLF x rho / (A_surfaces x (1 - rho)). lights: [(x, y, lumens)]."""
+    E_, wp, _ft = TARGET[kind(r)]; Hc = ceil_ft(fl, r); h = max(1.0, Hc - wp); P = room_poly(r); A = P.area; Pm = P.length
+    As = 2 * A + Pm * Hc; rho = (REFL["ceiling"] * A + REFL["floor"] * A + REFL["wall"] * Pm * Hc) / As
+    e_ir = (sum(l for _x, _y, l in lights) + credit) * LLF * rho / (As * (1 - rho))
+    pts = calc_points(fl, r["no"]); out = []
+    for px, py in pts:
+        e = 0.0
+        for x, y, l in lights:
+            d2 = (px - x) ** 2 + (py - y) ** 2 + h * h; c = h / math.sqrt(d2)
+            e += l * (N_EXP + 1) / (2 * math.pi) * c ** N_EXP * c / d2
+        out.append(e * LLF + e_ir)
+    return pts, out
+
+
+def stats(v):
+    v = np.array(v); avg, mx, mn = float(v.mean()), float(v.max()), float(v.min())
+    return dict(avg=avg, max=mx, min=mn, avgmin=avg / mn if mn > 0 else float("inf"), maxmin=mx / mn if mn > 0 else float("inf"))
+
+
+def _push(W, P, p, z):
+    """Move a light at least WALL_CLR from every wall (or as far as the space allows), staying in the room."""
+    pt = Point(p); d = W.distance(pt); want = min(WALL_CLR, (min(z[2] - z[0], z[3] - z[1])) / 2 - .05)
+    if d >= want - 1e-6: return p
+    for w_ in (want, want * .75, want * .5):                       # the nearest spot of open ceiling that far from every wall
+        free = box(*z).intersection(P).difference(W.buffer(w_))
+        if not free.is_empty:
+            from shapely.ops import nearest_points as _np
+            q_ = _np(free, pt)[0]; return (q_.x, q_.y)
+    return p
+
+
+@lru_cache(None)
+def _layout(fl, no):
+    r = next(x for x in b.LV[fl]["rooms"] if x["no"] == no); k = kind(r); E_, wp, ft = TARGET[k]; lm = FIXT[ft][1]
     if k == "bath":
-        tub = next((f for f in b.LV[fl]["fx"] if f[0] == "tub" and any(box(*f[1:5]).intersects(box(*q).buffer(-0.1)) for q in r["rects"])), None)
+        main = r["rects"][0]; tub = next((f for f in b.LV[fl]["fx"] if f[0] == "tub" and any(box(*f[1:5]).intersects(box(*q).buffer(-0.1)) for q in r["rects"])), None)
         z = list(main)
         if tub and box(*tub[1:5]).intersects(box(*main).buffer(-0.1)):
-            along_y = (tub[3] - tub[1]) < (tub[4] - tub[2])             # long side runs in y: the tub sits against an x side
-            if along_y:
+            if (tub[3] - tub[1]) < (tub[4] - tub[2]):
                 if abs(tub[1] - main[0]) < abs(main[2] - tub[3]): z[0] = tub[3]
                 else: z[2] = tub[1]
             else:
                 if abs(tub[2] - main[1]) < abs(main[3] - tub[4]): z[1] = tub[4]
                 else: z[3] = tub[2]
-        return [("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2)], MIRROR_LM * MIRROR_CREDIT      # one fan/light in the middle of the open floor (owner)
-    nmin = max(1, math.ceil(g["need"] / lm - 0.02))
-    if k == "closet":
-        return [("CL", (main[0] + main[2]) / 2, (main[1] + main[3]) / 2)], 0
-    if k == "kitchen":
-        return [(ft, x, y) for x, y in grid(aisle(fl, r), nmin)], 0
-    if k in ("hall", "stair", "bed", "living") and len(r["rects"]) > 1:
-        lim = 12 if k in ("hall", "stair") else 30
-        big = [q for q in r["rects"] if (q[2] - q[0]) * (q[3] - q[1]) >= lim]; A = sum((q[2] - q[0]) * (q[3] - q[1]) for q in big); out = []
-        for q in big:
-            a = (q[2] - q[0]) * (q[3] - q[1])
-            out += [(ft, x, y) for x, y in grid(q, max(1, round(nmin * a / A)))]
-        while sum(1 for _ in out) * lm * g["cu"] * LLF / g["area"] < g["E"] * 0.97:      # rounding left it short: one more in the main part
-            out += [(ft, x, y) for x, y in grid(big[0], sum(1 for o in out if box(*big[0]).contains(Point(o[1], o[2]))) + 1)][-1:]
-            break
-        return out, 0
-    return [(ft, x, y) for x, y in grid(main, nmin)], 0
+        return (("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2),), mirror_lm(fl, r)[1] * MIRROR_CREDIT      # one fan / light mid-floor (owner)
+    W = walls_of(fl); P = room_poly(r); area = lambda q: (q[2] - q[0]) * (q[3] - q[1])
+    zones = []                                                     # the open ceiling: each rectangle less any wall inside it (a stair's middle wall)
+    for q_ in ([aisle(fl, r)] if k == "kitchen" else r["rects"]):
+        g_ = box(*q_).difference(W)
+        zones += [G_.bounds for G_ in (g_.geoms if hasattr(g_, "geoms") else [g_]) if G_.area >= 8]
+    zones = sorted(set(zones), key=area, reverse=True) or [r["rects"][0]]
+    At = sum(area(z) for z in zones); n0 = max(1, math.ceil(geo(fl, r)["need"] / lm - .02))
+    counts = [max(1, round(n0 * area(zones[0]) / At))] + [0] * (len(zones) - 1)        # the main area first; nooks get a light when they need one
+    for _it in range(20):
+        lights = [(*_push(W, P, p, z), lm) for z, n in zip(zones, counts) if n for p in grid(z, n)]
+        pts, vals = pbp(fl, r, lights); s = stats(vals)
+        if s["avg"] >= E_ * .97 and s["avgmin"] <= U_MAX and s["min"] >= MIN_FRAC * E_: break
+        if s["avg"] >= E_ * .97 or s["min"] < MIN_FRAC * E_:                    # a dark spot: one more light in the area it is in
+            dark = Point(pts[int(np.argmin(vals))]); i = min(range(len(zones)), key=lambda j: box(*zones[j]).distance(dark) * 1000 - area(zones[j]) * 1e-6)
+        else:                                                                   # too little light overall: the least-lit area per square foot
+            i = min(range(len(zones)), key=lambda j: counts[j] / area(zones[j]))
+        counts[i] += 1
+    return tuple((ft, x, y) for x, y, _l in lights), 0.0
+
+
+def layout(fl, r):
+    """Ceiling fixtures in a room [(type, x, y)] and lumens credited from the mirror. The plans and both calculations use this."""
+    items, credit = _layout(fl, r["no"])
+    return list(items), credit
 
 
 def calc(fl, r):
-    g = geo(fl, r); items, credit = layout(fl, r)
-    cnt = {}
+    g = geo(fl, r); items, credit = layout(fl, r); cnt = {}
     for t, _x, _y in items: cnt[t] = cnt.get(t, 0) + 1
+    pts, vals = pbp(fl, r, [(x, y, FIXT[t][1]) for t, x, y in items], credit); s = stats(vals)
     lm = sum(FIXT[t][1] for t, _x, _y in items) + credit
-    g.update(items=items, cnt=cnt, credit=credit, lm=lm, ach=lm * g["cu"] * LLF / g["area"], w=sum(FIXT[t][2] for t, _x, _y in items) + (40 if credit else 0),
+    g.update(items=items, cnt=cnt, credit=credit, lm=lm, pts=pts, vals=vals, ach=s["avg"], st=s, w=sum(FIXT[t][2] for t, _x, _y in items) + (40 if credit else 0),
              desc=" + ".join(f"{n} {t}" for t, n in cnt.items()) + (" + mirror" if credit else ""))
     return g
 
 
 # ---------------------------------------------------------------------------------------------- sheets
 def _flat_block(bg, x, y, k):
-    """One flat: both methods side by side, item by item, with the arithmetic written out."""
-    f = FLATS[k]; A = AREA[k]; rows, tot = standard(k); items, g, dg, c, ot = optional(k)
+    """One flat, NEC 220 Part III (standard method), item by item with the arithmetic written out."""
+    f = FLATS[k]; A = AREA[k]; rows, tot = standard(k)
     lt, sa, ld = 3 * A, 1500 * f["sa"], 1500; s3 = lt + sa + ld; d3 = min(s3, 3000) + 0.35 * max(0, s3 - 3000)
     fx = fixed_items(k); sfx = sum(v for _n, v in fx); dfx = 0.75 * sfx
     short = {"Dishwasher": "DW", "Microwave / hood": "MW/hood", "Water heater vent fan": "WH fan"}
     fxt = " + ".join((f"{short[n]} {v:,}" if n in short else (f"{f['baths']} fans {v:,}" if "fans" in n else f"{f['baths']} mirrors {v:,}")) for n, v in fx)
     bg.text(x, y, f"PANEL {k} · {f['name'].upper()} · {A:,} sf ({AREA_HOW[k]})", fontsize=6.4, fontweight="bold", color=INK, va="center"); y -= .17
-    T = [["Item", "Rule and arithmetic", "Std. load", "Std. demand", "Optional"],
-         ["General lighting and receptacles", f"3 VA x {A:,} sf (220.12; 220.82(B)(1))", f"{lt:,}", "", f"{lt:,}"],
-         ["Kitchen small-appliance circuits", f"1,500 VA x {f['sa']} counter circuits (220.52(A); (B)(2))", f"{sa:,}", "", f"{sa:,}"],
-         ["Laundry circuit", "1,500 VA x 1 (220.52(B); (B)(2))", f"{ld:,}", "", f"{ld:,}"],
-         ["  Lines 1 to 3, Table 220.42", f"{s3:,}: first 3,000 at 100 % + {s3 - 3000:,} at 35 %", "", f"{d3:,.0f}", ""],
-         ["Range (electric)", "Table 220.55 Col. C: one range up to 12 kW = 8 kW; optional: nameplate", f"{APPL['range'][1]:,}", "8,000", f"{APPL['range'][1]:,}"],
-         ["Clothes dryer (electric)", f"220.54: nameplate {APPL['dryer'][1]:,}, not less than 5,000", f"{APPL['dryer'][1]:,}", f"{max(5000, APPL['dryer'][1]):,}", f"{APPL['dryer'][1]:,}"],
-         ["Fixed appliances", fxt + f" = {sfx:,}; 75 % (220.53)", f"{sfx:,}", f"{dfx:,.0f}", f"{sfx:,}"],
-         ["Refrigerator, own circuit", "standard: not counted (220.52(A) Exc.); optional: nameplate", "", "", f"{APPL['fridge'][1]:,}"],
-         ["  Optional general load", f"{g:,.0f}: first 10,000 at 100 % + {max(0, g - 10000):,.0f} at 40 % (220.82(B))", "", "", f"{dg:,.0f}"],
-         ["Cooling (larger than heat)", f"MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120, {AC[k]['ton']:g} ton; heat {heat_va(k):,.0f} (220.60; 220.82(C))", f"{ac_va(k):,.0f}", f"{max(ac_va(k), heat_va(k)):,.0f}", f"{c:,.0f}"],
-         ["TOTAL", "VA / 240 V", "", f"{tot:,.0f} = {tot / V:,.0f} A", f"{ot:,.0f} = {ot / V:,.0f} A"]]
-    y = table(bg, x, y, [1.6, 3.75, .55, .78, .78], T, fs=5.0, rh=.158) - .02
-    bg.text(x, y - .08, f"Panel {k} needs {ot / V:,.0f} A by the optional method ({tot / V:,.0f} A standard): a 125 A feeder and main; the panel is 200 A, 40 spaces, for later.",
+    T = [["Item", "Rule and arithmetic", "Load VA", "Demand VA"],
+         ["General lighting and receptacles", f"3 VA x {A:,} sf (220.12)", f"{lt:,}", ""],
+         ["Kitchen small-appliance circuits", f"1,500 VA x {f['sa']} counter circuits (220.52(A))", f"{sa:,}", ""],
+         ["Laundry circuit", "1,500 VA x 1 (220.52(B))", f"{ld:,}", ""],
+         ["  Lines 1 to 3, Table 220.42", f"{s3:,}: first 3,000 at 100 % + {s3 - 3000:,} at 35 %", "", f"{d3:,.0f}"],
+         ["Range (electric)", "Table 220.55 Column C: one range up to 12 kW = 8 kW", f"{APPL['range'][1]:,}", "8,000"],
+         ["Clothes dryer (electric)", f"220.54: nameplate {APPL['dryer'][1]:,}, not less than 5,000", f"{APPL['dryer'][1]:,}", f"{max(5000, APPL['dryer'][1]):,}"],
+         ["Fixed appliances", fxt + f" = {sfx:,}; 75 % (220.53)", f"{sfx:,}", f"{dfx:,.0f}"],
+         ["Cooling or heating, larger only", f"cooling: MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120, {AC[k]['ton']:g} ton; heat {heat_va(k):,.0f} (220.60)",
+          f"{ac_va(k):,.0f}", f"{max(ac_va(k), heat_va(k)):,.0f}"],
+         ["TOTAL", "VA / 240 V", "", f"{tot:,.0f} = {tot / V:,.0f} A"]]
+    y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=5.0, rh=.158) - .02
+    bg.text(x, y - .08, f"Panel {k}: {tot / V:,.0f} A calculated, so a {MAIN[k]} A feeder and main breaker ({tot / V / MAIN[k] * 100:.0f} % loaded); the panel is 200 A, 40 spaces.",
             fontsize=5.1, color=INK, va="center", fontweight="bold"); return y - .3
 
 
 def load_sheet(pdf):
-    per, conn, tot, dem = service(); srows, stot = service_standard()
-    sa = dem / V; cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True); rating = next_rating(sa)
+    srows, stot = service_standard(); sa = stot / V; cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True)
     notes = [("What this sheet does", ["Sizes each flat's panel and feeder, and the", "building's service, by the NEC. Every value", "is worked out in the tables: area x rate,", "nameplate, then the code's demand factor."]),
-             ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.12).", "Appliances: electric range, electric dryer,", "dishwasher, over-range microwave, fridge,",
-                         "2 or 3 bath fan / lights, LED anti-fog mirrors.", "Gas furnace and gas water heater (only", "their fans are electric). Central air:", "1.5, 1.5 and 2 ton (M-001), at the worst-",
-                         "case nameplate. Upper flat: 1 kW heater.",
-                         "Nameplates are typical: confirm when the", "equipment is bought, then rebuild."]),
-             ("Result", [f"Each flat: 125 A feeder; 200 A panel.", f"Building: {dem:,.0f} VA = {sa:,.0f} A calculated.", f"Service conductors: {cu_s} Cu or {al_s} Al", "(Table 310.16, 75 C). See E-004.",
-                         "Existing cable: size not readable in the", "photos; replace it (E-004)."])]
+             ("Method", ["NEC 220 Part III, the standard method,", "for each flat and for the whole building:", "the more conservative of the code's", "methods (the optional ones, 220.82 and",
+                         "220.84, give less and are not used).", "Each main is sized so the calculated", "load is 90 % of it or less."]),
+             ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.12).", "Electric range and dryer, dishwasher,", "microwave-hood, bath fan / lights, LED",
+                         "mirrors; gas furnace and water heater", "(fans only). Central air 1.5, 1.5 and 2 ton", "(M-001) at the worst-case nameplate.", "Upper flat: 1 kW heater. Confirm the",
+                         "nameplates when bought, then rebuild."])]
     fig, bg, _ = b.bsheet("E-002", "Electrical load calculations", 0, notes, sub="Rear building · all three flats")
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
-    bg.text(0.5, 10.25, "ELECTRICAL LOAD CALCULATIONS · " + CODE + " · 120/240 V single phase", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    bg.text(0.5, 10.25, "ELECTRICAL LOAD CALCULATIONS · NEC 220 STANDARD METHOD · " + CODE + " · 120/240 V single phase", fontsize=9.0, fontweight="bold", color=INK, va="center")
     y = 9.98
     for k in ("A", "B", "C"):
         y = _flat_block(bg, 0.5, y, k)
-    # building service, right column of the drawing area
-    x = 8.15; yy = 10.0
-    bg.text(x, yy, "BUILDING SERVICE · NEC 220.84 (multifamily, optional)", fontsize=6.6, fontweight="bold", color=INK, va="center"); yy -= 0.17
-    for t in ("Allowed because the building has 3 units and each", "has electric cooking and air conditioning, 220.84(A)."):
+    x = 8.6; yy = 10.0
+    bg.text(x, yy, "BUILDING SERVICE · NEC 220 PART III, WHOLE BUILDING", fontsize=6.6, fontweight="bold", color=INK, va="center"); yy -= 0.17
+    for t in ("All three flats together, with the code's demand factors", "for the combined loads (3 ranges, 3 dryers)."):
         bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
-    rows = [["Connected load per flat", "A", "B", "C"]]
-    names = [n for n, _v in per["A"]]
-    for i, n in enumerate(names):
-        rows.append([n.replace("LED anti-fog mirrors", "Anti-fog mirrors"), *[f"{per[k][i][1]:,.0f}" for k in FLATS]])
-    rows.append(["Connected load, VA", *[f"{conn[k]:,.0f}" for k in FLATS]])
-    yy = table(bg, x, yy - 0.04, [1.75, 0.38, 0.38, 0.38], rows, fs=4.8, rh=0.135) - 0.05
-    for t, bold in ((f"Sum of three flats: {tot:,.0f} VA", False), (f"Table 220.84(B), 3 units: 45 % = {dem:,.0f} VA", False),
-                    (f"Service load: {dem:,.0f} VA / 240 V = {sa:,.0f} A", True), ("No house loads: everything is on the flats' panels.", False)):
+    r2 = [["Item", "Load VA", "Demand VA"]] + [[n, f"{v:,.0f}", f"{d:,.0f}"] for n, v, d in srows] + [["TOTAL", "", f"{stot:,.0f} = {sa:,.0f} A"]]
+    yy = table(bg, x, yy - .04, [2.25, 0.6, 0.85], r2, fs=4.9, rh=0.145) - 0.12
+    for t, bold in ((f"Service load: {stot:,.0f} VA / 240 V = {sa:,.0f} A.", True), ("No house loads: everything is on the flats' panels.", False)):
         bg.text(x, yy, t, fontsize=5.4, color=INK, va="center", fontweight="bold" if bold else "normal"); yy -= 0.15
-    yy -= 0.05
-    bg.text(x, yy, "For comparison: standard method, whole building", fontsize=6.0, fontweight="bold", color=INK, va="center"); yy -= 0.17
-    r2 = [["Item", "Load VA", "Demand VA"]] + [[n, f"{v:,.0f}", f"{d:,.0f}"] for n, v, d in srows] + [["Total", "", f"{stot:,.0f} = {stot / V:,.0f} A"]]
-    yy = table(bg, x, yy, [1.85, 0.48, 0.7], r2, fs=4.8, rh=0.135) - 0.08
-    bg.text(x, yy, "The NEC lets the optional method be used here; it is the", fontsize=5.0, color=GREY, va="center"); yy -= 0.13
-    bg.text(x, yy, "one the utility and inspector expect for apartments.", fontsize=5.0, color=GREY, va="center"); yy -= 0.2
+    yy -= 0.12
     bg.text(x, yy, "CONDUCTORS", fontsize=6.6, fontweight="bold", color=INK, va="center"); yy -= 0.17
-    cond = [["Run", "Carries", "Copper", "Aluminium"],
-            ["Service: weatherhead to meters", f"{sa:,.0f} A", f"{cu_s} ({cu_a} A)", f"{al_s} ({al_a} A)"],
-            ["Feeder to each flat's panel", "125 A", f"{T31012[125][0]} (310.12)", f"{T31012[125][1]} (310.12)"],
-            ["Equipment ground in each feeder", "125 A breaker", "6 (250.122)", "4 (250.122)"],
-            ["Grounding electrode conductor", "to the rods", "6 (250.66(A))", "-"]]
-    yy = table(bg, x, yy, [1.2, 0.55, 0.62, 0.78], cond, fs=4.8, rh=0.135) - 0.06
+    cond = [["Run", "Carries", "Copper", "Aluminium"], ["Service: weatherhead to meters", f"{sa:,.0f} A", f"{cu_s} ({cu_a} A)", f"{al_s} ({al_a} A)"]]
+    for mr_ in sorted(set(MAIN.values())):
+        ks = ", ".join(k for k in FLATS if MAIN[k] == mr_)
+        cond.append([f"Feeder{'s' if len(ks) > 1 else ''} {ks}", f"{mr_} A", f"{T31012[mr_][0]} (310.12)", f"{T31012[mr_][1]} (310.12)"])
+    cond += [["Equipment ground in each feeder", "up to 200 A", "6 (250.122)", "4 (250.122)"], ["Grounding electrode conductor", "to the rods", "6 (250.66(A))", "-"]]
+    yy = table(bg, x, yy, [1.45, 0.55, 0.72, 0.95], cond, fs=4.9, rh=0.145) - 0.08
     for t in ("Service conductors: Table 310.16, 75 C. The 83 % rule of", "310.12 is for one dwelling's own service or feeder, so it", "applies to the three feeders but not to the building service.",
-              "Three 125 A meter-main breakers may add to more than the", "service conductors carry: allowed by 230.90(A) Exc. 3 because", "the calculated load is within the conductors' ampacity."):
+              f"The meter-main breakers ({' + '.join(str(MAIN[k]) for k in FLATS)} A) add to more than the service", "conductors carry: allowed by 230.90(A) Exc. 3 because the",
+              "calculated load is within the conductors' ampacity."):
         bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
     b.save(fig, "E-002", pdf)
 
 
+def _ok(r, c):
+    s = c["st"]; E = c["E"]
+    if kind(r) == "bath": return "owner: 1 fan / light" if s["avg"] < E * .97 else "meets"
+    return "meets" if (s["avg"] >= E * .97 and s["avgmin"] <= U_MAX and s["min"] >= MIN_FRAC * E) else "check"
+
+
 def light_sheet(pdf):
-    """Every room: the fixtures counted are the ones drawn on the plans (both come from layout())."""
-    notes = [("Method", ["Lumen method, average maintained", "illuminance on the work plane:", "  E = N x lumens x CU x LLF / area",
-                         "so  N = E x area / (lumens x CU x LLF).", "RCR = 2.5 x cavity height x perimeter /", "  area. CU from the table below.",
-                         f"LLF = {LLF:.2f} (LED depreciation x dirt).", "Cavity height = ceiling minus work plane."]),
-             ("Targets", ["Residential values from the IES Lighting", "Handbook ranges: living 15 fc, kitchen 20 fc", "general + counters by under-cabinet LEDs,", "bath 20 fc + the LED mirror at the vanity,",
-                          "bedroom 10 fc + a desk lamp, hall and", "stair 10 fc at the floor, laundry 30 fc,", "mechanical 20 fc. Closets: no light."]),
-             ("Confirm", ["CU values are typical for a wide-beam LED", "downlight in a white room (80/50/20 %).", "Check against the chosen fixture's", "photometric file before ordering."])]
-    fig, bg, _ = b.bsheet("E-003", "Lighting calculations", 0, notes, sub="Rear building · all rooms")
+    """E-003: calculation summary and luminaire schedule, laid out like an ElumTools / AGi32 report."""
+    notes = [("Method", ["Point by point: light at every point of a", f"{GRID:g} ft grid on the work plane, direct from", "each luminaire (inverse square and", "cosine laws) plus the room's",
+                         "interreflected light. Same rule as", "ElumTools (Revit) and AGi32."]),
+             ("Criteria", ["Average at least the target (IES", "residential); average / minimum 3 or less;", "no point below half the target, so", "every part of an L-shaped room is lit.",
+                           "Lights 1.5 ft or more from every wall."]),
+             ("Before ordering", ["Load the chosen fixtures' IES files in", "ElumTools or AGi32 and rerun: the", "generic wide-beam downlight here is", "for the layout."])]
+    fig, bg, _ = b.bsheet("E-003", "Lighting calculation summary", 0, notes, sub="Rear building · all rooms")
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
-    bg.text(0.5, 10.25, "LIGHTING CALCULATIONS · lumen method, every room", fontsize=9.5, fontweight="bold", color=INK, va="center")
-    head = ["Room", "Area sf", "Ceiling", "Cavity", "RCR", "CU", "Target fc", "lm needed", "Fixtures drawn", "lm drawn", "Gives fc", "W", "W/sf"]
-    wid = [1.55, 0.42, 0.42, 0.42, 0.33, 0.33, 0.46, 0.52, 1.05, 0.5, 0.48, 0.3, 0.36]
-    rows = [head]
+    bg.text(0.5, 10.25, "LIGHTING CALCULATIONS · POINT BY POINT · CALCULATION SUMMARY", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    rows = [["Label", "Calc type", "Units", "Avg", "Max", "Min", "Avg/Min", "Max/Min", "Target", "Work plane", "Pts", "Luminaires", "Result"]]
+    qty = {}; nm = 0; mir = []
     for fl in (3, 4, 5, 6):
         for r in lit_rooms(fl):
-            c = calc(fl, r); ok = c["ach"] >= c["E"] * 0.97; mark = "" if ok else (" *" if kind(r) == "bath" else " !")
-            rows.append([f"{r['no']} {r['name'].split(' (')[0][:22]}", f"{c['area']:.0f}", b.ftin(round(ceil_ft(fl, r) * 12) / 12), f"{c['h']:.1f} ft", f"{c['rcr']:.1f}", f"{c['cu']:.2f}",
-                         f"{c['E']}", f"{c['need']:,.0f}", c["desc"], f"{c['lm']:,.0f}", f"{c['ach']:.0f}" + mark, f"{c['w']}", f"{c['w'] / c['area']:.2f}"])
-    half = (len(rows) + 1) // 2
-    y = table(bg, 0.5, 9.95, wid, rows[:half], fs=4.6, rh=0.16)
-    if len(rows) > half:
-        table(bg, 0.5, y - 0.15, wid, [head] + rows[half:], fs=4.6, rh=0.16)
-    # fixture and CU tables in the free strip
-    x = 10.6; yy = 9.95
-    bg.text(x, yy, "FIXTURES", fontsize=6.8, fontweight="bold", color=INK, va="center"); yy -= 0.2
-    yy = table(bg, x, yy, [0.32, 1.65, 0.33, 0.25], [["Type", "Description", "lm", "W"]] + [[k, d, f"{lm}", f"{w}"] for k, (d, lm, w) in FIXT.items()], fs=4.6, rh=0.15) - 0.15
-    bg.text(x, yy, "COEFFICIENT OF UTILISATION", fontsize=6.8, fontweight="bold", color=INK, va="center"); yy -= 0.2
-    yy = table(bg, x, yy, [0.5, 0.5], [["RCR", "CU"]] + [[f"{a}", f"{u:.2f}"] for a, u in CU_TAB], fs=4.6, rh=0.14) - 0.15
-    for t in ("All recessed downlights; plain switches, no dimmers", "or sensors; closets unlit (owner).", "FL: UL listed for tub / shower use on a GFCI",
-              "circuit (suite lights: dual-function breakers);", "typical 700 to 1,150 lm.",
-              "Baths: one fan / light combo in the middle (owner)", "plus the LED mirror (about 1,600 lm, counted at", "half, as it faces the user). * = below 20 fc by",
-              "that choice: the mirror lights the face; a combo", "of 1,100 lm or more brings them closer.", "Not counted: under-cabinet LEDs, hood light.", "! = below target otherwise: none should appear."):
-        bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
-    yy -= .15; xw = 7.85
-    bg.text(xw, 9.95, "WORKED EXAMPLES", fontsize=6.8, fontweight="bold", color=INK, va="center"); y3 = 9.72
-    for fl, no in ((3, "101"), (3, "105")):
-        r = next(r_ for r_ in b.LV[fl]["rooms"] if r_["no"] == no); c = calc(fl, r); P = unary_union([box(*q_) for q_ in r["rects"]])
-        E, wp, ft = TARGET[kind(r)]
-        lines = [f"{no} {r['name'].split(' (')[0]}, target {E} fc", f"Area {c['area']:.0f} sf, perimeter {P.length:.1f} ft", f"Cavity = {ceil_ft(fl, r):.2f} - {wp} = {c['h']:.2f} ft",
-                 f"RCR = 2.5 x {c['h']:.2f} x {P.length:.1f} / {c['area']:.0f} = {c['rcr']:.1f}", f"CU from the table: {c['cu']:.2f}",
-                 f"Lumens needed = {E} x {c['area']:.0f} / ({c['cu']:.2f} x {LLF:.2f})", f"  = {c['need']:,.0f} lm"]
-        if c["credit"]:
-            lines += [f"Drawn: {c['desc']}", f"  = {c['lm'] - c['credit']:,.0f} + mirror {c['credit']:,.0f} (half of 1,600)", f"  = {c['lm']:,.0f} lm"]
-        else:
-            lines += [f"Drawn: {c['desc']} x {FIXT[ft][1]} lm = {c['lm']:,.0f} lm"]
-        lines += [f"Result = {c['lm']:,.0f} x {c['cu']:.2f} x {LLF:.2f} / {c['area']:.0f}", f"  = {c['ach']:.1f} fc (target {E}): " + ("OK" if c["ach"] >= E * .97 else "owner's choice")]
-        for ln in lines:
-            bg.text(xw, y3, ln, fontsize=5.0, color=INK, va="center"); y3 -= .13
-        y3 -= .15
+            c = calc(fl, r); s = c["st"]; E, wp, _ft = TARGET[kind(r)]
+            for t, n in c["cnt"].items(): qty[t] = qty.get(t, 0) + n
+            if c["credit"]: nm += 1; mir.append(mirror_lm(fl, r)[0])
+            rows.append([f"{r['no']} {r['name'].split(' (')[0][:20]}", "Illuminance", "Fc", f"{s['avg']:.1f}", f"{s['max']:.1f}", f"{s['min']:.1f}", f"{s['avgmin']:.2f}", f"{s['maxmin']:.2f}",
+                         f"{E}", "floor" if wp == 0 else f"{wp:g} ft", f"{len(c['pts'])}", c["desc"], _ok(r, c)])
+    y = table(bg, .5, 9.98, [1.45, .62, .36, .42, .42, .42, .52, .52, .45, .62, .32, .95, 1.05], rows, fs=4.5, rh=.148, title="CALCULATION SUMMARY")
+    bg.text(.5, y - .14, "Baths: one fan / light combo in the middle by the owner's choice, plus the LED mirror (counted at half, as it faces the user): below the 20 fc target.",
+            fontsize=4.9, color=INK, va="center")
+    bg.text(.5, y - .27, "Same size and ceiling height give the same count; an L-shaped room or a higher ceiling needs more, as the minimum sets it there.", fontsize=4.9, color=INK, va="center")
+    x = 8.85; yy = 9.98
+    ws = sorted(set(mir)); mtxt = ", ".join(f"{w} in." for w in ws)
+    sched = [["Label", "Qty", "Description", "Lumens", "LLF", "Watts"],
+             ["R6", f"{qty.get('R6', 0)}", "6 in. LED recessed downlight, 3000 K, damp", f"{FIXT['R6'][1]}", f"{LLF:.2f}", f"{FIXT['R6'][2]}"],
+             ["FL", f"{qty.get('FL', 0)}", "Bath fan / LED light combo, mid-ceiling", f"{FIXT['FL'][1]}", f"{LLF:.2f}", f"{FIXT['FL'][2]}"],
+             ["M", f"{nm}", f"LED mirror, front + back lit ({mtxt} wide)", "about 1,400-1,700", f"{LLF:.2f}", "about 40"]]
+    yy = table(bg, x, yy, [.38, .32, 2.25, .8, .35, .45], sched, fs=4.6, rh=.15, title="LUMINAIRE SCHEDULE") - .2
+    for t in ["FL: UL listed for tub / shower use on a GFCI circuit; typical 700 to 1,150 lm.", "M: the owner's style (60 x 28 in., about 2,200 lm, IP44) is too wide for these",
+              f"vanities ({mtxt}): the same style sized to each vanity, 32 in. high.", "Exterior wall lights at the entrances are not in the interior calculations."]:
+        bg.text(x, yy, t, fontsize=4.8, color=INK, va="center"); yy -= .13
+    yy -= .15
+    sett = [["Setting", "Value"], ["Calculation grid", f"{GRID:g} ft x {GRID:g} ft, 0.5 ft in from the walls"], ["Work plane", "2.5 ft rooms; 3.0 ft kitchens, laundry, mech.; floor in halls, stairs"],
+            ["Reflectances", f"ceiling {REFL['ceiling']:.0%}, walls {REFL['wall']:.0%}, floor {REFL['floor']:.0%}"], ["Light loss factor", f"{LLF:.2f} (LED depreciation x dirt)"],
+            ["Distribution", f"generic wide-beam downlight, I = I0 cos^{N_EXP:g}(angle)"], ["Interreflection", "room average: lumens x LLF x rho / (surface area x (1 - rho))"],
+            ["Criteria", f"avg at least target; avg / min {U_MAX:g} or less; min at least {MIN_FRAC:.0%} of target"]]
+    table(bg, x, yy, [1.1, 3.45], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")
+    bad = b.clarity(fig, None, None, bg); print("E-003 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "E-003", pdf)
+
+
+def light_plan(pdf, number, fl):
+    """E-301 to E-304: each room's calculation points with their values, as ElumTools / AGi32 print them."""
+    import b390_e as e_
+    L = b.LV[fl]; title = {3: "Lower flat", 4: "Middle flat", 5: "Upper flat main floor", 6: "Attic"}[fl] + ": lighting calculation points"
+    notes = [("This sheet", ["Foot-candles at each calculation point", f"({GRID:g} ft grid) on the work plane, with the", "luminaires as on the lighting plan.", "Summary and settings: E-003."]),
+             ("Reading it", ["+ = calculation point and its value.", "Under each room name: average,", "minimum and average / minimum.", "Baths: one fan / light by the owner."])]
+    fig, bg, ax = b.bsheet(number, title, fl, notes, sub=f"Rear building · {L['name'].lower()}", view=e_.VIEW[fl])
+    from matplotlib.text import Text
+    for t_ in fig.findobj(Text):
+        if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("Scale 1/4 in. = 1 ft on 11 x 17 · values in foot-candles")
+    b.draw_base(ax, fl, "trade", labels=False)
+    rows = [["Room", "Avg", "Max", "Min", "Avg/Min", "Result"]]; cs = []
+    for r in lit_rooms(fl):
+        c = calc(fl, r); s = c["st"]; cs.append((r, c))
+        for t, x, y in c["items"]: e_.sym(ax, dict(k="F" if t == "FL" else t, x=x, y=y, n=(0, 1)))
+        lx, ly = r["lab"]; lab = f"{r['no']}  avg {s['avg']:.1f} / min {s['min']:.1f} / {s['avgmin']:.1f}:1"
+        ax.text(lx, ly, lab, fontsize=3.0, color="#111", ha="center", va="center", fontweight="bold", zorder=15, path_effects=e_.HALO)
+    fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted(); placed = []
+    for t_ in ax.texts:
+        bb = t_.get_window_extent(rend); (u0, v0), (u1, v1) = inv.transform((bb.x0, bb.y0)), inv.transform((bb.x1, bb.y1))
+        placed.append(box(min(u0, u1) - .05, min(v0, v1) - .05, max(u0, u1) + .05, max(v0, v1) + .05))
+    for r, c in cs:
+        s = c["st"]; fx = [Point(x, y).buffer(.45) for _t, x, y in c["items"]]
+        for (px, py), v in zip(c["pts"], c["vals"]):
+            ax.plot([px - .1, px + .1], [py, py], color="#555", lw=.3, zorder=14); ax.plot([px, px], [py - .1, py + .1], color="#555", lw=.3, zorder=14)
+            tb = box(px - .4, py - .42, px + .4, py - .12)
+            if not any(tb.intersects(p_) for p_ in placed) and not any(tb.intersects(f_) for f_ in fx):
+                ax.text(px, py - .27, f"{v:.1f}", fontsize=2.5, color="#111", ha="center", va="center", zorder=14)
+        rows.append([f"{r['no']} {r['name'].split(' (')[0][:14]}", f"{s['avg']:.1f}", f"{s['max']:.1f}", f"{s['min']:.1f}", f"{s['avgmin']:.2f}", _ok(r, c).split(":")[0]])
+    table(bg, 10.45, 9.98, [1.05, .3, .3, .3, .4, .42], rows, fs=4.4, rh=.15, title="STATISTICS (fc)")
+    bad = b.clarity(fig, ax, None, bg); print(number, "text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
+    b.save(fig, number, pdf)
 
 
 if __name__ == "__main__":
     for k in FLATS:
-        rows, tot = standard(k); items, g, dg, c, ot = optional(k)
-        print(k, FLATS[k]["name"], "area", AREA[k], "|", AREA_HOW[k], "| standard", round(tot), round(tot / V), "A | optional", round(ot), round(ot / V), "A")
-    per, conn, tot, dem = service(); srows, stot = service_standard()
-    print("220.84 connected", {k: round(v) for k, v in conn.items()}, "total", round(tot), "x45% =", round(dem), "VA =", round(dem / V), "A")
-    print("standard building", round(stot), round(stot / V), "A")
-    print("service conductors:", smallest(dem / V), smallest(dem / V, True))
+        rows, tot = standard(k)
+        print(k, FLATS[k]["name"], "area", AREA[k], "| standard", round(tot), round(tot / V), "A | main", MAIN[k])
+    srows, stot = service_standard()
+    print("standard building", round(stot), round(stot / V), "A; service conductors:", smallest(stot / V), smallest(stot / V, True))
     for fl in (3, 4, 5, 6):
         for r in lit_rooms(fl):
             c = calc(fl, r); print(f"  L{fl} {r['no']} {r['name'][:20]:20s} A {c['area']:5.0f} RCR {c['rcr']:4.1f} CU {c['cu']:.2f} need {c['need']:5.0f} drawn {c['desc']:18s} {c['ach']:4.0f} fc of {c['E']}")

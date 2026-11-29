@@ -551,6 +551,12 @@ def sym(a, d, s=1.0, z=12):
         _lab(a, x, y, "SMC" if k == "N" else "TEL", 2.7, z + 1)
     elif k == "AC":
         a.add_patch(Rectangle((x - 1.25 * s, y - 1.25 * s), 2.5 * s, 2.5 * s, fc="white", ec=K, lw=lw, zorder=z)); a.add_patch(Circle((x, y), .9 * s, fc="none", ec=K, lw=.5, zorder=z + .1))
+    elif k == "PB":
+        a.add_patch(Circle(P(.25), .17 * s, fc="white", ec=K, lw=lw, zorder=z)); a.add_patch(Circle(P(.25), .05 * s, fc=K, ec=K, zorder=z + .1))
+    elif k == "CH":
+        a.add_patch(Circle(P(.4), .32 * s, fc="white", ec=K, lw=lw, zorder=z)); _lab(a, *P(.4), "CH", 2.6, z + 1)
+    elif k == "TR":
+        a.add_patch(Rectangle((x - .3 * s, y - .3 * s), .6 * s, .6 * s, fc="white", ec=K, lw=lw, zorder=z)); _lab(a, x, y, "TR", 2.6, z + 1)
     elif k == "MTR":
         a.add_patch(Rectangle((x - 1.5 * s, y - .32 * s), 3 * s, .64 * s, fc="white", ec=K, lw=lw, zorder=z))
         for i in range(3):
@@ -581,14 +587,15 @@ def homerun(a, p, tgt, hots=1, neutral=True, L_=1.7, s=1.0):
 
 LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI duplex receptacle"),
        ("D", "Dedicated receptacle: REF, DW, MW, W, WH"), ("Q", "240 V receptacle: range 50 A, dryer 30 A"), ("J", "Junction box / equipment connection"),
-       ("X", "Disconnect switch"), ("P", "Panelboard, flush: 200 A, 40 sp., 125 A main"), ("H", "Electric wall heater EWH-1, 240 V"),
+       ("X", "Disconnect switch"), ("P", "Panelboard, flush: 200 A, 40 sp."), ("H", "Electric wall heater EWH-1, 240 V"),
        ("N", "Structured media (network) box"), ("TEL", "Telecom entry box, outdoors"), ("T", "Data / TV outlet (Cat 6 + RG6)"),
+       ("PB", "Doorbell button, outside the entrance"), ("CH", "Doorbell chime, in the hall"), ("TR", "Doorbell transformer, 16 V, on the common\nlighting circuit, beside the panel"),
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling centre"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("uc", "LED strip under the wall cabinets"), ("ckt", "Wiring in ceiling or wall"), ("leg", "Switch leg"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
-POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "ckt", "hr"}
+POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
 LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "uc", "ckt", "leg", "hr", "P"}
 
 
@@ -600,7 +607,7 @@ def legend(bg, x, y, fs=5.3, rh=.19, keys=None):
         elif k == "hr": homerun(bg, (x - .05, y - .02), (x + 1, y - .02), 1, True, L_=1.7, s=.25)
         elif k == "uc": bg.add_patch(Rectangle((x, y - .05), .36, .06, fc="white", ec=FD, lw=.5, hatch="//////"))
         else:
-            d = dict(k=k, x=x + .1, y=y - (.1 if k in ("R", "G", "D", "WP", "Q", "EX", "M", "H", "T", "P") else 0), n=(0, 1), gang=["S", "S3"], half=.9, lab={"Q": "50A"}.get(k, ""))
+            d = dict(k=k, x=x + .1, y=y - (.1 if k in ("R", "G", "D", "WP", "Q", "EX", "M", "H", "T", "P", "PB", "CH") else 0), n=(0, 1), gang=["S", "S3"], half=.9, lab={"Q": "50A"}.get(k, ""))
             if k == "S": d.update(x=x + .02, y=y - .02, n=(1, 0))
             sym(bg, d, s=.25)
         for i, ln in enumerate(txt.split("\n")):
@@ -650,7 +657,7 @@ def meter_pos():
 
 
 LIGHT_K = {"R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC", "S"}
-KEYN_P = {3: [("Meter stack, 3 positions with a 125 A main breaker each, on the east wall at the north end (the left side seen from Forest Ave), where the meters are today. "
+KEYN_P = {3: [("Meter stack, 3 positions with a meter-main breaker each (125, 125 and 150 A), on the east wall at the north end (the left side seen from Forest Ave), where the meters are today. "
                "Internet entry box beside it. See E-004.", (29.4, -3.6)),
               ("Condenser circuits AC-A (panel A), AC-B (B), AC-C (C): with the line sets in this ceiling to junction box J at the south wall, "
                "through the wall to the shutoffs at the deck's west end (E-201). No outdoor receptacles.", (3.6, 21.8), "JC"),
@@ -682,6 +689,9 @@ def panel_pt(fl):
     c = b.CHIMNEY; return ((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), None
 
 
+DOORBELL = {3: dict(button=["100"], chime=["107"]), 4: dict(button=["200", "208"], chime=["207"]), 5: dict(chime=["306"])}
+
+
 def level_extras(fl):
     """Devices added to a level's power plan beyond the rooms' outlets: the stair-hall heater, each flat's network box, the A/C junction box."""
     import b390_mr as mr
@@ -693,6 +703,14 @@ def level_extras(fl):
             x0, y0, x1, y1 = f[1:5]; n = (f[5], 0) if x0 == x1 else (0, f[5]); tx, ty = -n[1], n[0]
             hl = max(abs(x1 - x0), abs(y1 - y0)) / 2 + .75; cx, cy = (x0 + x1) / 2 + tx * hl, (y0 + y1) / 2 + ty * hl
             out.append(dev("N", cx, cy, n=n, flat=FLAT_OF[fl], ckt="", room="", lab="NET"))
+            ox, oy = (x0 + x1) / 2 - tx * hl, (y0 + y1) / 2 - ty * hl                       # doorbell transformer on the panel's other side
+            out.append(dev("TR", ox, oy, n=n, flat=FLAT_OF[fl], ckt="", room=""))
+    for no in DOORBELL.get(fl, {}).get("chime", []):                                          # chime in the flat's hall
+        r = next(r_ for r_ in b.LV[fl]["rooms"] if r_["no"] == no); (px, py), n = snap(fl, *r["lab"]); out.append(dev("CH", px, py, n=n, flat=flat_of(fl, r), ckt="", room=no))
+    for tag in DOORBELL.get(fl, {}).get("button", []):                                       # push button outside each entrance, latch side
+        d = next(d_ for d_ in b.LV[fl]["doors"] if d_[0] == tag); _t, axis, w, a0, a1, hinge, swing = d[:7]
+        along = a1 + 1.2 if hinge == "lo" else a0 - 1.2; x, y = (w - swing * 1.2, along) if axis == "v" else (along, w - swing * 1.2)
+        (px, py), n = snap(fl, x, y); out.append(dev("PB", px, py, n=n, flat="C" if (fl == 4 and tag == "208") else FLAT_OF[fl], ckt="", room="ext"))
     if fl == 3:
         pm = mr.layout(3)["ls_main"]["path"]; import b390_m as m_
         jy = m_.SHUT["way"][0] + 1.6 + m_.bay_layout()["ye"]; out.append(dev("JC", pm[2][0], jy, flat="A", ckt="", room="", path=[p for p in pm[:3]] + [(pm[2][0], jy)]))
@@ -760,7 +778,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
         if fl == 3:
             mx, my = meter_pos(); sym(ax, dict(k="MTR", x=mx, y=my, n=(0, -1)))
             ax.add_patch(Rectangle((mx - 1.5, my - 3.3), 3.0, 3.0, fill=False, ec=FD, lw=.5, ls=(0, (3, 2)), zorder=9))
-            ax.text(mx, my - 2.0, "METERS\n3 x 125 A", fontsize=3.4, color=FD, ha="center", va="center", zorder=12, linespacing=1.1, fontweight="bold")
+            ax.text(mx, my - 2.0, "METERS\n125/125/150 A", fontsize=3.4, color=FD, ha="center", va="center", zorder=12, linespacing=1.1, fontweight="bold")
             sym(ax, dict(k="TEL", x=mx - 2.4, y=my + .25, n=(0, -1)))
             jc = next(d for d in D if d["k"] == "JC"); pth = jc["path"]
             ax.plot([p[0] for p in pth], [p[1] for p in pth], color=FD, lw=1.0, ls=(0, (6, 2, 1.5, 2)), zorder=9.4)
@@ -829,7 +847,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
 # ---------------------------------------------------------------------------------------------- panel and feeder schedules
 PANEL = dict(bus=200, main=125, spaces=40, aic="10 kA min.", mount="flush", encl="NEMA 1")      # every flat: 200 A, 40-space panel, 125 A main for now
 FEEDER_LEN = {"A": 15, "B": 40, "C": 55}                                                       # ft, meter stack to panel (E-004 riser)
-CM = {"2": 66360, "1/0": 105600, "2/0": 133100, "3/0": 167800, "4/0": 211600}
+CM = {"2": 66360, "1": 83690, "1/0": 105600, "2/0": 133100, "3/0": 167800, "4/0": 211600}
 
 
 def panel_room(k):
@@ -841,11 +859,11 @@ def panel_room(k):
 
 def vdrop(k, al=False):
     """Feeder voltage drop at the calculated load, % of 240 V: 2 x K x I x L / CM."""
-    I = q.optional(k)[4] / q.V; s = q.T31012[125][1 if al else 0]; K = 21.2 if al else 12.9
+    I = q.standard(k)[1] / q.V; s = q.T31012[q.MAIN[k]][1 if al else 0]; K = 21.2 if al else 12.9
     return 100 * 2 * K * I * FEEDER_LEN[k] / CM[s] / q.V
 
 
-SCHED_NOTES = [("Panels", ["Each flat: 200 A, 40-space main-breaker", "load centre, 120/240 V, copper bus, with a", "125 A main for now; Type 2 surge protector", "(230.67). Neutral isolated, ground bar",
+SCHED_NOTES = [("Panels", ["Each flat: 200 A, 40-space main-breaker", "load centre, 120/240 V, copper bus; mains", "125 A (A, B) and 150 A (C); Type 2 surge protector", "(230.67). Neutral isolated, ground bar",
                            "bonded to the can (250.24). Typed", "directory on the door (408.4)."]),
                ("Protection", ["AFCI: combination type (210.12).", "GFCI (210.8): baths, kitchen counters and", "within 6 ft of a sink, laundry incl. the", "dryer, dishwasher (210.8(D)), outdoors.",
                                "DF = dual function AFCI + GFCI breaker:", "kitchen and laundry circuits, and all of the", "lower flat (partly below grade: basement).",
@@ -916,10 +934,11 @@ def revit_panel(bg, k, x0, ytop):
         if t != "": bg.text(x + (.05 if ha == "left" else w / 2 if ha == "center" else w - .05), y_ - h / 2, t, fontsize=size, ha=ha, va="center", fontweight="bold" if bold else "normal", color=col)
     cell(x0, y, tw, .3, f"Branch Panel: {k}", bold=True, size=10, lw=.7); y -= .3
     f3 = tw / 3
-    for row in [[("Location:", panel_room(k).capitalize()), ("Volts:", "120/240 Single"), ("A.I.C. Rating:", "10,000 (verify)")],
+    fb = next(b_ for b_ in q.fault_study() if b_["name"] == f"Panel {k}")
+    for row in [[("Location:", panel_room(k).capitalize()), ("Volts:", "120/240 Single"), ("A.I.C. Rating:", f"{fb['need']:,} (fault {fb['top']:,.0f} A, E-008)")],
                 [("Supply From:", f"Meter-main {k}, feeder F{k}"), ("Phases:", "1"), ("Mains Type:", "MCB")],
                 [("Mounting:", "Flush"), ("Wires:", "3"), ("Mains Rating:", f"{PANEL['bus']} A")],
-                [("Enclosure:", "Type 1"), ("Serves:", f['name'].split(' (')[0]), ("MCB Rating:", f"{PANEL['main']} A")]]:
+                [("Enclosure:", "Type 1"), ("Serves:", f['name'].split(' (')[0]), ("MCB Rating:", f"{q.MAIN[k]} A")]]:
         for i, (kk, v) in enumerate(row):
             cell(x0 + i * f3, y, f3, rh); bg.text(x0 + i * f3 + .06, y - rh / 2, kk, fontsize=fs, va="center"); bg.text(x0 + i * f3 + 1.3, y - rh / 2, v, fontsize=fs, va="center")
         y -= rh
@@ -957,32 +976,30 @@ def revit_panel(bg, k, x0, ytop):
         cell(x0, y, xa - x0, rh, lab_, bold=True, ha="right"); cell(xa, y, 2 * W_["va"], rh, va_["A"], ha="center"); cell(xa + 2 * W_["va"], y, 2 * W_["va"], rh, va_["B"], ha="center")
         cell(xa + 4 * W_["va"], y, rest, rh); y -= rh
     y -= .14
-    # load classification and panel totals (demand by NEC 220.82, the optional calculation for a dwelling unit, E-002)
-    items, g, dg, c, ot = q.optional(k); conn = {}
-    for r in rows: conn[_cls(r[1])] = conn.get(_cls(r[1]), 0) + r[3]
-    cw = [2.45, 1.15, 2.2, 1.2]; yc = y
-    for i, t_ in enumerate(["Load Classification", "Connected Load", "Demand Factor", "Estimated Demand"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=True, ha="center")
+    # load classification and panel totals: NEC 220 Part III, the standard method (E-002)
+    srows, ot = q.standard(k)
+    cw = [2.55, 1.05, 2.4, 1.05]; yc = y
+    for i, t_ in enumerate(["Load Classification (NEC 220, E-002)", "Connected Load", "Demand Factor", "Estimated Demand"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=True, ha="center")
     yc -= rh
-    for nm, _p in CLASS:
-        if nm not in conn: continue
-        dfac = "larger of heat / cool, below" if nm in ("HVAC", "Electric heat") else "in 220.82(B) below"
-        for i, t_ in enumerate([nm, f"{conn[nm]:,.0f} VA", dfac, ""]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, ha="left" if i == 0 else "center")
+    for nm, _how, load, dem in srows:
+        sub = nm.startswith("  ")
+        lab_ = "Lighting, receptacles, laundry" if sub else nm.split(",")[0].replace("General lighting and receptacles", "General lighting + receptacles (3 VA / sf)")
+        fac = {True: "3 kVA at 100 %, rest at 35 %"}.get(sub) or ("Table 220.42, with the two below" if dem is None else
+               "75 % (220.53)" if nm.startswith("Fixed") else "100 %, 5 kVA min. (220.54)" if nm.startswith("Clothes") else
+               "Table 220.55 Column C" if nm.startswith("Range") else "larger of heat / cool (220.60)")
+        for i, t_ in enumerate([lab_, f"{load:,.0f} VA", fac, f"{dem:,.0f} VA" if dem is not None else ""]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=sub, ha="left" if i == 0 else "center")
         yc -= rh
-    for i, t_ in enumerate(["General loads, 220.82(B) (E-002)", f"{g:,.0f} VA", "10 kVA at 100 %, rest at 40 %", f"{dg:,.0f} VA"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=i == 0, ha="left" if i == 0 else "center")
-    yc -= rh
-    for i, t_ in enumerate([f"Cooling {q.AC[k]['ton']:g} ton (larger than heat)", f"{c:,.0f} VA", "100 % (220.82(C))", f"{c:,.0f} VA"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=i == 0, ha="left" if i == 0 else "center")
-    yc -= rh
     tc = sum(r[3] for r in rows); xp = x0 + sum(cw) + .35; wp = tw - (xp - x0)
     cell(xp, y, wp, rh, "Panel Totals", bold=True, ha="center")
     for j, (kk, v) in enumerate([("Total Conn. Load:", f"{tc:,.0f} VA"), ("Total Est. Demand:", f"{ot:,.0f} VA"), ("Total Conn. Current:", f"{tc / q.V:,.0f} A"),
-                                 ("Total Est. Demand Current:", f"{ot / q.V:,.0f} A"), ("Main breaker:", f"{PANEL['main']} A ({ot / q.V / PANEL['main'] * 100:.0f} % loaded)"),
+                                 ("Total Est. Demand Current:", f"{ot / q.V:,.0f} A"), ("Main breaker:", f"{q.MAIN[k]} A ({ot / q.V / q.MAIN[k] * 100:.0f} % loaded)"),
                                  ("Spaces:", f"{nsp - len(free)} used, {len(spare)} spare, {len(free) - len(spare)} space")]):
         cell(xp, y - rh * (j + 1), wp, rh); bg.text(xp + wp * .5, y - rh * (j + 1.5), kk, fontsize=fs, ha="right", va="center"); bg.text(xp + wp * .54, y - rh * (j + 1.5), v, fontsize=fs, va="center")
     yn = min(yc, y - rh * 7) - .1
     cell(x0, yn, tw, rh * 2)
     bg.text(x0 + .06, yn - rh * .55, "Notes:", fontsize=fs, fontweight="bold", va="center")
     bg.text(x0 + .6, yn - rh * .55, "AFCI = combination AFCI breaker; GFCI = GFCI breaker; DF = dual-function AFCI + GFCI breaker. * A/C: GFCI per 210.8(F) unless the inspector accepts the exception.", fontsize=fs, va="center")
-    bg.text(x0 + .6, yn - rh * 1.45, "Estimated demand is the NEC 220.82 calculation on E-002 (general loads by floor area and nameplate), not the sum of the circuits.", fontsize=fs, va="center")
+    bg.text(x0 + .6, yn - rh * 1.45, "Estimated demand is the NEC 220 standard-method calculation on E-002 (general loads by floor area), not the sum of the circuits.", fontsize=fs, va="center")
     return yn - rh * 2
 
 
@@ -996,18 +1013,32 @@ def panel_sheet(pdf, k):
 
 def feeder_sheet(pdf):
     fig, bg, _ = b.bsheet("E-008", "Feeders, equipment and internet", 0, SCHED_NOTES[1:], sub="Rear building · feeders, equipment connections"); _scale(fig, "No scale · on 11 x 17")
-    per, conn, tot, dem = q.service(); sa = dem / q.V; cu_s, cu_a = q.smallest(sa); al_s = "300 kcmil"; cu, al = q.T31012[125]
+    srows_, stot = q.service_standard(); sa = stot / q.V; cu_s, cu_a = q.smallest(sa); al_s, al_a = q.smallest(sa, True)
     rows = [["Tag", "From", "To", "OCPD", "Conductors (2 hots + neutral)", "Ground", "Raceway", "Length", "Calc. load", "Voltage drop"],
-            ["SVC", "Mon Power drop", "meter stack, east wall", "-", f"3 x {cu_s} Cu THWN-2 or 3 x {al_s} Al XHHW-2", "-", "2 in. (Cu) / 2-1/2 in. (Al) Sch 80 PVC", "about 25 ft", f"{sa:,.0f} A (220.84)", "-"]]
+            ["SVC", "Mon Power drop", "meter stack, east wall", "-", f"3 x {cu_s} Cu THWN-2 or 3 x {al_s} Al XHHW-2", "-", f"{q.conduit(cu_s)} (Cu) / {q.conduit(al_s, True)} (Al) Sch 80 PVC", "about 25 ft", f"{sa:,.0f} A (E-002)", "-"]]
     for k in "ABC":
-        I = q.optional(k)[4] / q.V
-        rows.append([f"F{k}", f"meter-main {k}, 125 A", f"panel {k}, {panel_room(k)}", "125 A, 2 P", f"3 x {cu} Cu THWN-2 or 3 x {al} Al XHHW-2 (310.12)", "6 Cu",
+        I = q.standard(k)[1] / q.V; cu, al = q.T31012[q.MAIN[k]]
+        rows.append([f"F{k}", f"meter-main {k}, {q.MAIN[k]} A", f"panel {k}, {panel_room(k)}", f"{q.MAIN[k]} A, 2 P", f"3 x {cu} Cu THWN-2 or 3 x {al} Al XHHW-2 (310.12)", "6 Cu",
                      "2 in. PVC / EMT: fits 200 A later", f"about {FEEDER_LEN[k]} ft", f"{I:,.0f} A", f"{vdrop(k):.1f} % Cu, {vdrop(k, True):.1f} % Al"])
     y = table(bg, .5, 10.1, [.38, 1.05, 1.75, .66, 2.55, .45, 2.0, .65, .8, 1.05], rows, fs=5.0, rh=.17, title="FEEDER AND SERVICE SCHEDULE") - .14
     for t in ["Voltage drop = 2 x K x I x L / circular mils (K = 12.9 copper, 21.2 aluminium), at the calculated load: all well under 3 % for feeders (210.19 informational note).",
               "Later upgrade to 200 A per flat: 2/0 Cu or 4/0 Al in the same 2 in. conduits, 200 A meter-mains and panel mains; the building would then need a larger service (Mon Power).",
               "B and C run in the lower flat's ceiling to the old chimney chase, then up it (E-004 section). Firestop at every floor."]:
         bg.text(.5, y, t, fontsize=5.0, color=INK, va="center"); y -= .14
+    y -= .2
+    S = q.SOURCE; fs_ = q.fault_study()
+    rows = [["Bus", "Through", "Z (ohm)", "Fault L-L (A)", "Fault L-N (A)", "Highest (A)", "Rating needed", "Specified"]]
+    for b_ in fs_:
+        spec = "-" if b_["name"].startswith("Transformer") else (f"{b_['need'] // 1000} kA meter-mains" if b_["name"].startswith("Meter") else f"{b_['need'] // 1000} kA panel and breakers")
+        rows.append([b_["name"], b_["note"], f"{b_['z']:.4f}", f"{b_['ill']:,.0f}", f"{b_['iln']:,.0f}", f"{b_['top']:,.0f}", f"{b_['need']:,}", spec])
+    y = table(bg, .5, y, [1.45, 2.6, .6, .85, .85, .8, .85, 1.75], rows, fs=5.0, rh=.17, title="AVAILABLE FAULT CURRENT (SHORT-CIRCUIT) STUDY, POINT-TO-POINT · NEC 110.9, 110.10, 110.24") - .14
+    met = next(b_ for b_ in fs_ if b_["name"].startswith("Meter"))
+    for t_ in [f"Assumed until Mon Power gives its figures: a {S['kva']} kVA single-phase transformer, {S['z']} % impedance less 10 % tolerance, X/R {S['xr']:g}, unlimited supply behind it, "
+               f"and a short {S['drop'][1]} ft drop (a short drop and copper conductors give the most current: the safe side).",
+               "Method: Z = transformer + both conductors x length x (R + jX) from NEC Chapter 9 Table 9; L-L fault = 240 / Z; L-N fault taken as 1.5 x L-L at the transformer.",
+               f"Result: the meter-main breakers need a 22 kA rating, and so does panel A (or a series rating listed by the maker); panels B and C are under 10 kA.",
+               f"Field label on the meter stack (110.24): \"Maximum available fault current {met['top']:,.0f} A, calculated Nov 2026\". Ask Mon Power for the real figure: if lower, rework this table."]:
+        bg.text(.5, y, t_, fontsize=5.0, color=INK, va="center"); y -= .14
     y -= .2
     y = table(bg, .5, y, [.55, 1.85, 1.2, .66, .82, .62, .66, 1.9, 2.1], equipment_rows(), fs=5.0, rh=.17, title="EQUIPMENT CONNECTION SCHEDULE (mechanical equipment, M-001)") - .3
     lowvolt_block(bg, .5, y)
@@ -1017,8 +1048,8 @@ def feeder_sheet(pdf):
 
 # ---------------------------------------------------------------------------------------------- service, meters and feeders
 def service_sheet(pdf):
-    per, conn, tot, dem = q.service(); sa = dem / q.V
-    cu_s, cu_a = q.smallest(sa); al_s, al_a = "300 kcmil", 230                     # aluminium chosen to match copper's 230 A, not the 205 A minimum
+    srows_, stot = q.service_standard(); sa = stot / q.V
+    cu_s, cu_a = q.smallest(sa); al_s, al_a = q.smallest(sa, True)
     notes = [("Existing (inspection 9 Oct 2026)", ["Overhead drop, one service cable down the", "east wall to an old 3-meter socket on the", "stone foundation, north end. Cable not",
                                                     "strapped; ground rod top exposed; three", "100 A panels inside."]),
              ("Is the old cable big enough?", ["Its size cannot be read in the photos.", "A socket like this is normally fed by 4/0", "aluminium SE cable: 180 A at 75 C.",
@@ -1090,14 +1121,15 @@ def service_sheet(pdf):
     items = [f"Service drop: Mon Power's conductors from their pole (pole position not known: verify). Mon Power decides if the drop is upsized for the {sa:,.0f} A load.",
              "Point of attachment for the drop: at least 10 ft above grade (230.26), 3 ft or more from any window that opens (230.9).",
              "Service head above the point of attachment, with drip loops (230.54(C), (F)).",
-             f"Service conductors: 3 x {cu_s} Cu THWN-2 ({cu_a} A) or 3 x {al_s} Al XHHW-2 ({al_a} A), neutral full size, in 2 in. (Cu) or 2-1/2 in. (Al) Sch 80 PVC. "
-             f"Load {sa:,.0f} A by 220.84; ampacity from Table 310.16 at 75 C. {q.smallest(sa, True)[0]} Al ({q.smallest(sa, True)[1]} A) is the bare minimum: not used.",
+             f"Service conductors: 3 x {cu_s} Cu THWN-2 ({cu_a} A) or 3 x {al_s} Al XHHW-2 ({al_a} A), neutral full size, in {q.conduit(cu_s)} (Cu) or {q.conduit(al_s, True)} (Al) Sch 80 PVC. "
+             f"Load {sa:,.0f} A by the NEC 220 standard method (E-002); ampacity from Table 310.16 at 75 C.",
              "Straps within 3 ft of the head, every fitting and the stack, then at most 5 ft apart (Table 352.30). The old cable was found loose.",
-             "Meter stack, ringless, 3 positions, a 125 A meter-main breaker under each meter: these are the 3 service disconnects (230.71), marked LOWER, MIDDLE, UPPER FLAT (230.70(B)). "
-             "Neutral bonded here (main bonding jumper, 250.28). Meter height per Mon Power (about 4 to 6 ft to the meter centre).",
+             f"Meter stack, ringless, 3 positions, a meter-main breaker under each meter ({q.MAIN['A']} / {q.MAIN['B']} / {q.MAIN['C']} A): the 3 service disconnects (230.71), marked LOWER, MIDDLE, UPPER FLAT (230.70(B)). "
+             "Neutral bonded here (main bonding jumper, 250.28). Meter height per Mon Power (about 4 to 6 ft to the meter centre). Rated 22 kA; mark the available "
+             "fault current on it (110.24, E-008).",
              "Working space kept clear in front: 36 in. deep, 30 in. or the stack's width, 6.5 ft high (110.26).",
              f"Feeders A, B and C: out of the top of the stack in three 2 in. conduits with LB fittings (big enough for 200 A later), through the rim joist into the floor "
-             f"framing above the lower flat. Each {q.T31012[125][0]} Cu or {q.T31012[125][1]} Al, 2 hots + neutral, + 6 Cu ground (125 A, 310.12). Feeder schedule: E-008.",
+             f"framing above the lower flat. A and B: {q.T31012[125][0]} Cu or {q.T31012[125][1]} Al (125 A); C: {q.T31012[q.MAIN['C']][0]} Cu or {q.T31012[q.MAIN['C']][1]} Al ({q.MAIN['C']} A); 2 hots + neutral + 6 Cu ground (310.12). Feeder schedule: E-008.",
              "Grounding: two 5/8 in. x 8 ft rods, 6 ft or more apart, tops at or below grade (the old rod is exposed); 6 AWG Cu to the rods (250.66(A)). Metal water pipe (if any) bonded with "
              "4 AWG Cu within 5 ft of where it enters. Gas pipe bonded (250.104(B)). Bonding bar for phone and cable at the stack (250.94).",
              "Internet, cable and phone: one entry box (NEMA 3R) here, for the provider; one 1 in. conduit into the lower flat's ceiling, then one to each flat's network box "
@@ -1128,14 +1160,14 @@ def service_sheet(pdf):
     for i, k in enumerate("ABC"):
         bx = 9.45 + i * .9
         bg.add_patch(Circle((bx + .2, 8.62), .12, fc="#eef4fb", ec=FD, lw=.6, zorder=6)); bg.add_patch(Rectangle((bx + .07, 8.26), .26, .16, fc="#d9dde2", ec=FD, lw=.5, zorder=6))
-        bg.text(bx + .52, 8.45, f"125 A\n{k}", fontsize=4.2, color=FD, va="center", zorder=6, linespacing=1.0)
-    for i, (k, t, ln_) in enumerate((("A", "PANEL A, lower flat\n200 A, 40 sp.\n125 A main", "about 15 ft"), ("B", "PANEL B, middle flat\n200 A, 40 sp.\n125 A main", "about 40 ft"),
-                                     ("C", "PANEL C, upper flat\n200 A, 40 sp.\n125 A main", "about 55 ft"))):
+        bg.text(bx + .52, 8.45, f"{q.MAIN[k]} A\n{k}", fontsize=4.2, color=FD, va="center", zorder=6, linespacing=1.0)
+    for i, (k, t, ln_) in enumerate((("A", f"PANEL A, lower flat\n200 A, 40 sp.\n{q.MAIN['A']} A main", "about 15 ft"), ("B", f"PANEL B, middle flat\n200 A, 40 sp.\n{q.MAIN['B']} A main", "about 40 ft"),
+                                     ("C", f"PANEL C, upper flat\n200 A, 40 sp.\n{q.MAIN['C']} A main", "about 55 ft"))):
         bx = 9.65 + i * .9
         bg.plot([bx, bx], [8.2, 7.25], color=FD, lw=1.2, ls=(0, (4, 1.5)))
         bg.text(bx + .05, 7.72, f"{ln_}", fontsize=4.0, color=FD, va="center", rotation=90)
         boxl(bx - .45 if i else bx - .55, 6.6, .9, .62, t, fs=3.95)
-    bg.text(rx, 6.42, f"Each feeder: {q.T31012[125][0]} Cu or {q.T31012[125][1]} Al + 6 Cu ground in 2 in. conduit (fits 200 A later). Internet: entry box, 1 in. conduit to each flat.", fontsize=4.4, color=INK, va="center")
+    bg.text(rx, 6.42, f"Feeders: A, B {q.T31012[125][0]} Cu / {q.T31012[125][1]} Al; C {q.T31012[q.MAIN['C']][0]} Cu / {q.T31012[q.MAIN['C']][1]} Al; + 6 Cu ground, 2 in. conduit (fits 200 A later).", fontsize=4.4, color=INK, va="center")
     bg.plot([12.1, 12.55, 12.55], [8.5, 8.5, 7.95], color="#2f7d32", lw=.9)
     bg.text(12.6, 7.9, "6 Cu to\n2 rods;\nwater and\ngas bonded", fontsize=4.0, color="#2f7d32", va="top", linespacing=1.05)
     # ================================================================ schematic section: where the feeders go
@@ -1330,18 +1362,19 @@ def condenser_sheet(pdf):
 GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the service entrance are new; nothing existing is reused. Design intent "
        "to NEC 2020 (confirm the edition Morgantown enforces) and Mon Power's rules; the licensed electrician confirms, pulls the permit and adjusts to the inspector.",
        "Service: replace the service entrance in its present place, east wall north end (left side seen from Forest Ave): new conductors, "
-       "3-position meter stack with a 125 A meter-main for each flat, new grounding. Mon Power to set the drop and meters. See E-004.",
-       "Panels: one 200 A, 40-space main-breaker load centre in each flat (A lower, B middle, C upper incl. the attic and its stair hall) with a 125 A "
-       "main for now, Type 2 surge protector in each; feeders in 2 in. conduit so a 200 A main and feeder can follow. Directories typed. Working space "
-       "30 x 36 in., 6.5 ft high, clear at all three (E-005 to E-007).",
+       "3-position meter stack with a meter-main for each flat (125, 125 and 150 A), new grounding. Mon Power to set the drop and meters. See E-004.",
+       "Panels: one 200 A, 40-space main-breaker load centre in each flat (A lower, B middle, C upper incl. the attic and its stair hall), mains 125 A "
+       "(A, B) and 150 A (C): each flat's load by the NEC standard method is 90 % of its main or less (E-002). Type 2 surge protector in each; feeders "
+       "in 2 in. conduit so a 200 A main and feeder can follow. Directories typed. Working space 30 x 36 in., 6.5 ft high, clear at all three (E-005 to E-007).",
        "Wiring: copper NM-B in walls and floors of each flat; feeders in conduit (E-004, E-008). Cables between flats only in the chase. Boxes in the "
        "fire-rated walls and floors between flats: listed, putty pads where boxes are back to back, firestop every penetration.",
        "Kitchens: 3 or 4 counter circuits per flat, 20 A each, counter receptacles alternating between them so high-wattage appliances "
        "(air fryers, kettles, toasters) are spread out; refrigerator, dishwasher and microwave-hood each on their own 20 A circuit; range 50 A, 240 V.",
        "Laundry: washer 20 A circuit of its own; dryer 30 A, 240 V, 4-wire receptacle; dryer vent ducted outside.",
        "Baths: one fan / LED light combination in the middle of the ceiling (UL listed for tub / shower use on a GFCI circuit: the suite lighting "
-       "circuits are dual-function AFCI + GFCI), and an LED anti-fog mirror hardwired from a box behind it (centred, 60 in. to the box) on its own "
-       "switch; 3-gang at the door: light, mirror, fan boost. The bath's receptacle has its own 20 A GFCI circuit (210.11(C)(3)).",
+       "circuits are dual-function AFCI + GFCI), and an LED anti-fog mirror (the owner's front + back lit style, UL listed, about 40 W) as wide as "
+       "the vanity (24, 30 or 36 in.; the 60 in. size does not fit), hardwired from a box behind it on its own switch; its touch dimmer and memory "
+       "stay in the mirror. 3-gang at the door: light, mirror, fan boost. The bath's receptacle has its own 20 A GFCI circuit (210.11(C)(3)).",
        "Circuit groups: each bedroom with its own bath has a suite lighting circuit (bedroom lights, the bath's fan / light and mirror) and a "
        "separate bedroom receptacle circuit; the living room, kitchen, halls, laundry, shared baths, entry light and all smoke / CO alarms are "
        "on the flat's common lighting circuit; living room and hall receptacles share one circuit.",
@@ -1351,10 +1384,14 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "(if needed) on the mechanical circuit. Equipment connection schedule: E-008.",
        "Switches: on the latch side of each door, 48 in. to the centre; never behind a door or inside its swing. The drawing program checks every "
        "switch against every door; where the latch side has no wall, the switch goes on the nearest clear wall (E-101 to E-104).",
-       "Lighting: LED recessed downlights throughout, counts from the lumen-method calculation (E-003). Plain switches: no dimmers or sensors. "
+       "Lighting: LED recessed downlights throughout, laid out and checked point by point (E-003, E-301 to E-304): at least the target average, no point "
+       "below half of it, lights 1.5 ft or more from every wall. Stairs lit over every flight with 3-way switches top and bottom (IBC 1205.4, IRC R303.7). "
+       "Plain switches: no dimmers or sensors. "
        "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
        "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "
        "battery backup, interconnected within each flat, on its common lighting circuit.",
+       "Doorbells: a button outside each flat's entrance, a chime in its hall, a 16 V transformer beside the panel on the flat's common lighting circuit; "
+       "no circuit of its own. Video doorbells take the same wiring (a 16-24 V, 30 VA transformer).",
        "Internet, cable and phone: one entry box beside the meters for the provider; a 1 in. conduit to a network box (28 in. structured-media "
        "enclosure) beside each panel; a data / TV outlet (Cat 6 and RG6) in each bedroom and living room, home-run to it (E-004, E-008). Doorbell at each entrance.",
        "Plans, drawn the way Revit draws them: lighting E-101 to E-104, power E-111 to E-114. The devices of one circuit are wired together with arcs; "
@@ -1376,10 +1413,10 @@ def notes_sheet(pdf):
     bg.text(.5, 10.25, "ELECTRICAL GENERAL NOTES AND LEGEND", fontsize=9.5, fontweight="bold", color=INK, va="center")
     y = 9.95
     for i, t in enumerate(GEN):
-        bg.text(.55, y, f"{i + 1}.", fontsize=5.9, color=INK, va="center", fontweight="bold")
-        for j, ln in enumerate(b.wrap(t, 104)):
-            bg.text(.8, y - j * .145, ln, fontsize=5.9, color=INK, va="center")
-        y -= .145 * len(b.wrap(t, 104)) + .09
+        bg.text(.55, y, f"{i + 1}.", fontsize=5.5, color=INK, va="center", fontweight="bold")
+        for j, ln in enumerate(b.wrap(t, 112)):
+            bg.text(.8, y - j * .13, ln, fontsize=5.5, color=INK, va="center")
+        y -= .13 * len(b.wrap(t, 112)) + .07
     bg.text(7.3, 9.95, "LEGEND", fontsize=7.0, fontweight="bold", color=INK, va="center")
     yl = legend(bg, 7.35, 9.68, fs=5.6, rh=.205)
     bg.plot([7.35, 7.71], [yl - .02, yl - .02], color=FD, lw=1.6, ls=(0, (4, 1.6))); bg.text(7.82, yl - .02, "Feeder (heavy dashed)", fontsize=5.6, color=INK, va="center")
@@ -1393,12 +1430,14 @@ def notes_sheet(pdf):
 
 
 SHEETS = [("E-001", "Electrical general notes and legend", notes_sheet), ("E-002", "Electrical load calculations", q.load_sheet),
-          ("E-003", "Lighting calculations", q.light_sheet), ("E-004", "Service, meters, feeders and grounding", service_sheet),
+          ("E-003", "Lighting calculation summary", q.light_sheet), ("E-004", "Service, meters, feeders and grounding", service_sheet),
           ("E-005", "Panel schedule A", lambda pdf: panel_sheet(pdf, "A")), ("E-006", "Panel schedule B", lambda pdf: panel_sheet(pdf, "B")),
           ("E-007", "Panel schedule C", lambda pdf: panel_sheet(pdf, "C")), ("E-008", "Feeders, equipment and internet", feeder_sheet)] + [
           (n, t, (lambda fl_, n_, m_: (lambda pdf: plan_sheet(pdf, n_, fl_, m_)))(fl, n, md)) for n, t, fl, md in
           [(f"E-10{i + 1}", f"{TITLE[fl]}: lighting", fl, "light") for i, fl in enumerate((3, 4, 5, 6))] +
-          [(f"E-11{i + 1}", f"{TITLE[fl]}: power", fl, "power") for i, fl in enumerate((3, 4, 5, 6))]] + [("E-201", "Condensers: circuits and shutoffs", condenser_sheet)]
+          [(f"E-11{i + 1}", f"{TITLE[fl]}: power", fl, "power") for i, fl in enumerate((3, 4, 5, 6))]] + \
+         [(f"E-30{i + 1}", f"{TITLE[fl]}: lighting calculation points", (lambda fl_, n_: (lambda pdf: q.light_plan(pdf, n_, fl_)))(fl, f"E-30{i + 1}"))
+          for i, fl in enumerate((3, 4, 5, 6))] + [("E-201", "Condensers: circuits and shutoffs", condenser_sheet)]
 
 if __name__ == "__main__":
     from matplotlib.backends.backend_pdf import PdfPages

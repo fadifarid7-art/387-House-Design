@@ -45,12 +45,20 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   Lesson for `scan_survey.py`: take wall faces from slices at 5 ft and higher; lower slices pick up furniture and mesh fill.
 - `drawings/390-Forest_Electrical_Rev3.pdf`: the electrical set for the agreed floor plans and the mechanical design, drawn in the look of a
   Revit set (`src/b390_e.py`, `src/b390_eq.py`): black line work on a grey background, the US symbols of Revit's default electrical families,
-  schedules ruled like Revit schedules. E-001 notes and legend, E-002 load calculations (NEC 220 standard and 220.82 optional per flat, 220.84
-  for the building; every value with its arithmetic), E-003 lighting calculations (lumen method, every room; the fixtures counted are the ones
-  drawn), E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
+  schedules ruled like Revit schedules. E-001 notes and legend, E-002 load calculations by the NEC 220 standard method only, for each flat
+  and for the whole building (the more conservative of the code's methods; every value with its arithmetic): 106 / 109 / 124 A per flat
+  with mains of 125 / 125 / 150 A (calculated load 90 % of the main or less), 281 A for the building (300 kcmil Cu or 500 kcmil Al service),
+  E-003 the lighting calculation summary and E-301 to E-304 the calculation points of every room, laid out like an ElumTools / AGi32 report:
+  point by point on a 2 ft grid (direct light by the inverse-square and cosine laws plus the room's interreflected light), each room's
+  average, maximum, minimum and uniformity; the light layout comes from the same calculation (the main area first, then a light wherever a
+  point falls below half the target, so L-shaped rooms and nooks are lit; every light 1.5 ft or more from any wall, over the open ceiling
+  only), E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
   meters, E-005 to E-007 one panel schedule per sheet in Revit's branch-panel layout with wire and AFCI / GFCI columns (header, circuits by
   phase, total load and amps, load classification, panel totals with the 220.82 demand), E-008 the feeder and service schedule with voltage
-  drop, the equipment connection schedule that ties M-001 to the panels, and the internet entry, E-101 to E-104 lighting and E-111 to E-114
+  drop, a point-to-point available fault current study (assumed 100 kVA, 1.5 % Z transformer until Mon Power gives its figure: about
+  13.5 kA at the meter stack and 10.3 kA at panel A, so 22 kA meter-mains and panel A; B and C under 10 kA; the NEC 110.24 label), the
+  equipment connection schedule that ties M-001 to the panels, and the internet entry; doorbells (button, chime, 16 V transformer on the
+  common lighting circuit) on the power plans, E-101 to E-104 lighting and E-111 to E-114
   power plans (each circuit's devices wired together with arcs, a home run arrow with conductor ticks and its panel-circuit tag such as A-14;
   switch legs dashed; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where
   needed; network box beside each panel), E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the
