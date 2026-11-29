@@ -13,7 +13,28 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build390 as b  # noqa: E402
-from common import INK, GREY, table  # noqa: E402
+from common import INK, GREY  # noqa: E402
+from matplotlib.patches import Rectangle as _Rect  # noqa: E402
+
+
+def rtable(bg, x, y, widths, rows, fs=6.2, rh=0.2, head=True, zebra=True, title=None):
+    """Schedule table in the look of a Revit schedule: every cell ruled in black, bold header row, optional title row spanning the width.
+    Same call as common.table; returns the y below the table."""
+    W = sum(widths)
+    if title:
+        bg.add_patch(_Rect((x, y - rh * 1.25), W, rh * 1.25, fc="none", ec="black", lw=.6)); bg.text(x + .06, y - rh * .62, title, fontsize=fs + 1.2, va="center", color="black", fontweight="bold")
+        y -= rh * 1.25
+    for r, row in enumerate(rows):
+        yy = y - r * rh; cx = x
+        for wd, cell in zip(widths, row):
+            bg.add_patch(_Rect((cx, yy - rh), wd, rh, fc="none", ec="black", lw=.4))
+            bg.text(cx + 0.05, yy - rh / 2, str(cell), fontsize=fs, va="center", color="black", fontweight="bold" if (head and r == 0) else "normal")
+            cx += wd
+    bg.add_patch(_Rect((x, y - len(rows) * rh), W, len(rows) * rh, fill=False, ec="black", lw=.7))
+    return y - len(rows) * rh
+
+
+table = rtable
 
 V = 240                                     # 120/240 V single phase, 3-wire
 CODE = "NEC 2020 (confirm the edition Morgantown enforces)"

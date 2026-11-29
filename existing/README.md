@@ -43,16 +43,19 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   The chimney shaft is at the same coordinates on the middle flat, the upper flat and the attic (frames agree to about 1 in.): `CHIMNEY`
   and `STACK` in `src/build390.py` hold that position, and the upper flat's chase (rev 5) was moved onto it.
   Lesson for `scan_survey.py`: take wall faces from slices at 5 ft and higher; lower slices pick up furniture and mesh fill.
-- `drawings/390-Forest_Electrical_Rev2.pdf`: the electrical set for the agreed floor plans and the mechanical design (`src/b390_e.py`,
-  `src/b390_eq.py`): E-001 notes and legend, E-002 load calculations (NEC 220 standard and 220.82 optional per flat, 220.84 for the building;
-  every value with its arithmetic), E-003 lighting calculations (lumen method, every room; the fixtures counted are the ones drawn), E-004
-  service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the meters,
-  E-005 and E-006 panel schedules in the usual form (header, circuits by phase, connected and calculated load), the feeder and service
-  schedule with voltage drop, and the equipment connection schedule that ties M-001 to the panels, E-101 to E-104 lighting plans (switch
-  legs; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where needed),
-  E-111 to E-114 power plans (each circuit's outlets wired together with a home run toward its panel; network box beside each panel),
-  E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the lower flat's ceiling, through 390's south
-  wall to three shutoffs and a GFCI service outlet on the wall at the deck's west end, buried conduit to each unit, lengths and voltage drop.
+- `drawings/390-Forest_Electrical_Rev3.pdf`: the electrical set for the agreed floor plans and the mechanical design, drawn in the look of a
+  Revit set (`src/b390_e.py`, `src/b390_eq.py`): black line work on a grey background, the US symbols of Revit's default electrical families,
+  schedules ruled like Revit schedules. E-001 notes and legend, E-002 load calculations (NEC 220 standard and 220.82 optional per flat, 220.84
+  for the building; every value with its arithmetic), E-003 lighting calculations (lumen method, every room; the fixtures counted are the ones
+  drawn), E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
+  meters, E-005 to E-007 one panel schedule per sheet in Revit's branch-panel layout with wire and AFCI / GFCI columns (header, circuits by
+  phase, total load and amps, load classification, panel totals with the 220.82 demand), E-008 the feeder and service schedule with voltage
+  drop, the equipment connection schedule that ties M-001 to the panels, and the internet entry, E-101 to E-104 lighting and E-111 to E-114
+  power plans (each circuit's devices wired together with arcs, a home run arrow with conductor ticks and its panel-circuit tag such as A-14;
+  switch legs dashed; every switch checked against every door's swing and the space behind it, and moved to the nearest clear wall where
+  needed; network box beside each panel), E-201 the condenser circuits: from each flat's panel with the line sets to a junction box in the
+  lower flat's ceiling, through 390's south wall to three shutoffs and a GFCI service outlet on the wall at the deck's west end, buried
+  conduit to each unit, lengths and voltage drop.
   Design basis: electric ranges and dryers, gas furnaces and water heaters, central air 1.5 / 1.5 / 2 ton at the worst-case nameplate of the
   units compared (MCA 16 / 16 / 27.7 A, breakers 20 / 20 / 30 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 94 to
   112 A calculated, on a 125 A feeder and main in a 200 A, 40-space panel with 2 in. feeder conduit for a later upgrade; building service
