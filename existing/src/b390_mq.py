@@ -230,11 +230,21 @@ def system(k):
     for x in served:
         x["cfm_raw"] = max(eff(x, "H") / sH, eff(x, "C") / sC)
     tot = sum(x["cfm_raw"] for x in served)
+    for x in served: x["cfm_old"] = max(30, int(round(cfm * x["cfm_raw"] / tot / 5) * 5))      # each room's share rounded on its own: the size its register and duct keep
+    fixed = {}                                                     # rooms whose share is under 30 CFM get 30 (a bath, a small room)
+    while True:
+        rest = [x for x in served if id(x) not in fixed]; left = cfm - sum(fixed.values()); tr = sum(x["cfm_raw"] for x in rest) or 1
+        low = [x for x in rest if left * x["cfm_raw"] / tr < 30]
+        if not low: break
+        for x in low: fixed[id(x)] = 30
+    share = {id(x): left * x["cfm_raw"] / tr for x in rest}           # the rest share what is left, in 5 CFM steps, adding up to the blower's CFM exactly
+    for x in rest: x["cfm"] = int(share[id(x)] // 5 * 5)
+    for x in sorted(rest, key=lambda x: -(share[id(x)] - x["cfm"]))[:int(round((left - sum(x["cfm"] for x in rest)) / 5))]: x["cfm"] += 5
     for x in served:
-        x["cfm"] = max(30, int(round(cfm * x["cfm_raw"] / tot / 5) * 5))
+        if id(x) in fixed: x["cfm"] = 30
     out = dict(k=k, rooms=rl, served=served, vol=vol, inf_h=inf_h, inf_c=inf_c, vent=vent, lat=lat, H=H, Cs=Cs, Ct=Ct, tons=tons, tons_calc=tons_calc, tons_min=tons_min,
                furn=furn, cfm=cfm, shr=Cs / Ct, npeople=npeople, ext=X, summer=None)
-    for x in served: x["cfm_size"] = x["cfm"]
+    for x in served: x["cfm_size"] = max(x["cfm"], x["cfm_old"])         # registers and ducts sized for a little more than the balanced airflow
     if k in ZONES:                                                 # zone 2 alone must carry the equipment's lowest airflow
         z2 = [x for x in served if x["fl"] in ZONES[k]["levels"]]
         for x in z2: x["cfm_size"] = max(x["cfm"], int(math.ceil(ZONES[k]["min_cfm"] / len(z2) / 5) * 5))

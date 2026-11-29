@@ -809,6 +809,7 @@ def feeder_route(fl):
 
 
 PANEL_NOTE = {3: ("PANEL A", (22.2, 3.25)), 4: ("PANEL B", (14.9, 12.4)), 5: ("PANEL C", (14.2, 2.35))}
+PANEL_NOTE_AT_L = {4: (15.05, 13.2), 5: (14.3, 1.5)}                                # lighting plans: below, so the home run can point at the panel
 
 
 def meter_pos():
@@ -1004,6 +1005,7 @@ def sym_shape(d):
 
 WALLB = [None]                                                    # the walls widened 0.2 ft: a home run along a wall face sits in this
 WIRES_ = [[]]                                                     # the sheet's wires and legs (set by plan_sheet)
+OPEN_ = [[]]                                                      # door openings and swings (set by plan_sheet)
 
 
 def _hr_pick(p, tgt, own, walls, fxb, syms, arrows, texts, inside=None, hard=()):
@@ -1020,6 +1022,9 @@ def _hr_pick(p, tgt, own, walls, fxb, syms, arrows, texts, inside=None, hard=())
             pen += 8 * sum(body.intersects(a_) for a_ in arrows) + 5 * sum(body.intersects(s_) for i_, s_ in syms if i_ != own)
             tip_ = seg.coords[-1]
             pen += 15 * any(h_.contains(Point(tip_)) for h_ in hard)                                    # not ending on a range, toilet or heater
+            pen += 8 * any(o_.contains(Point(tip_)) for o_ in OPEN_[0])                                 # nor in a doorway or a door's swing
+            tk_ = LineString([(p[0] + u[0] * .6, p[1] + u[1] * .6), (p[0] + u[0] * 1.25, p[1] + u[1] * 1.25)]).buffer(.16)
+            pen += 8 * sum(tk_.intersects(t_) for t_ in texts)                                          # its conductor ticks clear of text
             pen += 8 * (walls.distance(Point(tip_)) < .45) + 6 * seg.intersection(WALLB[0]).length / seg.length   # room for its tag; not along a wall face
             pen += 6 * any(Point(tip_).buffer(.3).intersects(s_) for i_, s_ in syms if i_ != own)       # not pointing at another device
             pen += 6 * sum(Point(tip_).buffer(.2).intersects(w_) for w_ in WIRES_[0]) + 1 * sum(body.intersects(w_) for w_ in WIRES_[0])   # head clear of wires
@@ -1117,7 +1122,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
             c = b.CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
         if fl in (3, 4): feeder_up(ax, *FEEDER_UP)                 # conduits turning up: B and C (lower flat), C (middle flat)
     if fl in PANEL_NOTE:
-        t, (x, y) = PANEL_NOTE[fl]; ax.text(x, y, t, fontsize=4.0, color=FD, ha="center", va="center", fontweight="bold", zorder=14,
+        t, (x, y) = PANEL_NOTE[fl]; x, y = PANEL_NOTE_AT_L.get(fl, (x, y)) if light else (x, y); ax.text(x, y, t, fontsize=4.0, color=FD, ha="center", va="center", fontweight="bold", zorder=14,
                                             bbox=dict(fc="white", ec="none", pad=.8))
     tips = []; fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted()
     def ext(t):
@@ -1142,6 +1147,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
     routes = [] if light else [LineString(pts).buffer(.12) for pts, _l in feeder_route(fl)] + \
         ([LineString(pth).buffer(.1) for d in D if d["k"] == "JC" for pth in (d["path"], d["path_a"])] if fl == 3 else [])     # feeders and the condenser routes
     arrows = []; inside_ = q.interior_of(fl).buffer(-.3); TIPS.clear(); WALLB[0] = walls_.buffer(.2); WIRES_[0] = []
+    OPEN_[0] = door_swings(fl) + [box(a0, w0 - .3, a1, w0 + .3) if ax_ == "h" else box(w0 - .3, a0, w0 + .3, a1) for _t, ax_, w0, a0, a1, *_r in L["doors"]]
     inner = q.interior_of(fl).buffer(.1)
     WIRES = [arc_line(p_, q_, .22).buffer(.05) for p_, q_ in LEGS_]
     for fa_, key, chain, tgt, edges in runs:
@@ -1334,22 +1340,25 @@ def plan_sheet(pdf, number, fl, mode="power"):
         if a_ == "EXL": return next(((d["x"], d["y"]) for d in D if d["k"] == "EX"), None)
         return a_
     kpos = []; walls = solid(fl); (vx0, vx1), (vy0, vy1) = VIEW[fl]
+    STAIRS_ = unary_union([box(*st[:4]) for st in b.LV[fl]["stairs"]]) if b.LV[fl]["stairs"] else Point(-99, -99)
     for i, kn in enumerate(KN):                                  # each keynote near where it is wanted, its leader crossing no text, symbol or wire
         x0_, y0_ = kn[1]; to = anchor(kn); best = None
         own = next((shp[id(d_)] for d_ in D if to is not None and shp[id(d_)].distance(Point(to)) < .02), None)
         keep = own.buffer(.04) if own is not None else Point(to).buffer(.25) if to is not None else None
+        ns_ = unary_union([g_.buffer(.45) for g_ in shp.values() if g_ is not own])      # crossing a wire next to another device reads as pointing at it
         for lvl in (2, 1):
             for r_ in (0, .7, 1.2, 1.7, 2.3, 3.0, 3.8, 4.6, 5.5, 6.5, 7.5):
                 for a_ in (range(0, 360, 20) if r_ else (0,)):
                     x_, y_ = x0_ + r_ * math.cos(math.radians(a_)), y0_ + r_ * math.sin(math.radians(a_)); c_ = Point(x_, y_).buffer(.66)
                     if not (vx0 + 1 < x_ < vx1 - 1 and vy0 + 1 < y_ < vy1 - 1): continue
                     if any(math.dist((x_, y_), k_) < 1.7 for k_ in kpos) or not free(c_, lvl) or c_.intersects(walls): continue
-                    pen = r_
+                    pen = r_ + 3 * c_.intersects(STAIRS_)                    # off the stair treads where it can
                     if to is not None:
                         dd = math.dist((x_, y_), to)
                         if dd < .9: continue
                         ln_ = LineString([(x_, y_), to]).difference(keep).difference(c_)
-                        pen += 12 * TXT.hit(ln_) + (20 * ln_.intersection(RT).length if RT is not None else 0) + 3 * WIR.hit(ln_) + 2 * SFT.hit(ln_) + 6 * ln_.intersection(walls).length + 4 * HARD.hit(ln_) + .15 * dd
+                        far_ = ln_.difference(Point(to).buffer(.4)).difference(keep.buffer(.12)); near_ = ln_.intersection(Point(to).buffer(.4))   # own symbol aside
+                        pen += 12 * TXT.hit(far_.buffer(.12)) + 12 * TXT.hit(near_.buffer(.03)) + (20 * ln_.intersection(RT).length if RT is not None else 0) + 3 * WIR.hit(ln_) + 9 * WIR.hit(ln_.intersection(ns_)) + 2 * SFT.hit(ln_) + 6 * ln_.intersection(walls).length + 4 * HARD.hit(ln_) + .15 * dd   # 0.12 ft clear of text and symbols
                     if best is None or pen < best[0]: best = (pen, x_, y_)
             if best: break
         best = (best[1], best[2]) if best else (x0_, y0_); kpos.append(best); TXT.add(Point(*best).buffer(.66))

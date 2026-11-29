@@ -60,7 +60,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   from walls and closet openings (centered in stair flights and closet-size rooms), none over tall equipment (fridge, range and hood,
   stacked washer / dryer, furnace, water heater, drain stack, chase); walls block direct light in the calculation; rooms that overlap in
   the plan data give the overlap to the smaller room, and two unassigned spaces (the stair flight beside 213, the corridor by bath 305)
-  are lit; no under-cabinet lights. 109 downlights in all. The build stops if a room no longer meets its target. E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
+  are lit; no under-cabinet lights. The six big rooms (201, 301, 303, 304, 401, 402) also get at least the lumen method's count of lights
+  (the point-by-point model can read high in big rooms; owner's choice, the safe side). 119 downlights in all. The build stops if a room no longer meets its target. E-004 service entrance elevation, riser, feeder route, grounding, the old service cable check and the internet entry box beside the
   meters, E-005 to E-007 one panel schedule per sheet in Revit's branch-panel layout with wire and AFCI / GFCI columns (header, circuits by
   phase, total load and amps, load classification, panel totals with the 220.82 demand), E-008 the feeder and service schedule with voltage
   drop, an available fault current study (ohmic R + jX method) (assumed 100 kVA, 1.5 % Z transformer until Mon Power gives its figure: about

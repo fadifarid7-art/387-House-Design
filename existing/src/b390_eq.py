@@ -571,12 +571,14 @@ LAYOUT_HAND = {(5, "312"): [(18.4, 21.5), (22.37, 21.5), (18.4, 25.25), (22.37, 
                (4, "202"): [(29.1, 18.7), (24.97, 18.7), (23.6, 14.65), (26.0, 14.65), (23.6, 16.7), (26.0, 16.7)],
                (4, "208"): [(14.31, 9.01), (17.26, 9.01)],
                (5, "307"): [(16.8, 12.3), (19.09, 12.3)],
-               (5, "304"): [(27.65, 15.97), (27.65, 20.43), (27.65, 24.88)],
+               (5, "304"): [(27.65, 15.42), (27.65, 18.76), (27.65, 22.09), (27.65, 25.43)],                    # 4 (lumen method)
+               (4, "201"): [(21.66, 2.4), (26.83, 2.4), (21.66, 6.0), (26.83, 6.0), (32.0, 6.0), (21.66, 9.6), (26.83, 9.6), (32.0, 9.6)],   # 3 rows; the bay's corner cell left out
                (4, "203"): [(3.44, 21.4), (12.46, 21.4), (3.44, 24.5), (12.46, 24.5), (3.44, 17.0)],
                (4, "213"): [(18.45, 22.7), (24.05, 22.7), (28.72, 22.7), (18.45, 25.8), (24.05, 25.8), (28.72, 25.8)],
                (5, "302"): [(2.1, 18.41), (2.1, 25.1), (5.83, 25.1), (4.65, 15.4), (4.65, 19.0), (4.65, 22.6), (8.5, 15.4)],
-               (6, "401"): [(2.93, 11.1), (8.28, 11.1), (2.93, 17.7), (8.28, 17.7), (13.7, 17.7), (8.28, 5.1)],
-               (6, "402"): [(24.2, 10.8), (28.9, 10.8), (24.2, 17.6), (28.9, 17.6), (22.8, 4.07)]}
+               (6, "401"): [(2.93, 10.03), (8.28, 10.03), (2.93, 14.4), (8.28, 14.4), (2.93, 18.77), (8.28, 18.77), (13.7, 18.77), (8.28, 5.1)],   # 3 rows (lumen method: 8)
+               (6, "402"): [(24.2, 9.58), (28.9, 9.58), (24.2, 14.09), (28.9, 14.09), (24.2, 18.6), (28.9, 18.6), (22.8, 4.07)]}           # 3 rows (lumen method: 7)
+LUMEN_MIN = {(5, "303"), (5, "304"), (4, "201"), (5, "301"), (6, "401"), (6, "402")}     # big rooms: at least the lumen method's count too (owner: the safe side)
 
 
 @lru_cache(None)
@@ -611,6 +613,7 @@ def _layout(fl, no):
             asp = cw_ / max(ch_, .1)
             if not .5 <= asp <= 2.0: continue                          # cells near square: no long thin rows of lights
             want = max(.9, min(WALL_CLR, .5 * min(Wd / c, Ht / rr) - .05))                 # half a cell from a wall is as even as it gets
+            if (fl, no) in LUMEN_MIN and len(raw) < math.ceil(geo(fl, r)["need"] / lm): continue          # the lumen method's count at least
             ls_ = _align(raw, [_push(W, S, p_, S.bounds, want, T) for p_ in raw], W, S, T, want); mv_ = [math.dist(p_, q_) for p_, q_ in zip(raw, ls_)]; moved = sum(mv_)
             if max(mv_) > 1.6 or any(math.dist(ls_[i_], ls_[j_]) < max(1.0, min(2.0, .8 * math.dist(raw[i_], raw[j_])))
                                      for i_ in range(len(ls_)) for j_ in range(i_ + 1, len(ls_))): continue   # the grid has to fit the room
@@ -858,7 +861,8 @@ def light_sheet(pdf):
             ["Criteria", f"avg at the target (within 3 %); min as listed (kitchens: counters); avg / min {U_MAX:g} or less"],
             ["Walls", "block direct light; an overlap between rooms goes to the smaller room"],
             ["Stairs", "flights and landings taken flat at the floor below; their lights mount in the stairwell ceiling"],
-            ["Equipment", f"points {EQ_CLR[0]:g} ft clear of tall equipment ({EQ_CLR[1]:g} ft in a closet-size room); no light over it"]]
+            ["Equipment", f"points {EQ_CLR[0]:g} ft clear of tall equipment ({EQ_CLR[1]:g} ft in a closet-size room); no light over it"],
+            ["Big rooms", "201, 301, 303, 304, 401, 402: also at least the lumen method's count (owner: the safe side)"]]
     table(bg, x, yy, [1.05, 3.36], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")
     bad = b.clarity(fig, None, None, bg); print("E-003 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "E-003", pdf)

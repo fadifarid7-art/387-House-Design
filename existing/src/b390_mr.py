@@ -502,7 +502,7 @@ def layout(space):
     plan = sorted([x for x in S["served"] if SPACE[x["fl"]] == space], key=lambda x: -x["cfm"])
     tags = {}
     for x in plan:
-        fl = x["fl"]; r = x["r"]; n = mq.n_registers(r, x["cfm"]); c_ = x["cfm"] / n; cmax = x.get("cfm_size", x["cfm"]) / n
+        fl = x["fl"]; r = x["r"]; n = mq.n_registers(r, x.get("cfm_size", x["cfm"])); c_ = x["cfm"] / n; cmax = x.get("cfm_size", x["cfm"]) / n
         sz, stack = mq.sidewall(cmax); w = int(sz.split("x")[0]) / 12
         R = room_shape(r); got = []
         rets_here = [rt_["p"] for rt_ in out["rets"] if rt_["fl"] == fl and rt_["room"] == r["no"]]
