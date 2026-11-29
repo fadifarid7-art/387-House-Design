@@ -51,28 +51,24 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   per flat; building service 200 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 A
   meter-mains at the existing place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
   counter receptacles alternate over 3 or 4 circuits. The plumbing sheets in the builder set predate the floor-plan review.
-- `drawings/390-Forest_Mechanical_Rev2.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room
+- `drawings/390-Forest_Mechanical_Rev3.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room
   by room: U x A x dT per surface, glass solar gain, people, lights, infiltration and the ASHRAE 62.2 ventilation rate), equipment (Manual S) and
   room airflows, checked again at the owner's reported -15 F and 105 F. `src/b390_mr.py` finds the walls around every room from the wall geometry and
   puts each supply register HIGH ON AN INSIDE WALL (top 6 in. below the ceiling, throwing across the room toward the outside wall), each return
   filter grille in a wall with a box behind it, transfer grilles beside or over bedroom doors, and wall caps 3 ft from windows, doors and property
   lines; then routes every branch, return, exhaust duct and vent on a 3 in. grid through its joist space, square to the walls, without crossing the
   trunk, another duct, the chase, a stair opening, another flat or a panel's space. `src/b390_m.py` draws M-001 notes, equipment and per-fan exhaust
-  schedules, M-002 loads (with the extremes check), M-003 the register-by-register schedule, condenser airflow under the rear deck and the chase,
-  M-201 the condenser bay fully dimensioned (key plan, plan, wall elevation, section, unit position and electrical/sleeve tables, all set out
-  from 390's south-east corner and ending at the lower flat's entrance door), M-202 the bay in a cut-away 3D view, the worst-case unit space
-  with its clearances, and the airflow (CFM) calculation, M-203 the comparison of 32 side-discharge condensers from 16 makers (`src/b390_cond.py`)
-  and the worst case the bay is designed to (largest cabinet 40 3/8 W x 39 5/16 H x 19 13/16 D in., 12 in. behind, 24 in. between, 118 1/8 in.
-  between facing fronts, 59 1/16 in. above under the deck, EER2 10, 883 to 1,342 CFM per ton, 2 ton MCA 27.7 A / 30 A): bay 15'-1 7/8" between
-  the house walls, 17'-11 1/8" long, 8'-6" clear under the deck, grate 4'-0" x 15'-0";
-  M-204 the deck over the bay from the top with a wood slat panel (1x4 on edge, 1/2 in. gaps, lift-out modules between the joists) instead of a
-  metal grate, how the panel is built, and a fit check against the real gap: `src/b390_site.py` reads the county building outlines, parcel
-  lines and the 1 m LiDAR ground model in the repository's `data/` folder (11'-7 5/8" to 12'-4 7/8" roof edge to roof edge along the bay; the
-  ground falls about 3 1/2 to 4 ft from 390 to 441). Result: one row of worst-case units fits the width but not the height under a deck at
-  the lower flat's door; a row of low units (Daikin Fit size, deck allowed) on 441's side does; M-205 the same deck in detail at 1/4 in.: both entrances (390's lower flat door from its scan; 441's first-floor
-  door at the opening between its bedrooms in the 441 scan), 3'-0" landings, guards, the slat panel modules, the units under the deck, a 3D view
-  from the open east end, and both walls as seen from the deck. `python3 src/b390_m.py deck` writes M-204 and M-205 alone to
-  `drawings/390-Forest_Deck-Over-Condenser-Bay.pdf`. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  schedules, M-002 loads (with the extremes check), M-003 the register-by-register schedule, the outdoor units, line set sizes and lengths and the chase,
+  M-201 390's three condensers in the open pocket west of the deck, between 390 and 441 (key plan, 3/8 in. plan, view from the deck, shutoff
+  stand, unit schedule and site checks): ordinary top-discharge units, AC-A and AC-B any maker matched to their coils, AC-C communicating and the
+  same maker as F-C and its zone panel; each on its own level pad stepping down the slope; 390's walls from the scan, 441, the lot line and the
+  ground from the county data (`src/b390_site.py`), so the lot line and the deck's west end must be found on site, and the city asked whether
+  units may sit about 2'-10" from a side lot line. M-202 the line sets: a riser, the lower flat's ceiling route (`src/b390_mr.py` routes the
+  three sets together from the chase to one sleeve near 390's south-west corner, about 36 ft), the wall elevation at the sleeve, and each set's
+  length (about 71 to 75 ft) and size. The earlier under-deck bay studies (worst case of 32 side-discharge condensers from 16 makers in
+  `src/b390_cond.py`, the bay, the deck with a wood slat panel, both entrances) are kept as SK-201 to SK-205 for 441's two units:
+  `python3 src/b390_m.py studies` writes `drawings/390-Forest_Condenser-Studies.pdf`, and `python3 src/b390_m.py deck` the deck pages alone
+  to `drawings/390-Forest_Deck-Over-Condenser-Bay.pdf`. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
   M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with

@@ -42,7 +42,8 @@ RET = {3: dict(rooms=("107",), drop=(20.95, 3.33), name="R-A"), 4: dict(rooms=("
        5: dict(rooms=("301", "306"), drop=(16.2, 10.5), name="R-C1", through=True)}
 RET2 = dict(fl=6, rooms=("405",), name="R-C2", cfm=160, drop=(18.5, 12.4))      # attic: high wall return at the top of the stair, stack down, duct to F-C
 VENTLESS = {}                                   # every dryer vented; long-radius elbows keep them within 35 ft equivalent
-ELBOW_EQ = 1.75                                 # IRC Table M1502.4.5.1: 6 in. radius smooth 90 degree elbow = 1'-9" (mitered 4 in. radius = 5 ft)
+ELBOW_EQ = 1.75
+SLEEVE_LS = (1.15, 25.9)            # inside face of the lower flat's south wall, 1'-2" from the south-west corner: the three line sets go out here to the west pocket                                 # IRC Table M1502.4.5.1: 6 in. radius smooth 90 degree elbow = 1'-9" (mitered 4 in. radius = 5 ft)
 # Vertical shafts: the old chimney becomes the chase; on the middle level the chimney is gone and the pipes rise behind the water heater.
 CHASE = {3: (17.4, 6.4, 18.0, 9.38), 4: (16.45, 6.15, 18.7, 8.6), 5: (15.65, 6.2, 17.85, 8.6), 6: (15.7, 5.96, 17.75, 8.4)}
 TSTAT2 = {6: (19.95, 14.5, (0, 1))}            # upper flat zone 2 (attic) thermostat, stair hall wall beside the return
@@ -670,6 +671,16 @@ def layout(space):
             bundle.append(path)                                   # vents and line sets run together: no penalty between them
             out["vent" if what == "vent" else "ls"].append(dict(path=path, what=f[0], fl=fl))
     for path in bundle: g.occupy(path, r_on=.2, r_near=.4, on=20, near=2)
+    if space == 3:                                                    # the three line sets together: chase -> lower flat ceiling -> wall sleeve over the west pocket
+        cm = cost_map(g, fl, set(range(len(L["rooms"]))), "vent"); cm[g.blocked & g.mask(ch)] = 1.0
+        src = {(i, j): 0.0 for i, j in zip(*np.nonzero(g.mask(ch)))}
+        sl = Point(*SLEEVE_LS); tg = {(i, j) for i, j in zip(*np.nonzero(g.mask(sl.buffer(.3))))}
+        cells = dijkstra(g, cm, src, tg)
+        if not cells: out["problems"].append("line sets: no route from the chase to the sleeve")
+        else:
+            path = corners(g, cells); path = snap_end(path, SLEEVE_LS, len(path) - 1) if len(path) > 1 else path
+            g.occupy(path, r_on=.25, r_near=.45, on=20, near=2)
+            out["ls_main"] = dict(path=path, fl=3, sleeve=SLEEVE_LS)
     if FLAT[space] in mq.ZONES:                                       # motorized zone dampers: zone 1 at the trunk's start, zone 2 on each attic duct
         t0 = TRUNK[space][0]; v = (t0[1][0] - t0[0][0], t0[1][1] - t0[0][1]); L_ = math.hypot(*v)
         pl = plenum(space); start = t0[0]
@@ -714,6 +725,9 @@ def level(fl):
     """The parts of a space's layout drawn on level fl's plan."""
     D = layout(SPACE[fl]); out = {}
     for kk, v in D.items():
+        if isinstance(v, dict):                                    # a single route (ls_main): kept on its own level only
+            if v.get("fl", fl) == fl: out[kk] = v
+            continue
         out[kk] = [x for x in v if not isinstance(x, dict) or x.get("fl", fl) == fl] if kk not in ("problems", "items") else v
     return out
 
