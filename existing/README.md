@@ -64,7 +64,12 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   with its clearances, and the airflow (CFM) calculation, M-203 the comparison of 32 side-discharge condensers from 16 makers (`src/b390_cond.py`)
   and the worst case the bay is designed to (largest cabinet 40 3/8 W x 39 5/16 H x 19 13/16 D in., 12 in. behind, 24 in. between, 118 1/8 in.
   between facing fronts, 59 1/16 in. above under the deck, EER2 10, 883 to 1,342 CFM per ton, 2 ton MCA 27.7 A / 30 A): bay 15'-1 7/8" between
-  the house walls, 17'-11 1/8" long, 8'-6" clear under the deck, grate 4'-0" x 15'-0"; M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  the house walls, 17'-11 1/8" long, 8'-6" clear under the deck, grate 4'-0" x 15'-0";
+  M-204 the deck over the bay from the top with a wood slat panel (1x4 on edge, 1/2 in. gaps, lift-out modules between the joists) instead of a
+  metal grate, how the panel is built, and a fit check against the real gap: `src/b390_site.py` reads the county building outlines, parcel
+  lines and the 1 m LiDAR ground model in the repository's `data/` folder (11'-7 5/8" to 12'-4 7/8" roof edge to roof edge along the bay; the
+  ground falls about 3 1/2 to 4 ft from 390 to 441). Result: one row of worst-case units fits the width but not the height under a deck at
+  the lower flat's door; a row of low units (Daikin Fit size, deck allowed) on 441's side does. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
   M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with
