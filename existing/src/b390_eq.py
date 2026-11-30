@@ -284,6 +284,7 @@ REFL = dict(ceiling=.80, wall=.50, floor=.20)
 GRID = 2.0                    # ft between calculation points (ElumTools' usual room grid)
 N_EXP = 1.0                   # generic wide-beam downlight: I(theta) = I0 cos^n(theta); replace with the IES file of the fixture bought
 U_MAX = 3.0                   # uniformity: average / minimum on the grid no more than this (baths: owner's one fan / light)
+STAT_AT = {(4, "208"): ((11.25, 8.95), (12.75, 9.05))}      # statistics label spot, leader dot: mech 208 (its name is next door on E-112 too)
 EQ_CLR = (.5, .3)              # ft from a calculation point to tall equipment (a closet-size room that would keep under two points: 0.3)
 WALL_CLR = 1.5                # ft from a light's centre to any wall (never on a stud or a wall)
 MIRROR_STYLE = (60, 28, 2200)  # the owner's mirror style: 60 x 28 in., about 2,200 lm (comparable listings); sized to each vanity
@@ -297,7 +298,7 @@ def walls_of(fl):
 
 ROOM_ADD = {"213": [(17.05, 21.83, 19.86, 27.19)],      # the stair's landing and upper flight up to the upper flat: in no room of the plan data
             "306": [(9.94, 13.3, 15.0, 17.8)]}           # the open corridor in front of bath 305 and mechanical 307: in no room either
-TALL = ("fridge", "range", "wdstack", "furnace", "wh")       # ("xequip" is equipment being removed: no keep-out)
+TALL = ("fridge", "range", "wdstack", "furnace", "wh", "twh")       # ("xequip" is equipment being removed: no keep-out)
 
 
 def stack_of(fl):
@@ -324,7 +325,7 @@ def keepout_of(fl):
         if f[0] not in TALL: continue
         if len(f) == 3: parts.append(Point(f[1], f[2]).buffer(.9))
         elif len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5]): parts.append(box(*f[1:5]))
-    if fl in (4, 5): parts.append(box(*b.CHIMNEY))
+    if fl in (4, 5): parts.append(box(*b.chase_box(fl)))
     return unary_union(parts).buffer(.3)
 
 
@@ -369,7 +370,7 @@ def shape_of(fl, no):
             big = max((m.area for m in mine if m.intersection(bq).area > .1), default=0)
             if bq.area < big: P = P.difference(bq)
     S = P.intersection(interior_of(fl)).difference(walls_of(fl))
-    if fl in (4, 5): S = S.difference(box(*b.CHIMNEY))
+    if fl in (4, 5): S = S.difference(box(*b.chase_box(fl)))
     parts = sorted((g for g in getattr(S, "geoms", [S]) if g.geom_type == "Polygon"), key=lambda g: -g.area)
     parts = parts[:1] + [g for g in parts[1:] if g.area >= 20]                 # the room plus any real alcove; corners outside an angled wall dropped
     return unary_union(parts) if parts else room_poly(r)
@@ -380,15 +381,16 @@ def calc_points(fl, no):
     """The calculation grid: GRID apart, centered in the room both ways, every point at least 0.5 ft inside the room's real shape. In an
     L-shaped room the grid may shift up to 0.75 ft from the centre of the overall box if that sits it more evenly in the room."""
     S = shape_of(fl, no); x0, y0, x1, y1 = S.bounds; edge = S.boundary
-    L = b.LV[fl]; eq = unary_union([box(*f[1:5]) for f in L["fx"] if f[0] in TALL and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])] +
+    L = b.LV[fl]; eq = unary_union([box(*f[1:5]) for f in L["fx"] if f[0] in TALL and f[0] != "twh" and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])] +
                                    [Point(f[1], f[2]).buffer(.9) for f in L["fx"] if f[0] in TALL and len(f) == 3])
+    hung = unary_union([box(*f[1:5]).buffer(.15) for f in L["fx"] if f[0] == "twh"] or [Point(-99, -99)])   # a wall-hung heater: no point under it (0.15 ft margin)
     G = GRID if S.area >= 25 else 1.0                                 # small rooms: a 1 ft grid
 
     def axis(a0, a1, sh):
         n = max(1, int(math.floor((a1 - a0 - 1.0) / G + 1e-9)) + 1); s0 = a0 + (a1 - a0 - (n - 1) * G) / 2 + sh * G / GRID
         return [s0 + i * G - G for i in range(n + 2)]
     for clr in EQ_CLR:                                                # points EQ_CLR[0] clear of a fridge, furnace, water heater or stacked W/D
-        Pi = S.buffer(-.5, join_style=2).difference(eq.buffer(clr)); best = None      # (and 0.5 ft from walls); a closet-size room: EQ_CLR[1]
+        Pi = S.buffer(-.5, join_style=2).difference(eq.buffer(clr)).difference(hung); best = None      # (and 0.5 ft from walls); a closet-size room: EQ_CLR[1]
         for dx in (0, -.25, .25, -.5, .5, -.75, .75):
             for dy in (0, -.25, .25, -.5, .5, -.75, .75):
                 pts = [(x, y) for y in axis(y0, y1, dy) for x in axis(x0, x1, dx) if Pi.contains(Point(x, y))]
@@ -569,7 +571,7 @@ LAYOUT_HAND = {(5, "312"): [(18.4, 21.5), (22.37, 21.5), (18.4, 25.25), (22.37, 
                (3, "102"): [(18.8, 22.9), (18.8, 25.27), (15.77, 18.6), (15.77, 21.93), (15.77, 25.27)],
                (3, "105"): [(21.6, 3.9), (21.6, 5.9), (21.6, 7.9)],
                (4, "202"): [(29.1, 18.7), (24.97, 18.7), (23.6, 14.65), (26.0, 14.65), (23.6, 16.7), (26.0, 16.7)],
-               (4, "208"): [(14.31, 9.01), (17.26, 9.01)],
+               (4, "208"): [(14.31, 9.08), (17.2, 9.127)],             # the east one centred in the 9 in. strip north of the chase, clear of feeder B (x 17.7)
                (5, "307"): [(16.8, 12.3), (19.09, 12.3)],
                (5, "304"): [(27.65, 15.42), (27.65, 18.76), (27.65, 22.09), (27.65, 25.43)],                    # 4 (lumen method)
                (4, "201"): [(21.66, 2.4), (26.83, 2.4), (21.66, 6.0), (26.83, 6.0), (32.0, 6.0), (21.66, 9.6), (26.83, 9.6), (32.0, 9.6)],   # 3 rows; the bay's corner cell left out
@@ -885,7 +887,7 @@ def light_plan(pdf, number, fl):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("Scale 1/4 in. = 1 ft on 11 x 17 · values in foot-candles")
     b.draw_base(ax, fl, "trade", labels=False)
     if fl in (4, 5):
-        c_ = b.CHIMNEY; ax.add_patch(_Rect((c_[0], c_[1]), c_[2] - c_[0], c_[3] - c_[1], fill=False, ec="#111", lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
+        c_ = b.chase_outline(fl); ax.add_patch(_Rect((c_[0], c_[1]), c_[2] - c_[0], c_[3] - c_[1], fill=False, ec="#111", lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
     ax.text(*stack_of(fl), "DS", fontsize=2.2, color="#555", ha="center", va="center", zorder=9.7, fontweight="bold")
     rows = [["Room", "Avg", "Max", "Min", "Avg/Min", "Result"]]; cs = []; labs = []
     for r in lit_rooms(fl):
@@ -940,6 +942,11 @@ def light_plan(pdf, number, fl):
             6 * sum(bb.intersects(t2) for t2 in TX)
         return c_ + (8 * bb.difference(S).area / max(bb.area, 1e-6) if S is not None else 0)
     for r, c, t_ in labs:                                          # each room's statistics between two rows of points, clear of everything, in the room
+        if (fl, r["no"]) in STAT_AT:                               # a crowded closet: a set spot next door, with a leader
+            (x2, y2), d_ = STAT_AT[(fl, r["no"])]; t_.set_text(t_.get_text().replace("  avg", "\navg", 1)); t_.set_fontsize(2.7); t_.set_position((x2, y2)); bb = ext(t_)
+            e0 = LineString([(x2, y2), d_]).intersection(bb.boundary); e0 = e0 if e0.geom_type == "Point" else Point(x2, y2)
+            ld = LineString([(e0.x, e0.y), d_]); ax.plot(*ld.xy, color="#111", lw=.3, zorder=16.5); ax.add_patch(plt_circle(d_, .06))
+            TX.append(bb); TX.append(ld.buffer(.03)); TX.append(Point(d_).buffer(.08)); continue
         lx, ly = r["lab"]; S = shape_of(fl, r["no"]); rows_y = sorted({round(p_[1], 3) for p_ in c["pts"]}); g_ = GRID if S.area >= 25 else 1.0
         ys = sorted({round(y_ + d_, 3) for y_ in rows_y for d_ in (-g_ / 2, g_ / 2)}, key=lambda y_: abs(y_ - ly))[:8]
         cand = sorted(((dx, y_) for y_ in ys for dx in (0, -.5, .5, -1, 1, -1.5, 1.5, -2, 2, -2.5, 2.5, -3, 3)), key=lambda t: abs(t[0]) + abs(t[1] - ly))
@@ -957,8 +964,11 @@ def light_plan(pdf, number, fl):
                 [(p_[0] + dx_, p_[1] + dy_) for p_ in P_ for dx_, dy_ in ((.3, .3), (-.3, .3), (.3, -.3), (-.3, -.3), (.35, 0), (-.35, 0), (0, .35), (0, -.35))]
             dots = [d_ for d_ in dots if S.buffer(-.15).contains(Point(d_)) and cost(Point(d_).buffer(.09)) <= 2]       # clear, or touching one outline
 
-            for d_ in dots:                                         # the dot between two of the room's own points
-                for r2 in (1.0, 1.3, 1.6, 2.0, 2.4, 2.8, 3.2, 3.6):
+            for txv in (txt0, txt0.replace("  avg", "\navg", 1)):     # on one line; on two only if one line finds no spot
+              if best2 is not None: break
+              t_.set_text(txv)
+              for d_ in dots:                                         # the dot between two of the room's own points
+                for r2 in (1.0, 1.3, 1.6, 2.0, 2.4, 2.8, 3.2, 3.6) + ((4.2, 4.8) if txv != txt0 else ()):
                     if best2 is not None and r2 > best2[0]: break
                     for a2 in range(0, 360, 15):
                         x2, y2 = d_[0] + r2 * math.cos(math.radians(a2)), d_[1] + r2 * math.sin(math.radians(a2))
@@ -969,9 +979,9 @@ def light_plan(pdf, number, fl):
                         if len(NWT.query(ldb, predicate="intersects")) or any(ldb.difference(tip).intersects(x_) for x_ in crosses + TX) or ld.intersection(W_).length > .6:
                             continue
                         sc = r2 + .6 * len(LT.query(ldb, predicate="intersects"))
-                        if best2 is None or sc < best2[0]: best2 = (sc, (x2, y2), ld, d_)
+                        if best2 is None or sc < best2[0]: best2 = (sc, (x2, y2), ld, d_, txv)
             if best2:
-                t_.set_position(best2[1]); ld = best2[2]; d_ = best2[3]
+                t_.set_text(best2[4]); t_.set_position(best2[1]); ld = best2[2]; d_ = best2[3]
                 ax.plot(*ld.xy, color="#111", lw=.3, zorder=16.5); ax.add_patch(plt_circle(d_, .06))
                 TX.append(ext(t_)); TX.append(ld.buffer(.03)); TX.append(Point(d_).buffer(.08)); continue
         t_.set_text(best[2]); t_.set_position(best[1]); TX.append(ext(t_))

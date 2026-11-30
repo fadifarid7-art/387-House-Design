@@ -34,18 +34,18 @@ TRUNK_W = 14 / 12                              # 14 x 8 in. trunk, fits one jois
 TRUNK_SIZE = "14 x 8"
 
 # Supply trunks (plan ft). From the furnace's supply plenum, in the ceiling framing.
-TRUNK = {3: [[(18.9, 3.3), (18.9, 11.95)], [(15.3, 11.95), (22.6, 11.95)], [(15.3, 11.95), (15.3, 16.1), (6.5, 16.1)]],
-         4: [[(13.7, 7.35), (12.4, 7.35), (12.4, 13.0)], [(13.7, 7.35), (13.7, 5.55), (22.8, 5.55), (22.8, 15.6)]],
+TRUNK = {3: [[(18.9, 5.83), (18.9, 11.95)], [(15.3, 11.95), (22.6, 11.95)], [(15.3, 11.95), (15.3, 16.1), (6.5, 16.1)]],
+         4: [[(13.35, 7.35), (12.4, 7.35), (12.4, 13.0)], [(13.35, 7.35), (13.35, 5.55), (22.8, 5.55), (22.8, 15.6)]],      # from F-B's centre line
          5: [[(16.45, 11.0), (16.45, 17.0), (4.5, 17.0)], [(16.45, 17.0), (20.6, 17.0)]]}
 # Return: filter grille in a wall of one of these rooms, box behind it, duct to the drop beside the furnace (into its return platform).
-RET = {3: dict(rooms=("107",), drop=(20.95, 3.33), name="R-A"), 4: dict(rooms=("207", "210"), drop=(13.25, 9.1), name="R-B"),
+RET = {3: dict(rooms=("107",), drop=(20.95, 5.1), name="R-A"), 4: dict(rooms=("207", "210"), drop=(13.25, 9.1), name="R-B"),
        5: dict(rooms=("301", "306"), drop=(16.2, 10.5), name="R-C1", through=True)}
 RET2 = dict(fl=6, rooms=("405",), name="R-C2", cfm=160, drop=(18.5, 12.4))      # attic: high wall return at the top of the stair, stack down, duct to F-C
 VENTLESS = {}                                   # every dryer vented; long-radius elbows keep them within 35 ft equivalent
 ELBOW_EQ = 1.75
 SLEEVE_LS = (1.15, 25.9)            # inside face of the lower flat's south wall, 1'-2" from the south-west corner: the three line sets go out here to the west pocket                                 # IRC Table M1502.4.5.1: 6 in. radius smooth 90 degree elbow = 1'-9" (mitered 4 in. radius = 5 ft)
-# Vertical shafts: the old chimney becomes the chase; on the middle level the chimney is gone and the pipes rise behind the water heater.
-CHASE = {3: (17.4, 6.4, 18.0, 9.38), 4: (16.45, 6.15, 18.7, 8.6), 5: (15.65, 6.2, 17.85, 8.6), 6: (15.7, 5.96, 17.75, 8.4)}
+# Vertical shafts: the old chimney becomes the chase; on the middle level it is new framing just east of closet 208 (build390.CHASE_BOX).
+CHASE = {3: (17.4, 6.4, 18.0, 9.38), 4: (16.708, 6.04, 18.74, 8.4), 5: (15.65, 6.2, 17.85, 8.6), 6: (15.7, 5.96, 17.75, 8.4)}
 TSTAT2 = {6: (19.95, 14.5, (0, 1))}            # upper flat zone 2 (attic) thermostat, stair hall wall beside the return
 TSTAT = {3: (3.0, 13.12, (0, 1)), 4: (11.3, 13.55, (0, -1)), 5: (23.75, 18.6, (-1, 0))}
 # Exhaust caps: which outside walls may take one, with a cost (ft of extra duct it is worth to avoid). None = never.
@@ -54,7 +54,7 @@ TSTAT = {3: (3.0, 13.12, (0, 1)), 4: (11.3, 13.55, (0, -1)), 5: (23.75, 18.6, (-
 CAPS = {3: dict(N=None, S=8.0, E=0.0, W=0.0), 4: dict(N=0.0, S=0.0, E=6.0, W=0.0), 5: dict(N=0.0, S=0.0, E=6.0, W=0.0)}
 BELOW_GRADE = {3: lambda p, s: s in ("N", "W") and p[0] > 21.0}     # lower flat north end (bedroom 2): north and west walls against earth
 HOST = {(4, "202"): "201", (5, "302"): "301"}
-CHASE_ROOMS = {5: ("314",), 6: ("408",)}
+CHASE_ROOMS = {4: ("214",), 5: ("314",), 6: ("408",)}
 # attic: where the ceiling is too low for a high wall register (the slopes): the bath alcoves under the east slope, and the west slope
 ATTIC_LOW = unary_union([box(11.0, 5.5, 22.7, 9.0), box(-1.0, 19.8, 32.0, 22.0)])         # pipe chases: no grille boots in their walls  # kitchens with every wall taken by cabinets, windows or openings: fed from the open living room
 REG = {"ceiling": (1.1, 0.6), "floor": (0.9, 0.5)}         # drawn register size (ft)
@@ -321,7 +321,7 @@ def wall_faces(fl, no):
 
 
 # what may not be in front of (below) a high wall grille: cabinets with uppers, tall appliances, the tub, the vanity mirror, equipment
-WALL_BAD = ("fridge", "base", "sinkbase", "dw", "range", "wdstack", "washer", "dryer", "tub", "van", "furnace", "wh", "panel")
+WALL_BAD = ("fridge", "base", "sinkbase", "dw", "range", "wdstack", "washer", "dryer", "tub", "van", "furnace", "wh", "twh", "panel")
 
 
 @lru_cache(None)
@@ -658,11 +658,11 @@ def layout(space):
     tgt = {(i, j) for i, j in zip(*np.nonzero(g.mask(ch)))}
     mech = {i for i, rr in enumerate(L["rooms"]) if rr["kind"] == "mech"}; bundle = []
     for f in L["fx"]:
-        if f[0] not in ("furnace", "wh"): continue
-        c = ((f[1] + f[3]) / 2, (f[2] + f[4]) / 2) if f[0] == "furnace" else (f[1], f[2])
+        if f[0] not in ("furnace", "wh", "twh"): continue
+        c = ((f[1] + f[3]) / 2, (f[2] + f[4]) / 2) if f[0] in ("furnace", "twh") else (f[1], f[2])
         for what in (["vent", "ls"] if f[0] == "furnace" else ["vent"]):
-            cm = cost_map(g, fl, mech, "vent"); cm[g.blocked & g.mask(ch)] = 1.0
-            fp = box(*f[1:5]) if f[0] == "furnace" else Point(c).buffer(.92)
+            cm = cost_map(g, fl, mech, "vent"); cm[g.blocked & g.mask(ch.buffer(.4) if fl in b.CHASE_BOX else ch)] = 1.0   # a framed chase: straight through its wall
+            fp = box(*f[1:5]) if f[0] in ("furnace", "twh") else Point(c).buffer(.92)
             for i, j in zip(*np.nonzero(g.mask(fp))): cm[i, j] = min(cm[i, j], 1.0)
             src = {(i, j): math.dist(g.pt((i, j)), c) / G * .5 for i, j in zip(*np.nonzero(g.mask(fp)))}
             cells = dijkstra(g, cm, src, tgt)

@@ -177,7 +177,7 @@ AC_LS = (0, (7, 1.6, 1.2, 1.6, 1.2, 1.6))   # condenser circuit route: dash-dot-
 SW = {3: {"101": [("door", "100", ("EX",))], "102": [((16.75, 16.5), ())], "107": [((15.9, 15.95), ()), ((23.95, 12.4), ())],
           "103": [("door", "107", ())], "104": [("door", "102", ())], "106": [("door", "101", ())], "108": [("door", "106", ())], "105": [("door", "103", ())]},
       4: {"201": [("door", "200", ("EX",))], "202": [((20.1, 17.9), ())], "207": [((10.6, 13.2), ())], "210": [((19.1, 17.3), ())], "209": [((17.5, 14.6), ())],
-          "208": [((12.6, 10.15), ())], "203": [((15.6, 22.2), ())], "204": [("door", "201", ())], "205": [("door", "205", ())], "206": [("door", "202", ())],
+          "208": [((16.59, 9.35), ())], "203": [((15.6, 22.2), ())], "204": [("door", "201", ())], "205": [("door", "205", ())], "206": [("door", "202", ())],
           "213": [("door", "208", ("EX",))]},
       5: {"301": [((11.3, 16.8), ("KT", "LD"))], "306": [((16.95, 19.0), ("ST",)), ((23.4, 14.2), ())], "312": [((23.5, 20.6), ())],
           "303": [("door", "305", ())], "304": [("door", "301", ())], "305": [("door", "306", ())], "307": [((20.6, 14.05), ())]},
@@ -420,9 +420,13 @@ def level_devices(fl):
     # -------------------------------------------------- laundry, mechanical
     for f in L["fx"]:
         k = f[0]
-        if k not in ("washer", "dryer", "wdstack", "furnace", "wh"): continue
+        if k not in ("washer", "dryer", "wdstack", "furnace", "wh", "twh"): continue
+        if k == "twh":                                              # wall-hung tankless: its receptacle on the same wall, just past it
+            r = room_of(fl, (f[1] + f[3]) / 2, (f[2] + f[4]) / 2); (px, py), n = snap(fl, f[3] - .2, f[4] + .45); fa = flat_of(fl, r)
+            D.append(dev("D", px, py, n=n, flat=fa, ckt="MECH", room=r["no"], lab="WH")); continue
         if k == "wh":
-            r = room_of(fl, f[1], f[2]); (px, py), n = snap(fl, f[1], f[2]); fa = flat_of(fl, r)
+            sx_, sy_ = {4: (16.3, 8.4), 3: (20.6, 9.2)}.get(fl, (f[1], f[2]))   # middle: chase wall past the tank; lower: north wall beside the tank, on the aisle
+            r = room_of(fl, f[1], f[2]); (px, py), n = snap(fl, sx_, sy_); fa = flat_of(fl, r)
             D.append(dev("D", px, py, n=n, flat=fa, ckt="MECH", room=r["no"], lab="WH")); continue
         cx, cy = (f[1] + f[3]) / 2, (f[2] + f[4]) / 2; r = room_of(fl, cx, cy); fa = flat_of(fl, r)
         rect = next((q_ for q_ in r["rects"] if box(*f[1:5]).intersects(box(*q_))), r["rects"][0])
@@ -712,8 +716,8 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI 
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer, GF GFCI dead-front"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling center"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
-       ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the old\nchimney chase"),
-       ("ac", "Condenser circuits AC-A, AC-B, AC-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Old chimney: chase for feeders and pipes"), ("leg", "Switch leg"),
+       ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the pipe\nchase (old chimney)"),
+       ("ac", "Condenser circuits AC-A, AC-B, AC-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Pipe chase (old chimney): feeders and pipes"), ("leg", "Switch leg"),
        ("ds", "Drain stack (plumbing), for reference"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
 POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
@@ -760,10 +764,27 @@ def ekeynote(ax, n, x, y, to=None):
 
 
 # ---------------------------------------------------------------------------------------------- plan sheets
-def room_labels(fl, ax, free, add, lead_spot=None, draw_lead=None):
+ELAB = {(4, "208"): ((15.2, 8.35, None), (11.4, 8.95, (12.98, 9.05))), (3, "105"): ((23.1, 5.4, None), (22.45, 6.9, None))}    # a crowded closet: its name's spot (lighting, power plan) kept free first; power: next door, with a leader
+
+
+def elab(fl, r, light=True):
+    """A reserved room-name spot: (x, y, box, text)."""
+    x, y, _to = ELAB[(fl, r["no"])][0 if light else 1]; t = f"{r['name'].split(' (')[0]}  {r['no']}".replace("Mechanical", "Mech.").replace("mechanical", "mech."); w = .135 * len(t) + .2
+    return x, y, box(x - w / 2, y - .2, x + w / 2, y + .2), t
+
+
+def room_labels(fl, ax, free, add, lead_spot=None, draw_lead=None, light=True):
     """Room name and number: at the plan's label point if clear, else the nearest clear spot in the room."""
     for r in b.LV[fl]["rooms"]:
         if r["kind"] == "closet" or q.skip(r): continue
+        if ELAB.get((fl, r["no"]), (None, None))[0 if light else 1]:
+            x, y, bb, t = elab(fl, r, light); to_ = ELAB[(fl, r["no"])][0 if light else 1][2]
+            ax.text(x, y, t, fontsize=3.6, color="#7a818a", ha="center", va="center", zorder=13, fontweight="bold",
+                    bbox=dict(fc="white", ec="none", pad=.6, alpha=.92))
+            if to_ and draw_lead:
+                e0 = LineString([(x, y), to_]).intersection(bb.boundary); e0 = e0 if e0.geom_type == "Point" else Point(x, y)
+                draw_lead(LineString([(e0.x, e0.y), to_])); ax.add_patch(Circle(to_, .05, fc=FD, ec="none", zorder=13.6))
+            continue
         x0, y0, x1, y1 = r["rects"][0]; t = f"{r['name'].split(' (')[0]}  {r['no']}"; w = .135 * len(t) + .2
         short = t.replace("mechanical", "mech.").replace("Mechanical", "Mech."); ws = .135 * len(short) + .2
         grid_ = [(x0 + (x1 - x0) * fx_, y0 + (y1 - y0) * fy_) for fx_ in (.5, .35, .65, .2, .8, .27, .73, .12, .88) for fy_ in (.5, .35, .65, .2, .8, .27, .73, .12, .88)]
@@ -898,7 +919,7 @@ def circuit_runs(fl, D, kinds=("R", "G", "D", "Q", "WP", "J", "H")):
     (px, py), fa_here = panel_pt(fl); grp = {}
     for d in D:
         if d["k"] in kinds and d["ckt"]: grp.setdefault((d["flat"], d["ckt"]), []).append(d)
-    ch = ((b.CHIMNEY[0] + b.CHIMNEY[2]) / 2, (b.CHIMNEY[1] + b.CHIMNEY[3]) / 2); out = []
+    ch = ((b.CHIMNEY[0] + b.CHIMNEY[2]) / 2, (b.CHIMNEY[1] + b.CHIMNEY[3]) / 2); out = []          # inside the shaft on every level
     def cost(a_, c_):                                     # wire within a room first: a run to another room counts double
         return math.dist((a_["x"], a_["y"]), (c_["x"], c_["y"])) * (1.0 if a_.get("room") == c_.get("room") else 2.0)
     for (fa, key), ds in sorted(grp.items(), key=lambda kv: (kv[0][0], kv[0][1])):
@@ -940,7 +961,7 @@ def arc_line(p0, p1, rad, t0=.04, t1=.96, n=24):
     return LineString([((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * cx_ + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * cy_ + t * t * p1[1]) for t in np.linspace(t0, t1, n)])
 
 
-HARD_FX = ("range", "wc", "wh", "furnace", "tub")
+HARD_FX = ("range", "wc", "wh", "twh", "furnace", "tub")
 BODY_FX = ("fridge", "washer", "dryer", "wdstack")                # plain appliance boxes: a tag may sit on one when nothing nearer is clear
 
 
@@ -1008,13 +1029,18 @@ WIRES_ = [[]]                                                     # the sheet's 
 OPEN_ = [[]]                                                      # door openings and swings (set by plan_sheet)
 
 
+HR_AIM = {(4, "B", "FUR"): (13.4, 11.5), (4, "B", "MECH"): (15.6, 11.5), (3, "A", "DRY"): (23.5, 4.5), (3, "A", "WSH"): (23.5, 3.2)}      # closet 208: the furnace's home run straight out its door, leaving the door's east half to WH-B's
+
+
 def _hr_pick(p, tgt, own, walls, fxb, syms, arrows, texts, inside=None, hard=()):
     """A home run's arrow: pointing about toward the panel, the direction and length that cross the fewest walls, appliances,
     symbols, other arrows and text (a drafter's judgement, as done in Revit by dragging the arrow)."""
     th0 = math.atan2(tgt[1] - p[1], tgt[0] - p[0]); best = None
-    for dd in (0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 95, -95, 120, -120, 150, -150, 180):     # past 75 degrees only when walls leave no choice
+    for dd, L_ in [(d_, l_) for d_ in (0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 95, -95, 120, -120, 150, -150, 180) for l_ in (1.7, 1.45, 1.25)] + \
+            [(d_, 1.0) for d_ in (0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75)]:        # past 75 degrees only when walls leave no choice
+        if L_ == 1.0 and best[0] < 14: break                                                 # a short arrow only where every normal one is blocked
         th = th0 + math.radians(dd); u = (math.cos(th), math.sin(th))
-        for L_ in (1.7, 1.45, 1.25):
+        if True:
             seg = LineString([(p[0] + u[0] * .35, p[1] + u[1] * .35), (p[0] + u[0] * (L_ + .35), p[1] + u[1] * (L_ + .35))]); body = seg.buffer(.08)
             full = LineString([(p[0] + u[0] * .02, p[1] + u[1] * .02), seg.coords[-1]])                  # from the device itself: no jumping a wall
             pen = 100 * full.intersection(walls).length + 1.5 * sum(seg.intersection(f_).length for f_ in fxb) + 4 * sum(seg.intersection(h_).length for h_ in hard)
@@ -1119,7 +1145,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
         for pts, lab in feeder_route(fl):
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=FD, lw=1.6, ls=(0, (4, 1.6)), zorder=9.5, solid_capstyle="butt")
         if fl in (4, 5):
-            c = b.CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
+            c = b.chase_outline(fl); ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=FD, lw=.6, ls=(0, (1.5, 1.5)), zorder=9.4))
         if fl in (3, 4): feeder_up(ax, *FEEDER_UP)                 # conduits turning up: B and C (lower flat), C (middle flat)
     if fl in PANEL_NOTE:
         t, (x, y) = PANEL_NOTE[fl]; x, y = PANEL_NOTE_AT_L.get(fl, (x, y)) if light else (x, y); ax.text(x, y, t, fontsize=4.0, color=FD, ha="center", va="center", fontweight="bold", zorder=14,
@@ -1138,7 +1164,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
         for dx, dy in ((0, .35), (0, -.35), (.35, 0), (-.35, 0), (0, .6), (0, -.6), (.6, 0), (-.6, 0), (.45, .45), (-.45, .45), (.45, -.45), (-.45, -.45), (0, .9), (0, -.9), (.9, 0), (-.9, 0)):
             nb = affinity.translate(bb, dx, dy)
             if not nb.intersects(busy) and not nb.intersects(wl_) and (fx_ is None or fx_.contains(nb)): t.set_position((x + dx, y + dy)); break
-    texts0 = [ext(t) for t in ax.texts if t.get_text().strip()]
+    texts0 = [ext(t) for t in ax.texts if t.get_text().strip()] + [elab(fl, r_, light)[2] for r_ in b.LV[fl]["rooms"] if ELAB.get((fl, r_["no"]), (None, None))[0 if light else 1]]
     walls_ = solid(fl).buffer(-.03); fxb = [box(*f[1:5]).buffer(-.08) for f in L["fx"] if f[0] != "panel" and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])]
     FXH = hard_fixtures(fl); SOFT = soft_lines(fl)                # text never on these: toilets, ranges, heaters, furnaces, tubs, basins; nor across outlines / swings
     shp = {id(d): sym_shape(d) for d in D}
@@ -1176,17 +1202,18 @@ def plan_sheet(pdf, number, fl, mode="power"):
                     tl.set_position(c); break
     for fa_, key, chain, tgt, edges in sorted(runs, key=lambda r_: math.dist((r_[2][0]["x"], r_[2][0]["y"]), r_[3])):   # the crowded ones by the panel first
         s_ = chain[0]; h_, n_ = conductors(fa_, key); p_ = (s_["x"], s_["y"])
-        u, L_, body = _hr_pick(p_, tgt, id(s_), walls_, fxb, syms, arrows, texts0 + routes, inside_, FXH); arrows.append(body)
+        u, L_, body = _hr_pick(p_, HR_AIM.get((fl, fa_, key), tgt), id(s_), walls_, fxb, syms, arrows, texts0 + routes, inside_, FXH); arrows.append(body)
         TIPS.append((p_[0] + u[0] * (L_ + .35), p_[1] + u[1] * (L_ + .35)))
         tip, u = homerun(ax, p_, (p_[0] + u[0] * 10, p_[1] + u[1] * 10), h_, n_, L_=L_ + .35); tips.append((tip, u, ckt_no(fa_, key)))
         arrows.append(LineString([(p_[0] + u[0] * .6, p_[1] + u[1] * .6), (p_[0] + u[0] * 1.25, p_[1] + u[1] * 1.25)]).buffer(.27))      # its conductor ticks
     # every tag and label from here on: on a clear spot, nearest its own item
     fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted()
-    TXT = Keep([ext(t).buffer(.04, join_style=2) for t in ax.texts if t.get_text().strip()] + list(shp.values()) + arrows + [Point(*q.stack_of(fl)).buffer(.32)] +
+    TXT = Keep([ext(t).buffer(.04, join_style=2) for t in ax.texts if t.get_text().strip()] + list(shp.values()) + arrows +
+               [elab(fl, r_, light)[2] for r_ in b.LV[fl]["rooms"] if ELAB.get((fl, r_["no"]), (None, None))[0 if light else 1]] + [Point(*q.stack_of(fl)).buffer(.32)] +
                ([Point(*FEEDER_UP).buffer(.32)] if fl in (3, 4) and not light else []))
     TXR = Keep(routes); RT = unary_union(routes) if routes else None
     (vx0_, vx1_), (vy0_, vy1_) = VIEW[fl]          # feeder and condenser routes: text keeps off; a leader may cross one, not run along it
-    HARD, WIR, SFT, BODY = Keep(FXH), Keep(WIRES), Keep(SOFT + ((box(*b.CHIMNEY).boundary.buffer(.04),) if fl in (4, 5) and not light else ())), Keep(body_fixtures(fl))
+    HARD, WIR, SFT, BODY = Keep(list(FXH) + ([box(*b.CHASE_BOX[fl])] if fl in b.CHASE_BOX else [])), Keep(WIRES), Keep(SOFT + ((box(*b.chase_outline(fl)).boundary.buffer(.04),) if fl in (4, 5) and not light else ())), Keep(body_fixtures(fl))   # a framed chase: no text in it
     def free(bb, lvl):
         """lvl 3: touches nothing; 2: may cross a fixture outline or door swing, or sit on a plain appliance box; 1: may also cross a wire or sit on any fixture."""
         if bb.intersects(walls_) or TXT.hit(bb) or TXR.hit(bb): return False
@@ -1288,7 +1315,8 @@ def plan_sheet(pdf, number, fl, mode="power"):
                 me_ = math.dist((x_, y_), (tx_, ty_))
                 if me_ > .95:                                       # it will get a leader: that leader must cross nothing
                     e0 = LineString([(x_, y_), (tx_, ty_)]).intersection(bb.boundary); e0 = e0 if e0.geom_type == "Point" else Point(x_, y_)
-                    if TXT.hit(LineString([(e0.x, e0.y), (tx_, ty_)]).difference(Point(tx_, ty_).buffer(.15))): continue
+                    ld_ = LineString([(e0.x, e0.y), (tx_, ty_)]).difference(Point(tx_, ty_).buffer(.15))
+                    if TXT.hit(ld_) or HARD.hit(ld_): continue                    # nor across a furnace, heater, toilet, tub or range
                 if me_ > min((math.dist((x_, y_), o_[0]) for o_ in tips if o_[0] != (tx_, ty_)), default=99) - .1: amb.append((me_, x_, y_, bb)); continue
                 if best is None or me_ < best[0]: best = (me_, x_, y_, bb)
             if best: break
@@ -1306,7 +1334,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
             draw_lead(LineString([(e0.x, e0.y), (tx_, ty_)]))
         ax.text(x_, y_, t, fontsize=3.6, color=FD, ha="center", va="center", fontweight="bold", zorder=14, path_effects=HALO)
         if bb is not None: TXT.add(bb)
-    room_labels(fl, ax, free, TXT.add, lead_spot, draw_lead)
+    room_labels(fl, ax, free, TXT.add, lead_spot, draw_lead, light)
     KN_ALL = (KEYN_L if light else KEYN_P).get(fl, [])
     GEN_ = [kn[0] for kn in KN_ALL if len(kn) >= 3 and kn[2] == "GEN"]; KN = [kn for kn in KN_ALL if not (len(kn) >= 3 and kn[2] == "GEN")]
     def dev_pt(d_, o):
@@ -1331,8 +1359,8 @@ def plan_sheet(pdf, number, fl, mode="power"):
             from shapely.ops import polylabel
             busy_ = list(FXH) + list(shp.values()) + [Point(*q.stack_of(fl)).buffer(.45), Point(*FEEDER_UP).buffer(.45)] + arrows + \
                 [r_.buffer(.15) for r_ in routes] + [Point(t2).buffer(.4) for t2 in TIPS]
-            free_ = box(*b.CHIMNEY).difference(unary_union(busy_).buffer(.1))      # off the heater, stack, feeders, arrows and symbols
-            g_ = max(getattr(free_, "geoms", [free_]), key=lambda g: g.area) if not free_.is_empty else box(*b.CHIMNEY)
+            free_ = box(*b.chase_box(fl)).difference(unary_union(busy_).buffer(.1))      # off the heater, stack, feeders, arrows and symbols
+            g_ = max(getattr(free_, "geoms", [free_]), key=lambda g: g.area) if not free_.is_empty else box(*b.chase_box(fl))
             gi = g_.buffer(-.15)
             if gi.is_empty: p_ = polylabel(g_, .02) if g_.geom_type == "Polygon" else g_.centroid
             else: p_ = nearest_points(gi, Point(*kn[1]))[0]                # the free point nearest where the keynote is wanted: a short leader
@@ -1440,7 +1468,7 @@ def equipment_rows():
                      f"D-{k}, 30 A non-fused, on 390's south wall", "size to the nameplate bought (E-201)"])
     rows += [["EWH-1", "Electric wall heater, built-in thermostat", "stair hall 213", "240 V, 1 ph", "1,000 W, 4.2 A", ckt_no("C", "EWH"), "15 A, 2 P", "its thermostat with OFF (424.19)", "upper flat (panel C)"],
              ["ZP-C", "Zone panel, communicating", "on F-C", "24 V", "-", "from F-C", "-", "-", "thermostat cable to T1, T2, MD-1..3"],
-             ] + [[f"WH-{k_}", "Gas water heater, power vent", loc[k_], "120 V, 1 ph", "about 2 A", ckt_no(k_, "MECH"), f"20 A, 1 P, {prot_of(k_, 'MECH')}", "cord and plug",
+             ] + [[f"WH-{k_}", "50 gal gas water heater, power direct vent", loc[k_], "120 V, 1 ph", "about 2 A", ckt_no(k_, "MECH"), f"20 A, 1 P, {prot_of(k_, 'MECH')}", "cord and plug",
                     "receptacle at the heater"] for k_ in "ABC"] + [
              ["EF", "Bath fan / light (M-001 fan schedule)", "every bath", "120 V", "about 0.5 A (65 W)", "lighting ckt", "15 A, 1 P, DF / AFCI", "ST boost timer", "bath 305: AFCI + GFCI dead-front"],
              ["T", "Thermostats T-A, T-B, T1, T2", "M-101 to M-104", "24 V", "-", "-", "-", "-", "18/5 cable (18/8 for C)"]]

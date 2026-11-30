@@ -13,13 +13,13 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   scope (G-001), floor plans (A-101 to A-104), schedules (A-601), electrical (E), HVAC (M), plumbing and gas (P). Built by
   `src/make_build390.py` from the plan model in `src/build390.py` and the trade modules `src/b390_*.py`. It supersedes the
   earlier before/after and proposed sets.
-- `drawings/390-Forest_A-101_Lower-flat_Rev6.pdf`, `drawings/390-Forest_A-102_Middle-flat_Rev7.pdf`,
-  `drawings/390-Forest_A-103_Upper-flat_Rev5.pdf`, `drawings/390-Forest_A-104_Attic_Rev6.pdf`: the four floor plans as they stand in the
+- `drawings/390-Forest_A-101_Lower-flat_Rev7.pdf`, `drawings/390-Forest_A-102_Middle-flat_Rev8.pdf`,
+  `drawings/390-Forest_A-103_Upper-flat_Rev6.pdf`, `drawings/390-Forest_A-104_Attic_Rev7.pdf`: the four floor plans as they stand in the
   floor-by-floor review (newer than the A-101 to A-104 inside the builder set; the trade sheets are redrawn once the four floor plans are
   agreed). Every floor-plan sheet is checked when it is built (`clarity()` in `src/build390.py`): no label may sit on
   another label, a fixture, furniture, a door swing, a wall, the dashed outline of a removed wall or a dimension line, and nothing may run
   outside the border. The count is printed; all four sheets are at zero.
-  Middle flat as found (owner's video): the furnace and water heater are in the louvered closet at the south end of the hall and the panel
+  Middle flat as found (owner's video): the furnace and water heater are in the louvered closet at the east end of the hall and the panel
   is on the hall wall; the small room beside bedroom 1's door is that bedroom's closet. Its bedroom side is drawn from wall faces measured in
   the 3D scan (`src/scan_survey.py`), because the phone-scan floor plan had that side about 1'-6" too narrow (it assumes 4 in. walls; several
   are 7 to 12 in. thick). Inside width is 26'-10" on both sides of the flat and the outside walls are straight, as the aerial photo shows.
@@ -42,6 +42,12 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   the sheet. No dormer is added.
   The chimney shaft is at the same coordinates on the middle flat, the upper flat and the attic (frames agree to about 1 in.): `CHIMNEY`
   and `STACK` in `src/build390.py` hold that position, and the upper flat's chase (rev 5) was moved onto it.
+  Pipe chase (owner's choices: a narrow chase, and tank water heaters because the town water is dirty): the pipes run straight up in
+  the strip every floor shares, x 16.71 to 17.75, y 6.2 to 8.4 (12.5 x 26 in. clear, `CHASE_CLEAR`). On the middle flat the chase is new
+  framing (`CHASE_BOX`, room 214) beside closet 208, which holds a 14 in. wide furnace with 3 in. clear at its sides and back (IMC 306.1.1)
+  and a 50-gal high-input power direct vent tank (22 in. max., about 62k Btu/h, 118 gal first hour; same in all three flats) in a 24 in. pan, both serviced from the doors (IMC 306.2 Exc.); both closet walls are
+  2x3. A tankless heater was drawn and dropped: dirty water scales it. The upper flat's and the attic's chases keep their walls.
+  The tub valve in bath 2 backs onto the chase, so no access panel: glued waste and overflow, valve serviced through its trim.
   Lesson for `scan_survey.py`: take wall faces from slices at 5 ft and higher; lower slices pick up furniture and mesh fill.
 - `drawings/390-Forest_Electrical_Rev3.pdf`: the electrical set for the agreed floor plans and the mechanical design, drawn in the look of a
   Revit set (`src/b390_e.py`, `src/b390_eq.py`): black line work on a grey background, the US symbols of Revit's default electrical families,

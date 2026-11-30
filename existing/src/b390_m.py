@@ -69,7 +69,7 @@ class Placer:
         self.fig, self.ax, self.fl = fig, ax, fl
         fig.canvas.draw(); self.r = fig.canvas.get_renderer(); self.inv = ax.transData.inverted()
         obs = [o[0] for o in b.obstacles(fl) if o[2] != "tub" or True]
-        self.hard = unary_union(obs + block)
+        self.hard = unary_union(obs + block + ([box(*b.CHASE_BOX[fl])] if fl in b.CHASE_BOX else []))   # no labels in a framed chase
         self.soft = []                                            # labels and diamonds placed so far
         for t in ax.texts:
             if t.get_text().strip(): self.soft.append(self.bbox(t))
@@ -82,13 +82,13 @@ class Placer:
     def ok(self, shp):
         return not shp.intersects(self.hard) and not any(shp.intersects(o) for o in self.soft) and not any(shp.intersects(l_) for l_ in self.leaders)
 
-    def label(self, p, txt, col, r0=.6, fs=3.5, rmax=8.0, z=14):
+    def label(self, p, txt, col, r0=.6, fs=3.5, rmax=8.0, z=14, avoid=None):
         x, y = p; t = self.ax.text(x, y, txt, fontsize=fs, color=col, ha="center", va="center", fontweight="bold", zorder=z, path_effects=HALO)
         for r_ in np.arange(r0, rmax, .2):
             for ang in range(0, 360, 15):
                 cx, cy = x + r_ * math.cos(math.radians(ang)), y + r_ * math.sin(math.radians(ang))
                 t.set_position((cx, cy)); bb = self.bbox(t)
-                if self.ok(bb):
+                if self.ok(bb) and (avoid is None or not bb.intersects(avoid)):
                     self.soft.append(bb); return (cx, cy)
         t.set_position((x, y + r0)); self.soft.append(self.bbox(t)); return None
 
@@ -144,7 +144,7 @@ def plan_sheet(pdf, number, fl):
     notes = [("This sheet", [f"System {k}: {q.FLATS[k]['name'].split(' (')[0].lower()}, furnace F-{k},", f"{s['tons']:g} ton cooling, {s['cfm']} CFM blower.", *where,
                              "Every register is high on a wall. Each", "has a tag and CFM; each run its round", "size. Schedule M-003, details M-501."]),
              ("Rules", ["Joist direction is not known: ducts are", "drawn square; run each in its joist bay", "or shift it a bay, keeping the sizes.",
-                        "No duct crosses another flat, the chase,", "a stair opening or a panel's space.", "Outside caps: see M-001 note 6."])]
+                        "No duct crosses another flat, the chase,", "a stair opening or a panel's space.", "Outside caps: see M-001 note 7."])]
     fig, bg, ax = b.bsheet(number, title, fl, notes, sub=f"Rear building · {L['name'].lower()}", view=e.VIEW[fl])
     b.draw_base(ax, fl, "trade", labels=False)
     dims, L["dims"] = L["dims"], []                               # not drawn on trade sheets: nothing to keep clear of
@@ -229,13 +229,29 @@ def plan_sheet(pdf, number, fl):
         patch(ax, r_, fc="#fde3c4", ec=EXH, lw=.7, zorder=9.5); block.append(r_)
     # labels
     P = Placer(fig, ax, fl, block)
-    for rg in D["regs"]: P.label((rg["p"][0] + rg["n"][0] * .9, rg["p"][1] + rg["n"][1] * .9), f"{rg['tag']} · {rg['cfm']:.0f} CFM", SUP, r0=.45)
+    def lead_back(at_, a_, far, shape=None):
+        """A label pushed away from what it names (a point, or a drawn shape: duct, furnace): a thin leader from its edge back, with a dot."""
+        if not at_: return
+        if shape is not None:
+            if shape.distance(Point(at_)) <= far: return
+            a_ = nearest_points(shape.buffer(-.06) if shape.area > .1 else shape, Point(at_))[0].coords[0]
+        elif math.dist(at_, a_) <= far: return
+        bb_ = P.bbox(ax.texts[-1]); e0 = LineString([at_, a_]).intersection(bb_.boundary); e0 = e0 if e0.geom_type == "Point" else Point(at_)
+        ln_ = LineString([(e0.x, e0.y), a_])
+        if any(ln_.intersects(o_) for o_ in P.soft if not o_.equals(bb_)): return       # never through other text
+        ax.plot([e0.x, a_[0]], [e0.y, a_[1]], color=SUP, lw=.35, zorder=13.5); ax.add_patch(Circle(a_, .05, fc=SUP, ec="none", zorder=13.6))
+        P.leaders.append(LineString([(e0.x, e0.y), a_]).buffer(.03))
+    for rg in D["regs"]:
+        a_ = (rg["p"][0] + rg["n"][0] * .9, rg["p"][1] + rg["n"][1] * .9)
+        lead_back(P.label(a_, f"{rg['tag']} · {rg['cfm']:.0f} CFM", SUP, r0=.45), tuple(rg["p"]), 2.4)
     for rg in D["regs"]:                                          # size on the run: the longest straight piece
         pth = rg.get("path", [])
         if len(pth) < 2: continue
         sg = max(zip(pth[:-1], pth[1:]), key=lambda s_: math.dist(*s_))
         if math.dist(*sg) < 1.2: sg = (pth[-2], pth[-1])
-        P.label(((sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2), f"{rg['d']}\" Ø", SUP, r0=.35, fs=3.3)
+        a_ = ((sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2)
+        mech_ = unary_union([mr.room_shape(r_) for r_ in L["rooms"] if r_["kind"] == "mech" and not mr.room_shape(r_).contains(Point(a_))] or [Point(-99, -99)])
+        lead_back(P.label(a_, f"{rg['d']}\" Ø", SUP, r0=.35, fs=3.3, avoid=mech_), a_, .6, shape=LineString(sg).buffer(rg["d"] / 24))      # pushed off its duct: a leader
     for rt in D["rets"]:
         P.label((rt["p"][0] + rt["n"][0] * 1.0, rt["p"][1] + rt["n"][1] * 1.0), f"{rt['name']} {rt['size']} wall · {rt['cfm']:.0f} CFM", RET, r0=.5)
         if len(rt["path"]) > 1 and LineString(rt["path"]).length > 1.5:
@@ -250,7 +266,8 @@ def plan_sheet(pdf, number, fl):
         if not x_.get("ventless"): P.label(x_["cap"], f"DV 4\" rigid, {x_['eq']:.0f} ft eq.", EXH, r0=.45)
     for x_ in D["hood"]: P.label(x_["cap"] if x_["ducted"] else x_["a"], "RH 6\" wall cap" if x_["ducted"] else "RH recirculating", EXH, r0=.45)
     for f in L["fx"]:
-        if f[0] == "furnace": P.label(((f[1] + f[3]) / 2, (f[2] + f[4]) / 2), f"F-{k} + coil", SUP, r0=.3)
+        if f[0] == "furnace":
+            c_ = ((f[1] + f[3]) / 2, (f[2] + f[4]) / 2); lead_back(P.label(c_, f"F-{k} + coil", SUP, r0=.3), c_, .6, shape=box(*f[1:5]))
     for x_ in D["ls"]: P.label(x_.get("drawn", x_["path"])[-1], f"LS-{k}", LS, r0=.5)
     if "ls_main" in D: P.label(D["ls_main"]["path"][-1], "sleeve: LS-A, B, C out to the west pocket", LS, r0=.5)
     for h in D["heater"]: P.label(h["p"], "EWH 1,000 W", EXH, r0=.5)
@@ -262,7 +279,9 @@ def plan_sheet(pdf, number, fl):
         P.label((7.0, 17.0), "Main-floor trunk below (M-103)", SUP, r0=.9)
     for r in L["rooms"]:
         if r["kind"] == "closet" or q.skip(r): continue
-        if not P.room_label(r, f"{r['name'].split(' (')[0]}  {r['no']}"): print(f"   {number}: no room for the label of {r['no']}")
+        t_ = f"{r['name'].split(' (')[0]}  {r['no']}"
+        if not P.room_label(r, t_) and not (t_.startswith("Mechanical") and P.room_label(r, t_.replace("Mechanical", "Mech."))):
+            print(f"   {number}: no room for the label of {r['no']}")
     # keynotes
     KN = keynotes(fl, D); placed = []
     for i, (txt, anchor, pref) in enumerate(KN):
@@ -290,18 +309,18 @@ def keynotes(fl, D):
     caps = [x_ for x_ in D["exh"] + D["dry"] if x_.get("to") == "wall"]
     if fl == 3:
         return [("Furnace F-A with its cooling coil on top, in laundry / mechanical 105. The 14 x 8 trunk rises into the ceiling and runs along the hall.", fur, None),
-                ("Furnace and water heater: 2 in. PVC exhaust and intake each, in the ceiling to the pipe wall between bath 1 and the laundry (2x6, the chase on this level), then up the chase to the roof.", chc, None),
+                ("Furnace: 2 in. PVC exhaust and intake; water heater: 3 or 4 in. per its instructions. Both in the ceiling to the pipe wall between bath 1 and the laundry (2x6, the chase on this level), then up the chase to the roof.", chc, None),
                 (LS_NOTE[3], D["ls_main"]["path"][2] if "ls_main" in D else lsend, None),
                 ("Ceilings here are low (6'-10\" to 7'-6\"): every duct goes in the joist space while the ceilings are open; no soffits. Check the joist direction first.", None, (7.0, 20.5)),
                 ("Wall caps on the east wall (north end is below grade, south has the deck, west the neighbour): verify each is 12 in. above grade, 3 ft from windows, doors and the property line, and not blowing onto the stair.", caps[0]["cap"] if caps else None, None)]
     if fl == 4:
         dry = next((box(*f[1:5]) for f in L["fx"] if f[0] in ("dryer", "wdstack")), None); rng = next((box(*f[1:5]) for f in L["fx"] if f[0] == "range"), None)
-        return [("Furnace F-B with its coil, in the mechanical closet. Two trunks: west up the hall, east along the bath 2 wall into the living room.", fur, None),
+        return [("Furnace F-B with its coil, in the mechanical closet. Two trunks: west up the hall; north along the bath 2 wall, then west into the living room.", fur, None),
                 ("Stair hall 213 is the upper flat's: no duct can reach it without crossing this flat, so it gets a 1,000 W electric wall heater EWH on panel C.", D["heater"][0]["p"] if D["heater"] else None, None),
                 (LS_NOTE[4], lsend, None),
                 ("Dryer vent: 4 in. rigid to the west wall, about 19.5 ft with 5 smooth long-radius elbows = 30 ft equivalent of the 35 ft allowed. No extra elbows, no flex.", dry, None),
                 ("Range hood recirculating: the only outside wall beside the range has the kitchen window within 3 ft.", rng, None),
-                ("Pipes and vents from below rise at the back of this closet, where the chimney was, behind the water heater.", chc, None)]
+                ("Pipes and vents from below rise in the new framed chase beside this closet (A-102 note 5).", chc, None)]
     if fl == 5:
         r1 = next(rt for rt in D["rets"] if rt["name"] == "R-C1")
         kit = next((rg for rg in D["regs"] if rg["room"] == "302"), None)
@@ -375,8 +394,8 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "damper; 35 ft equivalent maximum. Elbows: smooth long-radius 90s, 6 in. centerline radius or more, 1'-9\" each (IRC Table M1502.4.5.1; a standard mitered "
        "elbow counts 5 ft). Middle flat: 30 ft equivalent to the west wall: no added elbows; if the route changes, add a listed dryer booster fan. Range hoods: "
        "ducted in 6 in. metal in the upper flat; recirculating in the lower (inside wall) and middle (window within 3 ft) flats; 300 CFM or less.",
-       "Venting: each furnace and water heater has 2 in. or 3 in. PVC exhaust and intake (sizes per the instructions) up the old chimney chase to a roof "
-       "termination (lower level: the 2x6 pipe wall between bath 1 and the laundry); condensate to an indirect drain with a neutraliser, or a pump (plumbing).",
+       "Venting: furnaces 2 in. PVC exhaust and intake; water heaters 3 in. (4 in. past about 50 ft equivalent, per each heater's instructions), up the old chimney chase "
+       "to a roof termination (lower level: the 2x6 pipe wall between bath 1 and the laundry); condensate to an indirect drain with a neutraliser, or a pump (plumbing).",
        "Insulation the loads depend on (build at least this): outside walls R-15, attic slopes R-38 closed-cell foam (fur the rafters if they are under 6 in.), "
        "knee walls R-30, ceilings under the eaves R-49, all air-sealed. Upper flat: TWO ZONES on its one furnace and one condenser: zone 1 main floor "
        "(thermostat T1), zone 2 attic (T2); the maker's communicating zoning with a modulating furnace, so no bypass damper. Dampers MD-1 to MD-3 are 24 V "
@@ -405,7 +424,7 @@ def exhaust_rows():
             if x_.get("ventless"):
                 rows.append([f"DRY-{k}", f"{k}: laundry", "Heat-pump dryer, ventless (condensate to the drain)", "-", "none", "-", "-"])
             else:
-                rows.append([f"DV-{k}", f"{k}: laundry", "Dryer exhaust (dryer per owner)", "per dryer", f"4 in. rigid, {x_['len']:.0f} ft run, {x_['eq']:.0f} ft eq.",
+                rows.append([f"DV-{k}", f"{k}: laundry", "Dryer exhaust (dryer per owner)", "per dryer", (f"4 in. rigid, {x_['len']:.0f} ft run, {x_['eq']:.0f} ft eq." if x_['len'] >= .5 else f"4 in. rigid, side-vent dryer straight out the wall, {x_['eq']:.0f} ft eq."),
                              f"{ {'N': 'north', 'S': 'south', 'E': 'east', 'W': 'west'}.get(side(x_['fl'], x_['cap']), '?') } wall cap", "-"])
         for x_ in D["hood"]:
             k = FLAT_LEV[x_["fl"]]
@@ -429,7 +448,8 @@ def notes_sheet(pdf):
     rows = [["Tag", "Serves", "Equipment", "Capacity", "Airflow", "Electrical (verify nameplate)", "Location"]]
     for k, s in SYS.items():
         mca, mocp = mq.AC_ELEC[s["tons"]]; liq, suc = mq.LINESET[s["tons"]]; loc = {"A": "laundry / mech. 105", "B": "mech. closet 208", "C": "mech. closet 307"}[k]
-        rows += [[f"F-{k}", q.FLATS[k]["name"].split(" (")[0], "Gas furnace, Daikin One+ communicating, 96 % AFUE, direct vent, upflow, " + ("modulating (e.g. DM97MC)" if k in mq.ZONES else "2-stage or modulating (e.g. DM96VC)"),
+        rows += [[f"F-{k}", q.FLATS[k]["name"].split(" (")[0], ("Gas furnace, 96 % AFUE, direct vent, upflow, 2-stage, 14 in. cabinet (e.g. Goodman GR9T960403AN)" if k == "B" else
+                  "Gas furnace, Daikin One+ communicating, 96 % AFUE, direct vent, upflow, " + ("modulating (e.g. DM97MC)" if k in mq.ZONES else "2-stage or modulating (e.g. DM96VC)")),
                   f"{s['furn'] / 1000:.0f}k Btu/h in, {s['furn'] * .96 / 1000:.1f}k out", f"{s['cfm']} CFM cool", "120 V, 15 A circuit, about 7 A", loc],
                  [f"CC-{k}", "", "Cased cooling coil on top of F-" + k + (", Daikin, the AHRI-listed match for AC-C" if k == "C" else ", the AHRI-listed match for AC-" + k + " (its maker)"), f"{s['tons']:g} ton", "", "", "on F-" + k],
                  [f"AC-{k}", "", "AC, top-discharge, R-454B/R-32, up to 32 x 32 x 40 in., " + ("communicating, same maker as F-C and ZP-C" if k == "C" else "any maker"), f"{s['tons']:g} ton", "", f"240 V, MCA up to {mca:g} A, {mocp} A breaker", "west pocket, M-201"]]
@@ -577,11 +597,11 @@ def dist_sheet(pdf):
     # venting riser in the chase
     bg.text(x0, yy, "OLD CHIMNEY CHASE: WHAT RUNS IN IT (schematic)", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= .2
     items = [("Drain and vent stack S, 3 in. (plumbing)", PVC), ("F-A, F-B, F-C: 2 in. PVC exhaust + 2 in. intake each, to the roof", PVC),
-             ("Water heaters A, B, C: PVC vents to the roof (size per the units)", PVC),
+             ("Water heaters A, B, C: 50 gal, high input (about 62k Btu/h), power direct vent: 3 or 4 in. PVC to the roof", PVC),
              ("Feeders B and C (electrical, E-004)", INK), ("Line sets LS-B and LS-C, down to the lower flat (M-202)", LS)]
     for t, col in items:
         bg.add_patch(Rectangle((x0, yy - .05), .14, .1, fc=col, ec=col)); bg.text(x0 + .22, yy, t, fontsize=5.0, color=INK, va="center"); yy -= .14
-    bg.text(x0, yy - .05, "Chase inside about 2'-0\" x 2'-4\": check the fit when the brick is out; firestop at every floor. Lower level: the", fontsize=5.0, color=GREY, va="center")
+    bg.text(x0, yy - .05, "Chase 12 x 26 in. clear in line: 11 vents and lines + risers, 2 to 3 across; one listed firestop per floor. Lower level: the", fontsize=5.0, color=GREY, va="center")
     bg.text(x0, yy - .19, "2x6 pipe wall between bath 1 and the laundry. The attic is fed in its floor framing: no ducts in the chase.", fontsize=5.0, color=GREY, va="center")
     bad = b.clarity(fig, None, None, bg); print("M-003 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "M-003", pdf)
@@ -862,7 +882,7 @@ def iso(bg, k, fls, box_, num):
     sp = mr.SPACE[fls[0]]; D = mr.layout(sp); zc = ZC[fls[0]] - .4; labels = []
     for t in mr.TRUNK[sp]:
         bg.plot([T(x, y, zc)[0] for x, y in t], [T(x, y, zc)[1] for x, y in t], color=SUP, lw=3.2, solid_capstyle="butt", zorder=4, alpha=.45)
-    t0 = mr.TRUNK[sp][0]; mid = ((t0[0][0] + t0[1][0]) / 2, (t0[0][1] + t0[1][1]) / 2)
+    t0 = mr.TRUNK[sp][0]; mid = (t0[0][0] * .85 + t0[1][0] * .15, t0[0][1] * .85 + t0[1][1] * .15)        # near the furnace end: clear of the return grille
     labels.append((T(*mid, zc), f"SUPPLY TRUNK {mr.TRUNK_SIZE} in.", SUP, True))
     for rg in D["regs"]:
         pth = rg.get("path", [])
@@ -2302,7 +2322,7 @@ def lineset_sheet(pdf):
     bg.text(sx + .15, sy - .2, "sleeve to the west pocket", fontsize=3.9, color=LS, ha="left", va="center", path_effects=HALO)
     bg.text(*P2(ch[2] + .6, ch[3] + .9), "chase: LS-B and LS-C come down", fontsize=3.9, color=INK, ha="left", va="center", path_effects=HALO)
     mid = ((pth[2][0] + pth[3][0]) / 2, (pth[2][1] + pth[3][1]) / 2)
-    bg.text(*P2(mid[0] + .6, mid[1] - 1.0), f"LS-A, B, C together, {sum(math.dist(a, c) for a, c in zip(pth[:-1], pth[1:])):.0f} ft:\nin the joist bays, under the floor above",
+    bg.text(*P2(mid[0] + .6, mid[1] - 2.6), f"LS-A, B, C together, {sum(math.dist(a, c) for a, c in zip(pth[:-1], pth[1:])):.0f} ft:\nin the joist bays, under the floor above",
             fontsize=3.9, color=LS, ha="left", va="center", linespacing=1.1, path_effects=HALO)
     _north(bg, 12.85, 4.45, PK["S"]) if False else None
     bg.annotate("", xy=(13.05, 4.45), xytext=(12.75, 4.45), arrowprops=dict(arrowstyle="-|>,head_length=0.28,head_width=0.13", color=INK, lw=.9))
