@@ -1,0 +1,307 @@
+"""441 Baird St: first layout drafts (D-101 to D-103) for the owner to react to. Not QC'd; not for building.
+
+Owner's brief (30 Nov 2026): full gut like 390. Each flat becomes 2 bedrooms, 2 baths, each bath private to its bedroom; least
+disruptive. Each flat keeps its own entrance. The "storage" room on the first floor is the old staircase (it was one house). The
+basement becomes a private apartment that shares the first-floor flat's electric (a sub-panel to shut it off), heating and cooling,
+and water (shut-off valves). The structure in the middle of the basement is a chimney: it comes out, basement to roof.
+
+Geometry is the scan export (Polycam, 5 Oct 2026) in feet, x east, y north as on EX-202 / EX-203, walls drawn 4 in. thick.
+Run: python3 src/b441_draft.py  ->  drawings/441-Baird_Layout-Draft.pdf and drawings/png/D-101..D-103.png
+"""
+import json
+import math
+import os
+import sys
+
+import matplotlib
+matplotlib.use("Agg")
+from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
+from matplotlib.patches import Arc, Circle, Ellipse, Rectangle, Polygon as MPoly  # noqa: E402
+from shapely.geometry import Polygon, box  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sheetx as sx  # noqa: E402
+from sheetx import HERE  # noqa: E402
+
+INK, GREY, AMB, RED = "#20242a", "#7a818a", "#b8860b", "#b3261e"
+WALL, NEWW, FXE, MECH, OLD = "#2a2e33", "#a33a2c", "#1f5fa8", "#6a2c91", "#c9ced4"
+T = 1 / 3                                        # drawn wall thickness (ft), as the scan sheets
+D = os.path.join(HERE, "data")
+SCAN = json.load(open(os.path.join(D, "441_polycam_plan.json")))
+ORG = {"B": (7.68, 203.78 - (359.42 - 185.95)), "1": (453.32, 30.31), "2": (7.68, 486.78)}
+SCAN_FL = {"B": "1", "1": "2", "2": "3"}
+
+# outer faces of the shell (ft). The first floor has a recess on the east side (U9 on EX-202) that the second floor does not.
+SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 16.92), (27.71, 16.92), (27.71, 23.04), (30.94, 23.04), (30.94, 29.95), (0, 29.95)],
+         "2": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],
+         "B": [(0, 14.46), (30.94, 14.46), (30.94, 29.95), (0, 29.95)]}
+CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises through the closets between the bedrooms
+
+
+def H(y, x0, x1):
+    return (x0, y - T / 2, x1, y + T / 2)
+
+
+def V(x, y0, y1):
+    return (x - T / 2, y0, x + T / 2, y1)
+
+
+# ------------------------------------------------------------------------------------------------ the flats (x, y in ft)
+def flat(fl):
+    """Partitions, rooms, doors and fixtures of one flat. fl '1' = first floor, '2' = second floor."""
+    one = fl == "1"
+    walls = [
+        H(10.795, 3.57, 11.9),                                 # living / bath 1
+        V(3.735, 10.63, 16.29),                                # entry (2nd floor: coat closet) / bath 1
+        H(14.62, 0.33, 3.57),                                  # entry / bedroom 1
+        H(16.125, 3.57, 12.73),                                # bath 1 / bedroom 1
+        V(12.065, 10.63, 16.29),                               # bath 1 / hall
+        V(15.175, 10.63, 14.78),                               # hall / kitchen
+        H(14.62, 15.01, 30.61),                                # kitchen / hall, bath 2, pantry
+        V(12.565, 16.29, 29.62),                               # bedroom 1 / hall, wardrobe
+        H(19.945, 12.73, 27.71),                               # hall, bath 2 / bedroom 2, wardrobe
+        V(14.855, 20.11, 29.62),                               # wardrobe / bedroom 2
+        V(19.685, 14.78, 19.78),                               # hall / bath 2
+        V(27.545, 14.78, 29.62),                               # bath 2, bedroom 2 / pantry, closet
+        V(16.835, 14.78, 17.63), H(17.465, 16.67, 19.52),      # washer / dryer closet in the hall
+        V(14.375, 0.33, 7.08) if one else V(13.825, 0.33, 7.63),            # old bath: pantry (1st) / mech closet (2nd)
+        H(6.915, 14.21, 19.48) if one else H(7.465, 13.66, 19.48),
+        V(19.48, 0.33, 7.08) if one else V(19.48, 0.33, 7.63),
+    ]
+    if one:
+        walls += [H(16.76, 27.71, 30.61)]                      # pantry / outside recess
+    else:
+        walls += [H(16.76, 27.71, 30.61)]                      # pantry / bedroom 2's closet
+    old_x0 = 14.54 if one else 13.99
+    old_y1 = 6.75 if one else 7.3
+    rooms = [
+        ("Living / dining", (0.33, 0.33, 14.21, 10.63), None),
+        ("Kitchen", (15.34, 5.42, 30.61, 14.46), "L"),
+        ("Bedroom 1", (0.33, 16.29, 12.4, 29.62), None),
+        ("Bath 1", (3.9, 10.96, 11.9, 15.96), None),
+        ("Hall", (12.23, 10.96, 15.01, 14.46), "hall"),
+        ("Bedroom 2", (15.02, 20.11, 27.38, 29.62), None),
+        ("Bath 2", (19.85, 14.78, 27.38, 19.78), None),
+        ("W/D", (17.0, 14.78, 19.52, 17.3), "small"),
+        ("Wardrobe", (12.73, 20.11, 14.69, 29.62), "small"),
+        ("Pantry", (27.71, 14.78, 30.61, 16.6), "small"),
+        ("Closet", (27.71, 23.36 if one else 16.92, 30.61, 29.62), "small"),
+        (("Pantry / storage\n(or half bath:\nplumbing is here)" if one else "Mech.\nF-2, WH-2"), (old_x0, 0.33, 19.32, old_y1), "small"),
+        (("Entry" if one else "Coat"), (0.33, 10.96, 3.57, 14.46), "small"),
+    ]
+    doors = [  # (wall axis 'h'/'v', wall coordinate, from, to, hinge 'lo'/'hi', swing +1/-1 toward +x / +y)
+        ("v", 12.565, 16.8, 19.3, "hi", -1),                   # bedroom 1 from the hall
+        ("h", 19.945, 15.6, 18.1, "lo", 1),                    # bedroom 2 from the hall
+        ("h", 16.125, 8.9, 11.2, "hi", -1),                    # bath 1 from bedroom 1
+        ("h", 19.945, 20.3, 22.6, "lo", -1),                   # bath 2 from bedroom 2
+    ]
+    bifolds = [("v", 12.565, 21.0, 28.0), ("h", 17.465, 17.0, 19.5), ("v", 27.545, 23.8 if one else 21.0, 28.6)]
+    if one:
+        doors += [("v", 0.165, 11.34, 13.82, "lo", 1),          # the flat's entrance (existing opening, west wall)
+                  ("h", 6.915, 15.6, 18.0, "hi", 1)]            # pantry
+        bifolds += [("h", 14.62, 28.0, 30.3)]
+    else:
+        doors += [("h", 0.165, 9.3, 11.7, "lo", 1),             # the flat's entrance (existing opening, south wall: outside stair)
+                  ("h", 14.62, 28.0, 30.3, "lo", -1)]           # pantry from the kitchen
+        bifolds += [("h", 14.62, 0.6, 3.3)]                    # coat closet
+    pair = [("h", 7.465, 14.6, 18.6)] if not one else []          # mech closet: pair of doors to the kitchen
+    fx = [("tub", 3.9, 10.96, 6.4, 15.96), ("wc", 7.7, 10.96, "y+"), ("van", 9.3, 10.96, 11.8, 12.7),
+          ("tub", 24.88, 14.78, 27.38, 19.78), ("wc", 22.6, 14.78, "y+"), ("van", 19.85, 14.78, 21.6, 16.8),
+          ("ref", 19.85, 5.42, 22.75, 8.0), ("counter", 22.75, 5.42, 30.61, 7.42), ("counter", 28.61, 7.42, 30.61, 13.6), ("range", 24.6, 5.42, 27.1, 7.42),
+          ("sink", 28.61, 10.2 if one else 12.3, 30.61, 12.6 if one else 14.4), ("island", 21.0, 10.0, 26.0, 12.5),
+          ("wd", 17.25, 14.95, 19.4, 17.1), ("bed", 1.2, 22.95, 6.2, 29.62), ("bed", 20.7, 24.0, 27.38, 29.0, "x")]
+    if not one:
+        fx += [("furn", 14.24, 0.58, 15.41, 3.0), ("wh", 16.7, 1.65), ("panel", 0.33, 7.5, 0.33, 9.5)]
+    else:
+        fx += [("panel", 12.23, 11.4, 12.23, 13.0)]                   # panel P-1 on the hall side of bath 1's wall
+    windows = [w for w in openings_of(fl) if w[0] == "win"]
+    return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=pair, fx=fx, windows=windows)
+
+
+def basement():
+    walls = [V(12.565, 14.78, 29.62),                            # living / the rest
+             H(20.435, 12.73, 30.61),                            # mech, bath, closets / hall, bedroom
+             V(17.665, 14.78, 20.27),                            # mech / bath
+             V(25.0, 14.78, 20.27), V(27.545, 14.78, 20.27),     # bath / W-D / closet
+             V(15.495, 20.6, 29.62),                             # hall, storage / bedroom
+             H(24.165, 12.73, 15.33)]                            # hall / storage
+    rooms = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None), ("Mech. (shared)\nF-1, WH-1, SP-B", (12.73, 14.78, 17.5, 20.27), "small"),
+             ("Bath", (17.83, 14.78, 24.83, 20.27), None), ("Bedroom", (15.66, 20.6, 30.61, 29.62), None),
+             ("Hall", (12.73, 20.6, 15.33, 24.0), "small"), ("W/D", (25.16, 14.78, 27.38, 20.27), "small"), ("Storage", (12.73, 24.33, 15.33, 29.62), "small"),
+             ("Closet", (27.71, 14.78, 30.61, 20.27), "small")]
+    doors = [("h", 29.785, 0.4, 3.3, "lo", -1),                 # the apartment's entrance (existing, north wall)
+             ("h", 20.435, 13.0, 15.3, "lo", -1),               # mech room from the hall (opens in: 30 in. in front of F-1 and WH-1)
+             ("v", 15.495, 21.0, 23.4, "lo", 1),                # bedroom from the hall
+             ("h", 20.435, 19.0, 21.4, "lo", -1)]               # bath from the bedroom
+    bifolds = [("v", 12.565, 25.0, 28.6), ("h", 20.435, 25.3, 27.3), ("h", 20.435, 27.9, 30.4)]
+    openings = [("v", 12.565, 20.9, 23.7)]                       # living room into the hall (no door)
+    fx = [("counter", 0.6, 14.78, 9.6, 16.78), ("sink", 4.0, 14.78, 6.2, 16.78), ("range", 6.6, 14.78, 9.0, 16.78), ("ref", 9.6, 14.78, 12.3, 17.4),
+          ("shower", 21.83, 14.78, 24.83, 20.27), ("wc", 20.0, 14.78, "y+"), ("van", 17.83, 14.78, 19.3, 16.8),
+          ("furn", 12.98, 15.03, 14.16, 17.45), ("wh", 15.45, 16.1), ("panel", 17.5, 18.0, 17.5, 19.6), ("wd", 25.3, 15.0, 27.3, 17.3),
+          ("bed", 20.0, 24.62, 26.67, 29.62, "y")]
+    return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx, windows=[w for w in openings_of("B") if w[0] == "win"],
+                egress=[(21.2, 29.95, 24.4)], openings=openings)
+
+
+def openings_of(fl):
+    """Windows from the scan, in ft: ('win', axis, wall coordinate, from, to)."""
+    F = SCAN[SCAN_FL[fl]]; ox, oy = ORG[fl]; out = []
+    for w in F["windows"]:
+        xs = [(p[0] - ox) / 12 for p in w["pts"]]; ys = [(p[1] - oy) / 12 for p in w["pts"]]
+        if max(xs) - min(xs) < 0.05 or max(ys) - min(ys) < 0.05: continue      # the scan's centre-lines; keep the boxes
+        if max(xs) - min(xs) > max(ys) - min(ys): out.append(("win", "h", (min(ys) + max(ys)) / 2, min(xs), max(xs)))
+        else: out.append(("win", "v", (min(xs) + max(xs)) / 2, min(ys), max(ys)))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ drawing
+def ftin(v):
+    i = round(v * 12); return f"{i // 12}'-{i % 12}\""
+
+
+def door_gap(axis, w, a0, a1):
+    return box(a0, w - .3, a1, w + .3) if axis == "h" else box(w - .3, a0, w + .3, a1)
+
+
+def draw(ax, fl, L):
+    shell = Polygon(SHELL[fl]); inner = shell.buffer(-T, join_style=2)
+    walls = shell.difference(inner).union(unary_union([box(*r) for r in L["walls"]]))
+    gaps = [door_gap(*d[:4]) for d in L["doors"]] + [door_gap(*b[:4]) for b in L["bifolds"]] + [door_gap(*p_) for p_ in L["pair"]] + \
+        [door_gap(*o_) for o_ in L.get("openings", [])] + \
+        [door_gap(w[1], w[2], w[3], w[4]) for w in L["windows"]]
+    walls = walls.difference(unary_union(gaps))
+    sc = SCAN[SCAN_FL[fl]]; ox, oy = ORG[fl]                       # today's walls, faint, for comparison
+    for w in sc["walls"]:
+        ax.plot([(p[0] - ox) / 12 for p in w["pts"]], [(p[1] - oy) / 12 for p in w["pts"]], color=OLD, lw=.35, zorder=1)
+    ax.add_patch(MPoly(list(inner.exterior.coords), closed=True, fc="#fbfbf9", ec="none", zorder=0.5))
+    for g in getattr(walls, "geoms", [walls]):
+        if g.geom_type != "Polygon": continue
+        ax.add_patch(MPoly(list(g.exterior.coords), closed=True, fc=WALL, ec="none", zorder=4))
+        for h_ in g.interiors: ax.add_patch(MPoly(list(h_.coords), closed=True, fc="#fbfbf9", ec="none", zorder=4.1))
+    for _k, axis, w, a0, a1 in L["windows"]:
+        r_ = (a0, w - T / 2, a1 - a0, T) if axis == "h" else (w - T / 2, a0, T, a1 - a0)
+        ax.add_patch(Rectangle(r_[:2], r_[2], r_[3], fc="#cfe3f7", ec=FXE, lw=.5, zorder=4.5))
+    for axis, w, a0, a1, hinge, sw in L["doors"]:
+        r = a1 - a0; hp = a0 if hinge == "lo" else a1; d_ = 1 if hinge == "lo" else -1
+        if axis == "h":
+            c_ = (hp, w); ax.plot([hp, hp], [w, w + sw * r], color=INK, lw=.7, zorder=5)
+            th0, th1 = sorted([90 * sw, 90 * sw + (-90 * d_ * sw if True else 0)])
+            ang = [0, 90] if (d_ == 1 and sw == 1) else [90, 180] if (d_ == -1 and sw == 1) else [270, 360] if (d_ == 1 and sw == -1) else [180, 270]
+        else:
+            c_ = (w, hp); ax.plot([w, w + sw * r], [hp, hp], color=INK, lw=.7, zorder=5)
+            ang = [0, 90] if (d_ == 1 and sw == 1) else [270, 360] if (d_ == -1 and sw == 1) else [90, 180] if (d_ == 1 and sw == -1) else [180, 270]
+        ax.add_patch(Arc(c_, 2 * r, 2 * r, theta1=ang[0], theta2=ang[1], color=GREY, lw=.45, zorder=5))
+    for axis, w, a0, a1 in L["bifolds"] + L["pair"]:
+        n = 4; pts = [(a0 + (a1 - a0) * i / n, w + (.35 if i % 2 else 0)) for i in range(n + 1)] if axis == "h" else \
+            [(w + (.35 if i % 2 else 0), a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=INK, lw=.55, zorder=5)
+    for f in L["fx"]: fixture(ax, f)
+    for name, (x0, y0, x1, y1), kind in L["rooms"]:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if name == "Kitchen": cx, cy = 23.5, 13.5
+        if name in ("Bedroom 1",): cy = 20.6
+        if name == "Bedroom 2": cx, cy = 18.2, 22.6
+        if name == "Bedroom": cx, cy = 18.3, 23.0
+        if name in ("Bath 1",): cx, cy = 8.6, 14.4
+        if name == "Bath 2": cx, cy = 22.6, 18.4
+        if name == "Bath": cx, cy = 20.3, 18.9
+        if name.startswith("Mech. (shared)"): cx, cy = 15.1, 19.3
+        if name == "Wardrobe": cy = 26.8
+        big = kind not in ("small", "hall")
+        ax.text(cx, cy + (.32 if big else 0), name.upper() if big else name, fontsize=6.2 if big else 4.4, color=INK, ha="center", va="center",
+                fontweight="bold" if big else "normal", zorder=7, linespacing=1.1)
+        if big and kind != "L":
+            ax.text(cx, cy - .22, f"{ftin(x1 - x0)} x {ftin(y1 - y0)} · {round((x1 - x0) * (y1 - y0))} sf", fontsize=4.6, color=GREY, ha="center", va="center", zorder=7)
+    if fl != "B":
+        c = CHIMNEY; ax.add_patch(Rectangle((12.56, 19.17), 14.86 - 12.56, 24.6 - 19.17, fill=False, ec=RED, lw=.6, ls=(0, (2, 1.6)), zorder=6))
+        ax.text(13.7, 19.5, "old chimney\n(removed)", fontsize=3.4, color=RED, ha="center", va="bottom", zorder=7)
+    else:
+        c = CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=RED, lw=.7, ls=(0, (2, 1.6)), hatch="//", alpha=.6, zorder=6))
+        ax.text((c[0] + c[2]) / 2, c[3] + .3, "chimney: remove", fontsize=4.0, color=RED, ha="center", va="bottom", zorder=7)
+        ax.add_patch(Rectangle((0, 0.2), 30.94, 14.2, fill=False, ec=AMB, lw=.7, ls=(0, (3, 2)), zorder=2))
+        ax.text(15.5, 7.3, "SOUTH HALF NOT SCANNED\ncrawl space or more basement? Verify on site.\nIf it is basement, the apartment can grow into it.",
+                fontsize=5.4, color=AMB, ha="center", va="center", zorder=7)
+        for x0, y, x1 in L.get("egress", []):
+            ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec=FXE, lw=.6, ls=(0, (2, 1.5)), zorder=5))
+            ax.text((x0 + x1) / 2, y + 1.5, "egress\nwindow + well", fontsize=4.0, color=FXE, ha="center", va="center", zorder=7)
+
+
+def fixture(ax, f):
+    k = f[0]
+    if k in ("tub", "shower"):
+        x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec=FXE, lw=.6, zorder=6))
+        ax.add_patch(Rectangle((x0 + .2, y0 + .2), x1 - x0 - .4, y1 - y0 - .4, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2, "tub" if k == "tub" else "shower", fontsize=3.6, color=FXE, ha="center", va="center", rotation=90 if y1 - y0 > x1 - x0 else 0, zorder=6.2)
+    elif k == "wc":
+        x, y, face = f[1:4]; ax.add_patch(Rectangle((x - .8, y), 1.6, .65, fc="white", ec=FXE, lw=.5, zorder=6))
+        ax.add_patch(Ellipse((x, y + .65 + .8), 1.25, 1.6, fc="white", ec=FXE, lw=.5, zorder=6))
+    elif k == "van":
+        x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec=FXE, lw=.5, zorder=6))
+        ax.add_patch(Ellipse(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) * .55, (y1 - y0) * .5, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
+    elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island"):
+        x0, y0, x1, y1 = f[1:5]
+        lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "F", "bed": "queen", "island": "island"}[k]
+        ec = {"furn": MECH, "bed": "#b9a77f"}.get(k, FXE); fc = {"furn": "#f3e9f7", "bed": "#fbf5ea"}.get(k, "white")
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=.5, zorder=5.8 if k in ("counter", "bed") else 6))
+        if lab: ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab, fontsize=3.6, color=ec, ha="center", va="center", zorder=6.2,
+                        rotation=90 if (y1 - y0) > 1.6 * (x1 - x0) else 0)
+        if k == "range":
+            for dx in (-.5, .5):
+                for dy in (-.4, .4): ax.add_patch(Circle(((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy), .3, fill=False, ec=FXE, lw=.4, zorder=6.1))
+    elif k == "wh":
+        x, y = f[1:3]; ax.add_patch(Circle((x, y), 1.04, fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.9))
+        ax.add_patch(Circle((x, y), .92, fc="#f3e9f7", ec=MECH, lw=.6, zorder=6)); ax.text(x, y, "WH\n50 gal", fontsize=3.4, color=MECH, ha="center", va="center", zorder=6.2)
+    elif k == "panel":
+        x0, y0, x1, y1 = f[1:5]; ax.plot([x0, x1], [y0, y1], color="#123a6b", lw=3.2, solid_capstyle="butt", zorder=6.5)
+
+
+SHEETS = [("D-101", "B", "Basement apartment: draft layout", "Front building · basement"),
+          ("D-102", "1", "First-floor flat: draft layout", "Front building · first-floor flat"),
+          ("D-103", "2", "Second-floor flat: draft layout", "Front building · second-floor flat")]
+
+NOTES = {
+    "B": [("Draft for the owner", ["First layout to react to: not checked", "(QC) and not for building."]),
+          ("This level", ["Private apartment, 1 bedroom, 1 bath, in", "the scanned north half (about 450 sf).",
+                          "Shares the first-floor flat's systems:", "- sub-panel SP-B (its own shut-off),",
+                          "- F-1 heats and cools both, with a zone", "  damper and thermostat for this level,",
+                          "- WH-1 serves both, with shut-off valves", "  for this level's water.",
+                          "Mech. room holds F-1, WH-1 and SP-B.", "Chimney removed, basement to roof."]),
+          ("Verify", ["Ceiling: 7 ft clear under beams and", "ducts is needed (scan says 7'-7\").",
+                      "Bedroom needs an egress window and well.", "Dry walls and floor; radon test.", "What is under the south half."])],
+    "1": [("Draft for the owner", ["First layout to react to: not checked", "(QC) and not for building."]),
+          ("This level", ["Full gut. 2 bedrooms, 2 baths, each", "bath private to its bedroom.",
+                          "Bath 1 takes the old stair (storage)", "and about 1 ft of bedroom 1.",
+                          "Bath 2 is where the laundry closet was.", "Washer / dryer in a hall closet.",
+                          "Old bath: pantry, or a half bath.", "Living and kitchen open to each other.",
+                          "F-1 and WH-1 (this flat and the", "basement) are in the basement.",
+                          "Grey lines = today's walls (scan)."]),
+          ("Verify", ["Room sizes are from the phone scan.", "The 2 ft gap in the north wall between", "the bedrooms (U5) and the east recess."])],
+    "2": [("Draft for the owner", ["First layout to react to: not checked", "(QC) and not for building."]),
+          ("This level", ["Full gut. Same plan as the first floor, so", "the baths, kitchen and laundry stack.",
+                          "Entrance stays in the south wall", "(outside stair).",
+                          "Old bath: mech. closet for this flat's", "F-2 (14 in. furnace) and WH-2 (50 gal),",
+                          "vented through the south wall.", "Grey lines = today's walls (scan)."]),
+          ("Verify", ["Room sizes are from the phone scan.", "The outside stair and its landing."])],
+}
+
+
+def main():
+    sx.KIND[:] = ["DRAFT LAYOUT FOR REVIEW", "FULL GUT · 2 BED, 2 BATH PER FLAT"]
+    sx.ISSUE2[:] = ["DRAFT · 30 NOV 2026"]
+    sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls"]
+    sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan, for the owner to review.\nSizes approximate; structure not checked."]
+    out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
+    with PdfPages(out) as pdf:
+        for number, fl, title, sub in SHEETS:
+            fig, bg = sx.sheet(number, title, "441 Baird St", sub, NOTES[fl])
+            ax = sx.axes(fig, 1.2, 1.6, (-2.0, 33.0), (-1.5, 31.5), 4.0)
+            draw(ax, fl, basement() if fl == "B" else flat(fl))
+            bg.text(0.7, 10.3, title.upper(), fontsize=10, fontweight="bold", color=INK, va="center")
+            bg.text(0.7, 10.05, "First draft for the owner to react to. Grey = today's walls from the scan; dark = proposed.", fontsize=6.6, color=GREY, va="center")
+            sx.save(fig, number, pdf)
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()
