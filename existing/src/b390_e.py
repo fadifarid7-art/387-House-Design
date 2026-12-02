@@ -709,7 +709,7 @@ def homerun(a, p, tgt, hots=1, neutral=True, L_=1.7, s=1.0):
 
 
 LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI or DF breaker)"),
-       ("D", "Dedicated receptacle: REF, DW, MW, W, WH"), ("Q", "240 V receptacle: range 50 A, dryer 30 A"), ("J", "Junction box / equipment connection"),
+       ("D", "Dedicated receptacle: REF, DW, MW, W, WH (E-008)"), ("Q", "240 V receptacle: range 50 A, dryer 30 A"), ("J", "Junction box / equipment connection"),
        ("X", "Disconnect switch"), ("P", "Panelboard, flush: 200 A, 40 sp."), ("H", "Electric wall heater EWH-1, 240 V"),
        ("N", "Structured media (network) box"), ("TEL", "Telecom entry box, outdoors"), ("T", "Data / TV outlet (Cat 6 + RG6)"),
        ("PB", "Doorbell button, outside the entrance"), ("CH", "Doorbell chime, in the hall"), ("TR", "Doorbell transformer, 16 V, 30 VA, on the\ncommon lighting circuit, beside the panel"),
@@ -1469,7 +1469,7 @@ def equipment_rows():
     rows += [["EWH-1", "Electric wall heater, built-in thermostat", "stair hall 213", "240 V, 1 ph", "1,000 W, 4.2 A", ckt_no("C", "EWH"), "15 A, 2 P", "its thermostat with OFF (424.19)", "upper flat (panel C)"],
              ["ZP-C", "Zone panel, communicating", "on F-C", "24 V", "-", "from F-C", "-", "-", "thermostat cable to T1, T2, MD-1..3"],
              ] + [[f"WH-{k_}", "50 gal gas water heater, power direct vent", loc[k_], "120 V, 1 ph", "about 2 A", ckt_no(k_, "MECH"), f"20 A, 1 P, {prot_of(k_, 'MECH')}", "cord and plug",
-                    "receptacle at the heater"] for k_ in "ABC"] + [
+                    "duplex: heater + leak shutoff" if k_ == "A" else "quad: heater, leak shutoff, pump"] for k_ in "ABC"] + [   # B, C: condensate pump (P-001 detail 1)
              ["EF", "Bath fan / light (M-001 fan schedule)", "every bath", "120 V", "about 0.5 A (65 W)", "lighting ckt", "15 A, 1 P, DF / AFCI", "ST boost timer", "bath 305: AFCI + GFCI dead-front"],
              ["T", "Thermostats T-A, T-B, T1, T2", "M-101 to M-104", "24 V", "-", "-", "-", "-", "18/5 cable (18/8 for C)"]]
     return rows

@@ -13,8 +13,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   scope (G-001), floor plans (A-101 to A-104), schedules (A-601), electrical (E), HVAC (M), plumbing and gas (P). Built by
   `src/make_build390.py` from the plan model in `src/build390.py` and the trade modules `src/b390_*.py`. It supersedes the
   earlier before/after and proposed sets.
-- `drawings/390-Forest_A-101_Lower-flat_Rev7.pdf`, `drawings/390-Forest_A-102_Middle-flat_Rev8.pdf`,
-  `drawings/390-Forest_A-103_Upper-flat_Rev6.pdf`, `drawings/390-Forest_A-104_Attic_Rev7.pdf`: the four floor plans as they stand in the
+- `drawings/390-Forest_A-101_Lower-flat_Rev8.pdf`, `drawings/390-Forest_A-102_Middle-flat_Rev9.pdf`,
+  `drawings/390-Forest_A-103_Upper-flat_Rev7.pdf`, `drawings/390-Forest_A-104_Attic_Rev7.pdf`: the four floor plans as they stand in the
   floor-by-floor review (newer than the A-101 to A-104 inside the builder set; the trade sheets are redrawn once the four floor plans are
   agreed). Every floor-plan sheet is checked when it is built (`clarity()` in `src/build390.py`): no label may sit on
   another label, a fixture, furniture, a door swing, a wall, the dashed outline of a removed wall or a dimension line, and nothing may run
@@ -98,7 +98,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   124 A calculated (standard method), on 125 / 125 / 150 A feeders and mains in 200 A, 40-space panels with 2 in. feeder conduit for a later
   upgrade; building service 279 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 / 125 / 150 A meter-mains at the existing
   place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
-  counter receptacles alternate over 3 or 4 circuits. The plumbing sheets in the builder set predate the floor-plan review.
+  counter receptacles alternate over 3 or 4 circuits. At each water heater E-008 has a duplex (WH-A:
+  heater and leak shutoff) or a quad (WH-B, WH-C: heater, leak shutoff and condensate pump).
 - `drawings/390-Forest_Mechanical_Rev3.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room
   by room: U x A x dT per surface, glass solar gain, people, lights, infiltration and the ASHRAE 62.2 ventilation rate), equipment (Manual S) and
   room airflows, checked again at the owner's reported -15 F and 105 F. `src/b390_mr.py` finds the walls around every room from the wall geometry and
@@ -124,6 +125,12 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   T1 and damper MD-1 on the trunk; attic T2 and dampers MD-2, MD-3 on two ducts straight off the plenum; Daikin DOZP-6 communicating zone
   panel, 24 V power-open / power-close dampers, modulating furnace, no bypass), attic slopes R-38 and knee walls R-30. Bay airflow with all five
   worst-case units: about 12,100 CFM, 94 ft/min in at the open end, 336 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
+- `drawings/390-Forest_Plumbing_Rev1.pdf` (`src/b390_p.py`): plumbing and gas for the agreed floor plans (P-001, P-101 to P-104).
+  Drains, vents and water to every fixture from the current plan model; stacks S1 (the pipe chase, = stack S) to S4. Each flat's
+  50-gal high-input power direct-vent water heater stands in a 24 in. metal pan with a leak sensor and automatic shutoff on the cold
+  supply, a full-port drain valve for the yearly sediment flush, and a trapped funnel drain beside it that takes the pan drain, the T&P
+  pipe, the furnace condensate and the flush hose (P-001 detail 1). Gas sized by the longest-run method (IFGC Table 402.4(2)) with the
+  heaters at about 62,000 Btu/h. It replaces the plumbing sheets in the builder set, which predate the floor-plan review.
 - `drawings/441-Baird_Layout-Draft.pdf` (`src/b441_draft.py`): 441 Baird St layout, D-101 (basement apartment), D-102 and D-103
   (first- and second-floor flats, 2 bed / 2 bath each, stacked). Approved by the owner as draft 12; layout QC, then mechanical,
   electrical and plumbing. Today's walls from the scan are drawn grey under the new layout.
