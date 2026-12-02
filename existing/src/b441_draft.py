@@ -135,10 +135,10 @@ def basement():
              H(24.165, 12.73, 20.765),                           # hall, bedroom / walk-in closet + storage
              V(20.765, 24.0, 29.62)]                             # walk-in closet + storage / bedroom (one large storage: owner)
     rooms = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None, {}),
-             ("Utility\nSP-B, shut-offs,\nzone damper", (12.73, 14.78, 17.5, 19.78), "small", dict(at=(15.1, 16.5))),
+             ("Storage\n(water shut-offs\nby the door)", (12.73, 14.78, 17.5, 19.78), "small", dict(at=(15.1, 16.4))),   # the old utility closet
              ("Bath", (17.83, 14.78, 24.83, 19.78), None, dict(at=(18.4, 18.5))),
              ("Bedroom", (15.66, 20.11, 30.61, 29.62), None, dict(at=(25.5, 22.2), size=f"{round(14.95 * 3.89 + 9.68 * 5.62 + 2.57 * 5.0)} sf")),
-             ("Hall", (12.73, 20.11, 15.33, 24.0), "hall", dict(size="2'-7\" wide", box=True)),
+             ("Hall", (12.73, 20.11, 15.33, 24.0), "hall", dict(size="SP-B on end wall,\n36 in. clear", box=True)),
              ("", (25.16, 14.78, 27.71, 19.78), "small", dict(at=(26.43, 18.55))),          # W/D closet: the fixture names it
              ("Nook", (28.04, 14.78, 30.61, 19.78), "small", dict(at=(29.33, 17.3))),
              ("Walk-in closet\n+ storage", (12.73, 24.33, 20.6, 29.62), "small", dict(at=(17.4, 27.7)))]
@@ -155,7 +155,7 @@ def basement():
     openings = [("v", 12.565, 20.9, 23.7)]                       # living room into the hall (no door)
     fx = [("counter", 0.6, 14.78, 9.6, 16.78), ("sink", 4.0, 14.78, 6.2, 16.78), ("range", 6.6, 14.78, 9.0, 16.78), ("ref", 9.6, 14.78, 12.3, 17.4),
           ("tub", 22.33, 14.78, 24.83, 19.78), ("wc", 20.7, 14.78, "y+"), ("van", 17.83, 14.78, 19.3, 16.8),
-          ("panel", 17.5, 18.0, 17.5, 19.6), ("wd", 25.33, 15.0, 27.48, 17.3),
+          ("panel", 13.38, 23.95, 14.58, 23.95), ("wd", 25.33, 15.0, 27.48, 17.3),      # SP-B on the hall's end wall (where the chimney was)
           ("bed", 22.6, 24.62, 29.27, 29.62, "y")]
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx, windows=[w for w in openings_of("B") if w[0] == "win"],
                 egress=[(21.2, 29.95, 24.4)], openings=openings, dims=dims, odims=odims)
@@ -241,6 +241,7 @@ def draw(ax, fl, L):
         ax.add_patch(Rectangle((0, 0.2), 30.94, 14.2, fill=False, ec=AMB, lw=.7, ls=(0, (3, 2)), zorder=2))
         ax.text(15.5, 7.3, "SOUTH HALF NOT SCANNED\ncrawl space or more basement? Verify on site.\nIf it is basement, the apartment can grow into it.",
                 fontsize=5.4, color=AMB, ha="center", va="center", zorder=7)
+        ax.add_patch(Rectangle((12.73, 21.0), 2.5, 3.0, fill=False, ec="#123a6b", lw=.5, ls=(0, (2, 1.5)), zorder=6.6))   # SP-B's 30 x 36 in. working space
         for x0, y, x1 in L.get("egress", []):
             ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec=FXE, lw=.6, ls=(0, (2, 1.5)), zorder=5))
             ax.text((x0 + x1) / 2, y + 1.5, "egress\nwindow + well", fontsize=4.0, color=FXE, ha="center", va="center", zorder=7)
@@ -293,19 +294,21 @@ SHEETS = [("D-101", "B", "Basement apartment: draft layout", "Front building · 
           ("D-103", "2", "Second-floor flat: draft layout", "Front building · second-floor flat")]
 
 NOTES = {
-    "B": [("Draft for the owner", ["Draft 8 to react to: not checked", "(QC) and not for building."]),
+    "B": [("Draft for the owner", ["Draft 9 to react to: not checked", "(QC) and not for building."]),
           ("This level", ["Private apartment, 1 bedroom, 1 bath, in", "the scanned north half (about 450 sf).",
-                          "Bath, laundry and utility row 5'-0\" deep:", "the 5 ft tub fits wall to wall.",
+                          "Bath, laundry and storage row 5'-0\" deep:", "the 5 ft tub fits wall to wall.",
                           "One large walk-in closet + storage off", "the bedroom (7'-10\" x 5'-3\"); no reach-in",
                           "closet. W/D closet only; the old closet", "slot is a nook in the bedroom.",
                           "Shares the first-floor flat's systems:", "- sub-panel SP-B (its own shut-off),",
                           "- F-1 (in the first-floor flat) heats and", "  cools both: zone damper and thermostat",
                           "  for this level,", "- WH-1 (same closet) serves both, with",
-                          "  shut-off valves for this level's water.", "Utility closet: SP-B, the shut-offs and", "the zone damper.",
+                          "  shut-off valves for this level's water.", "SP-B on the hall's end wall, 30 x 36 in.",
+                          "kept clear in front. The water shut-offs", "are by the door of the second storage",
+                          "closet; the zone damper is in the duct", "above it (access panel).",
                           "Chimney removed, basement to roof."]),
           ("Verify", ["Ceiling: 7 ft clear under beams and", "ducts is needed (scan says 7'-7\").",
                       "Bedroom needs an egress window and well.", "Dry walls and floor; radon test.", "What is under the south half."])],
-    "1": [("Draft for the owner", ["Draft 8 to react to: not checked", "(QC) and not for building."]),
+    "1": [("Draft for the owner", ["Draft 9 to react to: not checked", "(QC) and not for building."]),
           ("This level", ["Full gut. 2 bedrooms, 2 baths, each", "bath private to its bedroom; 5 ft tubs.",
                           "Bath 1 takes the old stair (storage)", "and about 1 ft of bedroom 1.",
                           "Bath 2 and the stacked W/D are on the", "east wall; the W/D opens to the kitchen.",
@@ -318,7 +321,7 @@ NOTES = {
                           "Grey lines = today's walls (scan)."]),
           ("Verify", ["Room sizes are from the phone scan.", "The 2 ft gap in the north wall between", "the bedrooms (U5). What is in the east", "recess now, before it is closed in.",
                       "F-1's ducts and pipes down to the", "basement apartment: through the south", "half (not scanned)."])],
-    "2": [("Draft for the owner", ["Draft 8 to react to: not checked", "(QC) and not for building."]),
+    "2": [("Draft for the owner", ["Draft 9 to react to: not checked", "(QC) and not for building."]),
           ("This level", ["Full gut. Same plan as the first floor, so", "the baths, kitchen, laundry and mech.", "closet stack. 5 ft tubs in both baths.", "No coat closet: that corner is living room.",
                           "Bedroom 2: 6'-3\" closet and the corner", "beside it, as below.",
                           "Entrance stays in the south wall", "(outside stair).",
@@ -330,7 +333,7 @@ NOTES = {
 
 def main():
     sx.KIND[:] = ["DRAFT LAYOUT FOR REVIEW", "FULL GUT · 2 BED, 2 BATH PER FLAT"]
-    sx.ISSUE2[:] = ["DRAFT 8 · 30 NOV 2026"]
+    sx.ISSUE2[:] = ["DRAFT 9 · 2 DEC 2026"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls"]
     sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan, for the owner to review.\nSizes approximate; structure not checked."]
     out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
@@ -340,7 +343,7 @@ def main():
             ax = sx.axes(fig, 1.2, 1.6, (-2.0, 33.0), (-1.5, 31.5), 4.0)
             draw(ax, fl, basement() if fl == "B" else flat(fl))
             bg.text(0.7, 10.3, title.upper(), fontsize=10, fontweight="bold", color=INK, va="center")
-            bg.text(0.7, 10.05, "Draft 8 for the owner. Sizes are clear, between finished inside faces, from the phone scan (about \u00b1 2 in.). "
+            bg.text(0.7, 10.05, "Draft 9 for the owner. Sizes are clear, between finished inside faces, from the phone scan (about \u00b1 2 in.). "
                     "Grey = today's walls; dark = proposed.", fontsize=6.6, color=GREY, va="center")
             sx.save(fig, number, pdf)
     print("wrote", out)
