@@ -124,6 +124,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   T1 and damper MD-1 on the trunk; attic T2 and dampers MD-2, MD-3 on two ducts straight off the plenum; Daikin DOZP-6 communicating zone
   panel, 24 V power-open / power-close dampers, modulating furnace, no bypass), attic slopes R-38 and knee walls R-30. Bay airflow with all five
   worst-case units: about 12,100 CFM, 94 ft/min in at the open end, 336 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
+- `drawings/441-Baird_Layout-Draft.pdf` (`src/b441_draft.py`): 441 Baird St layout, D-101 (basement apartment), D-102 and D-103
+  (first- and second-floor flats, 2 bed / 2 bath each, stacked). Approved by the owner as draft 12; layout QC, then mechanical,
+  electrical and plumbing. Today's walls from the scan are drawn grey under the new layout.
 - `drawings/390-Forest_Lot-Lines.pdf` (G-002, `src/b390_lot.py`): the lot lines of parcel 29-83 (both houses are on it) from the county GIS,
   with each line's length, the distances from the two houses' roof edges to the lines and to each other, the neighbouring parcels, the
   county tax map excerpt and the owner's aerial photo of the deck. The 3D scan was taken inside and only caught the deck surface (about

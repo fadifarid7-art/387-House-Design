@@ -1,9 +1,14 @@
-"""441 Baird St: first layout drafts (D-101 to D-103) for the owner to react to. Not QC'd; not for building.
+"""441 Baird St: layout drafts (D-101 to D-103). The owner approved draft 12 (2 Dec 2026); layout QC follows, then the trades.
 
 Owner's brief (30 Nov 2026): full gut like 390. Each flat becomes 2 bedrooms, 2 baths, each bath private to its bedroom; least
 disruptive. Each flat keeps its own entrance. The "storage" room on the first floor is the old staircase (it was one house). The
 basement becomes a private apartment that shares the first-floor flat's electric (a sub-panel to shut it off), heating and cooling,
 and water (shut-off valves). The structure in the middle of the basement is a chimney: it comes out, basement to roof.
+
+Owner's decisions for the trade sets (2 Dec 2026): mechanical first, then electrical, then plumbing. Electric ranges, as at 390
+(dryers assumed electric too; gas only for the furnaces and water heaters). Central air: two condensers in the under-deck bay
+between 390 and 441 (the studies kept as SK-201 to SK-205): one for F-1 (first floor + basement), one for F-2. Electrical choices
+as at 390 (recessed downlights only, combo bath fan / lights, no outdoor outlets, Cat 6 + TV, doorbells).
 
 Geometry is the scan export (Polycam, 5 Oct 2026) in feet, x east, y north as on EX-202 / EX-203, walls drawn 4 in. thick.
 Run: python3 src/b441_draft.py  ->  drawings/441-Baird_Layout-Draft.pdf and drawings/png/D-101..D-103.png
