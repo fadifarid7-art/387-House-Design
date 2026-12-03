@@ -125,7 +125,7 @@ def updown(ax, look, p, sy, size, up=True, k=1.0):
     """A pipe turning up or down through the floor."""
     r = max(.16, OD[(sy, size)] * .75) * k
     if look == "D": ax.add_patch(Circle(p, r, fc="white", ec=CD[sy][0], lw=1.4, zorder=11)); ax.add_patch(Circle(p, r * .4, fc=CD[sy][0], ec="none", zorder=11.1))
-    elif look == "C": ax.add_patch(Circle(p, r, fc=CC[sy][0], ec=CC[sy][1], lw=.9, zorder=11)); ax.add_patch(Circle(p, r * .45, fc="white", ec=CC[sy][1], lw=.6, zorder=11.1))
+    elif look == "C": ax.add_patch(Circle(p, r, fc=CC[sy][0], ec=CC[sy][1], lw=.9, zorder=11)); ax.add_patch(Circle(p, r * .45, fc=CC[sy][1] if up else "white", ec=CC[sy][1], lw=.6, zorder=11.1))   # up = solid centre, down = open centre
     elif look == "A":
         ax.add_patch(Circle(p, r, fc="white", ec="black", lw=.8, zorder=11))
         if up: ax.add_patch(Circle(p, r * .35, fc="black", ec="none", zorder=11.1))

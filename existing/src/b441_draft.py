@@ -54,6 +54,8 @@ B1S = B1[3] + T / 2                              # its south wall (centre line)
 B1W = B1[2] + T / 2                              # its west wall (centre line)
 BR1_Y = B1[3] + T                                # bedroom 1's north face, south of the bath
 BR1_LEG = (B1[2] + T, B1[1], 12.4, BR1_Y)        # bedroom 1's door end, west of the bath
+PC1 = (B1[0] + 2.5, B1[1], B1[2], B1[1] + .5)              # pipe chases, 6 in. deep, behind each bath's toilet and vanity on both floors (plumbing):
+PC2 = (23.52, 14.78, 28.11, 15.28)                         # the wall itself stands on the basement's north wall, so no pipe can go down inside it
 S101_CHASE = (BR1_LEG[0], B1[1], 11.74, 15.2)    # first floor, the door end's north wall: the living room's two stacks (4 in. chase), over the basement
 LIVING = [(0.33, 0.33, 19.31, 8.0), (0.33, 8.0, 15.34, 14.45)]   # the open living / dining room: the old bath 1 and the laundry are part of it
 # M8 (owner): the mech. closets, both floors, in the old W/D + linen spot, over the basement; doors (bifolds) on the hall side
@@ -136,8 +138,8 @@ def flat(fl):
         doors += [("v", 0.165, 11.34, 13.82, "lo", 1)]          # the flat's entrance (existing opening, east wall: the outside stair)
     else:
         doors += [("h", 0.165, 9.3, 11.7, "lo", 1)]             # the flat's entrance (existing opening, north wall: onto the deck, owner)
-    fx = [("tub", B1[0], B1[1], B1[0] + 2.5, B1[3]), ("wc", 4.25, B1[1], "y+"), ("van", 5.6, B1[1], B1[2], B1[1] + 1.75),   # bath 1: all on its north (wet) wall
-          ("van", 23.52, 14.78, 25.52, 16.53, [24.52]), ("wc", 26.85, 14.78, "y+"), ("tub", 28.11, 14.78, 30.61, 19.78),   # bath 2: a 24 in. vanity (M8), 16 in. to the WC's centre
+    fx = [("tub", B1[0], B1[1], B1[0] + 2.5, B1[3]), ("chase", *PC1), ("wc", 4.25, PC1[3], "y+"), ("van", 5.6, PC1[3], B1[2], PC1[3] + 1.75),   # bath 1: all on its north (wet) wall
+          ("chase", *PC2), ("van", 23.52, PC2[3], 25.52, PC2[3] + 1.75, [24.52]), ("wc", 26.85, PC2[3], "y+"), ("tub", 28.11, 14.78, 30.61, 19.78),   # bath 2: a 24 in. vanity (M8), 16 in. to the WC's centre
           ("ref", 19.85, 5.42, 22.75, 8.0), ("counter", 22.75, 5.42, 30.61, 7.42),
           ("counter", 28.61, 7.42, 30.61, 14.46), ("counter", 23.08, 12.46, 28.61, 14.46), ("range", 24.6, 5.42, 27.1, 7.42),   # U-shaped: no island
           ("sink", 28.61, 10.2, 30.61, 12.6), ("dw", 28.61, 8.15, 30.61, 10.15),         # sink and dishwasher stack on both floors (QC)
@@ -312,6 +314,8 @@ def fixture(ax, f):
             for xs in f[5]: ax.add_patch(Ellipse((xs, (y0 + y1) / 2), 1.4, (y1 - y0) * .5, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
         else:
             ax.add_patch(Ellipse(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) * .55, (y1 - y0) * .5, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
+    elif k == "chase":                                          # a pipe chase (plumbing set)
+        x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#e9edf2", ec=FXE, lw=.4, hatch="//////", zorder=5.9))
     elif k == "shelf":
         x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f4f1ea", ec=FXE, lw=.4, hatch="////", zorder=5.8))
     elif k == "uw":                                             # under the counter: dashed
@@ -369,12 +373,12 @@ NOTES = {
                           "Washer and dryer (24 in. each) under the", "kitchen's south counter, on bath 2's wall;",
                           "the dryer's duct through the corner cabinet", "to the west wall (the existing vent place).",
                           "Bath 2: 24 in. vanity. The west recess is", "closed in. Kitchen: U-shaped, no island.",
+                          "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Mech. closet: F-1, WH-1, the vent chase.",
-                          "Panel P-1: hall wall by bedroom 1's door.",
-                          "1-hr floor above (R302.3). Smoke, CO alarms."]),
+                          "P-1: hall wall. 1-hr floor above (R302.3)."]),
           ("Verify", ["Entrance door 2'-6\" (existing, east wall):", "the city to accept it (R311.2 asks 32 in.).",
-                      "Dryer cap, west wall: the county map shows", "under 3 ft to the lot line there, and it is",
-                      "close to the kitchen window (owner: it is", "the existing vent place). Survey; the city.",
+                      "Dryer cap, west wall: under 3 ft to the", "county's lot line and by the kitchen window",
+                      "(owner: existing vent place). Survey; city.",
                       "North half over solid ground: a floor over", "earth or a sealed void.",
                       "Walls out (old bath, laundry, the middle):", "beams by an engineer."])],
     "2": [HEAD,
@@ -384,13 +388,13 @@ NOTES = {
                           "The old bath 1 and the laundry room are", "out: one open living / dining / kitchen.",
                           "Washer and dryer (24 in. each) under the", "kitchen's south counter; the dryer's duct",
                           "to the west wall (the existing vent place).",
+                          "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Entrance in the north wall, onto the deck.", "1-hr floor to the flat below (R302.3).",
                           "Mech. closet: F-2, WH-2; the chase takes", "all four appliances' vents to the roof.",
-                          "No attic over the north part: a soffit", "(dashed, bottom 7'-2\" AFF) along the hall",
-                          "and across its mouth. Smoke and CO alarms."]),
+                          "No attic north: a soffit (dashed, 7'-2\")", "along the hall and across its mouth."]),
           ("Verify", ["Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
-                      "Dryer cap, west wall: under 3 ft to the", "county's lot line and under the kitchen",
-                      "window (owner: the existing vent place).", "Survey; the city.",
+                      "Dryer cap, west wall: under 3 ft to the lot", "line, under the kitchen window (owner: the",
+                      "existing vent place). Survey; the city.",
                       "Ceiling 8'-0\" assumed (the 7'-2\" soffit", "depends on it). No attic north (verify).",
                       "Walls out (old bath, laundry, the middle):", "beams by an engineer."])],
 }

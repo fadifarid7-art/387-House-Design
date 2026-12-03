@@ -137,7 +137,17 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   both floors; the old bath 1 and the laundry room are out, so living, dining and kitchen are one room; a 24 in. washer and vented
   dryer stand under the kitchen's south counter on bath 2's wall. Each apartment's furnace and water heater stand in a closet in the
   old W/D and linen spot (doors to the hall); the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in.
-  west for the closet's depth (owner to approve). Today's walls from the scan are drawn grey under the new layout.
+  west for the closet's depth (owner to approve). Today's walls from the scan are drawn grey under the new layout. A 6 in. pipe chase
+  (hatched) stands behind the toilet and vanity of each bath on both floors, because the baths' north wall sits on the basement's
+  foundation wall and no pipe can go down inside it (owner to approve).
+- `drawings/441-Baird_Plumbing_Draft.pdf` (`src/b441_pr.py` the ONE pipe model and its checks, `src/b441_p.py` the sheets): 441's
+  plumbing and gas, draft 1, in the fabrication look the owner picked (two-line pipes at their real width, one colour per system,
+  a material list per sheet). One system per sheet: PB-001 notes, fixtures and sizing; PB-101 to PB-103 water (basement, first,
+  second); PB-201 to PB-203 drains; PB-301 to PB-303 vents; PB-401 gas; then PB-501 to PB-503, every pipe and every duct of the
+  mechanical model on one plan per space, with the model's own checks (pipes against the ducts in the same layer, the joists, the
+  roof terminals' distances). Open item: Apt B's hall soffit needs 3 in. more for the two water pipes to bath 1. ASSUMED and marked
+  on the sheets: the water service's entry, the sewer's exit and depth, the gas meters' place, the joists (north-south, 16 in. o.c.).
+  `python3 src/b441_p.py` builds the set (`python3 src/b441_p.py PB-102` one sheet's PNG); `python3 src/b441_pr.py` prints the checks.
 - `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
   styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
   3 fabrication model, 4 colour with plain words.
