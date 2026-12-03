@@ -10,7 +10,13 @@ Owner's decisions for the trade sets (2 Dec 2026): mechanical first, then electr
 between 390 and 441 (the studies kept as SK-201 to SK-205): one for F-1 (first floor + basement), one for F-2. Electrical choices
 as at 390 (recessed downlights only, combo bath fan / lights, no outdoor outlets, Cat 6 + TV, doorbells).
 
-Geometry is the scan export (Polycam, 5 Oct 2026) in feet, x east, y north as on EX-202 / EX-203, walls drawn 4 in. thick.
+Geometry is the scan export (Polycam, 5 Oct 2026) in feet, walls drawn 4 in. thick. TRUE orientation (QC M3, from a Street View photo,
+the scan's doors and the county outline): the drawings' +x is WEST and +y is SOUTH, the house turned 180 deg from the labels on EX-202 /
+EX-203; true north points down the sheet, about 8 deg toward +x. The y = 0 wall faces north (390 and the deck), x = 0 faces east (the
+first-floor doors and the outside stair), y = 29.95 faces south (Baird St, the basement door), x = 30.94 faces west.
+Owner (QC M3): the north half under the first floor (y < 14.46) is solid ground, not dug. Owner (M8, 2 Dec 2026): on both floors the furnace
+and water heater move into today's W/D + linen spot (x 20.23 to 22.75, y 14.78 to 19.78, over the basement; doors on the hall side) and the
+old mech. rooms (the old bath) become laundries with linen shelves; the basement storage stays one big room.
 Run: python3 src/b441_draft.py  ->  drawings/441-Baird_Layout-Draft.pdf and drawings/png/D-101..D-103.png
 """
 import json
@@ -38,11 +44,26 @@ ORG = {"B": (7.68, 203.78 - (359.42 - 185.95)), "1": (453.32, 30.31), "2": (7.68
 SCAN_FL = {"B": "1", "1": "2", "2": "3"}
 
 # outer faces of the shell (ft). The first floor has a recess on the east side (U9 on EX-202) that the second floor does not.
-SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],       # the east recess (U9) is closed in: owner, draft 5
+SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],       # the west recess (U9) is closed in: owner, draft 5
          "1_today": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 16.92), (27.71, 16.92), (27.71, 23.04), (30.94, 23.04), (30.94, 29.95), (0, 29.95)],
          "2": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],
          "B": [(0, 14.46), (30.94, 14.46), (30.94, 29.95), (0, 29.95)]}
 CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises through the closets between the bedrooms
+S101_CHASE = (2.3, 14.62 + T / 2, 3.735 - T / 2, 15.2)         # first floor, bedroom 1's corner: S-101's stack (4 in. chase)
+# M8 (owner): the mech. closets, both floors, in the old W/D + linen spot, over the basement; doors (bifolds) on the hall side
+BATH2_X = 23.355                                 # bath 2's east wall (centre line), moved 5-1/4 in. west from 22.915 for the closet's depth (owner to OK)
+MECH_BOX = (20.23, 14.78, BATH2_X - T / 2, 19.78)  # 35-1/2 in. clear by 60 in.: the furnace's 29-1/2 in. + 3 in. behind (M1305.1.1) + 3 in. to the doors
+MFURN = (20.48, 18.36, 22.938, 19.53)             # the furnace at the south end: 14 in. wide (y), 29-1/2 in. deep (x), front to the hall (east); 3 in. all round
+MWH = (21.71, 15.86)                             # the water heater: 50 gal, 6 in. stand, 24 in. pan (round), front to the hall
+MCHASE = (21.19, 16.9, BATH2_X - T / 2, 18.11)   # between them, at the back: the vent chase (framed, gypsum-lined), the same in both closets
+KSTACK = (20.27, 14.8, 20.94, 15.13)             # first floor only: the kitchen's supply stack (4 x 8 in.) in the closet's north-east corner
+MDOOR = (15.15, 19.62)                           # bifolds on the hall side (y), about 54 in.
+MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. working space in the hall in front of each, doors open (M1305.1)
+SOFFIT2 = [(12.23, 10.7), (14.07, 10.7), (14.07, 19.6), (12.73, 19.6), (12.73, 16.29), (12.23, 16.29)]   # 2nd floor: the small soffit (7'-2") for the north rooms
+LS_COVER_X = 22.1                                # both floors: the line set's 3 x 3 in. cover on the kitchen ceiling, closet to recess wall (MB-202)
+LAUNDRY_WD = (16.98, 0.92, 19.23, 3.42)          # a 27 in. washer and dryer, STACKED, in the laundry's north-west corner; 7 in. behind for the dryer duct
+NORTH = "true north: down the sheet"             # the drawn +y is true south
+NORTH_VEC = (0.139, -0.990)                      # true north on paper (drawn frame)
 
 
 def H(y, x0, x1):
@@ -63,19 +84,20 @@ def flat(fl):
         H(14.62, 0.33, 3.57),                                  # entry / bedroom 1
         H(16.125, 3.57, 12.73),                                # bath 1 / bedroom 1
         V(12.065, 10.63, 16.29),                               # bath 1 / hall (the hall is open to the kitchen: owner)
-        H(14.62, 19.9, 30.61),                                 # kitchen / W-D closet, bath 2 (west of them the bedroom hall is open)
+        H(14.62, 19.9, 30.61),                                 # kitchen / W-D closet, bath 2 (east of them the bedroom hall is open)
         V(12.565, 16.29, 29.62),                               # bedroom 1 / hall, wardrobe
         H(19.945, 12.73, 30.61),                               # hall, bath 2 / bedroom 2, wardrobe
         V(14.855, 20.11, 29.62),                               # wardrobe / bedroom 2
-        V(22.915, 14.78, 19.78),                               # W/D closet, hall / bath 2 (bath 2 against the east wall: owner)
+        V(BATH2_X, 14.78, 19.78),                              # mech. closet / bath 2 (bath 2 against the west wall: owner); 5-1/4 in. west (M8)
         V(27.545, 23.2, 29.62), H(23.2, 27.71, 30.61),         # bedroom 2's closet, 6'-3"
-        V(20.065, 14.78, 19.78), H(17.965, 19.9, 22.75),       # washer / dryer closet 3'-0" deep (opens to the kitchen); linen closet behind it (to the hall)
-        V(14.375, 0.33, 8.0) if one else V(13.825, 0.33, 8.0),             # old bath: mech. closet, its front flush with the fridge's (owner)
+        V(20.065, 14.78, 19.78),                               # mech. closet / hall: bifolds (M8); its kitchen side (y 14.62) is closed
+        V(14.375, 0.33, 8.0) if one else V(13.825, 0.33, 8.0),             # old bath: the laundry (both floors), front flush with the fridge's
         H(7.835, 14.21 if one else 13.66, 19.65),
         V(19.48, 0.33, 8.0),
     ]
+    if one: walls += [S101_CHASE]                                 # unit 1's living-room stack, in a chase over the basement (QC M3)
     old_x0 = 14.54 if one else 13.99
-    old_y1 = 7.67                                                  # mech. closet front: flush with the fridge front, y 8.0
+    old_y1 = 7.67                                                  # the laundry's front: flush with the fridge front, y 8.0
     lx1 = 14.21 if one else 13.66                                # living room: to the old bath's wall face
     liv = round((lx1 - 0.33) * 10.3 + (0 if one else 3.24 * 3.83))           # 2nd floor: the old coat closet is part of the living room
     br2 = round(12.36 * 9.51 + 2.9 * 3.09)                                    # plus the corner beside the 6'-3" closet
@@ -85,48 +107,48 @@ def flat(fl):
         ("Bedroom 1", (0.33, 16.29, 12.4, 29.62), None, dict(at=(6.4, 20.6), size="166 sf")),   # with the corner west of bath 1
         ("Bath 1", (3.9, 10.96, 11.9, 15.96), None, dict(at=(7.8, 14.3))),
         ("Bedroom 2", (15.02, 20.11, 27.38, 29.62), None, dict(at=(23.9, 26.3), size=f"{br2} sf")),
-        ("Bath 2", (23.08, 14.78, 30.61, 19.78), None, dict(at=(26.5, 18.3))),
-        ("", (20.23, 14.78, 22.75, 17.8), "small", dict(at=(21.5, 15.45))),         # W/D closet: the fixture names it
-        ("Hall", (12.73, 14.62, 19.9, 19.78), "hall", dict(at=(17.2, 18.4), size="open to the kitchen")),
-        ("Linen", (20.23, 18.13, 22.75, 19.78), "small", dict(at=(21.6, 18.95))),
+        ("Bath 2", (BATH2_X + T / 2, 14.78, 30.61, 19.78), None, dict(at=(26.7, 18.3))),
+        ("Mech.\nF-%s,\nWH-%s" % ((1, 1) if one else (2, 2)), MECH_BOX, "small", dict(at=(20.7, 17.5), size="")),   # in front of the chase
+        ("Hall", (12.73, 14.62, 19.9, 19.78), "hall", dict(at=(15.9, 16.9) if one else (16.0, 15.55), size="open to the kitchen")),
         ("Wardrobe", (12.73, 20.11, 14.69, 29.62), "small", dict(at=(13.8, 26.6), rot=True)),
         ("Closet", (27.71, 23.36, 30.61, 29.62), "small", {}),
-        (("Mech.\nF-1, WH-1" if one else "Mech.\nF-2, WH-2"), (old_x0, 0.33, 19.32, old_y1), "small", dict(at=(17.05 if one else 16.7, 5.6))),
+        ("Laundry\n(W/D + linen shelves)", (old_x0, 0.33, 19.32, old_y1), "small", dict(at=(16.26, 4.3), size="", rot=True)),
     ]
     if one: rooms += [("Entry", (0.33, 10.96, 3.57, 14.46), "small", dict(at=(2.95, 13.95), size=""))]
     dims = [(0.33, 3.0, lx1, 3.0, .5), (5.0, 0.33, 5.0, 10.63, .5),            # living / dining (inside faces)
             (12.23, 11.8, 30.61, 11.8, .45), (23.5, 5.42, 23.5, 14.46, .5),    # kitchen: from bath 1's wall (the hall is open to it)
-            (12.73, 16.5, 19.9, 16.5, .5),                                     # the hall to the bedrooms
+            (12.73, 17.6, 19.9, 17.6, .5),                                     # the hall to the bedrooms (south of the hall chase)
             (0.33, 21.7, 12.4, 21.7, .5), (8.5, 16.29, 8.5, 29.62, .55),      # bedroom 1 (clear of bath 1's door)
             (3.9, 13.65, 11.9, 13.65, .45), (8.75, 10.96, 8.75, 15.96, .25),  # bath 1: below its label, clear of the door
             (15.02, 22.8, 30.61, 22.8, .55), (25.5, 20.11, 25.5, 29.62, .5),  # bedroom 2, into the corner beside its closet
-            (23.08, 17.4, 30.61, 17.4, .45), (27.79, 14.78, 27.79, 19.78, .3)]  # bath 2
+            (BATH2_X + T / 2, 17.4, 30.61, 17.4, .45), (27.79, 14.78, 27.79, 19.78, .3)]  # bath 2
     odims = [(0, 30.9, 30.94, 30.9, .5, 29.95), (-1.0, 0, -1.0, 29.95, .5, 0)]   # outside faces, with extension lines from the wall
     doors = [  # (wall axis 'h'/'v', wall coordinate, from, to, hinge 'lo'/'hi', swing +1/-1 toward +x / +y)
         ("v", 12.565, 16.8, 19.3, "hi", -1),                   # bedroom 1 from the hall
         ("h", 19.945, 15.6, 18.1, "lo", 1),                    # bedroom 2 from the hall
         ("h", 16.125, 8.9, 11.2, "hi", -1),                    # bath 1 from bedroom 1
-        ("h", 19.945, 23.53, 25.83, "lo", -1),                 # bath 2 from bedroom 2
+        ("h", 19.945, 23.78, 26.08, "lo", -1),                 # bath 2 from bedroom 2: 3 in. off the closet wall for its jamb and casing
     ]
-    bifolds = [("v", 12.565, 21.0, 28.0), ("h", 14.62, 20.33, 22.63), ("v", 27.545, 23.8, 28.6),   # wardrobe; W/D from the kitchen; closet
-               ("v", 20.065, 18.25, 19.65)]                                                 # linen, from the hall
+    bifolds = [("v", 12.565, 21.0, 28.0), ("v", 27.545, 23.8, 28.6),                          # wardrobe; closet
+               ("v", 20.065, MDOOR[0], MDOOR[1])]                                              # the mech. closet, from the hall (M8)
     if one:
-        doors += [("v", 0.165, 11.34, 13.82, "lo", 1)]          # the flat's entrance (existing opening, west wall)
+        doors += [("v", 0.165, 11.34, 13.82, "lo", 1)]          # the flat's entrance (existing opening, east wall: the outside stair)
     else:
-        doors += [("h", 0.165, 9.3, 11.7, "lo", 1)]             # the flat's entrance (existing opening, south wall: outside stair)
-    pair = [("h", 7.835, 14.6, 18.6)] if not one else [("h", 7.835, 15.0, 18.9)]     # mech closet: pair of doors to the kitchen
+        doors += [("h", 0.165, 9.3, 11.7, "lo", 1)]             # the flat's entrance (existing opening, north wall: onto the deck, owner)
+    pair = [("h", 7.835, 14.6, 18.6)] if not one else [("h", 7.835, 15.0, 18.9)]     # the laundry: pair of doors to the kitchen
     fx = [("tub", 3.9, 10.96, 6.4, 15.96), ("wc", 7.7, 10.96, "y+"), ("van", 9.3, 10.96, 11.8, 12.7),
-          ("van", 23.08, 14.78, 25.58, 16.53, [24.33]), ("wc", 26.85, 14.78, "y+"), ("tub", 28.11, 14.78, 30.61, 19.78),   # bath 2: lav 15 in. off the wall, 30 in. to the WC
+          ("van", 23.52, 14.78, 25.52, 16.53, [24.52]), ("wc", 26.85, 14.78, "y+"), ("tub", 28.11, 14.78, 30.61, 19.78),   # bath 2: a 24 in. vanity (M8), 16 in. to the WC's centre
           ("ref", 19.85, 5.42, 22.75, 8.0), ("counter", 22.75, 5.42, 30.61, 7.42),
           ("counter", 28.61, 7.42, 30.61, 14.46), ("counter", 23.08, 12.46, 28.61, 14.46), ("range", 24.6, 5.42, 27.1, 7.42),   # U-shaped: no island
           ("sink", 28.61, 10.2, 30.61, 12.6), ("dw", 28.61, 8.15, 30.61, 10.15),         # sink and dishwasher stack on both floors (QC)
-          ("wd", 20.38, 15.05, 22.6, 17.6), ("bed", 1.2, 22.95, 6.2, 29.62), ("bed", 15.02, 23.3, 21.69, 28.3, "x")]   # bed 2: headboard on the west wall, clear of the closet
+          ("bed", 1.2, 22.95, 6.2, 29.62), ("bed", 15.02, 23.3, 21.69, 28.3, "x"),   # bed 2: headboard on the west wall, clear of the closet
+          ("furn", *MFURN), ("wh", *MWH),                                              # M8: the mech. closet (furnace south, heater north)
+          ("wd", *LAUNDRY_WD), ("shelf", old_x0, 0.33, 16.9, 1.33), ("shelf", old_x0, 1.33, old_x0 + 1.0, 6.9)]   # the laundry: stacked W/D; linen shelves, 12 in.
     if not one:
-        fx += [("furn", 14.24, 0.58, 15.41, 3.0), ("wh", 16.7, 1.65), ("panel", 0.35, 7.5, 0.35, 9.5, "P-2", (0.33, 7.25, 3.33, 9.75))]
+        fx += [("panel", 0.35, 7.5, 0.35, 9.5, "P-2", (0.33, 7.25, 3.33, 9.75))]
     else:
-        fx += [("furn", 14.79, 0.58, 15.96, 3.0), ("wh", 17.25, 1.65),           # F-1, WH-1: 3 in. round the furnace, pan clear of it
-               ("panel", 12.25, 12.9, 12.25, 14.2, "P-1", (12.23, 12.3, 15.23, 14.8))]   # panel P-1 on the hall side of bath 1's wall
-    windows = [w for w in openings_of(fl) if w[0] == "win" and not (one and w[1] == "h" and 16.4 < w[2] < 17.1)]   # 1st: the old pantry window goes with the recess wall
+        fx += [("panel", 12.25, 12.9, 12.25, 14.2, "P-1", (12.23, 12.3, 15.23, 14.8))]   # panel P-1 on the hall side of bath 1's wall
+    windows = [w for w in openings_of(fl) if w[0] == "win" and not (one and w[1] == "h" and 16.4 < w[2] < 17.1)]   # 1st: the old window in the closed-in recess goes
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=pair, fx=fx, windows=windows, dims=dims, odims=odims)
 
 
@@ -137,18 +159,19 @@ def basement():
              V(27.9, 14.78, 19.78),                              # bath / W-D closet (no nook: owner; the bath and W/D shift east)
              H(24.165, 12.73, 20.23)]                            # storage / bedroom
     bed = round(17.88 * 5.29 + 10.38 * 4.22)
+
     rooms = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None, {}),
-             ("Storage\n(door from the living room)", (12.73, 14.78, 19.9, 24.0), "small",
-              dict(at=(16.4, 18.4), size=f"{ftin(7.17)} x {ftin(9.22)} · {round(7.17 * 9.22)} sf")),   # old hall, hall closet, chimney, nook
+             ("Storage (door from the living room)", (12.73, 14.78, 19.9, 24.0), "small",
+              dict(at=(16.95, 17.2), size=f"{ftin(7.17)} x {ftin(9.22)} · {round(7.17 * 9.22)} sf, one room (owner)")),   # old hall, hall closet, chimney, nook
              ("Bath", (20.23, 14.78, 27.73, 19.78), None, dict(at=(20.8, 18.5))),             # 7'-6": lav and WC at full clearance (owner)
              ("Bedroom", (12.73, 20.11, 30.61, 29.62), None, dict(at=(23.6, 26.5), size=f"{bed} sf")),
              ("", (28.06, 14.78, 30.61, 19.78), "small", dict(at=(29.33, 18.55)))]           # W/D closet: the fixture names it
-    dims = [(0.33, 21.0, 12.4, 21.0, .5), (3.8, 14.78, 3.8, 29.62, .6),        # living / kitchen
+    dims = [(0.33, 21.5, 12.4, 21.5, .5), (3.8, 14.78, 3.8, 29.62, .6),        # living / kitchen
             (20.23, 17.3, 27.73, 17.3, .25), (24.9, 14.78, 24.9, 19.78, .3),   # bath: 7'-6" x 5'-0", the tub fits wall to wall
-            (12.73, 22.6, 19.9, 22.6, .5), (14.0, 14.78, 14.0, 24.0, .5),      # storage
+            (12.73, 23.6, 19.9, 23.6, .62),                                     # storage
             (20.23, 20.6, 30.61, 20.6, .3), (25.0, 20.11, 25.0, 29.62, .5)]    # bedroom
     odims = [(-1.0, 14.46, -1.0, 29.95, .5, 0)]
-    doors = [("h", 29.785, 0.4, 3.3, "lo", -1),                 # the apartment's entrance (existing, north wall)
+    doors = [("h", 29.785, 0.4, 3.3, "lo", -1),                 # the apartment's entrance (existing, south wall, at grade)
              ("v", 12.565, 25.3, 27.7, "lo", 1),                # bedroom, straight from the living room
              ("v", 12.565, 18.0, 20.8, "hi", -1),               # storage, from the living room (owner); opens out, hinged clear of the fridge
              ("h", 19.945, 22.15, 24.55, "lo", -1)]             # bath from the bedroom
@@ -156,7 +179,7 @@ def basement():
     fx = [("counter", 0.6, 14.78, 9.6, 16.78), ("sink", 4.0, 14.78, 6.2, 16.78), ("range", 6.6, 14.78, 9.0, 16.78), ("ref", 9.6, 14.78, 12.3, 17.4),
           ("tub", 25.23, 14.78, 27.73, 19.78), ("wc", 23.98, 14.78, "y+"), ("van", 20.23, 14.78, 22.73, 16.53, [21.48]),
           ("panel", 20.25, 22.05, 20.25, 23.25, "SP-B", None), ("wd", 28.23, 15.0, 30.38, 17.3),   # SP-B on the bedroom face of the storage wall
-          ("bed", 25.61, 22.95, 30.61, 29.62, "x")]                                  # in the north-east corner, head to the north wall (owner)
+          ("bed", 25.61, 22.95, 30.61, 29.62, "x")]                                  # in the south-west corner, head to the south wall (owner)
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx,
                 windows=[w for w in openings_of("B") if w[0] == "win"] + [("win", "h", 29.785, 21.5, 24.1)],   # the new egress window
                 egress=[(21.2, 29.95, 24.4)], openings=[], dims=dims, odims=odims)
@@ -231,6 +254,20 @@ def draw(ax, fl, L):
         for a, b_ in ((x0, y0), (x1, y1)):
             if y0 == y1: ax.plot([a, a], [face + (.15 if b_ > face else -.15), b_ + (.3 if b_ > face else -.3)], color="#555", lw=.3, zorder=10.9)
             else: ax.plot([face + (.15 if a > face else -.15), a + (.3 if a > face else -.3)], [b_, b_], color="#555", lw=.3, zorder=10.9)
+    if fl in ("1", "2"):                                           # M8: the mech. closet's chase, its working space in the hall, and the laundry's
+        c_ = MCHASE; ax.add_patch(Rectangle(c_[:2], c_[2] - c_[0], c_[3] - c_[1], fc="#e9eaec", ec=WALL, lw=.6, hatch="////", zorder=5.6))
+        if fl == "1": k_ = KSTACK; ax.add_patch(Rectangle(k_[:2], k_[2] - k_[0], k_[3] - k_[1], fc=WALL, ec="none", zorder=5.6))
+        for b_ in MSVC: ax.add_patch(Rectangle(b_[:2], b_[2] - b_[0], b_[3] - b_[1], fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.7))
+        ax.text(18.65, 16.1, "working\nspace,\ndoors\nopen", fontsize=3.6, color=MECH, ha="center", va="center", zorder=7, linespacing=1.1)
+        w_ = LAUNDRY_WD; ax.add_patch(Rectangle((w_[0], w_[3]), w_[2] - w_[0], 3.0, fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.7))
+        ax.text((w_[0] + w_[2]) / 2, w_[3] + 1.5, "30 x 36 in.\nclear", fontsize=3.6, color=MECH, ha="center", va="center", zorder=7, linespacing=1.1)
+        ax.plot([LS_COVER_X, LS_COVER_X], [14.46, 5.42], color=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6)      # the line set's cover on the kitchen ceiling
+        ax.text(LS_COVER_X + .3, 9.9, "line-set cover on the ceiling", fontsize=3.6, color=MECH, ha="center", va="center", rotation=90, zorder=7)
+    if fl == "2":                                                  # unit 2's small soffit for the north rooms; bath 1's lowered ceiling (its fan)
+        ax.add_patch(MPoly(SOFFIT2, closed=True, fill=False, ec=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6))
+        ax.text(13.42, 13.6, "soffit bottom 7'-2\" AFF", fontsize=4.4, color=MECH, ha="center", va="center", rotation=90, zorder=7)
+        ax.add_patch(Rectangle((3.9, 10.96), 8.0, 5.0, fill=False, ec=MECH, lw=.5, ls=(0, (1.5, 1.5)), zorder=6.55))
+        ax.text(7.45, 15.45, "ceiling 7'-6\" (fan)", fontsize=3.6, color=MECH, ha="center", va="center", zorder=7)
     if fl == "1":
         ax.text(31.55, 19.98, "new outside wall: the recess is closed in", fontsize=3.8, color=RED, rotation=90, ha="center", va="center", zorder=7)
     if fl != "B":
@@ -238,15 +275,18 @@ def draw(ax, fl, L):
         ax.text(13.7, 20.3, "old chimney\n(removed)", fontsize=3.4, color=RED, ha="center", va="bottom", zorder=7)
     else:
         c = CHIMNEY; ax.add_patch(Rectangle((c[0], c[1]), c[2] - c[0], c[3] - c[1], fill=False, ec=RED, lw=.7, ls=(0, (2, 1.6)), hatch="//", alpha=.6, zorder=6))
-        ax.text(17.3, 23.4, "chimney: remove", fontsize=4.0, color=RED, ha="center", va="center", zorder=7)
-        ax.add_patch(Rectangle((0, 0.2), 30.94, 14.2, fill=False, ec=AMB, lw=.7, ls=(0, (3, 2)), zorder=2))
-        ax.text(15.5, 7.3, "SOUTH HALF NOT SCANNED\ncrawl space or more basement? Verify on site.\nIf it is basement, the apartment can grow into it.",
-                fontsize=5.4, color=AMB, ha="center", va="center", zorder=7)
+        ax.text(13.71, 22.6, "chimney:\nremove", fontsize=4.0, color=RED, ha="center", va="center", zorder=7, linespacing=1.1,
+                bbox=dict(fc="white", ec="none", pad=0.8))
+        ng = [(0, 14.4), (0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 14.4)]
+        ax.add_patch(MPoly(ng, closed=True, fc="#f3efe5", ec="#d9ccab", lw=0, hatch="..", zorder=1.9))
+        ax.add_patch(MPoly(ng, closed=True, fill=False, ec=AMB, lw=.7, ls=(0, (3, 2)), zorder=2))
+        ax.text(15.5, 7.3, "SOLID GROUND, NOT DUG (owner)\nno basement under the first floor's north half;\nthe wall at the scan's edge holds earth.\nNo ducts, pipes or line sets here.",
+                fontsize=5.4, color=AMB, ha="center", va="center", zorder=7, bbox=dict(fc="#f3efe5", ec="none", pad=1.0))
         ax.add_patch(Rectangle((20.23, 21.4), 3.0, 2.5, fill=False, ec="#123a6b", lw=.5, ls=(0, (2, 1.5)), zorder=6.6))   # SP-B's 36 x 30 in. working space
         ax.text(21.73, 22.65, "SP-B + water\nshut-offs:\nkeep clear", fontsize=3.8, color="#123a6b", ha="center", va="center", zorder=7, linespacing=1.1)
         for x0, y, x1 in L.get("egress", []):
             ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec=FXE, lw=.6, ls=(0, (2, 1.5)), zorder=5))
-            ax.text((x0 + x1) / 2, y + 1.5, "egress\nwindow + well", fontsize=4.0, color=FXE, ha="center", va="center", zorder=7)
+            ax.text((x0 + x1) / 2, y + 1.5, "egress window;\nwell only if\nneeded (verify\ngrade)", fontsize=3.6, color=FXE, ha="center", va="center", zorder=7, linespacing=1.1)
 
 
 def dim(ax, x0, y0, x1, y1, at=0.5, fs=4.8):
@@ -274,6 +314,8 @@ def fixture(ax, f):
             for xs in f[5]: ax.add_patch(Ellipse((xs, (y0 + y1) / 2), 1.4, (y1 - y0) * .5, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
         else:
             ax.add_patch(Ellipse(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) * .55, (y1 - y0) * .5, fc="#eef4fb", ec=FXE, lw=.4, zorder=6.1))
+    elif k == "shelf":
+        x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f4f1ea", ec=FXE, lw=.4, hatch="////", zorder=5.8))
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
         lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "F", "bed": "queen", "island": "island", "dw": "DW"}[k]
@@ -300,63 +342,70 @@ SHEETS = [("D-101", "B", "Basement (part of the first-floor flat): layout", "Fro
           ("D-102", "1", "First-floor flat: layout", "Front building · first-floor flat"),
           ("D-103", "2", "Second-floor flat: layout", "Front building · second-floor flat")]
 
-HEAD = ("Layout", ["Owner-approved (draft 12) with the QC", "round 1 fixes. Not for building yet."])
+HEAD = ("Layout", ["Owner-approved (draft 13) with the", "owner's decisions to M8. Not for", "building yet. North is down the sheet."])
 NOTES = {
     "B": [HEAD,
           ("This level", ["Part of the first-floor flat (2 units):", "the city accepts it with its own outside",
-                          "door and no inside stair (owner, 2 Dec", "2026): get that in writing.",
-                          "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen, in the",
-                          "scanned north half (about 450 sf).",
-                          "One storage room, 7'-2\" x 9'-3\", its door", "(opening out) from the living room.",
-                          "F-1 and WH-1 in the first-floor mech.", "closet serve this level too: a zone",
-                          "damper (in the duct above the storage)", "and its own thermostat; shut-offs.",
-                          "SP-B and the water shut-offs on the", "bedroom wall by the storage, 30 x 36 in.",
-                          "kept clear. Smoke and CO alarms.", "Chimney removed, basement to roof."]),
-          ("Verify", ["Ceiling 7 ft min. (IRC R305; beams and", "ducts to 6'-4\"); scan says 7'-7\": tape it.",
-                      "Egress window and well (drawn).", "No windows in the living room: fans.",
-                      "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The south half and",
-                      "the scan's placement (U8, U9)."])],
+                          "door (south wall, at grade) and no inside", "stair (owner, 2 Dec 2026): get that in writing.",
+                          "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
+                          "scanned south half (about 450 sf).",
+                          "Storage: one room, its door from the living", "room (owner); no appliances in it.",
+                          "Unit 1's furnace and heater stand in the", "first floor's mech. closet over the bath;",
+                          "its ducts run on this open ceiling.",
+                          "SP-B, water shut-offs: bedroom wall by", "the storage, 30 x 36 in. clear. Smoke and",
+                          "CO alarms linked to the first floor's.", "Chimney removed, basement to roof."]),
+          ("Verify", ["Ceiling 7 ft min. (IRC R305): the scan", "says 7'-7\" to the joists; tape it. Joists:",
+                      "push up one ceiling tile in the middle and", "look. Egress window: sill about 1'-6\" above",
+                      "grade; a well only if needed (verify grade).", "No windows in the living room: fans.",
+                      "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The north half is",
+                      "solid ground, not dug (owner). Walls out", "along the middle: beams by an engineer."])],
     "1": [HEAD,
-          ("This level", ["Full gut. 2 bedrooms, 2 baths, each", "bath private to its bedroom; 5 ft tubs.",
-                          "Bath 1 takes the old stair (storage)", "and 1'-6\" of bedroom 1.",
-                          "Bath 2 and the stacked W/D (3'-0\" deep", "closet, opens to the kitchen) are on the",
-                          "east wall; a linen closet behind it.", "The hall is open to the kitchen.",
-                          "The east recess (under the floor above)", "is closed in: a new outside wall.",
-                          "Kitchen: U-shaped counters and a", "dishwasher; no island (9 ft deep).",
-                          "Mech. closet (old bath), front flush with", "the fridge: F-1 (14 in.), WH-1 (50 gal),",
-                          "vented through the south wall; they also", "serve the basement (same flat).",
-                          "2 units (IRC): 1-hr floor to the flat above", "(R302.3). Smoke and CO alarms."]),
-          ("Verify", ["Room sizes are from the phone scan.", "Entrance door 2'-6\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
-                      "EX-202: a 2'-8\" opening in the west wall", "at the living room. The gap in the north",
-                      "wall (U5); what is in the east recess.", "Walls out along the middle may carry",
-                      "the floor above: beams by an engineer."])],
+          ("This level", ["Full gut. 2 bedrooms, 2 baths, each bath", "private to its bedroom; 5 ft tubs. Bath 1",
+                          "takes the old stair and 1'-6\" of bedroom 1.", "Bath 2's east wall moves 5-1/4 in. west for",
+                          "the closet (owner to OK); 24 in. vanity.", "The hall is open to the kitchen; the west",
+                          "recess is closed in. Kitchen: U-shaped,", "dishwasher, no island.",
+                          "Mech. closet (the old W/D and linen): F-1,", "WH-1, the vent chase (hatched), the kitchen's",
+                          "supply stack (corner); bifolds to the hall,", "working space in the hall, doors open.",
+                          "Kitchen ceiling: a 3 x 3 in. cover (dashed)", "takes the line set to the recess wall.",
+                          "Laundry (the old bath): 27 in. stacked W/D,", "linen shelves, a louvered pair of doors;",
+                          "the dryer duct out the recess wall.",
+                          "1-hr floor above (R302.3). Smoke, CO alarms."]),
+          ("Verify", ["Entrance door 2'-6\" (existing, east wall):", "the city to accept it (R311.2 asks 32 in.).",
+                      "EX-202: a 2'-8\" opening in the east wall at", "the living room (EX-202 labels it west).",
+                      "North half over solid ground: a floor over", "earth or a sealed void. The old bath's drain",
+                      "(washer). Walls out along the middle: beams", "by an engineer."])],
     "2": [HEAD,
           ("This level", ["Full gut. Same plan as the first floor:", "the baths, kitchen sink, laundry and",
-                          "mech. closet sit over the first floor's.", "5 ft tubs in both baths.",
+                          "mech. closet sit over the first floor's.",
                           "No coat closet: that corner is living room.",
                           "Bedroom 2: 6'-3\" closet and the corner", "beside it, as below.",
-                          "Sink under the window's south end (it", "stacks over the first floor's).",
-                          "Entrance in the south wall (outside stair).",
-                          "Mech. closet: F-2 (14 in.), WH-2 (50 gal),", "vented through the south wall.",
-                          "Smoke and CO alarms."]),
-          ("Verify", ["Room sizes are from the phone scan.", "Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
-                      "The outside stair and its landing: draw", "from a site measure."])],
+                          "Sink under the window's north end (it", "stacks over the first floor's).",
+                          "Entrance in the north wall, onto the deck", "(owner). 1-hr floor to the flat below (R302.3).",
+                          "Mech. closet: F-2, WH-2; the chase (hatched)", "takes all four appliances' vents to the roof.",
+                          "Kitchen ceiling: a 3 x 3 in. cover (dashed)", "takes the line set to the recess wall.",
+                          "No attic over the north part: a small soffit", "(dashed, bottom 7'-2\" AFF) along the hall.",
+                          "Bath 1's ceiling 7'-6\" (its fan). Smoke and", "CO alarms."]),
+          ("Verify", ["Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
+                      "The deck at this floor's level (owner).", "No attic over the north part (verify).",
+                      "The ceiling height: 8'-0\" assumed (the", "7'-2\" soffit depends on it).",
+                      "Walls out along the middle: beams by an", "engineer."])],
 }
 
 def main():
     sx.KIND[:] = ["LAYOUT · OWNER-APPROVED", "FULL GUT · 2 UNITS"]
     sx.ISSUE2[:] = ["LAYOUT · 2 DEC 2026 · QC FIXES"]
-    sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls"]
-    sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan, for the owner to review.\nSizes approximate; structure not checked."]
+    sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls · north down"]
+    sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan.\nSizes approximate; structure not checked."]
     out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
     with PdfPages(out) as pdf:
         for number, fl, title, sub in SHEETS:
             fig, bg = sx.sheet(number, title, "441 Baird St", sub, NOTES[fl])
-            ax = sx.axes(fig, 1.2, 1.6, (-2.0, 33.0), (0.7, 33.7) if fl == "B" else (-1.5, 31.5), 4.0)   # basement: room for the egress well
+            ax = sx.axes(fig, 1.2, 1.25 if fl == "B" else 1.6, (-2.0, 33.0), (-0.8, 33.7) if fl == "B" else (-1.5, 31.5), 4.0)   # basement: room for the egress well
             draw(ax, fl, basement() if fl == "B" else flat(fl))
+            sx.north(ax, 31.9, 30.6 if fl == "B" else 28.6, NORTH_VEC, r=.75)
             bg.text(0.7, 10.3, title.upper(), fontsize=10, fontweight="bold", color=INK, va="center")
             bg.text(0.7, 10.05, "Owner-approved layout with the QC fixes. Sizes are clear, between finished inside faces, from the phone scan (about \u00b1 2 in.). "
-                    "Grey = today's walls; dark = proposed.", fontsize=6.6, color=GREY, va="center")
+                    "Grey = today's walls; dark = proposed. True north is down the sheet (arrow).", fontsize=6.6, color=GREY, va="center")
             sx.save(fig, number, pdf)
     print("wrote", out)
 
