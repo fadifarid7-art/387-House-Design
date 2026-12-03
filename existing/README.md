@@ -136,6 +136,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   water heater stand in a closet in the old W/D and linen spot (doors to the hall); the old mechanical rooms are laundries with linen
   shelves; the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in. west for the closet's depth (owner
   to approve). Today's walls from the scan are drawn grey under the new layout.
+- `drawings/441-Baird_Trade-Samples.pdf` (`src/b441_samples.py`): five SAMPLE sheets to pick a drawing style for 441's plumbing
+  and gas set (X-1 water, X-2 drains and vents, X-3 gas, X-4 riser diagram, X-5 all on one plan). Style only: first-pass routing on
+  today's first floor, not a design.
 - `drawings/441-Baird_Mechanical_Draft.pdf` (`src/b441_mq.py` loads and equipment, `src/b441_mr.py` routes and checks,
   `src/b441_m.py` sheets, `src/b441_m3.py` the closet plans and section, `src/b441_m4.py` the 3D models, `src/r3d.py` the renderer that
   draws them: depth buffer, sun shadows, glass, finishes): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
