@@ -266,13 +266,14 @@ def stack_mark(ax, r, col=SUP):
 
 def point_reg(ax, r, col=SUP, below=False):
     """A floor register (slats) or a ceiling register (cross), to scale; 'below' = seen from the level under it (dashed)."""
-    if r["kind"] == "floor": sh = mr.floor_reg_box(r["p"])
-    else:
-        gw, gl = (int(v_) / 12 for v_ in r["g"].split("x")); sh = box(r["p"][0] - gw / 2, r["p"][1] - gl / 2, r["p"][0] + gw / 2, r["p"][1] + gl / 2)
+    sh = mr.reg_box(r)
     x0, y0, x1, y1 = sh.bounds
     patch(ax, sh, fc="white" if not below else SUPF, ec=col, lw=.8, ls=(0, (2, 1.2)) if below else "-", zorder=9.6)
     if r["kind"] == "floor" and not below:
-        for yy in np.linspace(y0, y1, 6)[1:-1]: ax.plot([x0, x1], [yy, yy], color=col, lw=.35, zorder=9.61)
+        if r.get("ax") == "x":
+            for xx in np.linspace(x0, x1, 6)[1:-1]: ax.plot([xx, xx], [y0, y1], color=col, lw=.35, zorder=9.61)
+        else:
+            for yy in np.linspace(y0, y1, 6)[1:-1]: ax.plot([x0, x1], [yy, yy], color=col, lw=.35, zorder=9.61)
     if r["kind"] == "ceil":
         ax.plot([x0, x1], [y0, y1], color=col, lw=.4, zorder=9.61); ax.plot([x0, x1], [y1, y0], color=col, lw=.4, zorder=9.61)
     return sh.buffer(.06)
@@ -360,8 +361,9 @@ def reg_text(r, fl):
 
 LEG = [("trunk", "Supply trunk and plenum, to scale; size on the run"), ("br", "Supply duct, round, to scale; size on the run"),
        ("ownbr", "Duct to a basement register (tinted)"), ("thru", "Duct passing through to a first-floor register (lighter)"),
+       ("bay", "The same, UP IN A JOIST BAY, above the ceiling line"),
        ("reg", "Supply register HIGH on a wall or soffit face, top 6 in.\nbelow the ceiling; arrow = throw. Tag = apartment-room"),
-       ("freg", "Floor register, between two joists (assumed)"), ("creg", "Ceiling register, between two ceiling joists"),
+       ("freg", "Floor register, beside a wall, in one joist bay (assumed)"), ("creg", "Ceiling register, beside a wall, between two joists"),
        ("stack", "Stack up from the basement ceiling, to scale"),
        ("ret", "Return grille; arrow = air in"),
        ("tg", "TG transfer grilles through the wall"), ("jump", "Jump duct in the attic, a ceiling grille each end"),
@@ -386,6 +388,7 @@ def legend(bg, x, y, keys=None, fs=5.2, rh=.2):
         elif k == "br": bg.add_patch(Rectangle((x, y - .025), .34, .05, fc="white", ec=SUP, lw=.5))
         elif k == "ownbr": bg.add_patch(Rectangle((x, y - .025), .34, .05, fc=SUPF, ec=SUP, lw=.5))
         elif k == "thru": bg.add_patch(Rectangle((x, y - .025), .34, .05, fc="white", ec=THRU, lw=.5))
+        elif k == "bay": bg.add_patch(Rectangle((x, y - .025), .34, .05, fc="white", ec=THRU, lw=.5, ls=(0, (2.2, 1.4))))
         elif k == "reg":
             bg.add_patch(Rectangle((x + .05, y + .03), .24, .05, fc="white", ec=SUP, lw=.6)); bg.plot([x + .05, x + .29], [y + .08, y + .08], color=WALLG, lw=1.6)
             bg.annotate("", xy=(x + .17, y - .1), xytext=(x + .17, y + .02), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.15", color=SUP, lw=.6))
@@ -452,6 +455,8 @@ def plan_notes(fl):
         return [("This sheet", ["The basement ceiling (open, owner): the", "scanned south half only; the north half", "is solid ground. F-1 stands in the first-",
                                 "floor closet and blows DOWN into a plenum", "here; every Apt A duct runs on this", "ceiling: up to floor registers and three",
                                 f"stacks, across to the basement. F-1: {s1['tons']:g} ton,", f"{s1['cfm']} CFM, one zone; basement {s1['bsmt']} by BDs."]),
+                ("Registers (owner)", ["Each beside a wall, long side along it,", "never where a bed goes. The bedrooms'", "ducts turn UP INTO A JOIST BAY (dashed)",
+                                       "and run south in it to a register under", "the south window: nothing new hangs", "across the living room or bedroom."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage and",
                            "bath only (6'-11\"). SP-B and the solid", "ground stay clear. Storage: no appliance."]),
@@ -459,7 +464,7 @@ def plan_notes(fl):
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":
         return [("This sheet", ["Apt A (one zone, T-1 here). F-1 and", "WH-1 in the mech. closet (the old W/D", "and linen spot), doors to the hall. Rooms",
-                                "over the basement: FLOOR registers from", "its ceiling. Living room and kitchen", "(over solid ground): wall registers from",
+                                "over the basement: FLOOR registers", "beside a wall, long side along it, never", "at a bed (owner). Living room and kitchen", "(over solid ground): wall registers from",
                                 "three stacks standing over the basement's", "edge. Dryer DV-1: under the counter."]),
                 ("1-hr ceiling", ["The floor above is the 1-hr separation", "(IRC R302.3). It is crossed only in the", "closet's chase (Apt A's four PVC pipes,",
                                   "Apt B's small lines: each in a listed", "firestop system, R302.4.1) and by two", "fan housings with listed radiation", "dampers. No duct crosses it."]),
@@ -468,8 +473,8 @@ def plan_notes(fl):
     return [("This sheet", ["Apt B (T-2). F-2 (upflow) and WH-2 in", "the closet over Apt A's. Supply goes UP", "into the attic over the south part:",
                             "ceiling registers for the south rooms; a", f"soffit ({ftin(mr.SOFFIT2_BOT)}) along the hall and across", "its mouth for the north rooms (no attic).",
                             "Nothing is cut into the floor (the 1-hr", "separation, IRC R302.3)."]),
-            ("Roof", ["All four appliances vent through the", "south part's roof, each in its own", "concentric kit; the two bath fans by",
-                      "roof caps. Roof boots and flashings:", "coordinate with the reroof. Attic runs", "on the ceiling joists, R-8, 1/2 in. or", "more under the roof; leakage-tested."]),
+            ("Roof", ["All four appliances vent through the", "south part's roof, each in its own", "concentric kit. The two bath fans go out", "the gable walls, their nearest (owner).",
+                      "Roof boots: coordinate with the reroof.", "Ceiling registers: beside a wall, long", "side along it (owner). Attic runs", "on the ceiling joists, R-8, 1/2 in. or", "more under the roof; leakage-tested."]),
             ("Verify", ["The attic's height and the pitch (6/12", "assumed) before ordering; the ceiling", "joists (2x8, north-south assumed); the",
                         "ceiling height (8'-0\" assumed: the 7'-2\"", "soffit depends on it)."])]
 
@@ -510,6 +515,9 @@ def plan_sheet(pdf, fl):
         if len(r.get("path", [])) > 1:
             sh = branch_shape(r, g.trunk_shape)
             thru = fl == "B" and r["fl"] != "B"                              # on its way up to a first-floor register: lighter than the basement's own
+            if r.get("bay"):                                                 # its last stretch is up in a joist bay: dashed
+                up = LineString(r["path"][r["bay"]:]).buffer(r["d"] / 24, cap_style="flat"); sh = sh.difference(up.buffer(.01))
+                patch(ax, up, fc="white", ec=THRU, lw=.5, ls=(0, (2.2, 1.4)), zorder=8.7); block.append(up.buffer(.04))
             patch(ax, sh, fc="white" if thru or fl != "B" else SUPF, ec=THRU if thru else SUP, lw=.5 if thru else .55,
                   ls=(0, (3.5, 1.2)) if r.get("layer") == "A" else "-", zorder=8.7); block.append(sh.buffer(.04))
     for r in L["regs"]:
@@ -647,9 +655,9 @@ def plan_sheet(pdf, fl):
         col_ = kn[3] if len(kn) > 3 else SUP
         if P.keynote(i + 1, kn[1], kn[2], col=col_) is None and P.keynote(i + 1, kn[1], kn[2], col=col_, reach=16) is None:
             P.keynote(i + 1, kn[1], kn[2], col=col_, reach=16, strict=False)
-    keys = {"B": {"trunk", "ownbr", "thru", "reg", "freg", "stack", "ret", "tg", "bd", "exh", "dry", "panel", "ground"},
+    keys = {"B": {"trunk", "ownbr", "thru", "bay", "reg", "freg", "stack", "ret", "tg", "bd", "exh", "dry", "panel", "ground"},
             "1": {"trunk", "br", "reg", "freg", "stack", "ret", "tg", "exh", "dry", "crd", "vent", "chase", "ls", "keep", "T", "panel"},
-            "2": {"trunk", "br", "reg", "creg", "ret", "tg", "jump", "exh", "roofcap", "dry", "vent", "kit", "chase", "ls", "keep", "T", "panel"}}[fl]
+            "2": {"trunk", "br", "reg", "creg", "ret", "tg", "jump", "exh", "dry", "vent", "kit", "chase", "ls", "keep", "T", "panel"}}[fl]
     y = legend(bg, 9.85, 9.85, keys) - .08
     keynote_list(bg, 9.85, y, KN)
     scale_bar(bg, 2.0, .7)
@@ -665,7 +673,7 @@ def keynotes(fl, L):
                  f"({D['fpm'][chr(70) + '-1' + chr(39) + 's supply opening']:.0f} fpm) into a plenum 8 in. deep on the bath's ceiling; the {mr.TRUNK_SIZE['1']} trunk "
                  f"runs east over the storage ({D['fpm']['trunk 1']:.0f} fpm). Line the plenum and the trunk's first 6 ft. If the joists are not where assumed: "
                  "shift the opening or head it off (structural).", box(*mr.PLEN1), None),
-                ("First floor from below (owner): round branches on this ceiling to the four FLOOR registers of the bedrooms and baths (a boot up between two joists) and to three "
+                ("First floor from below (owner): round branches on this ceiling to the four FLOOR registers of the bedrooms and baths (a boot up between two joists; the bedrooms' last stretch up IN a joist bay, dashed, to the south wall) and to three "
                  "stacks (A1-LIV, A1-LIV2, A1-KIT) standing just inside the basement's north edge. Basement: AL-LIV and AL-BR through the storage's walls, AL-KIT over the storage door from the trunk's end, AL-BA on the plenum's "
                  f"face; each of the four has a LEVER (close no more than two fully at once). A manual balancing damper (BD) on every branch: the basement's {s1['bsmt']} CFM and the main floor's are set by them (one zone, T-1 "
                  "upstairs).", None, (6.5, 24.5)),
@@ -681,7 +689,8 @@ def keynotes(fl, L):
                 ("Down the chase from the two closets (firestopped at each floor): the coils' and furnaces' condensate and the two heaters' pan drains "
                  "(3/4 in.), to an indirect receptor here with an air gap (plumbing set: the bath or the W/D standpipe); gas up to all four appliances. "
                  "Keep the float switches (M1411.3).", box(*mr.LINES2), None, BLUE),
-                ("Caps: EF-1D on the south wall; EF-1C, DV-1B on the west wall south of y 24 (1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
+                ("Caps, each on its nearest usable wall (owner): EF-1D on the south wall (the east wall has the stair); EF-1C, DV-1B in the west wall's south 6 ft "
+                 "(north of it the ground is too high: a cap needs 1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
                  "No vent terminal at this level: all four appliances go out the roof (MB-103). No line set in the basement: each runs on its own floor's "
                  "ceiling (MB-102, MB-103).", Point(30.94, 25.4), None, EXH),
                 ("Egress sill about 1'-6\" over grade: a well only if needed (verify grade); one would end 0.3 ft from the lot line. 3 ft from every cap.",
@@ -689,7 +698,7 @@ def keynotes(fl, L):
                 ("Joists: not seen (the ceiling is covered today). ASSUMED north-south at 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Push up one ceiling tile and look before ordering.", None, (4.0, 20.0), AMB)]
     if fl == "1":
-        e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); dv = next(x for x in D["dry"] if x["tag"] == "DV-1")
+        e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); e1b = next(f for f in D["fans"] if f["tag"] == "EF-1B"); dv = next(x for x in D["dry"] if x["tag"] == "DV-1")
         r1 = next(r for r in D["rets"] if r["name"] == "A1-RET")
         return [(f"Mech. closet 1 (the old W/D and linen; 35-1/2 x 60 in. clear; doors to the hall, the kitchen side closed): F-1 ({s1['furn'] // 1000}k, "
                  "2-stage, DOWNFLOW, 14 in.) on cased coil CC-1 (secondary pan + float switch, M1411.3) at the south end; WH-1 at the north end on a 24 in. pan "
@@ -698,15 +707,16 @@ def keynotes(fl, L):
                 (f"F-1 and WH-1: 3 in. PVC pairs across the closet into the chase (open to the closet at its east end), up through the 1-hr floor, each "
                  f"pipe in a listed firestop system (R302.4.1), on up inside Apt B's chase and out the roof (MB-103): {K['F-1']['eq']:.0f} and "
                  f"{K['WH-1']['eq']:.0f} ft eq. Apt B's gas, condensate and pan drain pass in the same chase.", box(*mr.CHASE), (24.6, 18.6), PVC),
-                ("Rooms over the basement: FLOOR registers (A1-BR1, A1-BA1, A1-BR2, A1-BA2), each between two joists, clear of doors, beds and fixtures (owner). Living "
+                ("Rooms over the basement: FLOOR registers beside a wall, long side along it, never at a bed (owner): A1-BR1, A1-BR2 "
+                 "under the south windows; A1-BA1, A1-BA2 at the baths' south walls. Living "
                  "room and kitchen (over solid ground): registers high on the wall. A1-LIV and A1-LIV2 from two stacks in a 4 in. chase at bedroom 1's door end; A1-KIT from a "
                  "4 x 8 in. stack in the closet's corner, its grille on the closet's kitchen wall, blades set to throw north-west. "
                  "One zone: T-1 here.", None, (8.0, 3.2)),
                 (f"A1-RET: a {r1['size']} grille over the closet's doors ({D['ret_fpm']['A1RET']:.0f} fpm), boxed above 6'-10\" to F-1's return box on top; filter "
                  "in the rack at F-1; more than 10 ft from the range (M1602.2). AL-RET's two stacks come up in the wall behind F-1 (MB-101).", Point(*r1["p"]), (16.3, 16.0), RET),
                 ("1-hr ceiling (IRC R302.3): crossed only in the chase (firestopped) and by the fan housings EF-1A, EF-1B: combo fan / lights listed "
-                 "with a ceiling radiation damper for the floor's UL design; their ducts stay inside the floor framing to the east and west walls (a duct "
-                 "that must cross a joist: a rated soffit).",
+                 "with a ceiling radiation damper for the floor's UL design; each duct straight out its nearest wall (owner) in the floor framing (crossing a joist: a rated soffit). "
+                 f"EF-1B's cap: {e1b['lot']:.1f} ft from the lot line (3 ft), FLAGGED: survey and city OK.",
                  LineString(e1["path"]), (5.0, 21.0), RATED),
                 ("TG over the bedroom 1 door (8'-0\" ceiling assumed; a non-bearing wall or a shallow header); TG beside the bedroom 2 door.",
                  Point(12.565, 18.05), None, RET),
@@ -714,8 +724,8 @@ def keynotes(fl, L):
                 ("RH-1: 6 in. along the wall cabinets and out the recess wall just past the deck's west end, 6'-6\" up; 390's AC-A (pocket) is about "
                  f"{5.09 - max(u['y1'] for u in bay()['u390']):.0f} ft north of it: grease and heat at its coil (owner to accept, or RH-1 recirculating with a "
                  "kitchen fan).", Point(27.0, 5.09), None, EXH),
-                (f"Washer and dryer (24 in.) under the south counter (owner). DV-1: 4 in. rigid through the corner cabinet, up {ftin(dv['rise'])} and out the WEST wall "
-                 f"where a dryer vents today ({dv['eq']:.0f} ft eq.), cap {dv['above']:.1f} ft over the ground. FLAGGED: {dv['lot']:.1f} ft from the county lot line (3 ft, M1504.3), "
+                (f"Washer and dryer (24 in.) under the south counter. DV-1: 4 in. rigid through the corner cabinet, up {ftin(dv['rise'])} and out the WEST wall "
+                 f"where a dryer vents today ({dv['eq']:.0f} ft eq.), cap {dv['above']:.1f} ft over the ground. FLAGGED: {dv['lot']:.1f} ft from the lot line (3 ft, M1504.3), "
                  f"{dv['open']:.1f} ft from the kitchen window (3 ft if it opens, M1502.3): survey and the city's OK first.", Point(*dv["cap"]), None, EXH),
                 (f"LS-1 (CC-1 to AC-1): up the closet's front corner to the ceiling, over the return box and the heater, then in a 3 x 3 in. cover on "
                  f"the kitchen ceiling to the recess wall; out {ftin(mr.LS_WALL_Z)} up (under the wall's top plates and the deck), down the wall in a cover, along the walls' foot: about "
@@ -732,15 +742,17 @@ def keynotes(fl, L):
              f"{min(v['open'] for v in K.values()):.0f} ft or more from every window. Equivalent lengths: F-1 {K['F-1']['eq']:.0f}, WH-1 {K['WH-1']['eq']:.0f}, "
              f"F-2 {K['F-2']['eq']:.0f}, WH-2 {K['WH-2']['eq']:.0f} ft (MB-003). Roof boots: coordinate with the reroof.", box(*mr.CHASE), (24.6, 18.6), PVC),
             (f"CC-2's supply rises between two ceiling joists into an insulated plenum in the attic; the {mr.TRUNK_SIZE['2']} trunk runs east on the "
-             "ceiling joists. South rooms: ceiling registers B-BR1, B-BA1, B-BR2, B-BA2. North rooms (no attic over them): a 9 x 8 drop "
+             "ceiling joists. South rooms: ceiling registers B-BR1, B-BA1, B-BR2, B-BA2, each beside a wall, long side along it (owner). North rooms (no attic over them): a 9 x 8 drop "
              f"between two joists into a 12 x 8 duct in a soffit ({ftin(mr.SOFFIT2_BOT)} bottom, 16 in. wide) along the hall's east side and across its "
              "mouth: B-LIV and B-KIT in its north face.", Polygon(mr.SOFFIT2), None),
             (f"Bedroom 1's return path: the soffit takes the wall over its door, so a {j['size']} lined jump duct in the attic with a 12 x 8 ceiling "
              f"grille each end ({j['fpm']:.0f} fpm). Bedroom 2: TG beside its door.", Point(*j["path"][0]), None, RET),
             ("Nothing is cut into this floor (the 1-hr separation) but the chase's pipes, each in a listed firestop system (R302.4.1). Fireblock "
              "the soffit at the attic and at every wall (R302.11).", None, (6.0, 25.5), RATED),
-            (f"Roof caps (owner: allowed): EF-2A over bath 1, through the north slope; EF-2B to the south slope, {e2b['intake']:.1f} ft from the nearest "
-             "vent kit (10 ft min.). RH-2 in the wall cabinets to the recess wall. Nothing discharges onto the deck.", Point(*e2a["cap"]), None, EXH),
+            (f"Bath fans out their nearest walls (owner): through the attic to GABLE-wall caps at {mr.ftin_el(e2a['el'])} (verify under the rake). EF-2A "
+             f"east; EF-2B west, {e2b['intake']:.1f} ft from the nearest vent kit (10 ft min.), {e2b['lot']:.1f} ft from the lot line (3 ft: survey). "
+             "RH-2 in the wall cabinets to the recess wall. Nothing discharges onto the deck.",
+             Point(*e2a["cap"]), None, EXH),
             (f"Washer and dryer (24 in.) under the south counter. DV-2: 4 in. rigid through the corner cabinet and straight out the WEST wall where a dryer "
              f"vents today ({dv2['eq']:.0f} ft eq.). FLAGGED: {dv2['lot']:.1f} ft from the county lot line (3 ft, M1504.3), {dv2['open']:.1f} ft under the kitchen "
              "window (3 ft if it opens, M1502.3): survey and the city's OK first.", Point(*dv2["cap"]), None, EXH),
@@ -770,7 +782,7 @@ def gen():
         "the branches set by manual balancing dampers. 50-gal power direct-vent gas water heaters (plumbing sheets to come). Electric ranges and dryers.",
         "Mech. closets (IRC M1305.1, M1305.1.1): 35-1/2 x 60 in. clear. 3 in. at each furnace's sides, back and front (verify the model's closet clearances); the "
         "heater's 24 in. pan clear of the chase and the furnace; doors 4'-5\" wide in front of both, so either appliance comes out without moving the other; 30 x 30 "
-        "in. of level working space in the hall in front of each; a light and a receptacle (electrical set). Both appliances are sealed-combustion: solid doors, no "
+        "in. of level working space in the hall in front of each; a light and a receptacle (electrical set). Both are sealed-combustion: solid doors, no "
         "combustion-air louvres. Nothing is stored in the closets.",
         "Fire separation (IRC R302.3): the floor between the apartments is 1-hr. It is crossed in ONE place, the closets' chase: Apt A's four 3 in. PVC pipes going up, "
         "Apt B's gas (up), condensate and pan drain (down), each through a listed firestop system for that pipe and that floor (R302.4.1; PVC: an "
@@ -786,12 +798,13 @@ def gen():
         "the storage and the bath only (6'-11\"). Nothing runs over the solid ground. JOISTS: not seen (the basement ceiling is covered today); ASSUMED "
         "north-south at 16 in. o.c. on every level. Push up one ceiling tile and look. Every boot, stack, riser, drop and opening is set between two assumed "
         "joists; where they turn out elsewhere, shift it into the bay or head the joist off (structural).",
-        "Supply. Apt A from below (owner): FLOOR registers in every first-floor room over the basement (the bedrooms and baths), clear of door swings, beds, tubs, "
-        "toilets and cabinets, fed from the exposed ducts on the basement ceiling; the living room and kitchen (over solid ground) by registers high on "
+        "Supply. EVERY REGISTER: BESIDE A WALL, ITS LONG SIDE ALONG IT, NEVER OUT IN A ROOM OR WHERE A BED GOES (owner). Apt A from below: "
+        "FLOOR registers in the first-floor rooms over the basement, clear of door swings, tubs, toilets and cabinets: the bedrooms' under the south windows, each fed "
+        "by a run up in one joist bay; the baths' along their south walls; from the ducts on the basement ceiling. The living room and kitchen (over solid ground) by registers high on "
         "the wall from three stacks standing over the basement's edge: A1-LIV and A1-LIV2 in a 4 in. chase at bedroom 1's door end, A1-KIT in the closet's corner. No kitchen "
         "soffit. Basement: four registers from its own ceiling, each with a LEVER the tenant can close to save heat when the basement is empty: never more than two "
         "fully closed at once (the furnace needs the air path; installer to confirm at start-up). AL-KIT sits over the storage door and needs the 7'-7\" "
-        "ceiling: if it is lower, use a 10 x 3 or the wall beside the door. Apt B from above: ceiling registers for the south rooms from the attic; the north rooms (no attic "
+        "ceiling: if it is lower, use a 10 x 3 or the wall beside the door. Apt B from above: ceiling registers for the south rooms from the attic, beside the walls; the north rooms (no attic "
         f"over them) from a 12 x 8 duct in a soffit along the hall and across its mouth, {ftin(mr.SOFFIT2_BOT)} bottom under an 8'-0\" ceiling (assumed: verify the ceiling height). "
         "TAGS: A1- = Apt A's first floor, AL- = Apt A's lower level (the basement), B- = Apt B; then the room (LIV, KIT, BR1, BA1 ...). Each plan label gives "
         "the tag, the CFM, what it is and its size, so the plans read without the schedule (MB-003). 3D views (MB-501 to MB-504): on hold until the owner asks.",
@@ -805,10 +818,12 @@ def gen():
         "basement living room has no windows: its fan EF-1D runs all the time too (IRC R303.1 exceptions 1 and 2; 6 fc of light per the electrical set) and boosts to "
         "100 CFM as the basement kitchen's exhaust. Rates on MB-003. Each fan to its own cap with a back-draft damper.",
         "Outside caps (IRC M1504.3): 3 ft from lot lines, windows, doors and the gable vent; 10 ft from the furnace and heater intakes unless 3 ft above them; wall "
-        "caps 1'-6\" or more above grade; none onto a walk, the stair, the deck or a condenser (R303.5.2). Apt A: the basement rim on the west wall (south of y 24) "
-        "and the south wall (EF-1D); the first-floor ceiling band on the east wall (10 ft over the stair) and the west wall. Apt B's fans by ROOF CAPS (owner: allowed): EF-2A through the south part's north slope, EF-2B through its south slope, "
-        "1 ft or more from the roof's edge; RH-2 out the recess wall west of the deck. The west and south walls are 3 to 4 ft from the county lot lines: survey "
-        "before cutting. DV-1 and DV-2: see Dryers.",
+        "caps 1'-6\" or more above grade; none onto a walk, the stair, the deck or a condenser (R303.5.2). EACH FAN GOES OUT ITS NEAREST USABLE WALL (owner). "
+        "First-floor baths: straight out the east wall (EF-1A, 10 ft over the stair) and the west wall (EF-1B: 2.9 ft from the county lot line, FLAGGED: survey and the "
+        "city's OK before cutting). Apt B's baths: through the attic and out the gable walls, EF-2A east, EF-2B west (10 ft from the vent kits). The basement's three "
+        "stay where they were: the west wall's ground is too high for a cap except in its south 6 ft, and the east wall has the outside stair, so the south wall is "
+        "EF-1D's nearest. RH-1 and RH-2 go out the wall behind each range. The west and south walls are 3 to 4 ft from the county lot lines: survey before cutting. "
+        "DV-1 and DV-2: see Dryers.",
         "Dryers (electric, all vented): 4 in. rigid smooth metal duct, no screws through it, 8 ft max. transition, to a dryer cap with a damper; 35 ft equivalent max. "
         "with smooth long-radius elbows, 1'-9\" each (IRC Table M1502.4.5.1), every rise counted from the dryer's outlet. DV-1 and DV-2 (under the "
         "kitchens' south counters): through the corner cabinet and out the WEST wall where a dryer vents today (owner); DV-1 rises 1'-3\" in the cabinet first, to "
@@ -850,7 +865,7 @@ def exhaust_rows():
     def where(x):
         c = x["cap"]
         if x.get("side") == "R": return f"roof cap, {mr.ftin_el(x['el'])}"
-        nm = "recess's north wall" if abs(c[1] - 5.09) < .3 else "recess wall (faces west)" if abs(c[0] - 19.64) < .3 and c[1] < 5.2 else f"{mr.COMPASS.get(x.get('side'), '?')} wall"
+        nm = "recess's north wall" if abs(c[1] - 5.09) < .3 else "recess wall (faces west)" if abs(c[0] - 19.64) < .3 and c[1] < 5.2 else f"{mr.COMPASS.get(x.get('side'), '?')} " + ("gable wall" if x.get("layer") == "A" else "wall")
         return nm + f" cap, {mr.ftin_el(x['el'])}" + (" (flagged)" if x.get("owner") else " (survey)" if x.get("lot", 9) < mr.LOT_MIN else "")
     for f in D["fans"]:
         k = f["unit"]; cont = fr[k]["rates"][order[f["tag"]]]
@@ -870,11 +885,10 @@ def exhaust_rows():
 def notes_sheet(pdf):
     notes = [("Read with", ["MB-002 loads, MB-003 air schedule and", "venting, MB-101 to 103 plans, MB-201 /", "202 condensers and line sets, MB-401 /",
                             "402 the closets. 3D views (MB-501 to", "504): on hold. Layout: D-101 to D-103."]),
-             ("Owner's decisions", ["2 units (IRC), Apt A = first floor +", "basement, one zone. True compass. The", "north half is solid ground. Furnace and",
-                                    "heater of each apt. in the old W/D +", "linen spot. Draft 14: bath 1 moved, the", "laundry out, W/D under the counter, the",
-                                    "dryers out the west wall. Vents through", "the roof. Condensers under the deck."]),
+             ("Owner's decisions", ["2 units (IRC); Apt A = first floor +", "basement, one zone. True compass. North", "half: solid ground. Furnace and heater",
+                                    "in the old W/D + linen spot. Draft 14.", "Dryers and bath fans out their nearest", "wall; furnace and heater vents through", "the roof. Registers beside a wall, never", "at a bed. Condensers under the deck."]),
              ("Owner to approve", ["Bath 2's east wall moves 5-1/4 in.", "west on both floors: its vanity is", "24 in. The 7'-2\" soffit along Apt B's",
-                                   "hall and across its mouth. Roof caps for", "EF-2A, EF-2B. Line-set covers on both", "kitchen ceilings."]),
+                                   "hall and across its mouth. EF-1B's cap,", "2.9 ft from the lot line (flagged). Line-", "set covers on both kitchen ceilings."]),
              ("Open questions", ["The joists (push up a ceiling tile);", "ceiling heights (8'-0\" second floor,", "7'-7\" basement); the attic; the models'",
                                  "clearances and vent tables; the Fit's", "line-set limits; survey (lot lines 3 to", "4 ft off; the dryer caps 2.7 ft: flagged);",
                                  "grade at the caps; RH-1 by 390's AC-A."])]
@@ -1041,8 +1055,8 @@ def dist_sheet(pdf):
                 + (f" · one zone; basement {s['bsmt']} CFM by BDs" if k == "1" else " in the attic · soffit duct 12 x 8"),
                 fontsize=5.9, fontweight="bold", color=INK, va="center")
         y = table(bg, xx, y - .1, wid, rows, fs=4.5, rh=.122) - .17
-    for t in ["Wall and soffit registers: top 6 in. below the ceiling, blades set to throw across the room. Floor and ceiling registers: between two joists (assumed),",
-              "clear of doors, beds and fixtures. Ducts sized for a little more than the balanced CFM; set each to its CFM at start-up. BD = manual balancing",
+    for t in ["Wall and soffit registers: top 6 in. below the ceiling, blades set to throw across the room. Floor and ceiling registers: beside a wall, long side",
+              "along it, between two joists (assumed), clear of doors, beds and fixtures (owner). Ducts sized a little over the balanced CFM. BD = manual balancing",
               "damper, locking quadrant. The four AL- registers have levers (close no more than two fully at once). AL-KIT needs the 7'-7\" ceiling: if lower, a 10 x 3 or",
               f"the wall beside the door. Room CFMs sum to each blower: Apt A {sum(r['cfm'] for r in D['regs'] if r['unit'] == '1'):.0f}, Apt B "
               f"{sum(r['cfm'] for r in D['regs'] if r['unit'] == '2'):.0f} CFM."]:

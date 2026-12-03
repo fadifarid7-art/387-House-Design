@@ -371,6 +371,9 @@ ZONES = {"B": ("slab", "bw", "bj", "bu"), "1": ("w1", "j2"), "2": ("w2", "at")}
 DASH = {"B": ("slab",), "1": ("j2",), "2": ("at",)}
 
 
+DTAG_AT = {"A1-BR2": (21.3, 20.5)}
+
+
 def combined(pdf, lvl):
     n = {"B": "PB-501", "1": "PB-502", "2": "PB-503"}[lvl]
     title = {"B": "Basement ceiling and slab: all pipes and ducts together", "1": "First floor and the 1-hr floor over it: all pipes and ducts together",
@@ -381,8 +384,8 @@ def combined(pdf, lvl):
                                       "arms, gas, duct boots. Under the slab:", "drains only."],
                                 "1": ["In the chases: stacks, vents, water.", "In the 1-hr floor's joists: Apt B's", "toilet and tub arms, the two bath fans'", "ducts (MB-102). In the closet: the",
                                       "appliances' vents, gas, water."],
-                                "2": ["In the soffit: the 12 x 8 duct and the", "two water pipes to bath 1. In the", "attic: ducts (MB-103), plumbing vents,", "the bath fans. Through the roof: four",
-                                      "vent kits, two plumbing vents, two", "fan caps."]}[lvl]),
+                                "2": ["In the soffit: the 12 x 8 duct and the", "two water pipes to bath 1. In the", "attic: ducts (MB-103), plumbing vents,", "the bath fans (out the gable walls).", "Through the roof: four vent kits and",
+                                      "two plumbing vents."]}[lvl]),
             ("Checked by the model", ["Each pipe against each duct in the", "same layer, the joists, and the roof", "terminals' distances. Open items are", "ringed in red and listed below."])]
     fig, bg = sheet(n, title, lvl, side, sub=SUB[lvl])
     m.head(bg, title, "All systems on one plan, for coordination. Purple = ducts and mechanical (grey labels: see the MB sheets). Build from the single-system sheets; use this one to see who is where.")
@@ -393,6 +396,7 @@ def combined(pdf, lvl):
             if b["shape"].is_empty: continue
             m.patch(ax, b["shape"], fc="#efe6f6", ec="#8a6aa8", lw=.5, zorder=8.2, alpha=.85, ls=(0, (3, 1.5)) if lay in ("A",) else "-")
             c = b["shape"].representative_point()
+            if b["tag"] in DTAG_AT: c = m.Point(*DTAG_AT[b["tag"]])                        # a label a pipe would cover: moved along its duct
             if b["kind"] in ("trunk", "supply", "exhaust", "return", "ls") and b["shape"].area > .8 and b["tag"] not in dtags and not b["tag"].startswith("plenum") and YL[lvl][0] + .4 < c.y < YL[lvl][1] - .4:
                 dtags.append(b["tag"]); lk.txt(ax, C, c.x, c.y, b["tag"], fs=3.6, col="#6d5a86", z=8.4)
     draw(ax, lvl, ("SAN", "V", "G", "CD", "CW", "HW"), zones=ZONES[lvl], tags=False, by_zone=DASH[lvl])

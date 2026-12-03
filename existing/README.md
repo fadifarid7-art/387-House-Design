@@ -172,7 +172,12 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   furnace into the attic over the south part, with a small soffit along the hall and across its mouth for the north rooms. All four
   appliances vent straight up one chase through the south part's roof. The two first- and second-floor dryers (DV-1, DV-2) go out
   the west wall where a dryer vents today (owner): the sheets FLAG the caps, 2.7 ft from the county lot line and 2.0 to 2.4 ft from
-  the kitchen windows (survey and the city's OK before cutting). The two condensers stand under the deck with no grate over them: the bay's two
+  the kitchen windows (survey and the city's OK before cutting). Every other exhaust goes out its nearest usable outside wall too
+  (owner): EF-1A east, EF-1B west (cap 2.9 ft from the county lot line: flagged), Apt B's two bath fans through the attic and out the
+  gable walls. The basement's caps stay in the west wall's south 6 ft and on the south wall (north of that the ground is too high for
+  a cap; the east wall has the outside stair). Every floor and ceiling register sits beside a wall with its long side along it, never
+  out in a room and never where a bed goes (owner; the model checks it): the first-floor bedrooms' are under the south windows, each
+  fed by a run up in one joist bay of the basement ceiling (`BAY_FROM` in `b441_mr.py`). The two condensers stand under the deck with no grate over them: the bay's two
   open ends pass their air (keep both ends open and the deck boards gapped). Joists are assumed north-south at 16 in. o.c. (the
   basement ceiling is covered today): push up one ceiling tile and look before ordering.
 - `drawings/390-Forest_Lot-Lines.pdf` (G-002, `src/b390_lot.py`): the lot lines of parcel 29-83 (both houses are on it) from the county GIS,
