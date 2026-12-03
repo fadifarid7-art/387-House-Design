@@ -15,6 +15,7 @@ import sys
 import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Circle, Polygon as MPoly, Rectangle
+from matplotlib.text import Text
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 
@@ -401,7 +402,7 @@ def check(fig, number):
     fig.canvas.draw(); r = fig.canvas.get_renderer(); T = []
     for ax in fig.axes:
         for t in ax.texts:
-            if t.get_text().strip(): bb = t.get_window_extent(r); T.append((t.get_text().replace("\n", "|")[:30], box(bb.x0 + 1, bb.y0 + 1, bb.x1 - 1, bb.y1 - 1)))
+            if t.get_text().strip(): bb = Text.get_window_extent(t, r); T.append((t.get_text().replace("\n", "|")[:30], box(bb.x0 + 1, bb.y0 + 1, bb.x1 - 1, bb.y1 - 1)))
     n = 0
     for i, (a, A) in enumerate(T):
         for b, B in T[i + 1:]:
