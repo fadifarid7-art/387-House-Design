@@ -136,6 +136,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   water heater stand in a closet in the old W/D and linen spot (doors to the hall); the old mechanical rooms are laundries with linen
   shelves; the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in. west for the closet's depth (owner
   to approve). Today's walls from the scan are drawn grey under the new layout.
+- `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
+  styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
+  3 fabrication model, 4 colour with plain words.
 - `drawings/441-Baird_Drawing-Looks.pdf` (`src/b441_looks.py`): the same pipes drawn in three software looks, to pick the look of 441's
   plumbing and gas set: A Revit, B AutoCAD, C a contractor's fabrication model. L-0 puts them side by side; W-A to W-C water, D-A to
   D-C drains and vents, G-A to G-C gas. Look only, not a design.

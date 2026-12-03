@@ -23,8 +23,9 @@ import b441_mr as mr  # noqa: E402
 import b441_samples as smp  # noqa: E402
 import sheetx as sx  # noqa: E402
 
-FONT = {"A": dict(fontfamily="Liberation Sans"), "B": dict(fontfamily="JetBrains Mono", fontweight="light"), "C": dict(fontfamily="Inter")}
-NAME = {"A": "Look A · Revit", "B": "Look B · AutoCAD", "C": "Look C · Fabrication model"}
+FONT = {"A": dict(fontfamily="Liberation Sans"), "B": dict(fontfamily="JetBrains Mono", fontweight="light"), "C": dict(fontfamily="Inter"), "D": dict(fontfamily="Inter")}
+NAME = {"A": "Look A · Revit", "B": "Look B · AutoCAD", "C": "Look C · Fabrication model", "D": "Look D · Colour, plain words"}
+CD = {"CW": ("#1f5fbf", 1.7, "-"), "HW": ("#c62828", 1.7, (0, (4, 1.6))), "SAN": ("#22262c", 2.6, "-"), "V": ("#2e7d32", 1.1, (0, (3, 1.6))), "G": ("#b06a00", 1.6, (0, (5, 1.4, 1, 1.4)))}   # look D
 CC = {"CW": ("#a9cbf7", "#1f5fbf"), "HW": ("#f5b0b0", "#c62828"), "SAN": ("#bfe3b6", "#2e7d32"), "V": ("#f7e9a6", "#9a7b00"), "G": ("#ffd54a", "#8a6d00")}
 OD = {("CW", "3/4"): .073, ("CW", "1/2"): .052, ("HW", "3/4"): .073, ("HW", "1/2"): .052, ("SAN", "3"): .292, ("SAN", "2"): .198, ("SAN", "1-1/2"): .158,
       ("V", "1-1/2"): .158, ("V", "2"): .198, ("G", "3/4"): .0875, ("G", "1/2"): .07}
@@ -95,6 +96,8 @@ def pipe(ax, look, sy, size, pts, below=False, k=1.0, z=9.0, word=None, every=3.
         m.patch(ax, LineString(pts).buffer(od / 2, cap_style=2, join_style=1, resolution=6), fc=CC[sy][0], ec=CC[sy][1], lw=.45, zorder=z, ls=(0, (3, 1.5)) if below else "-")
     elif look == "A":
         lw, ls = AL[sy]; ax.plot(xs, ys, color="black", lw=lw, ls=ls, zorder=z, solid_joinstyle="miter", dash_capstyle="butt", solid_capstyle="butt")
+    elif look == "D":
+        col, lw, ls = CD[sy]; ax.plot(xs, ys, color=col, lw=lw * (.65 if size in ("1/2", "2", "1-1/2") and sy != "V" else 1), ls=ls, zorder=z, solid_joinstyle="round", solid_capstyle="round", dash_capstyle="butt")
     else:
         ax.plot(xs, ys, color="black", lw=1.5 if sy == "SAN" else 1.0, ls=(0, (4, 2)) if (sy == "V" or below) else "-", zorder=z, solid_joinstyle="miter", dash_capstyle="butt")
         for a, b in seg:                                                      # the system's letters set in the line, as a CAD linetype
@@ -121,7 +124,8 @@ def valve(ax, look, p, vert=False, k=1.0, col=None):
 def updown(ax, look, p, sy, size, up=True, k=1.0):
     """A pipe turning up or down through the floor."""
     r = max(.16, OD[(sy, size)] * .75) * k
-    if look == "C": ax.add_patch(Circle(p, r, fc=CC[sy][0], ec=CC[sy][1], lw=.9, zorder=11)); ax.add_patch(Circle(p, r * .45, fc="white", ec=CC[sy][1], lw=.6, zorder=11.1))
+    if look == "D": ax.add_patch(Circle(p, r, fc="white", ec=CD[sy][0], lw=1.4, zorder=11)); ax.add_patch(Circle(p, r * .4, fc=CD[sy][0], ec="none", zorder=11.1))
+    elif look == "C": ax.add_patch(Circle(p, r, fc=CC[sy][0], ec=CC[sy][1], lw=.9, zorder=11)); ax.add_patch(Circle(p, r * .45, fc="white", ec=CC[sy][1], lw=.6, zorder=11.1))
     elif look == "A":
         ax.add_patch(Circle(p, r, fc="white", ec="black", lw=.8, zorder=11))
         if up: ax.add_patch(Circle(p, r * .35, fc="black", ec="none", zorder=11.1))
@@ -140,6 +144,8 @@ def note(ax, look, anchor, pos, s, fs=5.2, ha="center", va="center", col="black"
     if look == "C":
         ec = CC[sy][1] if sy else "#444"; box = dict(boxstyle="round,pad=0.25", fc="white", ec=ec, lw=.6); col = "#1d2530"
         ap = dict(arrowstyle="-", color=ec, lw=.5, shrinkA=0, shrinkB=0); ax.add_patch(Circle(anchor, .05, fc=ec, ec="none", zorder=14))
+    elif look == "D":
+        col = CD[sy][0] if sy else "#333"; ap = dict(arrowstyle="-", color=col, lw=.5, shrinkA=1.5, shrinkB=0); ax.add_patch(Circle(anchor, .05, fc=col, ec="none", zorder=14))
     else:
         ap = dict(arrowstyle="-|>,head_length=0.5,head_width=0.16", color="black", lw=.45, shrinkA=1.5, shrinkB=0)
     return ax.annotate(s, xy=anchor, xytext=pos, fontsize=fs, ha=ha, va=va, color=col, zorder=15, linespacing=1.15, arrowprops=ap, bbox=box,
@@ -177,6 +183,13 @@ def tbl(bg, look, x, y, title, widths, rows, fs=5.0, rh=.19):
         for cx in xs[1:]: bg.plot([cx, cx], [y, y - n * rh], color="black", lw=.35)
         bg.plot([x, x + W], [y - rh, y - rh], color="black", lw=.35); bg.plot([x, x + W], [y - rh - .025, y - rh - .025], color="black", lw=.35)
         bg.add_patch(Rectangle((x, y - n * rh), W, n * rh, fc="none", ec="black", lw=.5)); bg.add_patch(Rectangle((x - .03, y - n * rh - .03), W + .06, n * rh + .06, fc="none", ec="black", lw=.5))
+    elif look == "D":
+        txt(bg, look, x, y - rh * .5, title, fs=fs + 1.2, ha="left", bold=True, halo=False, col="#1d2530"); y -= rh * 1.1
+        bg.add_patch(Rectangle((x, y - rh), W, rh, fc="#eef1f4", ec="none"))
+        for r, row in enumerate(rows):
+            for cx, c in zip(xs, row): txt(bg, look, cx + .06, y - (r + .5) * rh, str(c), fs=fs, ha="left", bold=r == 0, halo=False, col="#1d2530")
+            bg.plot([x, x + W], [y - (r + 1) * rh, y - (r + 1) * rh], color="#c9ced4", lw=.35)
+        bg.add_patch(Rectangle((x, y - n * rh), W, n * rh, fc="none", ec="#1d2530", lw=.5))
     else:
         txt(bg, look, x, y - rh * .5, title, fs=fs + 1.2, ha="left", bold=True, halo=False, col="#1d2530"); y -= rh * 1.1
         bg.add_patch(Rectangle((x, y - rh), W, rh, fc="#22303f", ec="none"))
