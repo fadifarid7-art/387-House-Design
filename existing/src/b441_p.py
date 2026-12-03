@@ -116,7 +116,7 @@ def symbols(ax, lvl, systems):
         if r["lvl"] == lvl and r["sy"] in systems: lk.updown(ax, C, r["p"], r["sy"], r["size"], up=r["up"])
     if "CW" in systems:
         for v in pr.VALVES:
-            if v["lvl"] == lvl: lk.valve(ax, C, v["p"], vert=v.get("vert", False))
+            if v["lvl"] == lvl: lk.valve(ax, C, v["p"], vert=v.get("vert", False), k=v.get("k", 1.0))
     for k in pr.MARKS:
         if k["lvl"] != lvl: continue
         p = k["p"]
@@ -262,7 +262,8 @@ def drains(pdf, lvl):
                  ((25.4, pr.YD), (21.5, 11.3), "Lavatory + washer standpipe:\n2 in. in the chase to S-2;\nthe washer's trap is in the chase,\nits box in the kitchen wall", "SAN"),
                  (pr.S2, (25.0, 8.9), "S-2, 3 in. stack behind the toilet", "SAN"),
                  ((30.25, 13.0), (27.2, 11.2), "Kitchen sink (+ DW): 2 in. arm in the\nbase cabinets, through the wall,\nvent in the wall, down under the\ntub's rim, then one joist to S-3", "SAN"),
-                 ((28.9, 15.45), (25.9, 19.25), "Tub 2: 1-1/2 in. through one joist to\nits vent at the chase's end, then S-3 (2 in.)", "SAN")]
+                 ((28.9, 15.45), (25.9, 19.25), "Tub 2: 1-1/2 in. through one joist to\nits vent at the chase's end, then S-3 (2 in.)", "SAN"),
+                 ((22.3, 16.95), (16.8, 9.6), "Mech. closet: the coil's and furnace's\ncondensate and the heater's pan drain,\n3/4 in., to the drain stack in the vent\nchase (closet at large scale: MB-401)", "CD")]
         side = [("This sheet", [f"Apt {ap}'s drains: every fixture's arm", "to its stack. Dashed = under this", f"floor, {un.split(' (')[0]}.", "Solid = in a chase, wall or cabinet."]),
                 ("Why the chases", ["The baths' north wall stands on the", "basement's foundation wall: no pipe", "can go down inside it. So every stack", "and drop is in a 6 in. chase just",
                                     "south of it (owner to approve: each", "toilet and vanity sits 6 in. forward)."]),
@@ -274,7 +275,7 @@ def drains(pdf, lvl):
                                                "Under this floor everything is " + un + "."])
         extra = [("Closet flange", "3 in.", "2"), ("Tub waste and overflow", "1-1/2 in.", "2"), ("Washer box with standpipe", "2 in.", "1"), ("Firestop collar at the 1-hr floor", "2 / 3 in.", "3" if lvl == "2" else "-")]
     frame(pdf, n, f"{LVL[lvl]}: drains", lvl, f"Drains only. Water: PB-10{i + 1}. Vents: PB-30{i + 1}. Everything together with the ducts: PB-50{i + 1}. Pipes at their real width; all drains fall 1/4 in. per ft.",
-          side, ("SAN",) if lvl != "B" else ("SAN", "CD"), items, leg + ([("CD", "3/4", "Condensate, pan drains")] if lvl == "B" else []), extra, how, joists=True)
+          side, ("SAN", "CD"), items, leg + [("CD", "3/4", "Condensate, pan drains")], extra, how, joists=True)
 
 
 # ---------------------------------------------------------------------------------------------- vents

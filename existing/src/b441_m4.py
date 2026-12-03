@@ -597,7 +597,7 @@ def closets(bg, m, x0, y0, x1, y1):
         f0 = 0.0 if v["unit"] == "1" else F2Z
         for kind, pth in v["pipes"].items():
             col = "#8fcfc5" if kind == "exhaust" else "#eef5f3"
-            zr = v.get("zk", {}).get(kind, v["zrun"]); z0_ = v["z0"] - (v["zrun"] - zr)
+            z0_, zr = mr.vent_z(who, kind)
             pts = [(pth[0][0], pth[0][1], f0 + z0_)] + [(q[0], q[1], f0 + zr) for q in pth]
             x, y = pth[-1]; pts.append((x, y, rf(y) - .05))
             pts = [q for i, q in enumerate(pts) if i == 0 or math.dist(q, pts[i - 1]) > 1e-6]

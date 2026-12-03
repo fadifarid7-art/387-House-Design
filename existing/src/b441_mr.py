@@ -210,12 +210,32 @@ WALKS = [box(-3.5, 21.5, 0.0, 33.5), box(0.4, 29.95, 3.3, 33.5)]     # from the 
 F2_OUT = 16 / 12 + 2.5                            # F-2's vent leaves its north side 2'-6" over the platform; its intake 6 in. lower ('zk')
 VENTS = {"F-1": dict(unit="1", dia=3, kit=(21.75, 17.5), z0=4.3, zrun=4.3, extra90=2, firestop=True,
                      pipes=dict(exhaust=[(20.55, 18.36), (20.55, 17.275), (21.75, 17.275)], intake=[(20.95, 18.36), (20.95, 17.725), (21.75, 17.725)])),
-         "WH-1": dict(unit="1", dia=3, kit=(22.9, 17.5), z0=6.0, zrun=6.6, extra90=2, firestop=True,
-                      pipes=dict(exhaust=[(22.45, 15.9), (22.9, 15.9), (22.9, 17.275)], intake=[(22.4, 16.3), (22.4, 17.725), (22.9, 17.725)])),
+         "WH-1": dict(unit="1", dia=3, kit=(22.9, 17.5), z0=5.6, z0k=dict(intake=5.15), zrun=6.6, extra90=2, firestop=True,     # exhaust off the blower's top, intake on the tank's boot
+                      pipes=dict(exhaust=[(22.0, 15.9), (22.9, 15.9), (22.9, 17.275)], intake=[(22.4, 16.3), (22.4, 17.725), (22.9, 17.725)])),
          "F-2": dict(unit="2", dia=3, kit=(20.72, 17.83), z0=F2_OUT, zrun=F2_OUT, zk=dict(intake=F2_OUT - .5), extra90=2,
                      pipes=dict(exhaust=[(20.72, 18.36), (20.72, 18.0)], intake=[(20.72, 18.36), (20.72, 17.66)])),
-         "WH-2": dict(unit="2", dia=3, kit=(20.72, 16.57), z0=6.0, zrun=7.4, extra90=2,
-                      pipes=dict(exhaust=[(21.2, 16.0), (20.72, 16.0), (20.72, 16.4)], intake=[(21.45, 16.4), (21.45, 16.74), (20.72, 16.74)]))}
+         "WH-2": dict(unit="2", dia=3, kit=(20.72, 16.57), z0=5.6, z0k=dict(intake=5.15), zrun=7.4, extra90=2,
+                      pipes=dict(exhaust=[(21.45, 16.0), (20.72, 16.0), (20.72, 16.4)], intake=[(21.45, 16.4), (21.45, 16.74), (20.72, 16.74)]))}
+
+
+def vent_z(who, kind):
+    """(connection height, run height) of one vent pipe over its floor: where it leaves the appliance and where it runs across the closet."""
+    v = VENTS[who]; zr = v.get("zk", {}).get(kind, v["zrun"])
+    return v.get("z0k", {}).get(kind, v["z0"] - (v["zrun"] - zr)), zr
+
+
+# The small connections at each furnace and heater: where each pipe lands on the appliance (plan) and how high (ft over that floor). The pipes
+# themselves are the plumbing model's (b441_pr.py), which uses these points, so the closet sheets and the plumbing sheets cannot disagree.
+WH_COLD = (WH["1"][0] + .24, WH["1"][1] - .58); WH_HOT = (WH["1"][0] - .38, WH["1"][1] - .40)      # the nipples on the tank's top, about 8 in. apart
+WH_BLOWER = (WH["1"][0] - .38, WH["1"][1] - .30, WH["1"][0] + .38, WH["1"][1] + .30)              # the blower on top, 5'-0" to 5'-7" up: the exhaust leaves it
+WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])                                                    # the gas valve, on the hall side, 1'-2" up
+WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
+WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
+CD_STACK = (22.13, 17.5)                                                                           # the 3/4 in. drain stack in the chase: condensate and the pans
+F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
+GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
+HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
+            cd_coil={"1": .45, "2": 16 / 12 + 2.9 + .35}, cd_furn={"1": 2.3, "2": 16 / 12 + .7}, cd_run={"1": .45, "2": 16 / 12 + .7}, pan_z=.08)
 LINES2 = (22.05, 17.2, 22.21, 17.8)             # Apt B's small lines in the chase, down to the basement: gas (up), condensate and the pan drain (down)
 VENT_EL90 = 5.0                                  # ft per 90 deg elbow, 2.5 per 45 (2 to 4 in. PVC, typical; the maker's figures govern)
 VENT_MAX = {("F", 2): 40, ("F", 3): 90, ("WH", 3): 50, ("WH", 4): 90}   # ft eq., each pipe: typical of current models (assumed: verify)
@@ -700,11 +720,11 @@ def layout():
     # ---- furnace and water heater vents: each through its own concentric kit on the south part's roof
     for who, v in VENTS.items():
         k = v["unit"]; fl = EQ_FL[k]; kt = v["kit"]; lay = "C" + fl
-        top = kit_el(who); rise = top - (level_el(fl) + v["z0"])
+        top = kit_el(who); rise = top - (level_el(fl) + min(vent_z(who, kd)[0] for kd in v["pipes"]))
         eqs = {}
         for kind, pth in v["pipes"].items():
             L_ = plen(pth); n90 = max(0, len(pth) - 2) + v["extra90"]
-            eqs[kind] = L_ + rise + (v["zrun"] - v.get("zk", {}).get(kind, v["zrun"])) + VENT_EL90 * n90
+            eqs[kind] = L_ + (top - (level_el(fl) + vent_z(who, kind)[0])) + VENT_EL90 * n90
             out["vent"].append(dict(unit=k, fl=fl, what=who.split("-")[0], who=who, kind=kind, dia=v["dia"], path=pth, parts=[(lay, pth)], term=kt, riser=pth[-1],
                                     el=top, len=L_, n90=n90, eq=eqs[kind], space=lay))
         mx = VENT_MAX[(who.split("-")[0], v["dia"])]
