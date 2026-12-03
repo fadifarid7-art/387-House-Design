@@ -190,8 +190,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   feeders, fault current, panel layouts; `src/b441_e.py` the sheets, with 390's symbols and Revit-style schedules): 441's electrical
   draft 1, 21 sheets. EB-001 notes, legend and the checks (switches clear of every door swing, the 6 ft receptacle rule, every room's
   light); EB-002 NEC 220 standard method (Apt A 35.1 kVA, 175 A; Apt B 23.4 kVA, 125 A; SP-B 17.7 kVA, 100 A; building 51.5 kVA,
-  215 A, 4/0 Cu service); EB-003 lighting by room; EB-004 one-line and the south wall (meters ASSUMED there, 6.5 ft from the gas
-  meters); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.03 % or less), fault study (P-1 22 kA), equipment,
+  215 A, 4/0 Cu service); EB-003 lighting by room; EB-004 one-line and the south wall (the meters where they are today, beside the
+  basement door, owner 3 Dec 2026); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.03 % or less), fault study (P-1 22 kA), equipment,
   internet; EB-101 to 103 lighting plans, EB-111 to 113 power plans, EB-301 to 303 point-by-point. 390's owner choices carried over
   for the 441 owner to confirm (recessed lights only, no closet lights, one fan / light per bath); outdoor receptacles drawn as the
   code requires (390's waiver does not carry over); Apt A's alarms (basement and first floor) on one P-1 circuit, interconnected.

@@ -1,7 +1,7 @@
 """441 Baird St electrical: loads, service, panels, feeders, voltage drop and available fault current.
 
 Two dwelling units (IRC): Apt A = first floor + basement (P-1, with sub-panel SP-B for the basement), Apt B = second floor (P-2).
-Each apartment its own meter with a meter-main breaker (its service disconnect) on the south wall, ASSUMED until the utility sets the
+Each apartment its own meter with a meter-main breaker (its service disconnect) on the south wall beside the basement door, where the meters are today (owner); the utility confirms the
 service point. NEC 220 Part III (standard method) for every unit, panel and the service (the conservative method, as 390).
 Same style and rules as 390 (b390_eq): MARGIN 0.90, Table 310.12 for each apartment's main feeder, 310.16 75 C otherwise.
 """
@@ -94,7 +94,7 @@ MAIN = {k: next_rating(LOAD[k] / V / MARGIN, (100, 125, 150, 175, 200, 225)) for
 SVC_VA = service_standard()[1]; SVC_A = SVC_VA / V
 SVC_COND = smallest(SVC_A)[0]                                  # copper, 75 C (Table 310.16): 310.12 is for one dwelling only
 SVC_COND_AL = smallest(SVC_A, al=True)[0]
-METER_X = (8.4, 11.0)                                          # meters on the south wall (drawn x), ASSUMED: clear of the basement door and the gas meters
+METER_X = (4.3, 6.9)                                           # the meters: south wall, west of the basement door (owner: where they are today)
 EGC = {100: "8", 125: "6", 150: "6", 175: "6", 200: "6", 225: "4"}              # Table 250.122, copper
 GEC = "2"                                                                         # Table 250.66 for 4/0 Cu / 300 kcmil Al service conductors; #6 Cu to rods (250.66(A))
 
@@ -108,9 +108,9 @@ def feeder_size(k):
 
 # routes (ft, with 10 % slack and the verticals), from the plan positions
 FEEDERS = {
-    "FA": dict(frm="Meter-main MB-A (south wall)", to="P-1 (first-floor hall)", k="A", L=30,
-               route="through the wall into the basement, on the basement ceiling along the storage wall, up into the hall wall behind P-1"),
-    "FB": dict(frm="Meter-main MB-B (south wall)", to="P-2 (second-floor living)", k="B", L=65,
+    "FA": dict(frm="Meter-main MB-A (south wall)", to="P-1 (first-floor hall)", k="A", L=35,
+               route="through the wall beside the basement door, on the basement ceiling to the storage wall and along it, up into the hall wall behind P-1"),
+    "FB": dict(frm="Meter-main MB-B (south wall)", to="P-2 (second-floor living)", k="B", L=70,
                route="basement ceiling to the old chimney's place, up behind the wardrobes through both floors (firestopped at the 1-hr floor), "
                      "across the attic, down the east wall to P-2"),
     "FS": dict(frm="P-1, 100 A 2-pole", to="SP-B (basement bedroom)", k="SP-B", L=25,

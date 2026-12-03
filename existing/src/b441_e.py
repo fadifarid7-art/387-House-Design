@@ -254,7 +254,7 @@ def power_notes(fl):
     out = [("Read with", ["EB-001 notes and legend, EB-004 riser,", "EB-005 to 007 panel schedules, EB-008", "feeders and equipment."]),
            ("Receptacles", ["Tamper-resistant. Walls: no point more", "than 6 ft from one (210.52(A)), checked", "along each wall space. Counters: every", "4 ft or less, 2 circuits (210.52(C)).",
                             "GFCI / DF at the breaker (EB-005..7)."])]
-    if fl == "1": out.append(("Service (ASSUMED)", ["Two meters with meter-main breakers on", "the south wall at grade, clear of the gas", "meters. The utility sets the final place."]))
+    if fl == "B": out.append(("Service", ["Two meters with meter-main breakers", "where the meters are today: the south", "wall beside the basement door (owner).", "The utility confirms the new socket."]))
     if fl == "B": out.append(("Feeders", ["FA, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS from P-1 down to SP-B (EB-004)."]))
     if fl != "B": out.append(("Outdoors", ["GFCI receptacles in in-use covers:", "Apt A front and back at grade, Apt B", "on its deck (210.52(E)); the back one", "serves the condensers (210.63)."]))
     return out
@@ -293,11 +293,12 @@ def service_marks(ax, fl):
     for f, pts in ed.ROUTES.get(fl, []):
         ax.plot(*zip(*pts), color=FD, lw=1.4, ls=(0, (4, 1.6)), zorder=9.8, solid_capstyle="butt"); out.append(LineString(pts).buffer(.15))
     if fl == "B": e3.feeder_up(ax, *ed.CHIMNEY_UP); out.append(Point(ed.CHIMNEY_UP).buffer(.4))
-    if fl == "1":
+    if fl == "B":
         x, y = ed.METERS; ax.add_patch(Rectangle((x - 1.3, 30.0), 2.6, .7, fc="white", ec=FD, lw=.7, zorder=12))
         for i, xx in enumerate((x - .65, x + .65)):
             ax.add_patch(Circle((xx, 30.35), .26, fc="white", ec=FD, lw=.5, zorder=12.2)); ax.text(xx, 30.35, "M", fontsize=3.0, ha="center", va="center", color=FD, zorder=12.3, fontweight="bold")
         out.append(box(x - 1.4, 29.9, x + 1.4, 30.8))
+    if fl == "1":
         for k, (c0, c1) in mr.COND_X.items():                                       # condensers under the deck
             y0, y1 = mr.COND_Y; ax.add_patch(Rectangle((c0, y0), c1 - c0, y1 - y0, fc="white", ec=FD, lw=.7, zorder=11))
             ax.add_patch(Circle(((c0 + c1) / 2, (y0 + y1) / 2), min(c1 - c0, y1 - y0) * .36, fc="none", ec=FD, lw=.5, zorder=11.1)); out.append(box(c0, y0, c1, y1).buffer(.1))
@@ -316,7 +317,6 @@ def service_marks(ax, fl):
 
 def service_labels(P, fl):
     if fl == "1":
-        P.label(ed.METERS, "Meters + meter-mains MB-A 175 A, MB-B 125 A\n(ASSUMED place; utility to approve)", FD, r0=1.0, fs=3.3, lead=1.2)
         for k, (c0, c1) in mr.COND_X.items(): P.label(((c0 + c1) / 2, mr.COND_Y[0]), f"AC-{k} (under the deck)", FD, r0=.6, fs=3.2, lead=1.0)
         P.label((29.5, 4.8), "D-1, D-2 shutoffs", FD, r0=.7, fs=3.2, lead=1.0)
         P.label((d.LS_COVER_X, 9.0), "AC-1 circuit with line set LS-1 (cover)", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
@@ -325,7 +325,8 @@ def service_labels(P, fl):
         P.label((d.LS_COVER_X + .25, 9.0), "AC-2 circuit with LS-2, out and down\nthe wall to D-2 (EB-112)", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
         P.label((1.0, 3.0), "FB down from the attic", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
     if fl == "B":
-        P.label((11.2, 29.62), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
+        P.label(ed.METERS, "Meters + meter-mains MB-A 175 A, MB-B 125 A\n(where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
+        P.label((9.0, 29.1), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label(ed.CHIMNEY_UP, "FB up the old chimney's place", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label((16.0, 15.9), "FS from P-1 above to SP-B", FD, r0=.6, fs=3.0, bold=False, lead=1.0)
 
@@ -361,7 +362,7 @@ def calc_sheet(pdf, fl):
 GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the service entrance are new; nothing existing is reused. Code: " + q.CODE + ", IRC for the two dwelling units. "
        "Design intent for the owner's review: the licensed electrician confirms the sizes, pulls the permit and arranges the service with the utility.",
        "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, sub-panel SP-B in the basement, owner: \"to shut the basement off\"); Apt B = second floor "
-       "(panel P-2). Each has its own meter and meter-main breaker (its service disconnect) outside on the south wall, ASSUMED: the utility sets the service point.",
+       "(panel P-2). Each has its own meter and meter-main breaker (its service disconnect) outside on the south wall beside the basement door, where the meters are today (owner); the utility confirms the new socket.",
        "Loads by NEC 220 Part III, the standard method, for each apartment, SP-B and the building (EB-002). Each main is sized so the calculated load is 90 % of it or less, as at 390.",
        "Feeders: copper SER cable (or THWN-2 in conduit), Table 310.12 for each apartment's feeder, 310.16 75 C for SP-B's; voltage drop under 1.1 % (EB-008). FB rises in the old "
        "chimney's place and crosses the 1-hr floor between the apartments: firestop listed for the cable at every floor and the attic.",
@@ -384,8 +385,8 @@ def notes_sheet(pdf):
     sw_ok = switch_check()
     notes = [("Read with", ["EB-002 loads, EB-004 riser, EB-005 to", "007 panels, EB-008 feeders. Plans:", "EB-101 to 113. Layout D-101 to D-103;", "mechanical MB set; plumbing PB set."]),
              ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B shuts the basement off.", "Condensers under the deck. Furnace,", "heater: the mech. closets."]),
-             ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath.", "Meter place (ASSUMED, south wall)."]),
-             ("Utility and city", ["Service point, drop and meters (the", "utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
+             ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath."]),
+             ("Utility and city", ["The new meter socket where the old one", "is (the utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
     fig, bg = sheet("EB-001", "Electrical notes and legend", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
     m.head(bg, "Electrical general notes, legend and checks")
     y = 9.87
@@ -483,7 +484,7 @@ def lighting_sheet(pdf):
 
 # ---------------------------------------------------------------------------------------------- EB-004 service and riser
 def riser_sheet(pdf):
-    notes = [("Service (ASSUMED)", ["Overhead or underground from the", "street, the utility's choice, to a 2-", "position meter socket with a meter-", "main breaker in each position."]),
+    notes = [("Service", ["The utility's drop as today, to a new", "2-position meter socket with a meter-", "main breaker in each position, where", "the meters are now: the south wall", "beside the basement door (owner)."]),
              ("Grounding", ["Two rods 6 ft apart, #6 Cu. GEC to", f"the meter-mains #{q.GEC} Cu where a water", "pipe or other electrode is added", "(Table 250.66). Bond gas (250.104(B))."]),
              ("Fire separation", ["FB crosses the 1-hr floor: listed", "firestop at the floor and the attic."])]
     fig, bg = sheet("EB-004", "Service and riser diagram", "Front building · one-line", notes, scale="Not to scale · on 11 x 17")
@@ -497,7 +498,7 @@ def riser_sheet(pdf):
         for i, l_ in enumerate(t.split("\n")): bg.text(x, y - i * .14, l_, fontsize=5.0, ha=ha, va="center", color=INK)
     bx(.9, 8.3, 2.0, .9, "UTILITY", "transformer and drop\nor lateral (utility)")
     ln([(1.9, 8.3), (1.9, 7.55)], 1.8); lab(2.05, 7.95, f"service conductors: 3 x {q.SVC_COND} Cu\nor 3 x {q.SVC_COND_AL} Al ({q.SVC_A:.0f} A calc.)")
-    bx(.7, 5.9, 2.4, 1.65, "METER SOCKET", f"2 positions, outdoors, south wall\nMB-A {q.MAIN['A']} A 2P\nMB-B {q.MAIN['B']} A 2P\n{fb['Meter-mains MB-A, MB-B']['need'] // 1000} kA rated, field-marked\nfault current (110.24)")
+    bx(.7, 5.9, 2.4, 1.65, "METER SOCKET", f"2 positions, south wall by the\nbasement door\nMB-A {q.MAIN['A']} A 2P\nMB-B {q.MAIN['B']} A 2P\n{fb['Meter-mains MB-A, MB-B']['need'] // 1000} kA rated, field-marked\nfault current (110.24)")
     ln([(1.3, 5.9), (1.3, 5.0)], .9); lab(1.4, 5.55, "GEC: 2 rods\n6 ft apart")
     for i in range(3): bg.plot([1.3 - .2 + i * .05, 1.3 + .2 - i * .05], [5.0 - i * .07, 5.0 - i * .07], color=FD, lw=.9)
     ln([(3.1, 7.1), (5.6, 7.1), (5.6, 5.9)], 1.4)
@@ -515,26 +516,29 @@ def riser_sheet(pdf):
 
 
 def south_elevation(bg):
-    """The south wall seen from the street (ASSUMED meter place): west on the left. 0.13 in. per ft."""
-    k = .13; X = lambda x: 12.9 - x * k; g = 7.1
-    bg.text(8.8, 9.75, "SOUTH WALL FROM THE STREET (ASSUMED METER PLACE)", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    """The south wall seen from the street, its lowest 12 ft: west on the left, 0.13 in. per ft. Grade drawn at the basement door's sill."""
+    k = .13; X = lambda x: 12.9 - x * k; g = 7.1; H = 12.0
+    bg.text(8.8, 9.75, "SOUTH WALL FROM THE STREET: THE METERS BY THE BASEMENT DOOR", fontsize=6.4, fontweight="bold", color=INK, va="center")
     bg.plot([X(31.5), X(-.5)], [g, g], color=INK, lw=.9); bg.text(X(-.5) + .05, g, "grade", fontsize=4.6, color=GREY, va="center")
-    bg.add_patch(Rectangle((X(30.94), g), 30.94 * k, 9.2 * k, fill=False, ec=GREY, lw=.6))
-    bg.plot([X(30.94), X(0)], [g + 1.4 * k, g + 1.4 * k], color=GREY, lw=.4, ls=(0, (3, 2))); bg.text(X(30.94) - .05, g + 1.4 * k, "first floor", fontsize=4.4, color=GREY, va="center", ha="right")
+    bg.plot([X(30.94), X(30.94), X(0), X(0)], [g, g + H * k, g + H * k, g], color=GREY, lw=.6)
+    for xx in (X(30.94), X(0)): bg.plot([xx - .05, xx + .05], [g + H * k + .03, g + H * k - .03], color=GREY, lw=.6)
+    bg.text(X(15.5), g + H * k + .08, "wall continues up (2 floors)", fontsize=4.2, color=GREY, ha="center", va="bottom")
+    bg.add_patch(Rectangle((X(3.3), g), 2.9 * k, 6.8 * k, fc="white", ec=INK, lw=.6)); bg.text(X(1.85), g + 3.4 * k, "basement\ndoor", fontsize=4.0, ha="center", va="center", color=INK)
     x0, x1 = q.METER_X
     bg.add_patch(Rectangle((X(x1), g + 4.0 * k), (x1 - x0) * k, 1.9 * k, fc="white", ec=FD, lw=.8))
     for xx in ((x0 + x1) / 2 - .65, (x0 + x1) / 2 + .65): bg.add_patch(Circle((X(xx), g + 4.95 * k), .09, fc="white", ec=FD, lw=.6))
-    bg.text(X((x0 + x1) / 2), g + 6.6 * k, "meters +\nmeter-mains", fontsize=4.6, ha="center", va="bottom", color=INK)
+    bg.text(X((x0 + x1) / 2), g + 6.4 * k, "meters +\nmeter-mains", fontsize=4.6, ha="center", va="bottom", color=INK)
     for gx in (17.5, 17.95): bg.add_patch(Rectangle((X(gx) - .05, g + 2.0 * k), .1, 1.5 * k, fc="#d9d9d9", ec=GREY, lw=.5))
-    bg.text(X(17.7), g + 3.9 * k, "gas meters", fontsize=4.6, ha="center", va="bottom", color=GREY)
-    bg.annotate("", xy=(X(17.5) + .06, g + 1.2 * k), xytext=(X(x1), g + 1.2 * k), arrowprops=dict(arrowstyle="<->", lw=.5, color=INK))
-    bg.text(X((x1 + 17.5) / 2), g + .55 * k, f"{17.5 - x1:.1f} ft clear", fontsize=4.6, ha="center", va="center", color=INK)
-    bg.add_patch(Rectangle((X(11.9), g + 4.2 * k), .5 * k * 2, .9 * k, fc="white", ec=FD, lw=.5)); bg.text(X(11.6), g + 3.6 * k, "data\nentry", fontsize=4.0, ha="center", va="top", color=INK)
-    bg.add_patch(Circle((X(6.0), g + 1.5 * k), .05, fc="white", ec=FD, lw=.5)); bg.text(X(6.0), g + 2.0 * k, "WP", fontsize=4.0, ha="center", va="bottom", color=INK)
+    bg.text(X(17.7), g + 3.9 * k, "gas meters\n(assumed)", fontsize=4.4, ha="center", va="bottom", color=GREY)
+    bg.annotate("", xy=(X(17.5) + .06, g + 7.4 * k), xytext=(X(x1), g + 7.4 * k), arrowprops=dict(arrowstyle="<->", lw=.5, color=INK))
+    bg.text(X((x1 + 17.5) / 2), g + 8.0 * k, f"{17.5 - x1:.1f} ft to the gas meters", fontsize=4.6, ha="center", va="center", color=INK)
+    bg.add_patch(Rectangle((X(7.9), g + 4.2 * k), .8 * k, 1.0 * k, fc="white", ec=FD, lw=.5)); bg.text(X(7.5), g + 3.9 * k, "data\nentry", fontsize=4.0, ha="center", va="top", color=INK)
+    bg.add_patch(Circle((X(8.3), g + 1.5 * k), .05, fc="white", ec=FD, lw=.5)); bg.text(X(8.7), g + 1.5 * k, "WP", fontsize=4.0, ha="right", va="center", color=INK)
     bg.add_patch(Rectangle((X(24.4), g - .3 * k), 3.2 * k, 1.2 * k, fill=False, ec="#8fa9c4", lw=.5, ls=(0, (2, 1.5)))); bg.text(X(22.8), g - .9 * k, "egress well", fontsize=4.0, ha="center", va="top", color=GREY)
-    bg.text(X(31.0), g + 9.6 * k, "west", fontsize=4.6, color=GREY, va="bottom"); bg.text(X(0), g + 9.6 * k, "east", fontsize=4.6, color=GREY, va="bottom", ha="right")
-    for i, t in enumerate(["Meters 5 ft to their centre above grade, 3 ft clear in front (utility).", "At least 3 ft from the gas meters and their regulator vents (utility, NFPA 54):",
-                           "about 6.5 ft drawn. The utility approves the place before the work."]):
+    bg.text(X(31.0), g + H * k + .08, "west", fontsize=4.6, color=GREY, va="bottom"); bg.text(X(0), g + H * k + .08, "east", fontsize=4.6, color=GREY, va="bottom", ha="right")
+    for i, t in enumerate(["Where the meters are today (owner): west of the basement door. New 2-position socket in the same place, 5 ft to its centre,",
+                           "3 ft clear in front, clear of the door. The utility confirms; the gas meters' place is assumed (3 ft or more from them).",
+                           "Grade drawn at the door's sill; the ground slopes (survey to confirm)."]):
         bg.text(8.8, g - .45 - i * .14, t, fontsize=4.8, color=INK, va="center")
 
 

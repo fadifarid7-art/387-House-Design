@@ -497,7 +497,6 @@ def flat_devices(fl):
     dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "FUR"), tag="SS")                              # furnace: service switch on the hall-side jamb
     # ---- outdoors (NEC 210.52(E); the back one also serves the condensers, 210.63)
     if one:
-        dev(fl, "WP", (6.0, 30.05), (0, 1), C(fl, "EXT"), tag="WP")                            # front: the south wall, at grade
         dev(fl, "WP", (10.7, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                           # back: under the deck, between the condensers
     else:
         dev(fl, "WP", (5.0, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                            # on the deck
@@ -549,7 +548,8 @@ def basement_devices(fl):
     dev(fl, "R", (28.8, 14.78), (0, 1), C(fl, "WSH"), tag="W")
     dev(fl, "R", (29.9, 14.78), (0, 1), C(fl, "DRY"), tag="30A")
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
-    dev(fl, "BTN", (3.7, 30.05), (0, 1), C(fl, "LT"))
+    dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
+    dev(fl, "WP", (8.3, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                             # Apt A's front receptacle: by the basement door, at grade
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
 
@@ -560,11 +560,11 @@ SWITCHES_B = [((3.6, 29.62), (0, -1), ["living", "kitchen", "EX"], "LT", ""),   
               ((27.9, 20.11), (0, 1), ["W/D"], "LT", "")]
 
 
-# ---------------------------------------------------------------------------------------------- service and feeders on the plans (ASSUMED meter place)
-METERS = (9.7, 30.2)                                     # two-position meter socket with meter-mains, outside the south wall (first floor, at grade)
+# ---------------------------------------------------------------------------------------------- service and feeders on the plans
+METERS = (5.6, 30.2)                                     # the meters are on the south wall beside the basement door (owner, 3 Dec 2026): the new socket there
 P1_AT, P2_AT, SPB_AT = (12.75, 15.7), (0.35, 8.5), (20.25, 22.65)
 CHIMNEY_UP = (13.7, 22.6)                                # feeder FB turns up in the old chimney's footprint (behind the wardrobe above)
-ROUTES = {"B": [("FA", [(9.7, 29.62), (12.95, 29.3), (12.95, 15.7)]), ("FB", [(9.7, 29.62), (13.15, 29.3), (13.15, CHIMNEY_UP[1]), CHIMNEY_UP]),
+ROUTES = {"B": [("FA", [(5.3, 29.62), (5.3, 29.1), (12.95, 29.1), (12.95, 15.7)]), ("FB", [(5.9, 29.62), (5.9, 28.85), (13.2, 28.85), (13.2, CHIMNEY_UP[1]), CHIMNEY_UP]),
                 ("FS", [(12.95, 15.9), (19.7, 15.9), (19.7, SPB_AT[1]), (SPB_AT[0] - .1, SPB_AT[1])])],
           "1": [("FA", [(12.95, 15.7), P1_AT])], "2": [("FB", [(1.0, 0.6), (1.0, 8.5), P2_AT])]}
 
