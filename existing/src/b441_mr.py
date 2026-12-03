@@ -84,7 +84,7 @@ PLEN2 = (20.48, 18.36, 22.4, 20.0)                # the attic plenum over CC-2
 TRUNK = {"B": [(PLEN1[0], 18.95), (12.85, 18.95)], "A": [(PLEN2[0], 19.4), (12.9, 19.4)]}
 SOFFIT2 = d.SOFFIT2                               # the soffit's outline (a polygon), bottom 7'-2"
 SOFFIT2_BOT = 7 + 2 / 12
-SOFFIT_DUCT = [(13.4, 19.5), (13.4, 15.1), (18.9, 15.1)]   # the 12 x 8 in the soffit, from the trunk's drop at the hall's south end, round to the hall's mouth
+SOFFIT_DUCT = [(13.4, 19.5), (13.4, 15.35), (18.9, 15.35)]   # the 12 x 8 in the soffit, from the trunk's drop at the hall's south end, round to the hall's mouth
 SOFFIT_DUCT_SIZE = (12, 8)
 SOFFIT_DROP = (13.2, 18.85, 13.95, 19.5)          # the 9 x 8 drop from the attic trunk into the soffit duct, between two ceiling joists (assumed)
 R2_PLAT_Y = 17.4                                  # F-2's return platform: from here south to the closet's wall, and east to the doors (B-RET in its face)
@@ -234,12 +234,12 @@ WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])                                 
 WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
-CD_STACK = (22.13, 17.5)                                                                           # the 3/4 in. drain stack in the chase: condensate and the pans
+CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the chase (owner: oversized): condensate and the pans
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
 GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
 HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
             cd_coil={"1": .45, "2": 16 / 12 + 2.9 + .35}, cd_furn={"1": 2.3, "2": 16 / 12 + .7}, cd_run={"1": .45, "2": 16 / 12 + .7}, pan_z=.08)
-LINES2 = (22.05, 17.2, 22.21, 17.8)             # Apt B's small lines in the chase, down to the basement: gas (up), condensate and the pan drain (down)
+LINES2 = (22.0, 17.2, 22.21, 17.8)              # Apt B's small lines in the chase, down to the basement: gas (up), condensate and the pan drain (down)
 VENT_EL90 = 5.0                                  # ft per 90 deg elbow, 2.5 per 45 (2 to 4 in. PVC, typical; the maker's figures govern)
 VENT_MAX = {("F", 2): 40, ("F", 3): 90, ("WH", 3): 50, ("WH", 4): 90}   # ft eq., each pipe: typical of current models (assumed: verify)
 OD = {2: 2.375, 3: 3.5, 4: 4.5}                  # PVC outside diameters, in.
@@ -260,7 +260,7 @@ LS_Z = 7.8                                       # the sets' centre over each fl
 LS_WALL_Z = 7.5                                  # through the closet's north wall and the outside wall: under the walls' double top plates
 LS_W = 2 / 12                                    # the pair with its insulation
 LS_X = d.LS_COVER_X                              # the cover's line on the kitchen ceiling (the layout draws it)
-LS_CLOSET = [(20.345, 19.655), (20.345, 15.4), (LS_X, 15.4), (LS_X, 14.7)]       # in the closet, under its ceiling
+LS_CLOSET = [(20.345, 19.655), (20.345, 16.1), (21.0, 15.4), (LS_X, 15.4), (LS_X, 14.7)]   # in the closet, under its ceiling; its corner cut off so the water riser passes up beside the doors
 LS_ROOM = [(LS_X, 14.7), (LS_X, 5.09)]                                           # through the closet's north wall, across the kitchen ceiling, out
 LS_PATH = {k: LS_CLOSET + LS_ROOM[1:] for k in ("1", "2")}
 LS_COIL_Z = {"1": 1.0, "2": (FURN_Z["2"]["coil"][0] + FURN_Z["2"]["coil"][1]) / 2}   # the coils' stubs over each floor: CC-1 under F-1, CC-2 on F-2

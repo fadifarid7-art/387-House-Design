@@ -29,10 +29,16 @@ WD = (27.9, 15.5)                                          # where S2 and S3 dro
 KV = (30.05, 14.62)                                        # the kitchen sinks' vent, in the tub's valve wall
 VS1, VS2 = (5.8, YV), (25.9, YV)                           # the vent risers of the two chases
 VTR_E, VTR_W = (5.8, 17.6), (28.3, 26.6)                   # vents through the roof (3 in.), 10 ft or more from the four appliance vent kits
-RA, RB, HA = (22.85, 15.55), (23.05, 15.55), (22.95, YHW)  # closet corner: Apt A's cold up, Apt B's cold up (each with its 1 in. valve on the stub to its header), Apt A's hot down
-YA, YB, YH = 15.85, 16.15, 16.45                          # the three water lines through the basement joists: 3-1/2 in. apart, so 2 in. of wood stays between the holes
+RS = (20.45, 15.55)                                        # the ONE service riser: up from the basement just inside closet 1's doors, at their north jamb, in FRONT of the heater (the MAIN VALVE on it, owner: in reach), on up as CW-B to closet 2
+RA = RB = RS                                               # each apartment's valve is on the stub from this riser to its own header
+CA, HA = (22.7, 15.32), (22.95, YHW)                       # Apt A's cold and hot back DOWN to the basement ceiling: bath 1 (first floor) and the basement
+SX = 21.12                                                 # the stub turns north here, between the kitchen stack and the heater's hot pipe
+YA, YB, YH, YH2 = 15.85, 16.15, 16.45, 16.75              # lines through the basement joists, 3-5/8 in. apart (2 in. of wood stays between the holes): the basement's cold;
+#                                                            Apt A's cold to bath 1 (east of the corner) and the service (west of it); Apt A's hot to bath 1; the basement's hot
+BV = ((19.0, (YA + YB) / 2), (19.3, (YH + YH2) / 2))       # the BASEMENT DISCONNECT (owner): one valve on the basement's cold, one on its hot, on the storage's ceiling by its north-west corner
+CR = (29.85, 15.03)                                        # the condensate receptor: a trapped 2 in. standpipe in the furring beside the basement washer box
 KS_Z = dict(drain=15.0, water=10.5)                       # in the kitchens' corner cabinet (in. over the floor, centre lines): the sink's drain and its cold and hot, where they pass the dryer duct
-WS = (29.6, 19.55)                                         # water shut-off station, basement W/D closet (service entry ASSUMED here)
+WS = (29.6, 19.55)                                         # where the water service comes in, basement W/D closet (ASSUMED): one service valve at the wall; the main valve is on the first floor
 GM = ((17.5, 29.95), (17.95, 29.95))                       # gas meters A and B on the south wall (ASSUMED), 3 ft or more east of the egress window's well
 GA, GB = (22.09, 17.3), (22.17, 17.7)                      # gas risers in the closets' chase
 EXIT = (28.4, 29.62)                                       # where the building drain leaves (ASSUMED)
@@ -86,9 +92,11 @@ def build():
         # the closet: cold in, the heater, hot out
         P("CW", "3/4", f, w, [(23.35, YCW), (mr.WH_COLD[0], YCW), mr.WH_COLD], apt=f, fx="WH")           # down onto the heater's cold nipple (shutoff on the wall run)
         P("HW", "3/4", f, w, [mr.WH_HOT, (mr.WH_HOT[0], YHW), (23.35, YHW)], apt=f, fx="WH")
-        rr = RA if f == "1" else RB
-        P("CW", "1", f, w, [rr, (rr[0], YCW)], apt=f, fx="MAIN")                                         # the riser's stub to the header: this apartment's 1 in. ball valve on it, ahead of the first tee
-        VALVES.append(dict(lvl=f, p=(rr[0], (rr[1] + YHW) / 2 + .02), vert=True, k=.7, main=True))
+        P("CW", "1", f, w, [RS, (SX, RS[1]), (SX, YCW)] + ([(mr.WH_COLD[0], YCW)] if f == "1" else []), apt=f, fx="MAIN")   # the riser's stub to the header, over the tank's front edge: this apartment's 1 in. ball valve on it, ahead of the first tee
+        VALVES.append(dict(lvl=f, p=((RS[0] + SX) / 2 + .03, RS[1]), vert=False, k=.7, main="apt"))
+        if f == "1":
+            VALVES.append(dict(lvl=f, p=RS, vert=False, k=.7, main="house"))                               # THE MAIN VALVE of the house: on the service riser, 4 ft up, below the tee to Apt A's stub
+            P("CW", "3/4", f, w, [(CA[0], YCW), CA], apt=f, fx="DOWN")                                     # after Apt A's valve: cold back down to the basement ceiling
         # ------------------------------------------------------------ gas inside the closet
         # Apt A's leaves the chase by its front; Apt B's by its south side into the 3 in. gap at the furnace (Apt A's four vent pipes fill the chase's front there)
         g = GA if f == "1" else GB; gx = mr.F_GAS[0]; gy = mr.GAP_Y + .06; tee = (gx, g[1]) if f == "1" else (gx, gy); gv = mr.WH_GASV
@@ -97,10 +105,10 @@ def build():
         P("G", "1/2", f, w, [tee, (gx, gv[1] + .39), (gv[0], gv[1] + .39), (gv[0], gv[1] + .16)], apt=f, fx="WH")
         # ------------------------------------------------------------ condensate (coil and furnace) and the heater's pan drain, to the stack in the chase
         cd = mr.CD_STACK; fc = mr.F_CD
-        P("CD", "3/4", f, w, [fc, (fc[0], mr.GAP_Y - .06), (22.3, mr.GAP_Y - .06), (22.3, cd[1]), cd], apt=f, fx="F")
-        P("CD", "3/4", f, w, [mr.WH_PAN_OUT, (22.3, cd[1])], apt=f, fx="PAN")
-        R("CD", "1", f, cd, up=False, say="CD")
-    R("CW", "1", "1", RA, say="CW-A"); R("CW", "1", "1", RB, say="CW-B"); R("CW", "1", "2", RB, say="CW-B"); R("HW", "3/4", "1", HA, up=False, say="HW-A")
+        P("CD", "1", f, w, [fc, (fc[0], mr.GAP_Y - .06), (22.3, mr.GAP_Y - .06), (22.3, cd[1]), cd], apt=f, fx="F")      # oversized on purpose (owner: never a clog): 1 in. branches, a 2 in. stack
+        P("CD", "1", f, w, [mr.WH_PAN_OUT, (22.3, cd[1])], apt=f, fx="PAN")
+        R("CD", "2", f, cd, up=False, say="CD")
+    R("CW", "1-1/4", "1", RS, say="CW main"); R("CW", "1", "2", RB, say="CW-B"); R("HW", "3/4", "1", HA, up=False, say="HW-A"); R("CW", "3/4", "1", CA, up=False, say="CW-A")
     R("CW", "3/4", "1", (5.5, YCW), say="CW"); R("HW", "3/4", "1", (5.75, YHW), say="HW")
     R("G", "3/4", "1", GA, say="G-A"); R("G", "3/4", "1", GB, say="G-B"); R("G", "3/4", "2", GB, say="G-B")
     # ---------------------------------------------------------------- second floor: across the hall to bath 1 (soffit, then the leg's wall)
@@ -111,25 +119,28 @@ def build():
     P("V", "2", "2", "at", [VS1, VTR_E]); P("V", "2", "2", "at", [VS2, (25.9, 18.4), (28.3, 18.4), VTR_W]); P("V", "2", "2", "at", [KV, (30.05, 16.0), (28.75, 17.3), (28.3, 18.4)])
     MARKS.append(dict(lvl="2", kind="vtr", p=VTR_E, say="VTR-E")); MARKS.append(dict(lvl="2", kind="vtr", p=VTR_W, say="VTR-W"))
     # ---------------------------------------------------------------- the basement's ceiling (first floor's joists): Apt A's and Apt B's water
-    P("CW", "1", "B", "bj", [(29.5, 19.3), (29.5, YA), (RA[0], YA), RA], apt="1", main=True)                 # Apt A main
-    P("CW", "1", "B", "bj", [(29.8, 19.3), (29.8, YB), (RB[0], YB), RB], apt="2", main=True, tf=.3)                 # Apt B main, on to the second floor
-    P("CW", "3/4", "B", "bj", [(RA[0], YA), (4.9, YA)], apt="1")                                              # Apt A cold, east
-    P("HW", "3/4", "B", "bj", [HA, (22.95, YH), (5.75, YH)], apt="1")                                         # Apt A hot, east
-    P("HW", "3/4", "B", "bj", [(22.95, YH), (29.25, YH)], apt="1")                                             # Apt A hot, west
-    for sy, y, xs in (("CW", YA, ((5.5, 15.0), (4.9, 15.2), (21.3, 15.2), (23.55, 15.2), (26.3, 15.0), (29.45, 15.05))),
-                      ("HW", YH, ((5.75, 15.0), (5.3, 15.2), (21.66, 15.2), (26.66, 15.0), (29.25, 15.05)))):
-        for x, y1 in xs: P(sy, "3/4" if abs(x - 5.5) < .3 else "1/2", "B", "bj", [(x, y), (x, y1)], apt="1", drop=True)
-    P("CW", "1/2", "B", "bj", [(5.9, YA), (5.9, 29.45)], apt="1", fx="HB")
+    P("CW", "1-1/4", "B", "bj", [(WS[0], 19.3), (WS[0], YB), (RS[0], YB), RS], apt="12", main=True, tf=.3)      # the service, to the riser: the main valve is upstairs in closet 1
+    P("CW", "3/4", "B", "bj", [CA, (19.5, CA[1]), (19.5, YB), (5.5, YB), (5.5, 15.0)], apt="1", thru=True)                  # Apt A cold on to bath 1 (first floor): NOT behind the basement's valves
+    P("HW", "3/4", "B", "bj", [HA, (HA[0], YH), (5.75, YH), (5.75, 15.0)], apt="1", thru=True, ts=-1)   # Apt A hot, the same
+    P("CW", "3/4", "B", "bj", [(BV[0][0], YB), (BV[0][0], YA)], apt="1", fx="BV", notag=True)               # the basement disconnect: a tee off each, a valve, then the basement's own lines
+    P("HW", "3/4", "B", "bj", [(BV[1][0], YH), (BV[1][0], YH2)], apt="1", fx="BV", notag=True)
+    P("CW", "3/4", "B", "bj", [(29.45, YA), (4.9, YA)], apt="1", bsmt=True, tf=.72)                           # the basement's cold, the whole north wall
+    P("HW", "3/4", "B", "bj", [(29.25, YH2), (5.3, YH2)], apt="1", bsmt=True, tf=.72)                         # the basement's hot
+    for sy, y, xs in (("CW", YA, ((4.9, 15.2), (21.3, 15.2), (23.55, 15.2), (26.3, 15.0), (29.45, 15.05))),
+                      ("HW", YH2, ((5.3, 15.2), (21.66, 15.2), (26.66, 15.0), (29.25, 15.05)))):
+        for x, y1 in xs: P(sy, "1/2", "B", "bj", [(x, y), (x, y1)], apt="1", drop=True)
+    P("CW", "1/2", "B", "bj", [(5.9, YA), (5.9, 29.45)], apt="1", fx="HB", drop=True, hb=True)
     MARKS.append(dict(lvl="B", kind="hb", p=(5.9, 29.62), say="HB-1"))
     MARKS.append(dict(lvl="B", kind="ws", p=WS, say="WS"))
     MARKS.append(dict(lvl="B", kind="wb", p=FIXB["WB"], say="WB")); MARKS.append(dict(lvl="1", kind="wb", p=FIX["WB"], say="WB")); MARKS.append(dict(lvl="2", kind="wb", p=FIX["WB"], say="WB"))
-    VALVES.extend([dict(lvl="B", p=(29.5, 18.9), vert=True), dict(lvl="B", p=(29.8, 18.9), vert=True), dict(lvl="1", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55), dict(lvl="2", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55)])   # on the cold drop, over each heater
+    VALVES.extend([dict(lvl="B", p=(WS[0], 18.9), vert=True), dict(lvl="B", p=BV[0], vert=True, bv=True), dict(lvl="B", p=BV[1], vert=True, bv=True), dict(lvl="1", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55), dict(lvl="2", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55)])   # on the cold drop, over each heater
     # ---------------------------------------------------------------- the basement: drains under the slab
     P("SAN", "2", "B", "bw", [FIXB["KS"], (5.1, 15.03), (4.42, 15.03)], apt="1", fx="KS")
     P("SAN", "3", "B", "slab", [S1, (4.25, 17.6), (28.4, 17.6)], main=True)
     P("SAN", "2", "B", "slab", [(21.48, 15.03), (21.48, 16.5)], fx="LAV"); P("SAN", "3", "B", "slab", [(21.48, 16.5), (28.4, 16.5)], wet=True)
     P("SAN", "3", "B", "slab", [FIXB["WC"], (23.98, 16.5)], fx="WC"); P("SAN", "2", "B", "slab", [FIXB["TUB"], (26.48, 16.5)], fx="TUB")
     P("SAN", "3", "B", "slab", [WD, (28.4, 16.0), (28.4, 17.6)]); P("SAN", "2", "B", "slab", [(29.3, 15.03), (29.3, 16.3), (28.4, 17.2)], fx="WB")
+    P("SAN", "2", "B", "slab", [CR, (CR[0], 15.75), (29.3, 16.3)], fx="CR")                                     # the condensate receptor's own trapped drain, into the washer's line under the slab
     P("SAN", "4", "B", "slab", [(28.4, 17.6), EXIT], main=True)
     P("SAN", "3", "B", "bu", [S2, (27.45, 15.03), WD], offset=True); P("SAN", "2", "B", "bu", [S3, WD], offset=True)   # on the basement ceiling: the two stacks meet
     R("SAN", "3", "B", S1, up=True, say="S-1"); R("SAN", "3", "B", WD, up=True, say="S-2+3")
@@ -138,6 +149,7 @@ def build():
     # ---------------------------------------------------------------- the basement: vents up into the first floor's chases
     P("V", "1-1/2", "B", "bw", [(21.48, 15.03), (21.48, 15.1), (23.95, 15.1), (23.95, YV)], fx="LAV")        # in the wall furring, 42 in. up, then up through the floor into the chase
     P("V", "1-1/2", "B", "bw", [(29.3, 15.03), (29.3, 15.1), (27.45, 15.1), (27.45, YV)], fx="WB")
+    P("V", "1-1/2", "B", "bw", [CR, (CR[0], 15.1), (29.3, 15.1)], fx="CR")                                      # the receptor's own vent, into the washer's vent in the furring
     R("V", "1-1/2", "B", (4.87, YV), say="vent"); R("V", "1-1/2", "B", (23.95, YV), say="vent"); R("V", "1-1/2", "B", (27.45, YV), say="vent")
     R("V", "1-1/2", "1", (4.87, YV), say="from KS-B"); R("V", "1-1/2", "1", (23.95, YV), say="from bsmt"); R("V", "1-1/2", "1", (27.45, YV), say="from bsmt")
     # ---------------------------------------------------------------- gas: meters to the closets' chase
@@ -145,10 +157,11 @@ def build():
     R("G", "3/4", "B", GA, say="G-A"); R("G", "3/4", "B", GB, say="G-B")
     MARKS.append(dict(lvl="B", kind="gm", p=GM[0], say="GM-A")); MARKS.append(dict(lvl="B", kind="gm", p=GM[1], say="GM-B"))
     # ---------------------------------------------------------------- condensate and the heaters' pan drains: chase to the basement washer box
-    P("CD", "1", "B", "bj", [mr.CD_STACK, (mr.CD_STACK[0], 17.15), (28.75, 17.15), (28.75, 15.05)], apt="12")   # beside the building drain's line (y 17.6, under the slab), not over it
-    P("CD", "1", "B", "bw", [(28.75, 15.05), (FIXB["WB"][0] - .12, 15.05)], apt="12", airgap=True)           # down in the furring, ending open 1 in. over the washer box's standpipe
-    MARKS.append(dict(lvl="B", kind="airgap", p=(FIXB["WB"][0] - .12, 15.05), say="air gap"))
-    R("CD", "1", "B", mr.CD_STACK, up=True, say="CD")
+    P("CD", "2", "B", "bj", [mr.CD_STACK, (mr.CD_STACK[0], 17.15), (CR[0], 17.15), (CR[0], 15.25)], apt="12", airgap=True)   # 2 in. (owner: oversized), beside the building drain's line (y 17.6, under the slab);
+    #                                                                                                          it drops in the furring and ends open 4 in. over its OWN receptor (air gap), never into the washer's standpipe
+    MARKS.append(dict(lvl="B", kind="cr", p=CR, say="CR"))
+    for q in ((mr.CD_STACK[0], 17.15), (CR[0], 17.15)): MARKS.append(dict(lvl="B", kind="cdco", p=q, say="CO"))   # a cleanout at each turn of the condensate drain
+    R("CD", "2", "B", mr.CD_STACK, up=True, say="CD")
     return PIPES
 
 
@@ -171,7 +184,7 @@ def takeoff(lvl, systems):
 
 
 # ------------------------------------------------------------------------------------------------ checks
-ODIN = {"4": 4.5, "3": 3.5, "2": 2.375, "1-1/2": 1.9, "1": 1.125, "3/4": .875, "1/2": .625}   # outside diameters, in.
+ODIN = {"4": 4.5, "3": 3.5, "2": 2.375, "1-1/2": 1.9, "1-1/4": 1.375, "1": 1.125, "3/4": .875, "1/2": .625}   # outside diameters, in.
 
 
 def joists_crossed(p):
@@ -242,7 +255,21 @@ def checks():
     out.append(("OK" if gap >= 3.0 else "PROBLEM", f"the gas meters are {gap:.1f} ft east of the egress window's well (3 ft min., ASSUMED place)"))
     sd = mr.band(mr.SOFFIT_DUCT, mr.SOFFIT_DUCT_SIZE[0] / 12).bounds; gap = (sd[1] - min(p_[1] for p_ in mr.SOFFIT2)) * 12
     out.append(("FLAG" if gap < 3.5 else "OK", f"second-floor soffit: {gap:.1f} in. between the 12 x 8 duct and the soffit's north face for the two 3/4 in. water pipes "
-                "(3-1/2 in. needed): move the duct 3 in. south in the soffit, or make the soffit 3 in. deeper"))
+                "(3-1/2 in. needed)"))
+    # the owner's water rules: the house's main valve on the first floor; every basement fixture behind the basement's two valves; bath 1's lines not behind them
+    if not any(v["lvl"] == "1" and v.get("main") == "house" and v["p"] == RS for v in VALVES): out.append(("PROBLEM", "no main valve on the service riser in closet 1"))
+    if any(v["lvl"] == "B" and v.get("main") for v in VALVES): out.append(("PROBLEM", "a main valve is drawn in the basement (owner: on the first floor)"))
+    bs = [p for p in PIPES if p["lvl"] == "B" and p.get("bsmt")]
+    for p in PIPES:
+        if p["lvl"] == "B" and p.get("drop") and not any(q["sy"] == p["sy"] and any(_on(p["pts"][0], a, b) for a, b in zip(q["pts"][:-1], q["pts"][1:])) for q in bs):
+            out.append(("PROBLEM", f"basement {p['sy']} drop at x {p['pts'][0][0]:.2f} is not behind the basement disconnect"))
+    for sy, v in zip(("CW", "HW"), BV):
+        feed = [p for p in PIPES if p["lvl"] == "B" and p["sy"] == sy and p.get("fx") == "BV"]
+        thru = [p for p in PIPES if p["lvl"] == "B" and p["sy"] == sy and p.get("thru")]; own = [p for p in bs if p["sy"] == sy]
+        ok = (len(feed) == 1 and _on(v, *feed[0]["pts"]) and any(_on(feed[0]["pts"][0], a, b) for q in thru for a, b in zip(q["pts"][:-1], q["pts"][1:]))
+              and any(_on(feed[0]["pts"][-1], a, b) for q in own for a, b in zip(q["pts"][:-1], q["pts"][1:]))
+              and not any(_on(e, a, b) for q in own for t in thru for u, w_ in ((q, t), (t, q)) for e in (u["pts"][0], u["pts"][-1]) for a, b in zip(w_["pts"][:-1], w_["pts"][1:])))   # a crossing is not a tee
+        out.append(("OK" if ok else "PROBLEM", f"basement disconnect, {sy}: one valved feed from Apt A's line to the basement's own line{'' if ok else ' IS NOT THE ONLY LINK'}"))
     for p in PIPES:                                                           # Apt A's four vent pipes fill the chase on the second floor: nothing of Apt B's may cross one
         if p["lvl"] != "2" or p["zone"] != "w2": continue
         od = {"1": 1.125, "3/4": 1.05, "1/2": .84}.get(p["size"], 2.0)
@@ -268,8 +295,8 @@ def floor_crossings():
     assert n_v == 3 and any(r["sy"] == "CW" and r["lvl"] == "2" and r["p"] == RB for r in RISERS)
     return [("F-1's and WH-1's four 3 in. PVC vent pipes (up)", "closets' vent chase", col + "; lined chase above", "MB-401"),
             ("Apt B's gas riser G-B, 3/4 in. steel (up)", "closets' vent chase", "listed firestop sealant system", "PB-401"),
-            ("Drain stack, 1 in. PVC: Apt B's condensate, pan drain (down)", "closets' vent chase", col, "MB-401"),
-            ("Apt B's cold water main CW-B, 1 in. PEX (up)", "mech. closet's north-west corner", "listed firestop system for PEX", "PB-102"),
+            ("Drain stack, 2 in. PVC: Apt B's condensate, pan drain (down)", "closets' vent chase", col, "MB-401"),
+            ("Apt B's cold water riser CW-B, 1 in. PEX (up)", "mech. closet, just inside its doors", "listed firestop system for PEX", "PB-102"),
             ("Stacks S-1, S-2 (3 in.) and S-3 (2 in.), PVC", "the two bath pipe chases", col, "PB-203"),
             ("Vent risers VS-1, VS-2 (2 in.), PVC", "the two bath pipe chases", col, "PB-302"),
             ("Kitchen sinks' vent KV (1-1/2 in.), PVC", "tub 2's valve wall", col, "PB-302"),
@@ -329,19 +356,19 @@ def hookups():
     out.append(("", "Return air", "F-1: the box on top (A1-RET and AL-RET's two stacks); F-2: the 16 in. platform under it (B-RET)", drawn, "MB-401, 402"))
     out.append(("", "Vent and air intake", "3 in. PVC pair from the furnace's north side to its own kit on the roof", st(lambda f: vent_ok(f, "F")), "MB-401, 402"))
     out.append(("", "Gas", "1/2 in. from the riser in the chase: shutoff valve, union and sediment trap at the furnace", st(lambda f: reach("G", f, mr.F_GAS, gas_r)), "MB-401, 402; PB-401"))
-    out.append(("", "Condensate", "3/4 in. PVC from the coil's pan and the furnace: trap, neutralizer, to the 1 in. drain stack in the chase",
+    out.append(("", "Condensate", "1 in. PVC from the coil's pan and the furnace: trap, cleanout, neutralizer, to the 2 in. stack in the chase",
                 st(lambda f: reach("CD", f, mr.F_CD, cd_r)), "MB-401, 402; PB-201 to 203"))
     out.append(("", "Refrigerant line set", "3/8 + 3/4 in. from the coil's stubs to its condenser under the deck",
                 st(ls_ok), "MB-202, 401, 402"))
     out.append(("", "Power and controls", "120 V, 15 A circuit with a service switch at the furnace; thermostat cable; float switch in the coil's pan", {"1": "elec. set", "2": "elec. set"}, "electrical set (to come)"))
-    out.append(("Water heater", "Cold water in", "3/4 in. with a shutoff valve, from the apartment's 1 in. riser and main valve in the closet's corner", st(lambda f: reach("CW", f, mr.WH_COLD, cw_r)), "MB-401, 402; PB-102, 103"))
+    out.append(("Water heater", "Cold water in", "3/4 in. with a shutoff valve, from the riser and the apartment's 1 in. valve just inside the closet's doors", st(lambda f: reach("CW", f, mr.WH_COLD, cw_r)), "MB-401, 402; PB-102, 103"))
     out.append(("", "Hot water out", "3/4 in. to bath 2's pipe chase and on to every fixture", st(hot_ok), "MB-401, 402; PB-102, 103"))
     gv = (mr.WH_GASV[0], mr.WH_GASV[1] + .16)
     out.append(("", "Gas", "1/2 in.: shutoff valve, union and sediment trap, into the valve on the hall side", st(lambda f: reach("G", f, gv, gas_r)), "MB-401, 402; PB-401"))
     out.append(("", "Vent and air intake", "3 in. PVC pair: exhaust off the blower on top, intake onto the tank's boot, to its own kit on the roof", st(lambda f: vent_ok(f, "WH")), "MB-401, 402"))
     out.append(("", "Relief valve", "3/4 in. pipe down the tank's north side, ending 6 in. over the pan",
                 drawn, "MB-401, 402"))
-    out.append(("", "Pan and its drain", "24 in. pan; 3/4 in. drain to the 1 in. drain stack in the chase", st(lambda f: reach("CD", f, mr.WH_PAN_OUT, cd_r)), "MB-401, 402; PB-201 to 203"))
+    out.append(("", "Pan and its drain", "24 in. pan; 1 in. drain to the 2 in. drain stack in the chase", st(lambda f: reach("CD", f, mr.WH_PAN_OUT, cd_r)), "MB-401, 402; PB-201 to 203"))
     out.append(("", "Power", "120 V receptacle for the blower; a leak shutoff valve", {"1": "elec. set", "2": "elec. set"}, "electrical set (to come)"))
     return out
 

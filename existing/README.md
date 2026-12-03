@@ -145,7 +145,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   a material list per sheet). One system per sheet: PB-001 notes, fixtures and sizing; PB-101 to PB-103 water (basement, first,
   second); PB-201 to PB-203 drains; PB-301 to PB-303 vents; PB-401 gas; then PB-501 to PB-503, every pipe and every duct of the
   mechanical model on one plan per space, with the model's own checks (pipes against the ducts in the same layer, the joists, the
-  roof terminals' distances). Open item: Apt B's hall soffit needs 3 in. more for the two water pipes to bath 1. ASSUMED and marked
+  roof terminals' distances). No open item in the model (the soffit was widened, below). ASSUMED and marked
   on the sheets: the water service's entry, the sewer's exit and depth, the gas meters' place, the joists (north-south, 16 in. o.c.).
   `python3 src/b441_p.py` builds the set (`python3 src/b441_p.py PB-102` one sheet's PNG); `python3 src/b441_pr.py` prints the checks.
   HOOKUPS in the two mech. closets: the connection points of each furnace, coil and water heater (gas inlet, condensate outlet, cold
@@ -155,11 +155,24 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   as a table on MB-401; the closets are drawn with every hookup on MB-401 (plans) and MB-402 (section). Power, service switches
   and thermostat cable wait for the electrical set. "joined" means the model checked it (the pipe starts on the connection and runs
   unbroken to its OWN apartment's riser, stack or kit); "drawn" means drawn on MB-401 / MB-402 but not checked.
-  After the independent QC pass: each apartment's 1 in. cold riser has its MAIN VALVE in its own mech. closet; space for a 2 gal
-  expansion tank is drawn at each heater (needed only if the service has a PRV or check valve); the condensate and pan drains share
-  ONE 1 in. PVC stack with a capped cleanout tee at its top, ending open over the basement washer box's standpipe (air gap; plumber
-  to confirm the shared stack). The first-floor bath fans hang in DROPPED ceilings (`mr.BATH_DROP`, 8 in.: baths 7'-4", owner to
-  approve) so their ducts run under the joists and under the 1-hr ceiling. `pr.floor_crossings()` is the ONE list of what passes the
+  OWNER'S DECISIONS of 3 Dec 2026 (after the independent QC pass):
+  (1) WATER. One 1-1/4 in. service from the entry (ASSUMED, `WS`, a service valve at the wall) through the basement's joists to ONE
+  riser `RS`, which comes up just inside mech. closet 1's doors, in front of the heater. The MAIN VALVE OF THE HOUSE is on that
+  riser, 4 ft over the first floor (in reach from the hall); Apt A's 1 in. valve is on the stub beside it; the riser goes on up as
+  CW-B to Apt B's valve at the same place in closet 2. Apt A's cold (`CA`) and hot (`HA`) come back down at the closet's back. The
+  line set's corner under closet 1's ceiling is cut off (`mr.LS_CLOSET`) so the riser passes beside it.
+  (2) BASEMENT DISCONNECT (`BV`): the basement's own cold and hot lines (`bsmt=True`) hang off Apt A's through lines (`thru=True`,
+  on to first-floor bath 1) by ONE valved feed each, on the storage room's ceiling. Checks: a main valve exists on `RS` on the first
+  floor, none in the basement; every basement drop starts on a `bsmt` line; each `bsmt` line touches a `thru` line only through its
+  valve (a plan crossing is not a tee).
+  (3) CONDENSATE AND PAN DRAINS, oversized on purpose: 1 in. branches, ONE 2 in. stack in the chase, a 2 in. line through the
+  basement's joists with a cleanout at each turn, ending open (air gap) over its OWN receptor `CR` (a trapped, vented 2 in.
+  standpipe beside the basement washer box). Plumber to confirm the shared stack.
+  (4) EXPANSION TANKS: a 2 gal tank is drawn as INCLUDED on each heater's cold pipe (required wherever the service has a PRV, check
+  valve or backflow preventer, IRC P2903.4; plumber to confirm with the water utility).
+  (5) Apt B's hall soffit is 3 in. wider across the hall's mouth (`d.SOFFIT2`), its duct 3 in. south (`mr.SOFFIT_DUCT`): 4.8 in.
+  for the two water pipes, the model's flag is gone. The first-floor bath fans hang in DROPPED ceilings (`mr.BATH_DROP`, 8 in.:
+  baths 7'-4", owner's OK) so their ducts run under the joists and under the 1-hr ceiling. `pr.floor_crossings()` is the ONE list of what passes the
   1-hr floor, printed on MB-003 and referred to from PB-001. New checks in `b441_pr.py`: a riser against a joist with its real
   outside diameter, 2 in. of wood between two holes in one joist, the kitchen corner cabinet by height (dryer duct against the
   sink's drain and water), the gas meters 3 ft from the egress well. Always finish with the two full builds: a one-sheet build

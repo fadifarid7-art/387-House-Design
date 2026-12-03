@@ -67,7 +67,7 @@ MCHASE = (21.19, 16.9, BATH2_X - T / 2, 18.11)   # between them, at the back: th
 KSTACK = (20.27, 14.8, 20.94, 15.13)             # first floor only: the kitchen's supply stack (4 x 8 in.) in the closet's north-east corner
 MDOOR = (15.15, 19.62)                           # bifolds on the hall side (y), about 54 in.
 MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. working space in the hall in front of each, doors open (M1305.1)
-SOFFIT2 = [(12.73, 14.45), (19.9, 14.45), (19.9, 15.75), (14.07, 15.75), (14.07, 19.6), (12.73, 19.6)]   # 2nd floor: the soffit (7'-2") along the hall and across its mouth
+SOFFIT2 = [(12.73, 14.45), (19.9, 14.45), (19.9, 16.0), (14.07, 16.0), (14.07, 19.6), (12.73, 19.6)]   # 2nd floor: the soffit (7'-2") along the hall and across its mouth
 LS_COVER_X = 22.1                                # both floors: the line set's 3 x 3 in. cover on the kitchen ceiling, closet to recess wall (MB-202)
 KWASH = (24.35, 12.46, 26.4, 14.46)              # 24 in. washer under the kitchen's south counter, on bath 2's wet wall (owner, 3 Dec)
 KDRY = (26.45, 12.46, 28.5, 14.46)               # 24 in. vented dryer beside it; its duct through the corner cabinet, out the west wall (owner)
@@ -157,7 +157,7 @@ def flat(fl):
 def basement():
     walls = [V(12.565, 14.78, 29.62),                            # living / the rest
              H(19.945, 19.9, 30.61),                             # bath, W/D / bedroom: the row is 5'-0" deep (owner: 60 in. bath)
-             V(20.065, 14.78, 24.33),                            # storage / bath, bedroom: SP-B and the water shut-offs on its bedroom face
+             V(20.065, 14.78, 24.33),                            # storage / bath, bedroom: SP-B on its bedroom face
              V(27.9, 14.78, 19.78),                              # bath / W-D closet (no nook: owner; the bath and W/D shift east)
              H(24.165, 12.73, 20.23)]                            # storage / bedroom
     bed = round(17.88 * 5.29 + 10.38 * 4.22)
@@ -283,7 +283,7 @@ def draw(ax, fl, L):
         ax.text(15.5, 7.3, "SOLID GROUND, NOT DUG (owner)\nno basement under the first floor's north half;\nthe wall at the scan's edge holds earth.\nNo ducts, pipes or line sets here.",
                 fontsize=5.4, color=AMB, ha="center", va="center", zorder=7, bbox=dict(fc="#f3efe5", ec="none", pad=1.0))
         ax.add_patch(Rectangle((20.23, 21.4), 3.0, 2.5, fill=False, ec="#123a6b", lw=.5, ls=(0, (2, 1.5)), zorder=6.6))   # SP-B's 36 x 30 in. working space
-        ax.text(21.73, 22.65, "SP-B + water\nshut-offs:\nkeep clear", fontsize=3.8, color="#123a6b", ha="center", va="center", zorder=7, linespacing=1.1)
+        ax.text(21.73, 22.65, "SP-B:\nkeep clear", fontsize=3.8, color="#123a6b", ha="center", va="center", zorder=7, linespacing=1.1)
         for x0, y, x1 in L.get("egress", []):
             ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec=FXE, lw=.6, ls=(0, (2, 1.5)), zorder=5))
             ax.text((x0 + x1) / 2, y + 1.5, "egress window;\nwell only if\nneeded (verify\ngrade)", fontsize=3.6, color=FXE, ha="center", va="center", zorder=7, linespacing=1.1)
@@ -357,8 +357,8 @@ NOTES = {
                           "Storage: one room, its door from the living", "room (owner); no appliances in it.",
                           "Apt A's furnace and heater stand in the", "first floor's mech. closet over the bath;",
                           "its ducts run on this open ceiling.",
-                          "SP-B, water shut-offs: bedroom wall by", "the storage, 30 x 36 in. clear. Smoke and",
-                          "CO alarms linked to the first floor's.", "Chimney removed, basement to roof."]),
+                          "SP-B: bedroom wall by the storage, 30 x 36", "in. clear. Water main valve: upstairs; the",
+                          "basement's disconnect: storage ceiling.", "Smoke / CO alarms linked. Chimney removed."]),
           ("Verify", ["Ceiling 7 ft min. (IRC R305): the scan", "says 7'-7\" to the joists; tape it. Joists:",
                       "push up one ceiling tile in the middle and", "look. Egress window: sill about 1'-6\" above",
                       "grade; a well only if needed (verify grade).", "No windows in the living room: fans.",
