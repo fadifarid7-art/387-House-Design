@@ -18,7 +18,8 @@ Layers ("spaces"), each checked for real duct widths (bands):
          ceiling radiation dampers) and, in the closet, the chase's firestopped pipes.
   'R1' = in the first floor's rooms (DV-1 behind the W/D, out the recess wall).
   'C1' = the first floor's mech. closet: F-1 and WH-1's PVC to the chase.     'C2' = the second floor's: F-2 and WH-2's PVC; the chase.
-  'S2' = below Apt B's ceiling: the small soffit (7'-2") for the north rooms, bath 1's lowered ceiling (EF-2A), DV-2 over the W/D.
+  'S2' = below Apt B's ceiling: the soffit (7'-2") along the hall and across its mouth, for the north rooms.
+  'R1', 'R2' = in the first / second floor's rooms: the under-counter dryers' ducts (DV-1, DV-2) through the kitchen's corner cabinet.
   'A'  = Apt B's attic over the south part only (the gable's eave is at y 14.46): F-2's trunk and branches, the jump duct, EF-2B, the
          four concentric vent kits on their way through the roof."""
 import math
@@ -83,7 +84,7 @@ PLEN2 = (20.48, 18.36, 22.4, 20.0)                # the attic plenum over CC-2
 TRUNK = {"B": [(PLEN1[0], 18.95), (12.85, 18.95)], "A": [(PLEN2[0], 19.4), (12.9, 19.4)]}
 SOFFIT2 = d.SOFFIT2                               # the soffit's outline (a polygon), bottom 7'-2"
 SOFFIT2_BOT = 7 + 2 / 12
-SOFFIT_DUCT = [(13.4, 19.5), (13.4, 10.9)]        # the 12 x 8 in the soffit, from the trunk's drop at the hall's south end
+SOFFIT_DUCT = [(13.4, 19.5), (13.4, 15.1), (18.9, 15.1)]   # the 12 x 8 in the soffit, from the trunk's drop at the hall's south end, round to the hall's mouth
 SOFFIT_DUCT_SIZE = (12, 8)
 SOFFIT_DROP = (13.2, 18.85, 13.95, 19.5)          # the 9 x 8 drop from the attic trunk into the soffit duct, between two ceiling joists (assumed)
 R2_PLAT_Y = 17.4                                  # F-2's return platform: from here south to the closet's wall, and east to the doors (B-RET in its face)
@@ -91,37 +92,39 @@ F2_OPENING = (21.19, 18.42, 22.28, 19.47)         # CC-2's supply up through the
 FAN_HALF = 4.5 / 12                               # half a fan housing (9 in.), set between two joists
 # Registers. kind: 'chase' = high on a wall, the stack in a chase beside it; 'wall' = high on a wall; 'floor' = floor register over the basement
 # (long side along the joists); 'ceil' = ceiling register under the attic; 'soffit' = in a face of the soffit; 'plenum' = in the basement plenum's face.
-REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=2.975, side=-1),      # entry wall, throwing north; stack in bedroom 1's corner chase
+REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm=70, stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
+              dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=11.07, side=-1, cfm=65, code="LIV2", stack_at=(11.07, 14.99)),   # two stacks in the chase at bedroom 1's door end, 6 in. ducts (headroom below)
               dict(fl="1", room="Kitchen", kind="chase", axis="h", c=14.62, at=20.6, side=-1),             # the closet's kitchen wall; stack in the closet's corner
               dict(fl="1", room="Bedroom 1", kind="floor", p=(11.07, 21.4)),
-              dict(fl="1", room="Bath 1", kind="floor", p=(7.07, 15.4)),
+              dict(fl="1", room="Bath 1", kind="floor", p=(4.4, 19.1)),                                     # in front of the tub, clear of the door
               dict(fl="1", room="Bedroom 2", kind="floor", p=(19.07, 22.75)),
               dict(fl="1", room="Bath 2", kind="floor", p=(27.07, 19.3)),
               dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=22.6, side=-1, cfm=60),   # the living end, on the storage wall: a boot straight from the storage
               dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=18.95, side=-1, cfm=55, code="KIT", over_door=True),   # the kitchen end: over the storage door, in the trunk's end
               dict(fl="B", room="Bedroom", kind="wall", axis="h", c=24.165, at=14.75, side=1),             # on the storage wall, throwing south
               dict(fl="B", room="Bath", kind="plenum", p=(21.35, PLEN1[1]), n=(0, -1))],                   # in the plenum's north face
-        "2": [dict(fl="2", room="Living / dining", kind="soffit", p=(13.15, SOFFIT2[0][1]), n=(0, -1)),    # the soffit's north end
-              dict(fl="2", room="Kitchen", kind="soffit", p=(SOFFIT2[1][0], 13.0), n=(1, 0)),              # the soffit's west face
+        "2": [dict(fl="2", room="Living / dining", kind="soffit", p=(13.4, SOFFIT2[0][1]), n=(0, -1)),     # the soffit's north face, east end
+              dict(fl="2", room="Kitchen", kind="soffit", p=(18.6, SOFFIT2[0][1]), n=(0, -1)),             # the soffit's north face, west end
               dict(fl="2", room="Bedroom 1", kind="ceil", p=(8.4, 20.8)),
-              dict(fl="2", room="Bath 1", kind="wall", axis="v", c=12.065, at=13.25, side=-1),             # on its hall wall, a stub from the soffit
+              dict(fl="2", room="Bath 1", kind="ceil", p=(4.4, 19.3)),                                     # under the attic now
               dict(fl="2", room="Bedroom 2", kind="ceil", p=(21.74, 21.4)),
               dict(fl="2", room="Bath 2", kind="ceil", p=(26.97, 19.2))]}
-STACK_AT = {("1", "Living / dining"): (2.975, 14.99), ("1", "Kitchen"): ((KSTACK[0] + KSTACK[2]) / 2, (KSTACK[1] + KSTACK[3]) / 2)}
+STACK_AT = {("1", "Living / dining"): (9.74, 14.99), ("1", "Kitchen"): ((KSTACK[0] + KSTACK[2]) / 2, (KSTACK[1] + KSTACK[3]) / 2)}
 STACK_SIZE = {("1", "Kitchen"): "4 x 8"}
-REG_SIZE = {("2", "Bath 1"): "8x4", ("B", "KIT"): "10x4"}              # a narrower grille, clear of the vanity and the door's swing
-AIM = {("1", "Kitchen"): (0.64, -0.77), ("2", "Living / dining"): (-0.5, -0.87)}   # blades set: north-west at the range end; north-east into the living room
-MERGED = {("1", "Living / dining"): ("Entry",), ("1", "Kitchen"): ("Hall",), ("2", "Kitchen"): ("Hall",)}   # open to it: one register covers both
+REG_SIZE = {("B", "KIT"): "10x4"}              # a narrower grille, clear of the vanity and the door's swing
+AIM = {("1", "Kitchen"): (0.64, -0.77), ("2", "Kitchen"): (0.64, -0.77), ("2", "Living / dining"): (-0.5, -0.87)}   # blades set: north-west at the range end; north-east into the living room
+MERGED = {("1", "Kitchen"): ("Hall",), ("2", "Kitchen"): ("Hall",)}   # open to it: one register covers both
 REG_CODE = {"Living / dining": "LIV", "Kitchen": "KIT", "Bedroom 1": "BR1", "Bath 1": "BA1", "Bedroom 2": "BR2", "Bath 2": "BA2",
             "Living / kitchen": "LIV", "Bedroom": "BR", "Bath": "BA"}       # the room part of a register's tag
 OVER_DOOR_HEAD = 7.0 + .5 / 12                   # a register over a door: its bottom over the 6'-8" door's frame and flat header (7'-0"), 1/2 in. clear
 OVER_DOOR_PLATE = 2.25 / 12                      # the partition's single top plate (1-1/2 in.) and the register's flange (3/4 in.) under the joists
 FLOOR_REG_W = 4 / 12                             # floor registers 4 in. wide, between two joists
 # Apt A's basement branches, by hand: off the trunk's sides (y 18.28 and 19.62) or the plenum; 8 in. or more between centres.
-BRANCH = {"A1-LIV": [(13.2, 18.283), (13.2, 16.4), (2.975, 16.4), (2.975, 15.15)],   # living room: east along the kitchen counter, up bedroom 1's corner chase
+BRANCH = {"A1-LIV": [(14.0, 18.283), (14.0, 16.07), (9.74, 16.07), (9.74, 15.15)],   # living room: two 6 in. runs to the two stacks in the chase at bedroom 1's door end
+          "A1-LIV2": [(14.67, 18.283), (14.67, 15.4), (11.07, 15.4), (11.07, 15.15)],
           "A1-KIT": [(18.3, 18.283), (18.3, 15.15), (STACK_AT[("1", "Kitchen")][0], 15.15)],   # kitchen: to the stack in the closet's corner
           "A1-BR1": [(13.1, 19.617), (13.1, 21.4), (11.07, 21.4)],                  # bedroom 1: past the storage door's jamb
-          "A1-BA1": [(14.0, 18.283), (14.0, 15.4), (7.07, 15.4)],                   # bath 1
+          "A1-BA1": [(13.2, 18.283), (13.2, 16.74), (4.4, 16.74), (4.4, 19.1)],     # bath 1: east over the basement's kitchen, then south under one joist bay
           "A1-BR2": [(19.07, 19.617), (19.07, 22.75)],                              # bedroom 2
           "A1-BA2": [(PLEN1[2], 19.3), (27.07, 19.3)],                              # bath 2: off the plenum's west side
           "AL-LIV": [(14.0, 19.617), (14.0, 22.6), (12.565, 22.6)],
@@ -131,7 +134,7 @@ BRANCH = {"A1-LIV": [(13.2, 18.283), (13.2, 16.4), (2.975, 16.4), (2.975, 15.15)
 # Apt B's branches: 'S2' = below the ceiling (the soffit), 'A' = the attic.
 BRANCH2 = {"B-LIV": ("S2", []), "B-KIT": ("S2", []),
            "B-BR1": ("A", [(13.9, 19.983), (13.9, 20.8), (8.4, 20.8)]),
-           "B-BA1": ("S2", [(12.9, 13.25), (12.065, 13.25)]),                       # a stub off the soffit to bath 1's hall wall
+           "B-BA1": ("A", [(12.9, 19.3), (4.4, 19.3)]),                              # off the trunk's east end, over bedroom 1's door end
            "B-BR2": ("A", [(21.74, PLEN2[3]), (21.74, 21.4)]),
            "B-BA2": ("A", [(PLEN2[2], 19.2), (26.97, 19.2)])}
 # Returns. A1-RET: a transom grille over the closet's doors, boxed to F-1's top return; AL-RET: a grille low in the basement bedroom's north wall, lined
@@ -150,36 +153,36 @@ TGS = [dict(fl="1", room="Bedroom 1", axis="v", c=12.565, at=18.05, kind="over")
        dict(fl="B", room="Living / kitchen", axis="v", c=12.565, at=28.66, kind="beside")]     # the basement living room's way to AL-RET (in the bedroom)
 # Apt B's bedroom 1: the soffit covers the wall over its door, so a jump duct in the attic (10 x 6, lined), ceiling grille to ceiling grille.
 JUMPS = [dict(fl="2", room="Bedroom 1", path=[(11.07, 18.0), (16.4, 18.0)], w=10, h=6)]     # its two 12 x 8 ceiling grilles each between two joists
-TSTAT = {"T-1": ("1", 12.23, 15.45, (1, 0), "first-floor hall: the one thermostat for Apt A (the main floor has priority)"),
+TSTAT = {"T-1": ("1", 15.0, 19.778, (0, -1), "first-floor hall: the one thermostat for Apt A (the main floor has priority)"),
          "T-2": ("2", 15.0, 19.778, (0, -1), "second-floor hall")}
-FANS = [dict(tag="EF-1A", unit="1", fl="1", room="Bath 1", p=(8.4, 13.46), space="1", crd=True),
+FANS = [dict(tag="EF-1A", unit="1", fl="1", room="Bath 1", p=(3.07, 16.875), space="1", crd=True),
         dict(tag="EF-1B", unit="1", fl="1", room="Bath 2", p=(25.74, 17.28), space="1", crd=True),
         dict(tag="EF-1C", unit="1", fl="B", room="Bath", p=(24.4, 17.28), space="B"),
         dict(tag="EF-1D", unit="1", fl="B", room="Living / kitchen", p=(8.4, 17.45), space="B", big=True),   # ceiling fan in front of the range's counter
-        dict(tag="EF-2A", unit="2", fl="2", room="Bath 1", p=(8.4, 13.46), space="2", lowered=True),            # in a lowered bath ceiling (no attic over it)
+        dict(tag="EF-2A", unit="2", fl="2", room="Bath 1", p=(3.07, 17.6), space="2"),                          # under the attic now
         dict(tag="EF-2B", unit="2", fl="2", room="Bath 2", p=(29.6, 18.9), space="2")]            # over the tub, in the attic zone
-WD = d.LAUNDRY_WD                                          # the stacked 27 in. washer / dryer in each laundry (the old bath), 7 in. behind it
-DRY_OUT_Z = 3.6                                            # a stacked 27 in. W/D: the dryer's outlet 3'-7" over the floor (verify the model)
-DRY_SRC = (18.1, 0.62)                                     # the dryer's outlet, behind the stack (both floors)
+KDRY = d.KDRY                                              # the 24 in. vented dryer under the kitchen's south counter (both floors)
+DRY_OUT_Z = 0.5                                            # a 24 in. under-counter dryer: its outlet about 6 in. over the floor (verify the model)
+DRY_SRC = (KDRY[2] - .25, 14.2)                            # the dryer's outlet, at its back (both floors)
+DRY_CAP = (30.94, 14.2)                                    # the west wall, where a dryer vents today (owner, 3 Dec 2026)
 DRYERS = [dict(tag="DV-1B", unit="1", fl="B", fp=(28.23, 15.0, 30.38, 17.3), space="B", rise=3.6, behind=True, src=(29.3, 15.1)),
-          dict(tag="DV-1", unit="1", fl="1", fp=WD, space="1", layer="R1", rise=1.0, el90=2, src=DRY_SRC, cap_z=4.6),   # up 1 ft behind the dryer, out the recess wall
-          dict(tag="DV-2", unit="2", fl="2", fp=WD, space="2", rise=None, el90=3, src=DRY_SRC)]      # up behind the dryer, a 2 ft jog over the W/D, up through the low roof
+          dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
+          dict(tag="DV-2", unit="2", fl="2", fp=KDRY, space="2", layer="R2", rise=0.0, el90=1, src=DRY_SRC, cap_z=0.5, owner=True)]     # straight through the corner cabinet, out
 HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=27.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall past the deck's end
          dict(tag="RH-1B", unit="1", fl="B", x=7.8, ducted=False),
          dict(tag="RH-2", unit="2", fl="2", x=25.85, cap_x=28.75, ducted=True, up=6.0)]   # in the wall cabinets, 6'-0" up
-# Exhausts laid out by hand. Apt A: the basement's to the south and west walls as before; DV-1 out the recess wall (west-facing, under the deck,
-# 2 ft over the ground there, 4 ft or more from AC-2). Apt B: roof caps (owner, M7: roofs are allowed); nothing onto the deck.
+# Exhausts laid out by hand. Apt A: the basement's to the south and west walls as before. Apt B's fans: roof caps (owner, M7: roofs are allowed);
+# nothing onto the deck. DV-1 and DV-2 (the under-counter dryers): through the kitchen's corner cabinet and out the west wall where a dryer
+# vents today (owner, 3 Dec 2026): under 3 ft from the county's lot line and from the kitchen windows, so both are FLAGGED, not refused.
 EXH_PATH = {"EF-1D": [(8.4, 17.45), (6.375, 17.45), (6.375, 29.95)],                  # south wall, west of the walk to the basement door
             "EF-1C": [(24.4, 17.28), (29.4, 17.28), (29.4, 26.125), (30.94, 26.125)],  # west wall, low
             "DV-1B": [(29.3, 15.1), (30.2, 15.1), (30.2, 24.625), (30.94, 24.625)],    # west wall, low
-            "DV-1": [DRY_SRC, (19.64, DRY_SRC[1])]}
-EXH2 = {"EF-2A": ("S2", [(8.4, 13.46), (8.4, 11.5)]),                                 # in bath 1's lowered ceiling, north, up through the low roof
-        "EF-2B": ("A", [(29.6, 18.9), (29.6, 25.5)]),                  # attic, south to the south slope: 10 ft from the vent kits
-        "DV-2": ("S2", [DRY_SRC, (18.1, 2.6)])}                                       # under the laundry's ceiling over the W/D, up through the low roof
-ROOF_CAPS = ("EF-2A", "EF-2B", "DV-2")
+            "DV-1": [DRY_SRC, DRY_CAP], "DV-2": [DRY_SRC, DRY_CAP]}
+EXH2 = {"EF-2A": ("A", [(3.07, 17.6), (3.07, 19.0)]),                                 # attic, a short run south, up through the north slope
+        "EF-2B": ("A", [(29.6, 18.9), (29.6, 25.5)])}                  # attic, south to the south slope: 10 ft from the vent kits
+ROOF_CAPS = ("EF-2A", "EF-2B")
 ROOF_CAP_UP = 1.0                               # a roof cap's outlet over the roof (ft)
 ROOF_EDGE_MIN = 1.0                             # a roof cap or kit from the roof's edge (ft)
-BATH1_CEIL2 = 7.5                               # Apt B's bath 1: ceiling lowered to 7'-6" for EF-2A's duct (no attic over it)
 # Outside caps (IRC M1504.3). The walls the two routed first-floor fans may use (the first-floor ceiling band):
 CAPS = {"1": [("E", 0.0, (0.0, 15.5, 0.0, 29.6)), ("W", 0.0, (30.94, 15.0, 30.94, 29.6)), ("S", 0.0, (0.4, 29.95, 30.5, 29.95))]}
 LOT_CODE = 3.0                                  # IRC M1504.3
@@ -567,10 +570,10 @@ def layout():
     gs = {"B": gB, "1": g1, "2": g2}
     S = {k: mq.system(k) for k in mq.SYSTEMS}
     # ---- supply registers
-    feeds = {("1", "Living / dining"): "stack in a 4 in. chase in bedroom 1's corner",
+    feeds = {("1", "Living / dining"): "stack in the 4 in. chase at bedroom 1's door end",
              ("1", "Kitchen"): "stack in the mech. closet's corner, grille on its kitchen wall",
              ("B", "Bath"): "register in the plenum's north face, with its own damper",
-             ("2", "Living / dining"): "the 12 x 8 in the soffit: its north end", ("2", "Kitchen"): "the 12 x 8 in the soffit: its west face",
+             ("2", "Living / dining"): "the 12 x 8 in the soffit: its north face", ("2", "Kitchen"): "the 12 x 8 in the soffit: its north face",
              ("2", "Bath 1"): "stub off the soffit, through the hall wall"}
     for k, rows in REGS.items():
         for q in rows:
@@ -586,7 +589,7 @@ def layout():
                 g_, stack = mq.sidewall(cs); g_ = REG_SIZE.get((fl, q.get("code")), REG_SIZE.get((fl, room), g_)); w = int(g_.split("x")[0]) / 12
                 if kind in ("soffit", "plenum"): p, n = q["p"], q["n"]; wallc = p
                 else: p, n = face(q["axis"], q["c"], q["at"], q["side"]); wallc = (q["c"], q["at"]) if q["axis"] == "v" else (q["at"], q["c"])
-                if (fl, room) in STACK_AT: wallc = STACK_AT[(fl, room)]
+                if (fl, room) in STACK_AT: wallc = q.get("stack_at") or STACK_AT[(fl, room)]
                 feed = feeds.get((fl, room), "boot straight from the storage's ceiling" if fl == "B" else "wall stack")
                 if q.get("over_door"): feed = "in the trunk's end, through the wall over the storage door; its own damper"
                 r.update(p=p, n=n, w=w, g=g_, stack=STACK_SIZE.get((fl, room), stack), tip=wallc, wallc=wallc, feed=feed)
@@ -709,7 +712,7 @@ HANG = .5 / 12                                   # 1/2 in. clear between any two
 DUCT_CC = 8 / 12                                 # ducts: 8 in. or more between centres where they run side by side
 DUCTS = ("supply", "trunk", "return", "exhaust")
 INS = {"supply": 2 / 12, "trunk": 2 / 12, "return": 2 / 12, "exhaust": 1 / 12, "pvc": 0.0, "kit": 0.0, "box": 2 / 12}   # jacket in the attic (R-8)
-WALL_LAYERS = {"B": "B", "S2": "2", "R1": "1"}              # layers whose runs hang below the framing, so the level's walls and partitions are in their way
+WALL_LAYERS = {"B": "B", "S2": "2", "R1": "1", "R2": "2"}              # layers whose runs hang below the framing, so the level's walls and partitions are in their way
 JOISTS = dict(x0=1.07, oc=16 / 12, w=1.5 / 12, d=9.25 / 12)   # every floor's and ceiling's joists: north-south, 16 in. o.c. from x 1.07 (ASSUMED: verify)
 ROOM_MIN = {"Living / kitchen": 7.0, "Bedroom": 7.0, "Storage": 6 + 4 / 12}    # the basement's clear heights under ducts (IRC R305.1); the rest 6'-8"
 
@@ -737,7 +740,7 @@ def joist_gap(shape):
 def bands(D=None):
     """Every duct, pipe, fitting and line set at its real plan width, by layer, with its bottom and top (ft over that level's floor) where they
     are known: dict(tag, kind, unit, w, depth (in.), bot, top, slope, ins, shape, path, obj, end, appl)."""
-    D = D or layout(); L = {k: [] for k in ("B", "Bj", "1", "R1", "C1", "C2", "S2", "A")}
+    D = D or layout(); L = {k: [] for k in ("B", "Bj", "1", "R1", "R2", "C1", "C2", "S2", "A")}
     def add(lay, **kw):
         kw.setdefault("obj", kw["tag"]); kw.setdefault("end", False); kw.setdefault("slope", 0.0); kw.setdefault("ins", 0.0); kw.setdefault("path", []); L[lay].append(kw)
     # ---- supply
@@ -772,7 +775,7 @@ def bands(D=None):
     for x in D["fans"] + D["dry"]:
         w = (6 if x.get("big") else 4) / 12; lay = x.get("layer", x["space"])
         if lay == "B": bot = J - w
-        elif lay == "S2": bot = (BATH1_CEIL2 if x["tag"] == "EF-2A" else C2 - w - 1 / 12)
+        elif lay == "S2": bot = C2 - w - 1 / 12
         elif lay == "A": bot = J2 + INS["exhaust"]
         else: bot = None
         add(lay, tag=x["tag"], kind="exhaust", unit=x["unit"], w=w, depth=w * 12, bot=bot, top=None if bot is None else bot + w,
@@ -1177,9 +1180,16 @@ def checks(out):
         if not x.get("cap"): continue
         z = x["el"]; others = [c["cap"] for c in allcaps if c is not x and c.get("space") == x.get("space")]
         why = cap_check(x.get("space", "hood"), x["cap"], z, others if x.get("space") else [], side=x.get("side"))
-        if why: P.append(f"{x['tag']} cap: {why}")
         ld = lot_dist(x["cap"])
-        if ld < LOT_MIN: F.append(f"{x['tag']} cap {ld:.1f} ft from the county lot line (3 ft min.): survey before cutting")
+        if x.get("owner"):                                                       # the owner's place for it (a dryer vents there today): flagged, with every figure
+            op = min(dist_box3d(x["cap"], z, o) for o in openings3d())
+            F.append(f"{x['tag']} cap (west wall, where a dryer vents today: owner): {ld:.1f} ft from the county lot line (3 ft, IRC M1504.3) and {op:.1f} ft from "
+                     f"the kitchen window (3 ft if it opens, M1502.3): survey, and the city's OK, before cutting")
+            if z - grade_at(x["cap"]) < 1.5: P.append(f"{x['tag']} cap: less than 1'-6\" above grade")
+            if onto_walk(x["cap"], z, x.get("side")): P.append(f"{x['tag']} cap: {onto_walk(x['cap'], z, x.get('side'))}")
+        else:
+            if why: P.append(f"{x['tag']} cap: {why}")
+            if ld < LOT_MIN: F.append(f"{x['tag']} cap {ld:.1f} ft from the county lot line (3 ft min.): survey before cutting")
         x["lot"] = ld; x["above"] = (ROOF_CAP_UP if x.get("side") == "R" else z - grade_at(x["cap"]))
         x["open"] = min(dist_box3d(x["cap"], z, o) for o in openings3d())
         x["intake"] = min(math.dist((x["cap"][0], x["cap"][1], z), (i[0], i[1], i[2])) for i in intakes3d())

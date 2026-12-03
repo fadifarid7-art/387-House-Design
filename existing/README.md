@@ -131,17 +131,16 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   supply, a full-port drain valve for the yearly sediment flush, and a trapped funnel drain beside it that takes the pan drain, the T&P
   pipe, the furnace condensate and the flush hose (P-001 detail 1). Gas sized by the longest-run method (IFGC Table 402.4(2)) with the
   heaters at about 62,000 Btu/h. It replaces the plumbing sheets in the builder set, which predate the floor-plan review.
-- `drawings/441-Baird_Layout-Draft.pdf` (`src/b441_draft.py`): 441 Baird St layout, D-101 (basement, part of the first-floor flat),
-  D-102 and D-103 (first- and second-floor flats, 2 bed / 2 bath each, stacked). Two units under the IRC (Apt A = first floor + basement, Apt B = second floor). Each apartment's furnace and
-  water heater stand in a closet in the old W/D and linen spot (doors to the hall); the old mechanical rooms are laundries with linen
-  shelves; the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in. west for the closet's depth (owner
-  to approve). Today's walls from the scan are drawn grey under the new layout.
+- `drawings/441-Baird_Layout-Draft.pdf` (`src/b441_draft.py`): 441 Baird St layout, draft 14 (owner-approved, 3 Dec 2026): D-101
+  (basement, part of the first-floor flat), D-102 and D-103 (first- and second-floor flats, 2 bed / 2 bath each, stacked). Two units
+  under the IRC (Apt A = first floor + basement, Apt B = second floor). Bath 1 is in bedroom 1's north-east corner (8'-0" x 5'-0") on
+  both floors; the old bath 1 and the laundry room are out, so living, dining and kitchen are one room; a 24 in. washer and vented
+  dryer stand under the kitchen's south counter on bath 2's wall. Each apartment's furnace and water heater stand in a closet in the
+  old W/D and linen spot (doors to the hall); the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in.
+  west for the closet's depth (owner to approve). Today's walls from the scan are drawn grey under the new layout.
 - `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
   styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
   3 fabrication model, 4 colour with plain words.
-- `drawings/preview/441-Layout-Preview-1st.png` and `-2nd.png` (`src/b441_preview.py`): a PREVIEW for the owner, not approved
-  and in no PDF set: bath 1 moved to bedroom 1's north-east corner on both floors, the laundry room taken out, a 24 in.
-  washer and dryer under the kitchen counter. The approved layout (`b441_draft.py`) is unchanged until the owner confirms.
 - `drawings/441-Baird_Drawing-Looks.pdf` (`src/b441_looks.py`): the same pipes drawn in three software looks, to pick the look of 441's
   plumbing and gas set: A Revit, B AutoCAD, C a contractor's fabrication model. L-0 puts them side by side; W-A to W-C water, D-A to
   D-C drains and vents, G-A to G-C gas. Look only, not a design.
@@ -152,17 +151,18 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   `src/b441_m.py` sheets, `src/b441_m3.py` the closet plans and section, `src/b441_m4.py` the 3D models, `src/r3d.py` the renderer that
   draws them: depth buffer, sun shadows, glass, finishes): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
   loads, MB-003 air distribution, venting and what passes the 1-hr floor, MB-101 to MB-103 plans, MB-201 condensers under the deck,
-  MB-202 line sets, MB-401 a plan of each mech. closet as built, MB-402 the section through both closets and the same in 3D, MB-501
-  the condensers under the deck in 3D, MB-502 Apt A's basement with every duct on its ceiling, MB-503 Apt A's first floor, MB-504 Apt
-  B's second floor with its attic ducts and hall soffit. The 3D sheets are rendered models (walls cut 4 ft above the floor, glass where
-  something is mounted higher), seen the same way round as the plans; a label with a dashed leader points at something behind what
+  MB-202 line sets, MB-401 a plan of each mech. closet as built, MB-402 the section through both closets. The 3D sheets (the 3D half
+  of MB-402 and MB-501 to MB-504, rendered models) are ON HOLD until the owner asks for them (`HOLD_3D` in `b441_m.py`); their code
+  stays. Drawn for layout draft 14. The apartments are Apt A
   the picture shows there, and the build reports any other label whose point is hidden. The apartments are Apt A
   (first floor + basement) and Apt B (second floor); a register's tag is its apartment and room (A1-KIT = Apt A, first floor, kitchen;
   AL- = Apt A's lower level; B- = Apt B), and each plan label also gives its CFM, kind and size, so the plans read without the
   schedule. Apt A is one zone: a downflow furnace into exposed ducts on the basement ceiling, floor registers over the basement and
-  wall registers from two stacks for the rooms over solid ground; the basement has four registers with levers. Apt B: an upflow
-  furnace into the attic over the south part, with a small soffit along the hall for the north rooms. All four appliances vent
-  straight up one chase through the south part's roof. The two condensers stand under the deck with no grate over them: the bay's two
+  wall registers from three stacks for the rooms over solid ground; the basement has four registers with levers. Apt B: an upflow
+  furnace into the attic over the south part, with a small soffit along the hall and across its mouth for the north rooms. All four
+  appliances vent straight up one chase through the south part's roof. The two first- and second-floor dryers (DV-1, DV-2) go out
+  the west wall where a dryer vents today (owner): the sheets FLAG the caps, 2.7 ft from the county lot line and 2.0 to 2.4 ft from
+  the kitchen windows (survey and the city's OK before cutting). The two condensers stand under the deck with no grate over them: the bay's two
   open ends pass their air (keep both ends open and the deck boards gapped). Joists are assumed north-south at 16 in. o.c. (the
   basement ceiling is covered today): push up one ceiling tile and look before ordering.
 - `drawings/390-Forest_Lot-Lines.pdf` (G-002, `src/b390_lot.py`): the lot lines of parcel 29-83 (both houses are on it) from the county GIS,

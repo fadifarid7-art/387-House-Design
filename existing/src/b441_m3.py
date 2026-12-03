@@ -286,7 +286,7 @@ def _col_notes(bg, P, xl, y0, y1, items, fs=4.0, ha="left"):
 
 def closets_sheet(pdf, m):
     SUP, RET, PVC, LS, RATED = m.SUP, m.RET, m.PVC, m.LS, m.RATED
-    notes = [("This sheet", ["A plan of each mech. closet, drawn as", "it is built. The section through both is", "on MB-402, with the same in 3D."]),
+    notes = [("This sheet", ["A plan of each mech. closet, drawn as", "it is built. The section through both is", "on MB-402."]),
              ("Joists", ["Dashed tan lines: ASSUMED north-south,", "16 in. o.c., on every level. Each riser,", "the supply opening and A1-KIT's stack", "sit between two joists. Push up one",
                          "ceiling tile and look; if they run", "elsewhere, shift or head off (structural)."]),
              ("Clearances", ["Each furnace 3 in. clear at the sides", "and back; 30 x 30 in. of working space", "in the hall in front of each appliance", "with the doors open (IRC M1305.1).",
@@ -368,14 +368,18 @@ def closets_sheet(pdf, m):
 
 def section_sheet(pdf, m):
     SUP, RET, PVC, LS, RATED = m.SUP, m.RET, m.PVC, m.LS, m.RATED; E = mr.els()
-    notes = [("This sheet", ["The two stacked mech. closets twice:", "a section to build from, and the same", "thing in 3D to see how it goes together.", "Plans of each closet: MB-401."]),
+    hold = getattr(m, "HOLD_3D", False)                                   # owner: no 3D renders until asked
+    notes = [("This sheet", ["The two stacked mech. closets in", "section, to build from. Plans of each", "closet: MB-401. The 3D view of the", "same: on hold until the owner asks."] if hold else
+              ["The two stacked mech. closets twice:", "a section to build from, and the same", "thing in 3D to see how it goes together.", "Plans of each closet: MB-401."]),
              ("The section", ["Cut north-south through both closets,", "looking west from the hall side. South", "is on the left. Framing sizes, the 8'-0\"", "ceilings and the 6/12 roof are ASSUMED:",
                               "check on site."]),
              ("The 3D view", ["Seen from the hall with the door wall", "and the kitchen wall taken away;", "north is on the right. Not to scale."]),
              ("Colours", ["Purple: supply air. Blue: return air.", "Green: PVC vent pipe (the tinted one of", "each pair is the exhaust). Red dots or", "tubes: refrigerant line sets. Dark red:",
                           "the 1-hour floor and its firestops."])]
-    fig, bg = m.sheet("MB-402", "Mech. closets: section and 3D", "Front building · both apartments", notes, scale="Section 3/8 in. = 1 ft on 11 x 17 · 3D view not to scale")
-    m.head(bg, "The two stacked mech. closets: a section to build from, and the same thing in 3D")
+    if hold: notes = [n for n in notes if n[0] != "The 3D view"]
+    fig, bg = m.sheet("MB-402", "Mech. closets: section" + ("" if hold else " and 3D"), "Front building · both apartments", notes,
+                      scale="Section 3/8 in. = 1 ft on 11 x 17" + ("" if hold else " · 3D view not to scale"))
+    m.head(bg, "The two stacked mech. closets: a section to build from" + ("" if hold else ", and the same thing in 3D"))
     s2 = .375; YN, YS = 14.05, 22.75; zb, ztop = -2.0, 21.9
     m.h2(bg, .7, 9.9, "1  SECTION THROUGH BOTH CLOSETS, LOOKING WEST", 6.2)
     bg.text(.7, 9.75, "3/8 in. = 1 ft · south is on the left · roof 6/12 assumed", fontsize=4.6, color=GREY, va="center")
@@ -424,6 +428,8 @@ def section_sheet(pdf, m):
         bg.text(a + dx, (b + d_) / 2, t, fontsize=3.5, rotation=90, ha="center", va="center", color=INK, path_effects=m.HALO, zorder=12)
     dim(20.6, 0.0, 8.0, "8'-0\" (assumed)"); dim(20.6, F2Z, F2Z + 8.0, "8'-0\" (assumed)")
     kw = mr.VENTS["F-1"]["kit"][1]; dim(kw + .75, G["rr"](kw) + mr.ROOF_T, mr.kit_el("F-1") - E["ff1"], "2'-0\"", dx=-.07)
+    if hold:
+        m.sx.save(fig, "MB-402", pdf); return
     m.h2(bg, 7.0, 9.9, "2  THE SAME, IN 3D: BOTH CLOSETS CUT OPEN", 6.2)
     bg.text(7.0, 9.75, "Seen from the hall; the door wall and the kitchen wall are taken away · not to scale", fontsize=4.6, color=GREY, va="center")
     import b441_m4

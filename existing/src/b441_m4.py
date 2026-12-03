@@ -240,7 +240,7 @@ def basement(bg, m, x0, y0, x1, y1):
             b_ = mr.floor_reg_box(r["p"]).bounds; flat_grille(sc, r["p"], 0.0, b_[2] - b_[0], b_[3] - b_[1])
             tags.append(((r["p"][0], r["p"][1], 0.04), f"{say(r, m)}\nboot up between two joists to a\nfloor register {size}, {rm}", SUP, True))
         elif r["fl"] == "1":
-            st = mr.STACK_AT[("1", r["room"])]; sw = (.33, .17) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
+            st = r["wallc"]; sw = (.33, .17) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
             so = sc.obj(key=True); sc.box(st[0] - sw[0], st[1] - sw[1], zb_ - rad, st[0] + sw[0], st[1] + sw[1], 2.2, SUPM, obj=so, mat=METAL)
             sc.line([(st[0], st[1], 2.2), (st[0], st[1], 3.6)], SUP, lw=.9, dash=(2.0, 1.6), test=False)
             tags.append(((st[0], st[1], 1.2), f"{say(r, m)}\nstack up inside the first-floor wall\nto a register high in {rm}", SUP, True))
@@ -294,7 +294,7 @@ def first_floor(bg, m, x0, y0, x1, y1):
             b_ = mr.floor_reg_box(r["p"]).bounds; flat_grille(sc, r["p"], 0.012, b_[2] - b_[0], b_[3] - b_[1])
             tags.append(((r["p"][0], r["p"][1], .05), f"{say(r, m)}\nfloor register {size}, {rm}", SUP, True))
         else:
-            st = mr.STACK_AT[("1", r["room"])]; sw = (.33, .15) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
+            st = r["wallc"]; sw = (.33, .15) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
             sc.box(st[0] - sw[0], st[1] - sw[1], 0.0, st[0] + sw[0], st[1] + sw[1], 7.5, SUPM, obj=sc.obj(key=True), mat=METAL)
             wall_grille(sc, r["p"], r["n"], 7.25, int(r["g"].split("x")[0]) / 12, 6 / 12)
             tags.append(((r["p"][0] + r["n"][0] * .06, r["p"][1] + r["n"][1] * .06, 7.25), f"{say(r, m)}\nregister {size} high on the wall,\nblowing into {rm}; fed by a\nstack up from the basement", SUP, True))

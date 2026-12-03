@@ -1,7 +1,7 @@
 """441 Baird St mechanical: room-by-room heating and cooling loads (Manual J method, simplified and written out, as at 390), equipment
 (Manual S), whole-house ventilation and room airflow. Every number on sheets MB-002 / MB-003 comes from here.
 
-Geometry: the owner-approved layout (b441_draft.py, draft 13, c66bf4e: walls, rooms, windows, doors), in feet. The drawings' +x is TRUE
+Geometry: the owner-approved layout (b441_draft.py, draft 14, c66bf4e: walls, rooms, windows, doors), in feet. The drawings' +x is TRUE
 WEST and +y is TRUE SOUTH (the house is turned 180 deg from the scan sheets' labels; its grid is about 8 deg off true north): the drawn
 y = 0 wall faces north (390, the deck), x = 0 faces east (the first-floor doors, the outside stair), y = 29.95 faces south (Baird St, the
 basement door), x = 30.94 faces west. Design conditions, U-values, solar factors and sizing rules are 390's (b390_mq.py), so the two
@@ -13,8 +13,9 @@ Two systems (2 dwelling units, IRC):
         thermostat T-1 on the first floor (the main floor has priority), the basement set by manual balancing dampers. The basement is
         only the scanned south half: the north half (drawn y < 14.46) is solid ground, not dug (owner), and the first floor's north half
         sits over it (a floor over earth or a sealed void).
-  '2' = Apt B: the second-floor flat, furnace F-2 (upflow) in its mech. closet directly above F-1's. The old mech. rooms (the old bath) are
-        laundries on both floors."""
+  '2' = Apt B: the second-floor flat, furnace F-2 (upflow) in its mech. closet directly above F-1's.
+Layout draft 14 (owner, 3 Dec 2026): bath 1 in bedroom 1's north-east corner on both floors; the old bath 1 and the laundry room are part
+of one open living / dining / kitchen; a 24 in. washer and vented dryer under the kitchen's south counter."""
 import math
 import os
 import sys
@@ -75,9 +76,7 @@ SYSTEMS = {"1": dict(levels=("1", "B"), name="Apt A: first-floor flat + basement
            "2": dict(levels=("2",), name="Apt B: second-floor flat", short="Apt B", beds=2, baths=2)}
 LEVEL_NAME = {"B": "basement", "1": "first floor", "2": "second floor"}
 NOT_SERVED = {"closet", "mech", "storage"}
-MERGE = {("1", "Entry"): ("1", "Living / dining"),      # open to the living room: its register covers it
-         ("1", "Hall"): ("1", "Kitchen"), ("2", "Hall"): ("2", "Kitchen"),    # the hall is open to the kitchen
-         ("1", "Laundry"): ("1", "Kitchen"), ("2", "Laundry"): ("2", "Kitchen")}   # the laundry: a louvered pair to the kitchen (M8)
+MERGE = {("1", "Hall"): ("1", "Kitchen"), ("2", "Hall"): ("2", "Kitchen")}    # the hall is open to the kitchen
 FAN_CONT = 5                                 # continuous fan rates rounded up to 5 CFM
 
 
@@ -90,19 +89,16 @@ def rooms(fl):
              ("W/D closet", "closet", box(28.06, 14.78, 30.61, 19.78)),
              ("Storage", "storage", box(12.73, 14.78, 19.9, 24.0))]                 # one room, full size (owner, M8)
         return R
-    one = fl == "1"; lx1 = 14.21 if one else 13.66; ox0 = 14.54 if one else 13.99
-    liv = box(0.33, 0.33, lx1, 10.63) if one else unary_union([box(0.33, 0.33, lx1, 10.63), box(0.33, 10.63, 3.57, 14.46)])
+    liv = unary_union([box(*r_) for r_ in d.LIVING])                             # one open room: the old bath 1, the entry and the laundry are part of it
     R = [("Living / dining", "living", liv),
-         ("Kitchen", "kitchen", unary_union([box(lx1, 8.0, 30.61, 14.46), box(12.23, 10.63, lx1, 14.46), box(19.65, 5.42, 30.61, 8.0)])),
-         ("Bedroom 1", "bed", box(0.33, 16.29, 12.4, 29.62)),
-         ("Bath 1", "bath", box(3.9, 10.96, 11.9, 15.96)),
+         ("Kitchen", "kitchen", unary_union([box(15.34, 8.0, 30.61, 14.46), box(19.65, 5.42, 30.61, 8.0)])),
+         ("Bedroom 1", "bed", unary_union([box(0.33, d.BR1_Y, 12.4, 29.62), box(*d.BR1_LEG)])),       # with its door end, west of bath 1
+         ("Bath 1", "bath", box(*d.B1)),                                              # bedroom 1's north-east corner (owner, 3 Dec)
          ("Bedroom 2", "bed", unary_union([box(15.02, 20.11, 27.38, 29.62), box(27.38, 20.11, 30.61, 23.2)])),
          ("Bath 2", "bath", box(d.BATH2_X + d.T / 2, 14.78, 30.61, 19.78)),          # its east wall 5-1/4 in. west (M8)
          ("Hall", "hall", box(12.73, 14.62, 19.9, 19.78)),
          ("Mech. closet", "mech", box(*d.MECH_BOX)),                                                  # M8: F-n and WH-n, over the basement
-         ("Wardrobe", "closet", box(12.73, 20.11, 14.69, 29.62)), ("Closet", "closet", box(27.71, 23.36, 30.61, 29.62)),
-         ("Laundry", "closet", box(ox0, 0.33, 19.32, 7.67))]                                         # the old bath: W/D + linen shelves (M8)
-    if one: R.insert(1, ("Entry", "entry", box(0.33, 10.63, 3.57, 14.46)))
+         ("Wardrobe", "closet", box(12.73, 20.11, 14.69, 29.62)), ("Closet", "closet", box(27.71, 23.36, 30.61, 29.62))]
     return R
 
 
