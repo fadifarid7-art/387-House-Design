@@ -14,8 +14,8 @@ Layers ("spaces"), each checked for real duct widths (bands):
          room and bedroom), with the basement fans and the basement dryer.
   'Bj' = in the basement's ceiling joists (the first floor's floor): both line sets, the floor registers' boots, the stacks' feet, F-1's
          supply opening.
-  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): only the two first-floor bath fans' ducts (listed
-         ceiling radiation dampers) and, in the closet, the chase's firestopped pipes.
+  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the chase's firestopped pipes. The two
+         first-floor bath fans and their ducts hang UNDER it, in each bath's dropped ceiling (BATH_DROP): the joists cross the ducts' way.
   'R1' = in the first floor's rooms (DV-1 behind the W/D, out the recess wall).
   'C1' = the first floor's mech. closet: F-1 and WH-1's PVC to the chase.     'C2' = the second floor's: F-2 and WH-2's PVC; the chase.
   'S2' = below Apt B's ceiling: the soffit (7'-2") along the hall and across its mouth, for the north rooms.
@@ -160,8 +160,9 @@ JUMPS = [dict(fl="2", room="Bedroom 1", path=[(11.07, 18.0), (16.4, 18.0)], w=10
 TSTAT = {"T-1": ("1", 15.0, 19.778, (0, -1), "first-floor hall: the one thermostat for Apt A (the main floor has priority)"),
          "T-2": ("2", 15.0, 19.778, (0, -1), "second-floor hall")}
 GABLE_CAP_Z = mq.CEIL["2"] + .6 + 1 / 12 + 2 / 12     # a 4 in. duct on Apt B's ceiling joists, out a gable wall: its centre over the second floor
-FANS = [dict(tag="EF-1A", unit="1", fl="1", room="Bath 1", p=(3.07, 16.875), space="1", crd=True),
-        dict(tag="EF-1B", unit="1", fl="1", room="Bath 2", p=(25.74, 17.28), space="1", crd=True, owner=True),
+BATH_DROP = 8 / 12                                # the two first-floor baths: a dropped gypsum ceiling 8 in. under the 1-hr ceiling (finished 7'-4"); the fan and its duct run in it
+FANS = [dict(tag="EF-1A", unit="1", fl="1", room="Bath 1", p=(3.07, 16.875), space="1", drop=True, lowered=True, cap_z=8.0 - BATH_DROP / 2),   # below the joists (they cross the duct's way)
+        dict(tag="EF-1B", unit="1", fl="1", room="Bath 2", p=(25.74, 17.28), space="1", drop=True, lowered=True, cap_z=8.0 - BATH_DROP / 2, owner=True),
         dict(tag="EF-1C", unit="1", fl="B", room="Bath", p=(24.4, 17.28), space="B"),
         dict(tag="EF-1D", unit="1", fl="B", room="Living / kitchen", p=(8.4, 17.45), space="B", big=True),   # ceiling fan in front of the range's counter
         dict(tag="EF-2A", unit="2", fl="2", room="Bath 1", p=(3.07, 17.6), space="2", cap_z=GABLE_CAP_Z),      # under the attic; out the east gable wall
@@ -169,6 +170,7 @@ FANS = [dict(tag="EF-1A", unit="1", fl="1", room="Bath 1", p=(3.07, 16.875), spa
 KDRY = d.KDRY                                              # the 24 in. vented dryer under the kitchen's south counter (both floors)
 DRY_OUT_Z = 0.5                                            # a 24 in. under-counter dryer: its outlet about 6 in. over the floor (verify the model)
 DRY_SRC = (KDRY[2] - .25, 14.2)                            # the dryer's outlet, at its back (both floors)
+DRY_RISE_X = (DRY_SRC[0], DRY_SRC[0] + .5)                 # DV-1 turns up right behind the dryer, in the first 6 in. of the corner cabinet
 DRY_CAP = (30.94, 14.2)                                    # the west wall, where a dryer vents today (owner, 3 Dec 2026)
 DRYERS = [dict(tag="DV-1B", unit="1", fl="B", fp=(28.23, 15.0, 30.38, 17.3), space="B", rise=3.6, behind=True, src=(29.3, 15.1)),
           dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
@@ -184,7 +186,7 @@ HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=27.0, ducted=True, up
 EXH_PATH = {"EF-1D": [(8.4, 17.45), (6.375, 17.45), (6.375, 29.95)],                  # south wall, west of the walk to the basement door
             "EF-1C": [(24.4, 17.28), (29.4, 17.28), (29.4, 26.125), (30.94, 26.125)],  # west wall, low
             "DV-1B": [(29.3, 15.1), (30.2, 15.1), (30.2, 24.625), (30.94, 24.625)],    # west wall, low
-            "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in the 1-hr floor's framing
+            "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in bath 2's dropped ceiling
             "DV-1": [DRY_SRC, DRY_CAP], "DV-2": [DRY_SRC, DRY_CAP]}
 EXH2 = {"EF-2A": ("A", [(3.07, 17.6), (0.0, 17.6)]),                                  # attic, 3 ft east, out the east gable wall
         "EF-2B": ("A", [(29.6, 18.9), (29.6, 23.75), (30.94, 23.75)])}                # attic, out the west gable wall where the cap is 10 ft from the vent kits
@@ -231,6 +233,7 @@ WH_BLOWER = (WH["1"][0] - .38, WH["1"][1] - .30, WH["1"][0] + .38, WH["1"][1] + 
 WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])                                                    # the gas valve, on the hall side, 1'-2" up
 WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
+WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
 CD_STACK = (22.13, 17.5)                                                                           # the 3/4 in. drain stack in the chase: condensate and the pans
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
 GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
@@ -1199,9 +1202,9 @@ def checks(out):
     v = {"trunk 1": (s1["cfm"] - off_plen) / (TRUNK_W["B"] * TRUNK_DEPTH["B"] / 12),
          "F-1's supply opening": s1["cfm"] / box(*F1_OPENING).area,
          "trunk 2": sum(r["cfm"] for r in out["regs"] if r["unit"] == "2" and r["tag"] not in ("B-BR2", "B-BA2")) / (TRUNK_W["A"] * TRUNK_DEPTH["A"] / 12),
-         "soffit drop": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT", "B-BA1")) / box(*SOFFIT_DROP).area,
+         "soffit drop": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT")) / box(*SOFFIT_DROP).area,
          "CC-2's supply opening": mq.system("2")["cfm"] / box(*F2_OPENING).area,
-         "soffit duct": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT", "B-BA1")) / (SOFFIT_DUCT_SIZE[0] * SOFFIT_DUCT_SIZE[1] / 144),
+         "soffit duct": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT")) / (SOFFIT_DUCT_SIZE[0] * SOFFIT_DUCT_SIZE[1] / 144),
          "A1-KIT's stack": next(r["cfm"] for r in out["regs"] if r["tag"] == "A1-KIT") / box(*KSTACK).area}
     out["fpm"] = v
     for nm, vv in v.items():
@@ -1213,7 +1216,12 @@ def checks(out):
             for pb in panel_boxes("2"):
                 if it["shape"].intersects(pb): P.append(f"{it['tag']} passes a panel's working space")
     for f in out["fans"]:                                                       # only the two first-floor bath fans are in the 1-hr ceiling
-        if f["space"] == "1" and not f.get("crd"): P.append(f"{f['tag']}: in the 1-hr ceiling without a radiation damper")
+        if f["space"] == "1" and not (f.get("crd") or f.get("drop")): P.append(f"{f['tag']}: in the 1-hr ceiling without a radiation damper")
+        if f.get("drop"):                                                       # in a bath's dropped ceiling: the whole run inside that bath, the fan and duct fitting in the drop, 6'-8" left under it
+            rm = room_shape(f["fl"], f["room"])
+            if not rm.buffer(.6).contains(LineString(f["path"])): P.append(f"{f['tag']}: its duct leaves {f['room']}'s dropped ceiling before the outside wall")
+            if BATH_DROP * 12 < 4 + 2 + 1.5: P.append(f"{f['tag']}: the dropped ceiling is too shallow for a 4 in. duct, its hangers and the fan's housing")
+            if 8.0 - BATH_DROP < 80 / 12: P.append(f"{f['tag']}: under 6'-8\" below the dropped ceiling (R305.1)")
     allcaps = [x for x in out["fans"] + out["dry"]]
     for x in allcaps + [h for h in out["hood"] if h["ducted"]]:                 # every cap, checked again; 3 to 4 ft from the lot line flagged
         if not x.get("cap"): continue

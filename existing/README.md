@@ -153,7 +153,17 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   the gas, water, condensate and pan-drain pipes that land on them are in `b441_pr.py`. `pr.hookups()` lists every connection and
   says whether a pipe lands on it and runs unbroken to its riser, stack or roof kit; any NOT JOINED is a PROBLEM. The list is printed
   as a table on MB-401; the closets are drawn with every hookup on MB-401 (plans) and MB-402 (section). Power, service switches
-  and thermostat cable wait for the electrical set.
+  and thermostat cable wait for the electrical set. "joined" means the model checked it (the pipe starts on the connection and runs
+  unbroken to its OWN apartment's riser, stack or kit); "drawn" means drawn on MB-401 / MB-402 but not checked.
+  After the independent QC pass: each apartment's 1 in. cold riser has its MAIN VALVE in its own mech. closet; space for a 2 gal
+  expansion tank is drawn at each heater (needed only if the service has a PRV or check valve); the condensate and pan drains share
+  ONE 1 in. PVC stack with a capped cleanout tee at its top, ending open over the basement washer box's standpipe (air gap; plumber
+  to confirm the shared stack). The first-floor bath fans hang in DROPPED ceilings (`mr.BATH_DROP`, 8 in.: baths 7'-4", owner to
+  approve) so their ducts run under the joists and under the 1-hr ceiling. `pr.floor_crossings()` is the ONE list of what passes the
+  1-hr floor, printed on MB-003 and referred to from PB-001. New checks in `b441_pr.py`: a riser against a joist with its real
+  outside diameter, 2 in. of wood between two holes in one joist, the kitchen corner cabinet by height (dryer duct against the
+  sink's drain and water), the gas meters 3 ft from the egress well. Always finish with the two full builds: a one-sheet build
+  refreshes only that PNG, not the PDF.
 - `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
   styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
   3 fabrication model, 4 colour with plain words.
