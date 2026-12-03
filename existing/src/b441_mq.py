@@ -8,12 +8,12 @@ basement door), x = 30.94 faces west. Design conditions, U-values, solar factors
 houses are sized the same way, including the owner's -15 F / 105 F extremes check.
 
 Two systems (2 dwelling units, IRC):
-  '1' = unit 1: the first-floor flat + the basement (same unit), furnace F-1 (downflow) in the first floor's mech. closet over the basement
+  '1' = Apt A: the first-floor flat + the basement (same unit), furnace F-1 (downflow) in the first floor's mech. closet over the basement
         (the old W/D + linen spot, M8); ONE zone (owner):
         thermostat T-1 on the first floor (the main floor has priority), the basement set by manual balancing dampers. The basement is
         only the scanned south half: the north half (drawn y < 14.46) is solid ground, not dug (owner), and the first floor's north half
         sits over it (a floor over earth or a sealed void).
-  '2' = unit 2: the second-floor flat, furnace F-2 (upflow) in its mech. closet directly above F-1's. The old mech. rooms (the old bath) are
+  '2' = Apt B: the second-floor flat, furnace F-2 (upflow) in its mech. closet directly above F-1's. The old mech. rooms (the old bath) are
         laundries on both floors."""
 import math
 import os
@@ -71,8 +71,8 @@ def wall_grade(n, shape):
     elif n == (1, 0): pts = [(31.5, y) for y in np.linspace(y0, y1, 7)]
     else: return None                                                        # the north side: solid ground, all below grade
     return float(np.mean([ground(round(a, 2), round(b, 2)) for a, b in pts]))
-SYSTEMS = {"1": dict(levels=("1", "B"), name="Unit 1: first-floor flat + basement", short="unit 1", beds=3, baths=3),
-           "2": dict(levels=("2",), name="Unit 2: second-floor flat", short="unit 2", beds=2, baths=2)}
+SYSTEMS = {"1": dict(levels=("1", "B"), name="Apt A: first-floor flat + basement", short="Apt A", beds=3, baths=3),
+           "2": dict(levels=("2",), name="Apt B: second-floor flat", short="Apt B", beds=2, baths=2)}
 LEVEL_NAME = {"B": "basement", "1": "first floor", "2": "second floor"}
 NOT_SERVED = {"closet", "mech", "storage"}
 MERGE = {("1", "Entry"): ("1", "Living / dining"),      # open to the living room: its register covers it
@@ -215,7 +215,7 @@ def conditions(extreme=False):
 
 
 def floor_area(k):
-    """Floor area for ASHRAE 62.2 (outside faces): the flat, plus for unit 1 the basement (the scanned south half; the north half is
+    """Floor area for ASHRAE 62.2 (outside faces): the flat, plus for Apt A the basement (the scanned south half; the north half is
     solid ground)."""
     return FOOT.area + (BFOOT.area if k == "1" else 0.0)
 
@@ -286,8 +286,8 @@ def room(k, fl, name):
 
 # ---------------------------------------------------------------------------------------------- ventilation (IRC M1505.4 / ASHRAE 62.2)
 def fans(k):
-    """Continuously running fans of a unit and their low-speed rates. Unit 2: the whole-house rate shared equally, rounded up to 5 CFM.
-    Unit 1: the three bath fans at 20 CFM and the basement living-room fan (it has no windows: IRC R303.1 exceptions 1 and 2) raised
+    """Continuously running fans of a unit and their low-speed rates. Apt B: the whole-house rate shared equally, rounded up to 5 CFM.
+    Apt A: the three bath fans at 20 CFM and the basement living-room fan (it has no windows: IRC R303.1 exceptions 1 and 2) raised
     to make up the rest, rounded up to 5 CFM."""
     v = system(k)["vent"]
     if k == "1":

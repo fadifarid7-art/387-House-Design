@@ -49,7 +49,7 @@ SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95),
          "2": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],
          "B": [(0, 14.46), (30.94, 14.46), (30.94, 29.95), (0, 29.95)]}
 CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises through the closets between the bedrooms
-S101_CHASE = (2.3, 14.62 + T / 2, 3.735 - T / 2, 15.2)         # first floor, bedroom 1's corner: S-101's stack (4 in. chase)
+S101_CHASE = (2.3, 14.62 + T / 2, 3.735 - T / 2, 15.2)         # first floor, bedroom 1's corner: A1-LIV's stack (4 in. chase)
 # M8 (owner): the mech. closets, both floors, in the old W/D + linen spot, over the basement; doors (bifolds) on the hall side
 BATH2_X = 23.355                                 # bath 2's east wall (centre line), moved 5-1/4 in. west from 22.915 for the closet's depth (owner to OK)
 MECH_BOX = (20.23, 14.78, BATH2_X - T / 2, 19.78)  # 35-1/2 in. clear by 60 in.: the furnace's 29-1/2 in. + 3 in. behind (M1305.1.1) + 3 in. to the doors
@@ -95,7 +95,7 @@ def flat(fl):
         H(7.835, 14.21 if one else 13.66, 19.65),
         V(19.48, 0.33, 8.0),
     ]
-    if one: walls += [S101_CHASE]                                 # unit 1's living-room stack, in a chase over the basement (QC M3)
+    if one: walls += [S101_CHASE]                                 # Apt A's living-room stack, in a chase over the basement (QC M3)
     old_x0 = 14.54 if one else 13.99
     old_y1 = 7.67                                                  # the laundry's front: flush with the fridge front, y 8.0
     lx1 = 14.21 if one else 13.66                                # living room: to the old bath's wall face
@@ -263,7 +263,7 @@ def draw(ax, fl, L):
         ax.text((w_[0] + w_[2]) / 2, w_[3] + 1.5, "30 x 36 in.\nclear", fontsize=3.6, color=MECH, ha="center", va="center", zorder=7, linespacing=1.1)
         ax.plot([LS_COVER_X, LS_COVER_X], [14.46, 5.42], color=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6)      # the line set's cover on the kitchen ceiling
         ax.text(LS_COVER_X + .3, 9.9, "line-set cover on the ceiling", fontsize=3.6, color=MECH, ha="center", va="center", rotation=90, zorder=7)
-    if fl == "2":                                                  # unit 2's small soffit for the north rooms; bath 1's lowered ceiling (its fan)
+    if fl == "2":                                                  # Apt B's small soffit for the north rooms; bath 1's lowered ceiling (its fan)
         ax.add_patch(MPoly(SOFFIT2, closed=True, fill=False, ec=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6))
         ax.text(13.42, 13.6, "soffit bottom 7'-2\" AFF", fontsize=4.4, color=MECH, ha="center", va="center", rotation=90, zorder=7)
         ax.add_patch(Rectangle((3.9, 10.96), 8.0, 5.0, fill=False, ec=MECH, lw=.5, ls=(0, (1.5, 1.5)), zorder=6.55))
@@ -350,7 +350,7 @@ NOTES = {
                           "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
                           "scanned south half (about 450 sf).",
                           "Storage: one room, its door from the living", "room (owner); no appliances in it.",
-                          "Unit 1's furnace and heater stand in the", "first floor's mech. closet over the bath;",
+                          "Apt A's furnace and heater stand in the", "first floor's mech. closet over the bath;",
                           "its ducts run on this open ceiling.",
                           "SP-B, water shut-offs: bedroom wall by", "the storage, 30 x 36 in. clear. Smoke and",
                           "CO alarms linked to the first floor's.", "Chimney removed, basement to roof."]),
