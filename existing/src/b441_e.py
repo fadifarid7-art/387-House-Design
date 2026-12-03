@@ -31,6 +31,7 @@ import b441_mr as mr  # noqa: E402
 import b441_mq as mq  # noqa: E402
 import b441_ed as ed  # noqa: E402
 import b441_eq as q  # noqa: E402
+import b441_pr as pr  # noqa: E402  (the gas meters)
 import b441_samples as smp  # noqa: E402
 import b390_e as e3  # noqa: E402  (symbols)
 from b390_eq import rtable  # noqa: E402
@@ -298,6 +299,8 @@ def service_marks(ax, fl):
         for i, xx in enumerate((x - .65, x + .65)):
             ax.add_patch(Circle((xx, 30.35), .26, fc="white", ec=FD, lw=.5, zorder=12.2)); ax.text(xx, 30.35, "M", fontsize=3.0, ha="center", va="center", color=FD, zorder=12.3, fontweight="bold")
         out.append(box(x - 1.4, 29.9, x + 1.4, 30.8))
+        g0, g1 = pr.GM[0][0] - .25, pr.GM[1][0] + .43                          # the gas meters (plumbing set PB-401), for reference
+        ax.add_patch(Rectangle((g0, 30.0), g1 - g0, .55, fc="#ececec", ec=GREY, lw=.5, zorder=12)); out.append(box(g0 - .1, 29.9, g1 + .1, 30.65))
     if fl == "1":
         for k, (c0, c1) in mr.COND_X.items():                                       # condensers under the deck
             y0, y1 = mr.COND_Y; ax.add_patch(Rectangle((c0, y0), c1 - c0, y1 - y0, fc="white", ec=FD, lw=.7, zorder=11))
@@ -326,6 +329,7 @@ def service_labels(P, fl):
         P.label((1.0, 3.0), "FB down from the attic", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
     if fl == "B":
         P.label(ed.METERS, "Meters + meter-mains MB-A 175 A, MB-B 125 A\n(where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
+        P.label(((pr.GM[0][0] + pr.GM[1][0]) / 2, 30.3), "Gas meters (PB-401)", GREY, r0=.8, fs=3.0, bold=False, lead=1.0)
         P.label((9.0, 29.1), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label(ed.CHIMNEY_UP, "FB up the old chimney's place", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label((16.0, 15.9), "FS from P-1 above to SP-B", FD, r0=.6, fs=3.0, bold=False, lead=1.0)
@@ -528,16 +532,17 @@ def south_elevation(bg):
     bg.add_patch(Rectangle((X(x1), g + 4.0 * k), (x1 - x0) * k, 1.9 * k, fc="white", ec=FD, lw=.8))
     for xx in ((x0 + x1) / 2 - .65, (x0 + x1) / 2 + .65): bg.add_patch(Circle((X(xx), g + 4.95 * k), .09, fc="white", ec=FD, lw=.6))
     bg.text(X((x0 + x1) / 2), g + 6.4 * k, "meters +\nmeter-mains", fontsize=4.6, ha="center", va="bottom", color=INK)
-    for gx in (17.5, 17.95): bg.add_patch(Rectangle((X(gx) - .05, g + 2.0 * k), .1, 1.5 * k, fc="#d9d9d9", ec=GREY, lw=.5))
-    bg.text(X(17.7), g + 3.9 * k, "gas meters\n(assumed)", fontsize=4.4, ha="center", va="bottom", color=GREY)
-    bg.annotate("", xy=(X(17.5) + .06, g + 7.4 * k), xytext=(X(x1), g + 7.4 * k), arrowprops=dict(arrowstyle="<->", lw=.5, color=INK))
-    bg.text(X((x1 + 17.5) / 2), g + 8.0 * k, f"{17.5 - x1:.1f} ft to the gas meters", fontsize=4.6, ha="center", va="center", color=INK)
-    bg.add_patch(Rectangle((X(7.9), g + 4.2 * k), .8 * k, 1.0 * k, fc="white", ec=FD, lw=.5)); bg.text(X(7.5), g + 3.9 * k, "data\nentry", fontsize=4.0, ha="center", va="top", color=INK)
-    bg.add_patch(Circle((X(8.3), g + 1.5 * k), .05, fc="white", ec=FD, lw=.5)); bg.text(X(8.7), g + 1.5 * k, "WP", fontsize=4.0, ha="right", va="center", color=INK)
+    g0, g1 = pr.GM[0][0] - .25, pr.GM[1][0] + .43                            # the gas meters (owner: a couple of feet west of the electric meters), side by side over their two pipes
+    bg.add_patch(Rectangle((X(g1), g + 2.0 * k), (g1 - g0) * k, 1.6 * k, fc="#ececec", ec=GREY, lw=.5))
+    for gx in ((g0 * 3 + g1) / 4, (g0 + g1 * 3) / 4): bg.add_patch(Circle((X(gx), g + 3.0 * k), .028, fc="white", ec=GREY, lw=.4))
+    bg.text(X((g0 + g1) / 2), g + 3.8 * k, f"gas meters\n{g0 - x1:.0f} ft west of\nthe socket", fontsize=4.2, ha="center", va="bottom", color=GREY)
+    bg.add_patch(Rectangle((X(6.7), g + 2.2 * k), .8 * k, 1.0 * k, fc="white", ec=FD, lw=.5)); bg.text(X(6.3), g + 1.9 * k, "data\nentry", fontsize=4.0, ha="center", va="top", color=INK)
+    wx = next(dv["p"][0] for dv in ed.DEV["B"] if dv.get("tag") == "WP")
+    bg.add_patch(Circle((X(wx), g + 1.5 * k), .05, fc="white", ec=FD, lw=.5)); bg.text(X(wx) - .09, g + 1.5 * k, "WP", fontsize=4.0, ha="right", va="center", color=INK)
     bg.add_patch(Rectangle((X(24.4), g - .3 * k), 3.2 * k, 1.2 * k, fill=False, ec="#8fa9c4", lw=.5, ls=(0, (2, 1.5)))); bg.text(X(22.8), g - .9 * k, "egress well", fontsize=4.0, ha="center", va="top", color=GREY)
     bg.text(X(31.0), g + H * k + .08, "west", fontsize=4.6, color=GREY, va="bottom"); bg.text(X(0), g + H * k + .08, "east", fontsize=4.6, color=GREY, va="bottom", ha="right")
     for i, t in enumerate(["Where the meters are today (owner): west of the basement door. New 2-position socket in the same place, 5 ft to its centre,",
-                           "3 ft clear in front, clear of the door. The utility confirms; the gas meters' place is assumed (3 ft or more from them).",
+                           "3 ft clear in front, clear of the door. Gas meters a couple of feet west (owner): the gas company checks their clearance to the socket.",
                            "Grade drawn at the door's sill; the ground slopes (survey to confirm)."]):
         bg.text(8.8, g - .45 - i * .14, t, fontsize=4.8, color=INK, va="center")
 

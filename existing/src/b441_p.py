@@ -391,19 +391,19 @@ def gas_runs():
 def gas(pdf):
     fig, bg = sheet("PB-401", "Gas: meters to the two mech. closets", "B", [
         ("This sheet", ["Gas for the four gas appliances: a", "furnace and a water heater in each", "apartment's mech. closet. Ranges and", "dryers are electric."]),
-        ("Not known", ["Where the gas service and meters are", "today. Shown on the south wall (the", "street side), 3 ft or more from the", "basement's egress window: ASSUMED.",
-                       "The gas company sets the meters."]),
+        ("Meters", ["Where they are today (owner): south", "wall, a couple of feet west of the", "electric meters. The gas company sets", "them and checks their clearance to",
+                    "the new electric meter socket."]),
         ("Rules", ["Black steel, Sch. 40, threaded. No", "fitting inside a wall but a coupling.", "Each appliance: a shut-off within 6 ft,", "a union and a sediment trap. Test 3 psi,",
                    "10 min, before covering (IFGC 406.4)."])], sub="Front building · both apartments")
     m.head(bg, "Gas: from the meters to the two mech. closets", "Gas only. Plan of the basement ceiling; the two closets are shown in the diagram below. Everything together with the ducts: PB-501.")
     ax = view(fig, "B", joists=True); north(bg)
     draw(ax, "B", ("G",)); symbols(ax, "B", ("G",))
-    notes_on(ax, [((pr.GM[0][0], 29.9), (13.3, 27.4), "GM-A and GM-B: one meter per apartment,\noutside on the south wall (ASSUMED),\n3 ft or more east of the egress window's well", "G"),
+    notes_on(ax, [((pr.GM[0][0], 29.9), (13.3, 27.4), "GM-A and GM-B: one meter per apartment,\noutside on the south wall, where they\nare today (west of the electric meters)", "G"),
                   ((pr.GM[0][0], 23.0), (12.9, 22.0), "G-A and G-B, 3/4 in. each: side by side\nbetween two joists, strapped at mid-depth", "G"),
-                  ((20.3, pr.GA[1]), (15.2, 15.9), "Through three joists (1-3/8 in. holes,\n4-3/4 in. apart) to the closets' chase", "G"),
+                  ((20.3, pr.GA[1]), (15.2, 15.9), f"Through {len(pr.joists_crossed(next(p for p in pr.PIPES if p['sy'] == 'G' and p['lvl'] == 'B')))} joists (1-3/8 in. holes,\n4-3/4 in. apart) to the closets' chase", "G"),
                   (pr.GA, (25.0, 21.4), "G-A up into closet 1.\nG-B up through closet 1's chase\n(firestop at the 1-hr floor) to closet 2", "G")])
     R = gas_runs(); y = 3.0
-    legend(bg, .75, y, [("G", "3/4", "Gas, black steel"), ("up", "G", "3/4", "Gas riser"), ("gm", "Gas meter (ASSUMED place)"), ("joist", "Joist, ASSUMED (16 in. o.c.)")])
+    legend(bg, .75, y, [("G", "3/4", "Gas, black steel"), ("up", "G", "3/4", "Gas riser"), ("gm", "Gas meter"), ("joist", "Joist, ASSUMED (16 in. o.c.)")])
     rows = [["Apt", "Pipe section", "Load kBtu/h", "Longest run", "Size", "Table"]]
     for k, a in (("1", "A"), ("2", "B")):
         r = R[k]; c = r["cap"]
@@ -474,7 +474,7 @@ def combined(pdf, lvl):
     elif lvl == "B":
         notes_on(ax, [((27.4, 15.25), (24.0, 20.9), "The one pipe under the joists: S-2's offset to the\nbath / W-D wall, over the tub. Clear of the plenum\n(5 ft east) and of bath fan EF-1C's duct.", "SAN"),
                       ((9.0, pr.YA), (3.4, 21.5), "Water (cold, hot), through the joists at mid-depth:\nthe ducts hang below, so they never meet", "CW"),
-                      ((pr.GM[0][0], 20.5), (13.6, 26.3), "Gas, between two joists, crosses over the\n16 x 8 trunk (which hangs below the joists)", "G"),
+                      ((pr.GM[0][0], 20.5), (13.6, 26.3), "Gas, between two joists, then through\nthem at mid-depth; the ducts hang below", "G"),
                       ((22.8, 17.15), (18.0, 22.6), "Condensate and pan drains, 2 in.,\nthrough the joists to their own\nreceptor CR (ends open: air gap)", "CD")])
     else:
         notes_on(ax, [((4.25, 15.8), (7.4, 12.3), "In the 1-hr floor above: Apt B's toilet and tub arms\n(dashed), each between or through its joists. The bath\nfans' ducts run UNDER the joists, in dropped ceilings", "SAN"),
@@ -539,7 +539,7 @@ def notes_sheet(pdf):
          "at each stack's foot, at the upper end of the building drain and at the wall where it leaves.",
          "Vents: a vent on every trap (the basement bath is one wet-vented group, IPC 912). In each chase the vents join a 2 in. header 3'-6\" above the floor and leave by one 2 in. riser; the kitchen sinks have "
          "their own riser (KV) in the tub's valve wall. Two roof terminals, 3 in., 12 in. above the roof, each 10 ft or more from the appliance vent kits' air intakes (IPC 903.5). No air admittance valves.",
-         "Gas: one meter per apartment (location ASSUMED: south wall). Black steel, Sch. 40, 3/4 in. to each closet, 1/2 in. to each appliance; sized by the longest-run method (PB-401). Ranges and dryers are "
+         "Gas: one meter per apartment, on the south wall west of the electric meters (owner). Black steel, Sch. 40, 3/4 in. to each closet, 1/2 in. to each appliance; sized by the longest-run method (PB-401). Ranges and dryers are "
          "electric. Each appliance: shut-off, union, sediment trap.",
          "The 1-hr floor between the apartments (IRC R302.3): plumbing passes it at the two bath chases (S-1, S-2, S-3, two vent risers, KV in the wall beside bath 2's chase) and in the closets (Apt B's cold main, gas, condensate "
          "and pan drain). Every pipe in a listed firestop system for that pipe and that floor (R302.4.1): PVC in intumescent collars. Apt B's toilet and tub arms lie inside the floor's joists, above its ceiling "

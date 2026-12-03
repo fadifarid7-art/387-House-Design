@@ -146,7 +146,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   second); PB-201 to PB-203 drains; PB-301 to PB-303 vents; PB-401 gas; then PB-501 to PB-503, every pipe and every duct of the
   mechanical model on one plan per space, with the model's own checks (pipes against the ducts in the same layer, the joists, the
   roof terminals' distances). No open item in the model (the soffit was widened, below). ASSUMED and marked
-  on the sheets: the water service's entry, the sewer's exit and depth, the gas meters' place, the joists (north-south, 16 in. o.c.).
+  on the sheets: the water service's entry, the sewer's exit and depth, the joists (north-south, 16 in. o.c.).
   `python3 src/b441_p.py` builds the set (`python3 src/b441_p.py PB-102` one sheet's PNG); `python3 src/b441_pr.py` prints the checks.
   HOOKUPS in the two mech. closets: the connection points of each furnace, coil and water heater (gas inlet, condensate outlet, cold
   and hot nipples, blower, relief valve, pan outlet) are in `b441_mr.py` (`WH_COLD`, `WH_HOT`, `F_GAS`, `F_CD`, `HOOK` heights...);

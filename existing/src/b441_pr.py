@@ -39,7 +39,7 @@ BV = ((19.0, (YA + YB) / 2), (19.3, (YH + YH2) / 2))       # the BASEMENT DISCON
 CR = (29.85, 15.03)                                        # the condensate receptor: a trapped 2 in. standpipe in the furring beside the basement washer box
 KS_Z = dict(drain=15.0, water=10.5)                       # in the kitchens' corner cabinet (in. over the floor, centre lines): the sink's drain and its cold and hot, where they pass the dryer duct
 WS = (29.6, 19.55)                                         # where the water service comes in, basement W/D closet (ASSUMED): one service valve at the wall; the main valve is on the first floor
-GM = ((17.5, 29.95), (17.95, 29.95))                       # gas meters A and B on the south wall (ASSUMED), 3 ft or more east of the egress window's well
+GM = ((8.2, 29.95), (8.62, 29.95))                         # gas meters A and B on the south wall, a couple of feet west of the electric meters (owner, 3 Dec 2026): the pipes in the bay x 7.73-9.07 (the next bay west holds BR1's duct)
 GA, GB = (22.09, 17.3), (22.17, 17.7)                      # gas risers in the closets' chase
 EXIT = (28.4, 29.62)                                       # where the building drain leaves (ASSUMED)
 FIX = {                                                    # fixture connection points, floors 1 and 2 (the same plan)
@@ -250,9 +250,9 @@ def checks():
         if worst is not None and worst >= 1.0:
             out.append(("OK", f"floor {f}, kitchen corner cabinet: the sink's drain (centre {KS_Z['drain']:.0f} in. over the floor) and its water ({KS_Z['water']:.1f} in.) pass "
                         f"{'under' if zlo > KS_Z['drain'] else 'over'} the dryer duct DV-{f} ({zlo:.0f} to {zhi:.0f} in.): {worst:.1f} in. clear at the least"))
-    well = mr.EGRESS_WELL                                                     # the gas meters: 3 ft from the egress window's well (ASSUMED place)
+    well = mr.EGRESS_WELL                                                     # the gas meters: 3 ft from the egress window's well
     gap = well[0] - max(g[0] for g in GM) - .2
-    out.append(("OK" if gap >= 3.0 else "PROBLEM", f"the gas meters are {gap:.1f} ft east of the egress window's well (3 ft min., ASSUMED place)"))
+    out.append(("OK" if gap >= 3.0 else "PROBLEM", f"the gas meters are {gap:.1f} ft east of the egress window's well (3 ft min.)"))
     sd = mr.band(mr.SOFFIT_DUCT, mr.SOFFIT_DUCT_SIZE[0] / 12).bounds; gap = (sd[1] - min(p_[1] for p_ in mr.SOFFIT2)) * 12
     out.append(("FLAG" if gap < 3.5 else "OK", f"second-floor soffit: {gap:.1f} in. between the 12 x 8 duct and the soffit's north face for the two 3/4 in. water pipes "
                 "(3-1/2 in. needed)"))

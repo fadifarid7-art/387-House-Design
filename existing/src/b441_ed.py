@@ -549,7 +549,7 @@ def basement_devices(fl):
     dev(fl, "R", (29.9, 14.78), (0, 1), C(fl, "DRY"), tag="30A")
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
     dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
-    dev(fl, "WP", (8.3, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                             # Apt A's front receptacle: by the basement door, at grade
+    dev(fl, "WP", (12.1, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                            # Apt A's front receptacle: at grade, 3 ft west of the gas meters (their regulators' vents)
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
 
