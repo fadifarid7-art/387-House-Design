@@ -139,6 +139,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
   styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
   3 fabrication model, 4 colour with plain words.
+- `drawings/preview/441-Layout-Preview-1st.png` and `-2nd.png` (`src/b441_preview.py`): a PREVIEW for the owner, not approved
+  and in no PDF set: bath 1 moved to bedroom 1's north-east corner on both floors, the laundry room taken out, a 24 in.
+  washer and dryer under the kitchen counter. The approved layout (`b441_draft.py`) is unchanged until the owner confirms.
 - `drawings/441-Baird_Drawing-Looks.pdf` (`src/b441_looks.py`): the same pipes drawn in three software looks, to pick the look of 441's
   plumbing and gas set: A Revit, B AutoCAD, C a contractor's fabrication model. L-0 puts them side by side; W-A to W-C water, D-A to
   D-C drains and vents, G-A to G-C gas. Look only, not a design.
