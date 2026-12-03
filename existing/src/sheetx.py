@@ -312,7 +312,38 @@ def scale_bar(ax, x, y, total=12, step=4):
     c.scale_bar(ax, x, y, total, step, 0.35, size=5.0)
 
 
-def save(fig, number, pdf):
+def squeeze(path, quality=88, least=400_000):
+    """Store the large pictures inside a finished PDF (the rendered 3D views) as JPEG; their see-through edges, the text and the line
+    work stay as they are. Does nothing if PyMuPDF is not installed."""
+    try:
+        import pymupdf
+    except ImportError:
+        return
+    import io
+    import numpy as np
+    from PIL import Image
+    doc = pymupdf.open(path); done = set()
+    for page in doc:
+        for img in page.get_images(full=True):
+            xref, smask, w, h = img[0], img[1], img[2], img[3]
+            if xref in done or w * h < least or doc.xref_get_key(xref, "Filter")[1] == "/DCTDecode": continue
+            done.add(xref); pix = pymupdf.Pixmap(doc, xref)
+            if pix.n != 3: continue
+            rgb = np.frombuffer(pix.samples, np.uint8).reshape(h, w, 3).copy()
+            if smask:                                                       # nothing dark under the clear parts, so the edges stay clean
+                a = np.frombuffer(pymupdf.Pixmap(doc, smask).samples, np.uint8).reshape(h, w); rgb[a == 0] = 255
+            buf = io.BytesIO(); Image.fromarray(rgb).save(buf, "JPEG", quality=quality, subsampling=0, optimize=True)
+            doc.update_stream(xref, buf.getvalue(), compress=False)
+            doc.xref_set_key(xref, "Filter", "/DCTDecode"); doc.xref_set_key(xref, "DecodeParms", "null")
+    if done:
+        tmp = path + ".tmp"; doc.save(tmp, garbage=3, deflate=True); doc.close(); os.replace(tmp, path)
+    else:
+        doc.close()
+
+
+def save(fig, number, pdf, dpi=None):
+    """dpi: the resolution of pictures placed on the sheet (the rendered 3D views), in the PDF."""
     fig.savefig(os.path.join(HERE, "drawings", "png", f"{number}.png"), dpi=200, facecolor=PAPER)
-    pdf.savefig(fig, facecolor=PAPER)
+    if dpi: pdf.savefig(fig, facecolor=PAPER, dpi=dpi)
+    else: pdf.savefig(fig, facecolor=PAPER)
     plt.close(fig)

@@ -137,10 +137,14 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   shelves; the basement storage is one room with no appliance. Bath 2's east wall moves 5-1/4 in. west for the closet's depth (owner
   to approve). Today's walls from the scan are drawn grey under the new layout.
 - `drawings/441-Baird_Mechanical_Draft.pdf` (`src/b441_mq.py` loads and equipment, `src/b441_mr.py` routes and checks,
-  `src/b441_m.py` sheets, `src/b441_m3.py` the picture sheets): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
+  `src/b441_m.py` sheets, `src/b441_m3.py` the closet plans and section, `src/b441_m4.py` the 3D models, `src/r3d.py` the renderer that
+  draws them: depth buffer, sun shadows, glass, finishes): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
   loads, MB-003 air distribution, venting and what passes the 1-hr floor, MB-101 to MB-103 plans, MB-201 condensers under the deck,
   MB-202 line sets, MB-401 a plan of each mech. closet as built, MB-402 the section through both closets and the same in 3D, MB-501
-  the condensers under the deck in 3D, MB-502 and MB-503 every duct and register of each apartment in 3D. The apartments are Apt A
+  the condensers under the deck in 3D, MB-502 Apt A's basement with every duct on its ceiling, MB-503 Apt A's first floor, MB-504 Apt
+  B's second floor with its attic ducts and hall soffit. The 3D sheets are rendered models (walls cut 4 ft above the floor, glass where
+  something is mounted higher), seen the same way round as the plans; a label with a dashed leader points at something behind what
+  the picture shows there, and the build reports any other label whose point is hidden. The apartments are Apt A
   (first floor + basement) and Apt B (second floor); a register's tag is its apartment and room (A1-KIT = Apt A, first floor, kitchen;
   AL- = Apt A's lower level; B- = Apt B), and each plan label also gives its CFM, kind and size, so the plans read without the
   schedule. Apt A is one zone: a downflow furnace into exposed ducts on the basement ceiling, floor registers over the basement and

@@ -793,7 +793,7 @@ def gen():
         "ceiling: if it is lower, use a 10 x 3 or the wall beside the door. Apt B from above: ceiling registers for the south rooms from the attic; the north rooms (no attic "
         f"over them) from a 12 x 8 duct in a soffit along the hall, {ftin(mr.SOFFIT2_BOT)} bottom under an 8'-0\" ceiling (assumed: verify the ceiling height). "
         "TAGS: A1- = Apt A's first floor, AL- = Apt A's lower level (the basement), B- = Apt B; then the room (LIV, KIT, BR1, BA1 ...). Each plan label gives "
-        "the tag, the CFM, what it is and its size, so the plans read without the schedule (MB-003). 3D views of every duct: MB-502, MB-503.",
+        "the tag, the CFM, what it is and its size, so the plans read without the schedule (MB-003). 3D views of every duct: MB-502 to MB-504.",
         f"Returns: A1-RET, a 30 x 8 grille over closet 1's doors, boxed to F-1's return box (filter in the rack at F-1); AL-RET, a filter grille low in the basement "
         "bedroom's north wall, two sheet-metal stacks up the wall behind F-1 into the same box (ducted: not a bare stud cavity, N1103.3.5); B-RET, a filter grille in "
         "F-2's platform under the doors. All 10 ft or more from a range (IRC M1602.2); 300 fpm or less at the grilles. Transfers: a grille over the bedroom 1 door "
@@ -868,7 +868,7 @@ def exhaust_rows():
 
 def notes_sheet(pdf):
     notes = [("Read with", ["MB-002 loads, MB-003 air schedule and", "venting, MB-101 to 103 plans, MB-201 /", "202 condensers and line sets, MB-401 /",
-                            "402 the closets, MB-501 to 503 the 3D", "views. Layout: D-101 to D-103."]),
+                            "402 the closets, MB-501 to 504 the 3D", "views. Layout: D-101 to D-103."]),
              ("Owner's decisions", ["2 units (IRC), Apt A = first floor +", "basement, one zone. True compass. The", "north half is solid ground. Furnace and",
                                     "heater of each apt. in the old W/D +", "linen spot; old mech. rooms = laundries.", "Vents through the roof. Floor registers",
                                     "over the basement. Condensers under the", "deck (north). Electric ranges, dryers."]),
@@ -1117,7 +1117,7 @@ def dist_sheet(pdf):
     yy -= .06
     h2(bg, x0, yy, "THE MECH. CLOSETS AND THE 3D VIEWS", 5.9); yy -= .14
     for t in ["MB-401: a plan of each closet as built (3/4 in. = 1 ft).   MB-402: the section through both, and the same in 3D.",
-              "MB-501: the condensers under the deck in 3D.   MB-502, MB-503: every duct and register of Apt A and Apt B in 3D."]:
+              "MB-501: the condensers under the deck in 3D.   MB-502, MB-503: Apt A's ducts and registers in 3D.   MB-504: Apt B's."]:
         bg.text(x0, yy, t, fontsize=4.7, color=INK, va="center"); yy -= .125
     if yy < .95: print(f"   MB-003 right column runs off the sheet (y {yy:.2f})")
     sx.save(fig, "MB-003", pdf)
@@ -1483,17 +1483,17 @@ def mb202(pdf):
     sx.save(fig, "MB-202", pdf)
 
 
-def _m3(fn):
-    """A picture sheet from b441_m3.py, which draws with this module's helpers and data."""
+def _m3(fn, mod="b441_m3"):
+    """A picture sheet from b441_m3.py or b441_m4.py, which draw with this module's helpers and data."""
     def run(pdf):
-        import b441_m3
-        getattr(b441_m3, fn)(pdf, sys.modules[__name__])
+        import importlib
+        getattr(importlib.import_module(mod), fn)(pdf, sys.modules[__name__])
     return run
 
 
 SHEETS = [("MB-001", notes_sheet), ("MB-002", loads_sheet), ("MB-003", dist_sheet), ("MB-101", lambda pdf: plan_sheet(pdf, "B")),
           ("MB-102", lambda pdf: plan_sheet(pdf, "1")), ("MB-103", lambda pdf: plan_sheet(pdf, "2")), ("MB-201", mb201), ("MB-202", mb202),
-          ("MB-401", _m3("closets_sheet")), ("MB-402", _m3("section_sheet")), ("MB-501", _m3("iso_sheet")), ("MB-502", _m3("ducts_a")), ("MB-503", _m3("ducts_b"))]
+          ("MB-401", _m3("closets_sheet")), ("MB-402", _m3("section_sheet")), ("MB-501", _m3("iso_sheet")), ("MB-502", _m3("sheet_a_bsmt", "b441_m4")), ("MB-503", _m3("sheet_a_first", "b441_m4")), ("MB-504", _m3("sheet_b", "b441_m4"))]
 
 
 def main(only=None):
@@ -1510,6 +1510,7 @@ def main(only=None):
     with PdfPages(out) as pdf:
         for n, fn in SHEETS:
             print(n); fn(pdf)
+    sx.squeeze(out)                                                        # the rendered 3D views, stored as JPEG
     print("wrote", out)
 
 
