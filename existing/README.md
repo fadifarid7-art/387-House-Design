@@ -186,6 +186,16 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/441-Baird_Trade-Samples.pdf` (`src/b441_samples.py`): five SAMPLE sheets to pick a drawing style for 441's plumbing
   and gas set (X-1 water, X-2 drains and vents, X-3 gas, X-4 riser diagram, X-5 all on one plan). Style only: first-pass routing on
   today's first floor, not a design.
+- `drawings/441-Baird_Electrical_Draft.pdf` (`src/b441_ed.py` devices, lighting and circuits; `src/b441_eq.py` loads, service,
+  feeders, fault current, panel layouts; `src/b441_e.py` the sheets, with 390's symbols and Revit-style schedules): 441's electrical
+  draft 1, 21 sheets. EB-001 notes, legend and the checks (switches clear of every door swing, the 6 ft receptacle rule, every room's
+  light); EB-002 NEC 220 standard method (Apt A 35.1 kVA, 175 A; Apt B 23.4 kVA, 125 A; SP-B 17.7 kVA, 100 A; building 51.5 kVA,
+  215 A, 4/0 Cu service); EB-003 lighting by room; EB-004 one-line and the south wall (meters ASSUMED there, 6.5 ft from the gas
+  meters); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.03 % or less), fault study (P-1 22 kA), equipment,
+  internet; EB-101 to 103 lighting plans, EB-111 to 113 power plans, EB-301 to 303 point-by-point. 390's owner choices carried over
+  for the 441 owner to confirm (recessed lights only, no closet lights, one fan / light per bath); outdoor receptacles drawn as the
+  code requires (390's waiver does not carry over); Apt A's alarms (basement and first floor) on one P-1 circuit, interconnected.
+  `python3 src/b441_e.py` builds the set (`python3 src/b441_e.py EB-112` one sheet's PNG).
 - `drawings/441-Baird_Mechanical_Draft.pdf` (`src/b441_mq.py` loads and equipment, `src/b441_mr.py` routes and checks,
   `src/b441_m.py` sheets, `src/b441_m3.py` the closet plans and section, `src/b441_m4.py` the 3D models, `src/r3d.py` the renderer that
   draws them: depth buffer, sun shadows, glass, finishes): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
