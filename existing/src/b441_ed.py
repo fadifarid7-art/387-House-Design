@@ -303,7 +303,7 @@ def grid_search(fl, r, zone, keep_out=Polygon(), lm=900, fixed=(), minpts=None, 
             if two_rows and ((W >= 8 and nx < 2) or (H >= 8 and ny < 2)): continue
             cw, ch = W / nx, H / ny
             if max(cw, ch) / min(cw, ch) > 2.2 and n > 1: continue
-            g = [(x, y) for x, y in even_grid(zone, nx, ny) if not keep_out.contains(Point(x, y))]
+            g = [off_beams(fl, (x, y)) for x, y in even_grid(zone, nx, ny) if not keep_out.contains(Point(x, y))]
             L_ = [(x, y, lm) for x, y in g] + list(fixed)
             _p, v = pbp(fl, r, S, L_, credit, pts=pts); s = stats(v)
             mv = min(v if minpts is None else [vv for pp, vv in zip(pts, v) if minpts.contains(Point(pp))] or v)
@@ -312,6 +312,17 @@ def grid_search(fl, r, zone, keep_out=Polygon(), lm=900, fixed=(), minpts=None, 
                 if best is None or key < best[0]: best = (key, L_, pts, v)
         if best: return best[1], best[2], best[3]
     raise RuntimeError(f"{fl} {r['name']}: no grid meets the target")
+
+
+BEAM_CLR = .45                                                     # a can's housing stays this far off a flush beam (layout D-101 to D-103)
+
+
+def off_beams(fl, p):
+    """A ceiling light moved just clear of any beam in this level's ceiling (across the beam, to the nearer side)."""
+    for b in d.beams_in_ceiling(fl):
+        if d.beam_shape(b, BEAM_CLR).contains(Point(p)):
+            p = (p[0], b["y"] - d.BEAM_W / 2 - BEAM_CLR if p[1] < b["y"] else b["y"] + d.BEAM_W / 2 + BEAM_CLR)
+    return p
 
 
 def kitchen_cans(fl, lm=900):
@@ -331,6 +342,7 @@ def kitchen_cans(fl, lm=900):
             a, b_ = y0 + .75, y1 - .75; n = max(2, math.ceil((b_ - a) / 4.5) + 1)
             pts = [(xc, a + (b_ - a) * i / (n - 1)) for i in range(n)]
         for p in pts:
+            p = off_beams(fl, p)
             if all(math.dist(p, q) > 1.6 for q in seen): seen.append(p)
     return [(x, y, lm) for x, y in seen]
 
@@ -502,7 +514,7 @@ def flat_devices(fl):
         dev(fl, "WP", (5.0, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                            # on the deck
     # ---- low voltage
     dev(fl, "DB", (18.65, 19.78), (0, -1), C(fl, "LT"), tag="CH")                            # chime: hall's north wall
-    dev(fl, "BTN", (-0.1, 11.0) if one else (12.0, -0.1), (-1, 0) if one else (0, -1), C(fl, "LT"))
+    dev(fl, "BTN", (-0.1, 14.05) if one else (12.0, -0.1), (-1, 0) if one else (0, -1), C(fl, "LT"))
     for p, n in (((6.3, 29.62), (0, -1)), ((21.0, 29.62), (0, -1)), ((0.33, 1.6), (1, 0))):
         dev(fl, "DATA", p, n)
     dev(fl, "NET", (19.45, 19.78) if one else (0.33, 6.6), (0, -1) if one else (1, 0))       # network box near the panel
@@ -513,7 +525,7 @@ def flat_devices(fl):
 SWITCHES = {
     "1": [((0.33, 14.15), (1, 0), ["living", "dining", "EX"], "LT", ""),                     # at the entrance, latch side (the door hinges south)
           ((19.31, 4.4), (-1, 0), ["kitchen"], "LT", ""),                                  # the fridge wall's living-room face, at the kitchen
-          ((12.3, 14.45), (0, -1), ["hall"], "LT", ""),                                    # living-room face beside the hall's mouth
+          ((11.85, 14.45), (0, -1), ["hall"], "LT", ""),                                   # living-room face beside the hall's mouth, clear of B-1's post
           ((12.4, 16.45), (-1, 0), ["bedroom 1"], "LT1", ""),                              # inside bedroom 1, latch side of its door
           ((5.25, 19.79), (0, -1), ["bath 1"], "LT1", ""),                                 # inside bath 1, latch side
           ((18.45, 20.11), (0, 1), ["bedroom 2"], "LT2", ""),                              # inside bedroom 2, latch side

@@ -342,6 +342,7 @@ def calc_sheet(pdf, fl):
                          "halls. Direct light (inverse square, cos)", "+ the room's interreflected light.", f"LLF {ed.LLF:g}; reflectances {ed.REFL['ceiling']:g} / {ed.REFL['wall']:g} / {ed.REFL['floor']:g}."]),
              ("Targets (fc)", ["Living, bedrooms, halls: 15 avg, 10 min.", "Kitchens: 30 avg on the counters, 20", "min. Baths: one fan / light + mirror", "(owner). Avg / min no more than 3."])]
     fig, bg, ax, hard = plan_frame(fl, number, title, notes)
+    for t in [t for t in ax.texts if t.get_text().endswith(" beam")]: t.remove()      # the beams' lines stay; their tags are on EB-10x (the values need the room)
     m.head(bg, title, "Footcandles at each calculation point (maintained). Circles: the lights of EB-10x. Statistics by room.")
     for x in ed.DEV[fl]:
         if x["k"] in ("R6", "R4", "FL"): ax.add_patch(Circle(x["p"], .25, fc="white", ec=FD, lw=.6, zorder=12))

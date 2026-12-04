@@ -84,7 +84,7 @@ PLEN2 = (20.48, 18.36, 22.4, 20.0)                # the attic plenum over CC-2
 TRUNK = {"B": [(PLEN1[0], 18.95), (12.85, 18.95)], "A": [(PLEN2[0], 19.4), (12.9, 19.4)]}
 SOFFIT2 = d.SOFFIT2                               # the soffit's outline (a polygon), bottom 7'-2"
 SOFFIT2_BOT = 7 + 2 / 12
-SOFFIT_DUCT = [(13.4, 19.5), (13.4, 15.35), (18.9, 15.35)]   # the 12 x 8 in the soffit, from the trunk's drop at the hall's south end, round to the hall's mouth
+SOFFIT_DUCT = [(13.46, 19.5), (13.46, 15.35), (18.9, 15.35)]   # the 12 x 8 in the soffit (3/4 in. east of centre: the water pipes pass B-2's post west of it), from the trunk's drop at the hall's south end, round to the hall's mouth
 SOFFIT_DUCT_SIZE = (12, 8)
 SOFFIT_DROP = (13.2, 18.85, 13.95, 19.5)          # the 9 x 8 drop from the attic trunk into the soffit duct, between two ceiling joists (assumed)
 R2_PLAT_Y = 17.4                                  # F-2's return platform: from here south to the closet's wall, and east to the doors (B-RET in its face)
@@ -94,7 +94,7 @@ FAN_HALF = 4.5 / 12                               # half a fan housing (9 in.), 
 # (long side along the joists); 'ceil' = ceiling register under the attic; 'soffit' = in a face of the soffit; 'plenum' = in the basement plenum's face.
 REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm=70, stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
               dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=11.07, side=-1, cfm=65, code="LIV2", stack_at=(11.07, 14.99)),   # two stacks in the chase at bedroom 1's door end, 6 in. ducts (headroom below)
-              dict(fl="1", room="Kitchen", kind="chase", axis="h", c=14.62, at=20.6, side=-1),             # the closet's kitchen wall; stack in the closet's corner
+              dict(fl="1", room="Kitchen", kind="chase", axis="h", c=14.62, at=20.78, side=-1),             # the closet's kitchen wall; stack in the closet's corner
               # floor registers (owner, 3 Dec 2026): each beside a wall, its long side along that wall ('ax': x = east-west, y = north-south), never
               # out in the room and never where a bed goes
               dict(fl="1", room="Bedroom 1", kind="floor", p=(9.74, 29.12), ax="x"),                        # along the south wall, under the window (the west wall is all wardrobe doors)

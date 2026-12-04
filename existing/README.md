@@ -140,6 +140,13 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   west for the closet's depth (owner to approve). Today's walls from the scan are drawn grey under the new layout. A 6 in. pipe chase
   (hatched) stands behind the toilet and vanity of each bath on both floors, because the baths' north wall sits on the basement's
   foundation wall and no pipe can go down inside it (owner to approve).
+  Beams (owner, 4 Dec 2026: "add the beams"): `BEAMS` in `b441_draft.py`, drawn on D-101 to D-103 with a preliminary table (the
+  engineer sizes them). B-1 (2nd floor's floor framing) and B-2 (its ceiling) carry the middle bearing line where the hall opens to
+  the kitchen; B-3 (living room) and B-4 (basement ceiling) only if those walls bear (joist direction to be confirmed by opening a
+  ceiling). Each is flush with the joists, so no duct, pipe, boot or recessed light crosses it and nothing stands at a post. The other
+  sets read the same list: the mechanical and plumbing plans draw the beams, the lights step off them (`off_beams` in `b441_ed.py`),
+  and Apt B's two water pipes to bath 1 pass south of B-2's posts (a 3 x 4 in. box in bedroom 1's entry corner, `PBOX2`).
+  `python3 src/b441_st.py` checks every beam against every trade (CLASH / NOTE / OK).
 - `drawings/441-Baird_Plumbing_Draft.pdf` (`src/b441_pr.py` the ONE pipe model and its checks, `src/b441_p.py` the sheets): 441's
   plumbing and gas, draft 1, in the fabrication look the owner picked (two-line pipes at their real width, one colour per system,
   a material list per sheet). One system per sheet: PB-001 notes, fixtures and sizing; PB-101 to PB-103 water (basement, first,

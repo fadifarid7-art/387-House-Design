@@ -61,6 +61,8 @@ def base(ax, lvl, joists=False):
     try: m.base(ax, lvl)
     finally: m.WALLG, m.FXG, m.SUP = keep
     for t in list(ax.texts): t.remove()
+    m.beams(ax, lvl, lines=False)                                         # the beams' tags again (their lines stay)
+    if lvl == "2": ax.add_patch(Rectangle(d.PBOX2[:2], d.PBOX2[2] - d.PBOX2[0], d.PBOX2[3] - d.PBOX2[1], fill=False, ec="#8a8f96", lw=.5, ls=(0, (3, 1.5)), zorder=5))   # the pipes' box
     if lvl == "B":                                                        # the north half: solid ground
         ax.add_patch(Rectangle((0, 13.0), 30.94, 1.46, fc="#f3efe5", ec="none", hatch="..", zorder=1.7))
         ax.text(15.5, 14.17, "SOLID GROUND, NOT DUG (owner): nothing runs north of this wall", fontsize=4.6, color="#6d5416", ha="center", va="center", zorder=7,
@@ -271,7 +273,7 @@ def water(pdf, lvl):
         if lvl == "1":
             items += [((5.6, 15.0), (11.6, 12.4), "CW + HW up from the\nbasement ceiling (PB-101)", "HW")]
         else:
-            items += [((16.0, 14.54), (13.5, 11.2), "To bath 1: 3/4 in. CW + HW at the top of the hall soffit,\nalong its north face, over the two registers' boots; then\nin the wall of bedroom 1's entry (1 in. holes in the studs).\nThe soffit is 3 in. wider here (owner): 4-3/4 in. for\nthe two pipes beside the 12 x 8 duct.", "CW")]
+            items += [((16.0, 14.54), (13.5, 11.2), "To bath 1: 3/4 in. CW + HW at the top of the hall soffit,\nalong its north face, over the two registers' boots. They\npass SOUTH of beam B-2's posts at each end of the hall:\na 3 x 4 in. box in bedroom 1's entry corner, then in the\nwall of its entry (1 in. holes in the studs, not the post).", "CW")]
         side = [("This sheet", [f"Apt {apt}'s water on this floor: the", f"heater {wh} in the mech. closet, the", "two chases behind the baths' toilets", "and sinks, the washer box and the",
                                 "kitchen sink."]),
                 ("Chases", ["6 in. deep, behind the toilet and the", "vanity of each bath (D-102, D-103).", "All water, drain and vent pipes of a", "bath stand in its chase; an access",

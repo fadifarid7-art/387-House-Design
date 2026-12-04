@@ -112,9 +112,12 @@ def build():
     R("CW", "3/4", "1", (5.5, YCW), say="CW"); R("HW", "3/4", "1", (5.75, YHW), say="HW")
     R("G", "3/4", "1", GA, say="G-A"); R("G", "3/4", "1", GB, say="G-B"); R("G", "3/4", "2", GB, say="G-B")
     # ---------------------------------------------------------------- second floor: across the hall to bath 1 (soffit, then the leg's wall)
-    for sy, y in (("CW", 14.5), ("HW", 14.58)):                              # at the top of the soffit, along its north face, over the two registers' boots
+    # at the top of the soffit, along its north face, over the two registers' boots. B-2's posts stand in the hall's two side walls at the
+    # old wall line, so the pipes pass south of each: into the soffit past the closet's post; at the west end down and through the hall wall
+    # south of the post, then back north in a 3 x 4 in. box in bedroom 1's entry corner (d.PBOX2) into that wall. Each turn keeps CW north of HW.
+    for sy, y, xe, xw0, xw1, yj in (("CW", 14.5, 19.65, 12.805, 12.30, 14.9), ("HW", 14.58, 19.55, 12.89, 12.22, 15.0)):
         yc = YCW if sy == "CW" else YHW
-        P(sy, "3/4", "2", "w2", [(22.3, yc), (20.4, yc), (20.0, y), (8.6, y), (8.2, yc)], apt="2", soffit=True)
+        P(sy, "3/4", "2", "w2", [(22.3, yc), (xe, yc), (xe, y), (xw0, y), (xw0, yj), (xw1, yj), (xw1, y), (8.6, y), (8.2, yc)], apt="2", soffit=True)
     # ---------------------------------------------------------------- second floor: vents in the attic to the two roof terminals
     P("V", "2", "2", "at", [VS1, VTR_E]); P("V", "2", "2", "at", [VS2, (25.9, 18.4), (28.3, 18.4), VTR_W]); P("V", "2", "2", "at", [KV, (30.05, 16.0), (28.75, 17.3), (28.3, 18.4)])
     MARKS.append(dict(lvl="2", kind="vtr", p=VTR_E, say="VTR-E")); MARKS.append(dict(lvl="2", kind="vtr", p=VTR_W, say="VTR-W"))

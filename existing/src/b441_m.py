@@ -125,13 +125,29 @@ def base(ax, fl):
     finally:
         d.FXE, d.MECH = save
     for t in ax.texts: t.set_zorder(6.2)
+    beams(ax, fl)
     if fl == "B":
         ax.add_patch(Rectangle((20.23, 21.4), 3.0, 2.5, fill=False, ec=PANEL, lw=.5, ls=(0, (2, 1.5)), zorder=6.6))
         for x0, y, x1 in L.get("egress", []):
             ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec="#8fa9c4", lw=.6, ls=(0, (2, 1.5)), zorder=5))
     hard = [walls, mr.fixtures(fl), mr.swings(fl).buffer(.08)] + [box(*(r_ if False else (a0, w - .2, a1, w + .2) if axis == "h" else (w - .2, a0, w + .2, a1))) for _k, axis, w, a0, a1 in L["windows"]]
     hard += [mr.fx_shape(f) for f in L["fx"] if f[0] == "bed"] + mr.panel_boxes(fl)
+    hard += [d.beam_shape(b, .12) for b in d.beams_in_ceiling(fl)]
     return hard
+
+
+def beams(ax, fl, lines=True):
+    """The beams in this level's ceiling (layout D-101 to D-103), for reference: flush with the joists, nothing may pass through them."""
+    for b in d.beams_in_ceiling(fl):
+        if lines:
+            for yy in (b["y"] - d.BEAM_W / 2, b["y"] + d.BEAM_W / 2):
+                ax.plot([b["x0"], b["x1"]], [yy, yy], color=d.STRC, lw=.6, ls=(0, (6, 1.5, 1, 1.5)), zorder=6.3, alpha=.8)
+            for px, py in b["posts"]: ax.add_patch(Rectangle((px - .17, py - .17), .34, .34, fc=d.STRC, ec="none", zorder=6.35, alpha=.8))
+        lx, ly = BEAM_TAG_AT[(fl, b["tag"])]
+        ax.text(lx, ly, f"{b['tag']}{'' if b['need'] else '?'} beam", fontsize=3.4, color=d.STRC, ha="center", va="center", zorder=6.4)
+
+
+BEAM_TAG_AT = {("1", "B-1"): (16.3, 14.0), ("1", "B-3"): (5.2, 10.3), ("2", "B-2"): (16.3, 14.0), ("B", "B-4"): (17.4, 20.45)}
 
 
 # ---------------------------------------------------------------------------------------------- labels that touch nothing
@@ -507,6 +523,7 @@ def plan_sheet(pdf, fl):
         patch(ax, tb, fc="none", ec=SUP, lw=.45, ls=(0, (3, 2.5)), zorder=3.0, alpha=.6); block.append(tb.boundary.buffer(.06))
     if fl == "2":                                                         # the soffit under the ceiling (dashed), its duct and the drop from the attic
         sf = Polygon(mr.SOFFIT2); patch(ax, sf, fc="none", ec=SUP, lw=.6, ls=(0, (4, 2)), zorder=9.0); block.append(sf.exterior.buffer(.06))
+        pb = box(*d.PBOX2); patch(ax, pb, fc="none", ec=SUP, lw=.6, ls=(0, (4, 2)), zorder=9.0); block.append(pb)   # the water pipes' box past B-2's post
         sd = mr.band(mr.SOFFIT_DUCT, mr.SOFFIT_DUCT_SIZE[0] / 12); patch(ax, sd, fc="#f4ecf9", ec=SUP, lw=.55, zorder=8.6); block.append(sd)
         dr = box(*mr.SOFFIT_DROP); patch(ax, dr, fc="none", ec=SUP, lw=.7, zorder=8.95); b0 = dr.bounds
         ax.plot([b0[0], b0[2]], [b0[1], b0[3]], color=SUP, lw=.4, zorder=8.95); ax.plot([b0[0], b0[2]], [b0[3], b0[1]], color=SUP, lw=.4, zorder=8.95)

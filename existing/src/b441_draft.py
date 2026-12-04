@@ -49,6 +49,35 @@ SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95),
          "2": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],
          "B": [(0, 14.46), (30.94, 14.46), (30.94, 29.95), (0, 29.95)]}
 CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises through the closets between the bedrooms
+# Beams where bearing walls come out (owner, 4 Dec 2026). Joists ASSUMED north-south, 2 x 10 at 16 in. (verify): the bearing lines run east-west.
+# The middle line (y 14.62) stands on the basement's north foundation wall on every floor; the hall opens to the kitchen through it on both
+# floors (B-1, B-2). B-3 and B-4 only if the engineer finds the old walls bearing: the living room's east-west wall (y 10.8) and the old
+# closet / laundry walls at y 18.4-19.3 (their job moves to the new wall line at y 19.945, which stacks on all three levels). Flush with the
+# joists (hangers), so ceilings stay flat. Sizes are preliminary, for pricing: the engineer sizes every beam, post and footing.
+BEAM_W = 5.25 / 12                               # 3-ply 1-3/4 in. LVL
+BEAMS = [
+    dict(tag="B-1", lvl="1", y=14.62, x0=12.4, x1=20.23, need=True, layer="1", posts=((12.565, 14.62), (20.065, 14.62)),
+         size="3-ply 1-3/4 x 9-1/4 LVL", say="flush in the 2nd floor's floor framing; posts in the walls each side, down to the basement's north foundation wall"),
+    dict(tag="B-2", lvl="2", y=14.62, x0=12.4, x1=20.23, need=True, layer="A", posts=((12.565, 14.62), (20.065, 14.62)),
+         size="2-ply 1-3/4 x 9-1/4 LVL", say="flush in the 2nd floor's ceiling framing; posts over B-1's"),
+    dict(tag="B-3", lvl="1", y=10.8, x0=0.165, x1=14.6, need=False, layer="1", posts=((0.165, 10.8), (14.4, 10.8)),
+         size="4-ply 1-3/4 x 9-1/4 LVL (or deeper, dropped)", say="flush in the 2nd floor's floor framing over the living room; a post where the old walls met, on a new footing"),
+    dict(tag="B-4", lvl="B", y=19.945, x0=12.4, x1=20.23, need=False, layer="Bj", posts=((12.565, 19.945), (20.065, 19.945)),
+         size="3-ply 1-3/4 x 9-1/4 LVL", say="flush in the basement's ceiling under the new hall / bedroom 2 wall; posts in the basement walls on new footings"),
+]
+
+
+STRC = "#7a4a12"                                 # structure (beams, posts) on the sheets
+BEAM_LABEL = {"B-1": (16.3, 13.75), "B-2": (16.3, 13.75), "B-3": (7.4, 10.15), "B-4": (17.4, 20.6)}
+
+
+def beam_shape(b, grow=0.0):
+    return box(b["x0"] - grow, b["y"] - BEAM_W / 2 - grow, b["x1"] + grow, b["y"] + BEAM_W / 2 + grow)
+
+
+def beams_in_ceiling(fl):
+    """The beams in a level's ceiling: the basement's (B-4), the first floor's (B-1, B-3), the second floor's (B-2)."""
+    return [b for b in BEAMS if b["lvl"] == fl]
 B1 = (0.33, 14.62 + T / 2, 8.33, 14.62 + T / 2 + 5.0)          # bath 1 (inside faces), both floors: 8'-0" x 5'-0" in bedroom 1's north-east corner (owner, 3 Dec)
 B1S = B1[3] + T / 2                              # its south wall (centre line)
 B1W = B1[2] + T / 2                              # its west wall (centre line)
@@ -67,6 +96,7 @@ MCHASE = (21.19, 16.9, BATH2_X - T / 2, 18.11)   # between them, at the back: th
 KSTACK = (20.27, 14.8, 20.94, 15.13)             # first floor only: the kitchen's supply stack (4 x 8 in.) in the closet's north-east corner
 MDOOR = (15.15, 19.62)                           # bifolds on the hall side (y), about 54 in.
 MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. working space in the hall in front of each, doors open (M1305.1)
+PBOX2 = (12.14, 14.78, 12.4, 15.12)              # 2nd floor: a 3 x 4 in. box at the soffit's height in bedroom 1's entry corner: the water pipes pass B-2's post
 SOFFIT2 = [(12.73, 14.45), (19.9, 14.45), (19.9, 16.0), (14.07, 16.0), (14.07, 19.6), (12.73, 19.6)]   # 2nd floor: the soffit (7'-2") along the hall and across its mouth
 LS_COVER_X = 22.1                                # both floors: the line set's 3 x 3 in. cover on the kitchen ceiling, closet to recess wall (MB-202)
 KWASH = (24.35, 12.46, 26.4, 14.46)              # 24 in. washer under the kitchen's south counter, on bath 2's wet wall (owner, 3 Dec)
@@ -267,9 +297,17 @@ def draw(ax, fl, L):
         ax.text(LS_COVER_X + .3, 9.9, "line-set cover on the ceiling", fontsize=3.6, color=MECH, ha="center", va="center", rotation=90, zorder=7)
     if fl == "2":                                                  # Apt B's small soffit for the north rooms; bath 1's lowered ceiling (its fan)
         ax.add_patch(MPoly(SOFFIT2, closed=True, fill=False, ec=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6))
-        ax.text(15.75, 15.1, "soffit bottom 7'-2\" AFF", fontsize=4.2, color=MECH, ha="center", va="center", zorder=7)
+        ax.text(15.75, 15.55, "soffit bottom 7'-2\" AFF", fontsize=4.2, color=MECH, ha="center", va="center", zorder=7)
+        ax.add_patch(Rectangle(PBOX2[:2], PBOX2[2] - PBOX2[0], PBOX2[3] - PBOX2[1], fill=False, ec=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6))
     if fl == "1":
         ax.text(31.55, 19.98, "new outside wall: the recess is closed in", fontsize=3.8, color=RED, rotation=90, ha="center", va="center", zorder=7)
+    for b in beams_in_ceiling(fl):                                   # beams overhead (flush in the ceiling's joists): dash-dot double line, posts solid
+        for yy in (b["y"] - BEAM_W / 2, b["y"] + BEAM_W / 2):
+            ax.plot([b["x0"], b["x1"]], [yy, yy], color=STRC, lw=.8, ls=(0, (6, 1.5, 1, 1.5)), zorder=6.8)
+        for px, py in b["posts"]: ax.add_patch(Rectangle((px - .2, py - .2), .4, .4, fc=STRC, ec="none", zorder=6.9))
+        lx, ly = BEAM_LABEL[b["tag"]]
+        ax.text(lx, ly, f"{b['tag']} beam{'' if b['need'] else ' (if bearing)'}", fontsize=4.0, color=STRC, ha="center", va="center", zorder=7.2,
+                fontweight="bold", bbox=dict(fc="white", ec="none", pad=0.6))
     if fl != "B":
         c = CHIMNEY; ax.add_patch(Rectangle((12.56, 19.17), 14.86 - 12.56, 24.6 - 19.17, fill=False, ec=RED, lw=.6, ls=(0, (2, 1.6)), zorder=6))
         ax.text(13.7, 20.3, "old chimney\n(removed)", fontsize=3.4, color=RED, ha="center", va="bottom", zorder=7)
@@ -363,7 +401,7 @@ NOTES = {
                       "push up one ceiling tile in the middle and", "look. Egress window: sill about 1'-6\" above",
                       "grade; a well only if needed (verify grade).", "No windows in the living room: fans.",
                       "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The north half is",
-                      "solid ground, not dug (owner). Walls out", "along the middle: beams by an engineer."])],
+                      "solid ground, not dug (owner). Beams and", "footings: the table on the plan (engineer)."])],
     "1": [HEAD,
           ("This level", ["Full gut. 2 bedrooms, 2 baths, each bath", "private to its bedroom; 5 ft tubs.",
                           "Bath 1 (8'-0\" x 5'-0\") is in bedroom 1's", "north-east corner, its tub, toilet and sink",
@@ -380,7 +418,7 @@ NOTES = {
                       "Dryer cap, west wall: under 3 ft to the", "county's lot line and by the kitchen window",
                       "(owner: existing vent place). Survey; city.",
                       "North half over solid ground: a floor over", "earth or a sealed void.",
-                      "Walls out (old bath, laundry, the middle):", "beams by an engineer."])],
+                      "Beams B-1, B-3: the table on the plan;", "the engineer sizes them."])],
     "2": [HEAD,
           ("This level", ["Full gut. Same plan as the first floor:", "the baths, kitchen sink, washer and",
                           "mech. closet sit over the first floor's.",
@@ -396,14 +434,44 @@ NOTES = {
                       "Dryer cap, west wall: under 3 ft to the lot", "line, under the kitchen window (owner: the",
                       "existing vent place). Survey; the city.",
                       "Ceiling 8'-0\" assumed (the 7'-2\" soffit", "depends on it). No attic north (verify).",
-                      "Walls out (old bath, laundry, the middle):", "beams by an engineer."])],
+                      "Beam B-2: the table on the plan;", "the engineer sizes it."])],
 }
+
+BEAM_FRAMING = {"B": ["Chimney out: fill its hole in the slab level with the floor.",
+                        "B-1's posts land on the north foundation wall (D-102)."],
+                  "1": ["Chimney's hole in the floor: new joists on hangers off the",
+                        "old headers. The bearing walls on the middle line stay on it."],
+                  "2": ["Chimney's holes in the floor, ceiling and roof framed in;",
+                        "the roof patched. Posts stack over B-1's posts."]}
+
+
+def beam_table(bg, fl):
+    """The beams overhead on this level, with their preliminary sizes (owner, 4 Dec 2026): beside the plan."""
+    x, y = 10.05, 3.95
+    bg.text(x, y, "BEAMS OVERHEAD (PRELIMINARY: THE ENGINEER SIZES)", fontsize=5.6, fontweight="bold", color=STRC, va="center")
+    y -= .2
+    for b in beams_in_ceiling(fl):
+        bg.text(x, y, f"{b['tag']}{'' if b['need'] else ' (if bearing)'}: {b['size']}, about {b['x1'] - b['x0']:.0f} ft", fontsize=5.0, fontweight="bold", color=INK, va="center")
+        y -= .16
+        for ln in wrap_(b["say"], 62): bg.text(x + .1, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
+        y -= .05
+    for ln in BEAM_FRAMING[fl]: bg.text(x, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
+    bg.text(x, y, "Joists assumed north-south, 2 x 10 at 16 in.: open a ceiling to confirm.", fontsize=4.8, color=GREY, va="center")
+
+
+def wrap_(t, n):
+    out, ln = [], ""
+    for w in t.split():
+        if len(ln) + len(w) + 1 > n: out.append(ln); ln = w
+        else: ln = f"{ln} {w}".strip()
+    return out + [ln] if ln else out
+
 
 def main():
     sx.KIND[:] = ["LAYOUT · OWNER-APPROVED", "FULL GUT · 2 UNITS"]
-    sx.ISSUE2[:] = ["LAYOUT · 3 DEC 2026 · DRAFT 14"]
+    sx.ISSUE2[:] = ["LAYOUT · 4 DEC 2026 · DRAFT 14 + BEAMS"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls · north down"]
-    sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan.\nSizes approximate; structure not checked."]
+    sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan.\nSizes approximate; beams preliminary."]
     out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
     with PdfPages(out) as pdf:
         for number, fl, title, sub in SHEETS:
@@ -411,6 +479,7 @@ def main():
             ax = sx.axes(fig, 1.2, 1.25 if fl == "B" else 1.6, (-2.0, 33.0), (-0.8, 33.7) if fl == "B" else (-1.5, 31.5), 4.0)   # basement: room for the egress well
             draw(ax, fl, basement() if fl == "B" else flat(fl))
             sx.north(ax, 31.9, 30.6 if fl == "B" else 28.6, NORTH_VEC, r=.75)
+            beam_table(bg, fl)
             bg.text(0.7, 10.3, title.upper(), fontsize=10, fontweight="bold", color=INK, va="center")
             bg.text(0.7, 10.05, "Owner-approved layout (draft 14). Sizes are clear, between finished inside faces, from the phone scan (about \u00b1 2 in.). "
                     "Grey = today's walls; dark = proposed. True north is down the sheet (arrow).", fontsize=6.6, color=GREY, va="center")
