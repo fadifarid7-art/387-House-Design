@@ -62,5 +62,36 @@ def checks():
     return out
 
 
+def dh_checks():
+    """DH-1 (dehumidifier in the storage, owner 5 Dec 2026) and its floor drain FD-B: where they stand against the room, the swings, the panel space,
+    the trunk it discharges into, the drain and the vent."""
+    out = []
+    ok = lambda c, t_ok, t_bad: out.append(("OK", t_ok) if c else ("PROBLEM", t_bad))
+    room = box(12.73, 14.78, 19.9, 24.0); u = box(*mr.DH["box"]); sw = mr.swings("B")
+    ok(room.contains(u), "DH-1 stands inside the storage room", "DH-1 is not inside the storage room")
+    ok(not u.intersects(sw.buffer(.1)), "DH-1 is clear of every door swing", "DH-1 is in a door swing")
+    sp = box(20.23, 21.4, 23.23, 23.9)
+    ok(not u.intersects(sp), "DH-1 is clear of SP-B's working space", "DH-1 is in SP-B's working space")
+    trunk = next(x for x in mr.bands()["B"] if x["tag"] == "trunk 1")
+    dc = Point(mr.DH["out"]).buffer(mr.DH["out_d"] / 24)
+    ok(trunk["shape"].contains(dc), "DH-1's discharge rises inside trunk 1's footprint",
+       "DH-1's discharge is not inside trunk 1's footprint")
+    top = 7.58; stand, ht = 4 / 12, 15 / 12
+    ok(stand + ht + .5 <= trunk["bot"] or not u.intersects(trunk["shape"]), "DH-1 with its stand and 6 in. above stays under trunk 1",
+       "DH-1 reaches trunk 1's underside before its discharge duct")
+    fb = Point(mr.FD_B)
+    ok(room.contains(fb) and not fb.buffer(.5).intersects(sw), "FD-B is in the storage room, clear of the door swing", "FD-B is out of the room or in a door swing")
+    dist = u.distance(fb)
+    ok(dist <= 3.0, f"FD-B is {dist * 12:.0f} in. from the unit: its hose reaches it", f"FD-B is {dist:.1f} ft from the unit: too far for the hose")
+    pl = Point(mr.DH["plug"]); ok(pl.distance(u) <= 1.0, f"DH-1's receptacle is {pl.distance(u) * 12:.0f} in. from the unit", "DH-1's receptacle is more than 1 ft from the unit")
+    ok(any(x["tag"] == "DH" for x in ed.DEV["B"]), "DH-1's receptacle is on the basement power plan", "DH-1's receptacle is missing from the power plan")
+    front = mr.DH["box"][0] - 12.73
+    ok(front >= 2.5, f"{front:.1f} ft of clear floor in front of DH-1 for service", f"only {front:.1f} ft of clear floor in front of DH-1")
+    for sy in ("CW", "HW", "G"):                                                                         # nothing of ours under the unit's drain arm / vent in the wall
+        bad = [p for p in pr.PIPES if p["lvl"] == "B" and p["sy"] == sy and p["zone"] in ("bw", "slab") and LineString(p["pts"]).distance(Point(20.0, mr.FD_B[1])) < .15]
+        ok(not bad, f"no {sy} pipe meets FD-B's vent riser", f"{sy} pipe meets FD-B's vent riser")
+    return out
+
+
 if __name__ == "__main__":
-    for k, t in checks(): print(f"{k:6s} {t}")
+    for k, t in checks() + dh_checks(): print(f"{k:6s} {t}")
