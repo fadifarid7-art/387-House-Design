@@ -359,6 +359,7 @@ def fixture(ax, f):
     elif k == "uw":                                             # under the counter: dashed
         x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f3f6fb", ec=FXE, lw=.6, ls=(0, (2.5, 1.5)), zorder=6.05))
         ax.text((x0 + x1) / 2, (y0 + y1) / 2, f[5], fontsize=5.0, color=FXE, fontweight="bold", ha="center", va="center", zorder=6.2)
+        if f[5] == "W": ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
         lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "F", "bed": "queen", "island": "island", "dw": "DW"}[k]
@@ -457,6 +458,12 @@ def beam_table(bg, fl):
         y -= .05
     for ln in BEAM_FRAMING[fl]: bg.text(x, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
     bg.text(x, y, "Joists assumed north-south, 2 x 10 at 16 in.: open a ceiling to confirm.", fontsize=4.8, color=GREY, va="center")
+    if fl in ("1", "2"):                                      # the owner's decisions, 5 Dec 2026
+        y -= .3
+        bg.text(x, y, "OWNER'S DECISIONS (5 DEC 2026)", fontsize=5.6, fontweight="bold", color=INK, va="center"); y -= .2
+        for ln in ["Both baths are private, each off its own bedroom: no shared or guest bath.", "No linen closet.",
+                   "A countertop over the washer and dryer, one with the kitchen's south counter.", "Solid-core doors on the bedrooms and baths (sound)."]:
+            bg.text(x, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
 
 
 def wrap_(t, n):
@@ -469,7 +476,7 @@ def wrap_(t, n):
 
 def main():
     sx.KIND[:] = ["LAYOUT · OWNER-APPROVED", "FULL GUT · 2 UNITS"]
-    sx.ISSUE2[:] = ["LAYOUT · 4 DEC 2026 · DRAFT 14 + BEAMS"]
+    sx.ISSUE2[:] = ["LAYOUT · 5 DEC 2026 · DRAFT 14 + BEAMS"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls · north down"]
     sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan.\nSizes approximate; beams preliminary."]
     out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
