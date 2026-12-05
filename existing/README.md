@@ -231,6 +231,21 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   county tax map excerpt and the owner's aerial photo of the deck. The 3D scan was taken inside and only caught the deck surface (about
   2 in. below the lower flat's floor, out to about 6 ft from the wall) and something along 390's east wall (likely the wood stair).
 - `data/evidence/`: pictures used on PR-105 (aerial photo supplied by the owner, views from the scan).
+- 441 Baird St CONSTRUCTION SET (interior gut: foundation, exterior walls, siding, windows, roof and floor framing stay; only the inside is
+  gutted and some walls move; the west recess on the first floor is closed in; fire separation is not being changed: owner, 5 Dec 2026).
+  Every set shares `src/b441_cx.py` (sheet frame, tables, clash check); the wall model is `src/b441_cg.py` (phone scan against the approved
+  layout: each old wall stretch is REMOVE, each new one NEW, with what it carries):
+  - `drawings/441-Baird_Demolition_Draft.pdf` (`src/b441_dm.py`): DM-001 scope, hazards (lead, asbestos, mold, insects, old wiring, gas,
+    chimney), order of work, quantities; DM-101..103 plans of every wall that comes out (tagged, "shore first" where it may bear).
+  - `drawings/441-Baird_Structure_Draft.pdf` (`src/b441_sr.py`; `python3 src/b441_sr.py calc` prints the numbers): S-001 assumptions and
+    rules; S-101..103 plans (old walls out and what they carry, new walls and what carries them, beams B-1..B-4, posts P1..P6, chimney
+    floor opening); S-201 beam and post checks (preliminary: the engineer sizes); S-202 six framing details.
+  - `drawings/441-Baird_Insulation_Draft.pdf` (`src/b441_in.py`): I-001 basis (2015 IECC with WV amendments, zone 5A ASSUMED, existing
+    cavities filled per R503.1.1 as read: the city confirms), assemblies (W1 wall: 2 in. closed-cell foam + dense-pack, W2 the new 2x6
+    recess wall, W3 basement brick wall: 2 in. rigid foam + wool wall, C1 attic floor R-49, R1 rim joists), quantities; I-002 air sealing,
+    ducts, ventilation, testing, order of work; I-101..103 plans; I-201 six details.
+  - `drawings/441-Baird_Finishes_Draft.pdf` (`src/b441_fn.py`): F-001 finish codes and rules, F-002 room-by-room schedule, F-101..103 finish
+    plans, F-201 numbered sample pictures (A plank, B tile, C paint, D cabinets, E counters, F doors, G hardware) for the owner to pick from.
 - `data/*_polycam_plan.json`: rooms, walls, doors and windows read from the Polycam floor-plan DXF.
 - `data/390_registration.json`, `data/390_fixed.json`: how each level of 390 Forest lines up with the
   3D scan, and the ceiling heights and attic headroom measured from it.
