@@ -442,7 +442,6 @@ def circuits():
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
         if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "DF", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
-        if one: ckt(pn, "SPB", "Sub-panel SP-B, basement (feeder FS)", SPB_MAIN, 2, "-", "Feeder", va=None, wire="")
     pn = "SP-B"
     ckt(pn, "LT", "Lighting: living / kitchen, storage, W/D, entrance; EF-1D, chime", 15, 1, "AFCI")
     ckt(pn, "LT1", "Bedroom + bath: lights, fan / light, mirror", 15, 1, "DF")
@@ -578,7 +577,7 @@ METERS = (5.6, 30.2)                                     # the meters are on the
 P1_AT, P2_AT, SPB_AT = (12.75, 15.7), (0.35, 8.5), (20.25, 22.65)
 CHIMNEY_UP = (13.7, 22.6)                                # feeder FB turns up in the old chimney's footprint (behind the wardrobe above)
 ROUTES = {"B": [("FA", [(5.3, 29.62), (5.3, 29.1), (12.95, 29.1), (12.95, 15.7)]), ("FB", [(5.9, 29.62), (5.9, 28.85), (13.2, 28.85), (13.2, CHIMNEY_UP[1]), CHIMNEY_UP]),
-                ("FS", [(12.95, 15.9), (19.7, 15.9), (19.7, SPB_AT[1]), (SPB_AT[0] - .1, SPB_AT[1])])],
+                ("FS", [(5.0, 29.62), (5.0, 29.35), (19.7, 29.35), (19.7, SPB_AT[1]), (SPB_AT[0] - .1, SPB_AT[1])])],
           "1": [("FA", [(12.95, 15.7), P1_AT])], "2": [("FB", [(1.0, 0.6), (1.0, 8.5), P2_AT])]}
 
 

@@ -2,7 +2,7 @@
 
 Owner's brief (30 Nov 2026): full gut like 390. Each flat becomes 2 bedrooms, 2 baths, each bath private to its bedroom; least
 disruptive. Each flat keeps its own entrance. The "storage" room on the first floor is the old staircase (it was one house). The
-basement becomes a private apartment that shares the first-floor flat's electric (a sub-panel to shut it off), heating and cooling,
+basement becomes a private apartment that shares the first-floor flat's electric (its own panel, to shut it off), heating and cooling,
 and water (shut-off valves). The structure in the middle of the basement is a chimney: it comes out, basement to roof.
 
 Owner's decisions for the trade sets (2 Dec 2026): mechanical first, then electrical, then plumbing. Electric ranges, as at 390

@@ -1,7 +1,7 @@
 """441 Baird St electrical: loads, service, panels, feeders, voltage drop and available fault current.
 
-Two dwelling units (IRC): Apt A = first floor + basement (P-1, with sub-panel SP-B for the basement), Apt B = second floor (P-2).
-Each apartment its own meter with a meter-main breaker (its service disconnect) on the south wall beside the basement door, where the meters are today (owner); the utility confirms the
+Two dwelling units (IRC): Apt A = first floor + basement (P-1 for the first floor, its own panel SP-B for the basement, each on its own service disconnect at the meter), Apt B = second floor (P-2).
+Each apartment its own meter on the south wall; Apt A has two service disconnects at its meter (MB-A1 for P-1, MB-A2 for SP-B), Apt B one (MB-B), beside the basement door, where the meters are today (owner); the utility confirms the
 service point. NEC 220 Part III (standard method) for every unit, panel and the service (the conservative method, as 390).
 Same style and rules as 390 (b390_eq): MARGIN 0.90, Table 310.12 for each apartment's main feeder, 310.16 75 C otherwise.
 """
@@ -24,9 +24,9 @@ rhu = e390.rhu
 
 # ---------------------------------------------------------------------------------------------- floor areas, outside dimensions (220.11, 220.14(J))
 AREA_LV = {fl: Polygon(d.SHELL[fl]).area for fl in ("B", "1", "2")}
-AREA = {"A": math.ceil(AREA_LV["1"] + AREA_LV["B"]), "B": math.ceil(AREA_LV["2"]), "SP-B": math.ceil(AREA_LV["B"])}
+AREA = {"A": math.ceil(AREA_LV["1"] + AREA_LV["B"]), "B": math.ceil(AREA_LV["2"]), "SP-B": math.ceil(AREA_LV["B"]), "P-1": math.ceil(AREA_LV["1"])}
 AREA_HOW = {"A": f"first floor {AREA_LV['1']:.1f} + basement {AREA_LV['B']:.1f} sf, rounded up", "B": f"second floor {AREA_LV['2']:.1f} sf, rounded up",
-            "SP-B": f"basement {AREA_LV['B']:.1f} sf, rounded up"}
+            "SP-B": f"basement {AREA_LV['B']:.1f} sf, rounded up", "P-1": f"first floor {AREA_LV['1']:.1f} sf, rounded up"}
 
 # ---------------------------------------------------------------------------------------------- equipment (typical nameplates; the electrician confirms what is bought)
 APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
@@ -48,7 +48,10 @@ UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, lau
          "B": dict(name="Apt B (second floor)", panel="P-2", sa=2, laundry=1, dryers=1, ranges=1,
                    fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-2", APPL["hood"][1]), ("WH-2 vent fan", APPL["whv"][1]),
                           ("Bath fans x 2", 2 * APPL["fan"][1]), ("Mirrors x 2", 2 * APPL["mirror"][1])]),
-         "SP-B": dict(name="Basement sub-panel SP-B (part of Apt A)", panel="SP-B", sa=2, laundry=1, dryers=1, ranges=1,
+         "P-1": dict(name="Panel P-1 (Apt A's first floor)", panel="P-1", sa=2, laundry=1, dryers=1, ranges=1,
+                     fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("WH-1 vent fan", APPL["whv"][1]), ("Bath fans x 2", 2 * APPL["fan"][1]),
+                            ("Mirrors x 2", 2 * APPL["mirror"][1]), ("Dehumidifier DH-1", APPL["dh"][1])]),
+         "SP-B": dict(name="Basement panel SP-B (Apt A, its own service disconnect MB-A2)", panel="SP-B", sa=2, laundry=1, dryers=1, ranges=1,
                       fixed=[("Hood RH-1B", APPL["hoodr"][1]), ("Bath fan EF-1C", APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirror", APPL["mirror"][1])])}
 RANGE_C = {1: 8000, 2: 11000, 3: 14000, 4: 17000}           # Table 220.55 Column C, ranges of 12 kW or less
 DRYER_DF = {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: .85}          # Table 220.54
@@ -70,8 +73,8 @@ def standard(k):
     nr = u["ranges"]; rng = RANGE_C[nr]
     rows.append(("Ranges, Table 220.55 Column C" if nr > 1 else "Range, Table 220.55 Column C", f"{nr} range{'s' if nr > 1 else ''}, 12 kW or less: {rng // 1000} kW", nr * APPL["range"][1], rng))
     hv = 0
-    if k in ("A", "B"):
-        a = ac(k); hv = max(a["cool"], a["heat"])
+    if k in ("A", "B", "P-1"):
+        a = ac("A" if k == "P-1" else k); hv = max(a["cool"], a["heat"])
         rows.append(("Cooling or heating, larger only, 220.60", f"cooling {a['cool']:,} ({a['tag']} MCA {a['mca']:g} A x 240 + blower {BLOWER:g} A x 120) vs heat {a['heat']:,}", a["cool"], hv))
     tot = d1 + dfx + dry + rng + hv
     return rows, tot
@@ -109,13 +112,14 @@ def feeder_size(k):
 
 # routes (ft, with 10 % slack and the verticals), from the plan positions
 FEEDERS = {
-    "FA": dict(frm="Meter-main MB-A (south wall)", to="P-1 (first-floor hall)", k="A", L=35,
+    "FA": dict(frm="Service disconnect MB-A1 (south wall)", to="P-1 (first-floor hall)", k="P-1", L=35,
                route="through the wall beside the basement door, on the basement ceiling to the storage wall and along it, up into the hall wall behind P-1"),
     "FB": dict(frm="Meter-main MB-B (south wall)", to="P-2 (second-floor living)", k="B", L=70,
                route="basement ceiling to the old chimney's place, up behind the wardrobes through both floors (firestopped at the 1-hr floor), "
                      "across the attic, down the east wall to P-2"),
-    "FS": dict(frm="P-1, 100 A 2-pole", to="SP-B (basement bedroom)", k="SP-B", L=25,
-               route="down from P-1 to the basement ceiling, along the joists to the storage wall, down to SP-B"),
+    "FS": dict(frm="Service disconnect MB-A2, 100 A (south wall)", to="SP-B (basement bedroom)", k="SP-B", L=35,
+               route="from MB-A2 on the basement ceiling, along the south edge into the bedroom over its door, then north along the storage's west wall and down to SP-B; "
+                     "it never touches P-1"),
 }
 CM = {"14": 4110, "12": 6530, "10": 10380, "8": 16510, "6": 26240, "4": 41740, "3": 52620, "2": 66360, "1": 83690, "1/0": 105600, "2/0": 133100,
       "3/0": 167800, "4/0": 211600, "250 kcmil": 250000, "300 kcmil": 300000}
@@ -150,10 +154,10 @@ def fault_study():
         ill, iln = 240 / abs(ZT + z_up), 120 / abs(ZT / 3 + z_up); top = max(ill, iln)
         buses.append(dict(name=name, z=abs(ZT + z_up), ill=ill, iln=iln, top=top, need=next(r for r in RATINGS if r >= top / 0.9), note=note)); return z_up
     bus("Transformer terminals", 0, f"{S['kva']} kVA, {S['z']} % Z (assumed)")
-    bus("Meter-mains MB-A, MB-B", zs, f"drop {S['drop'][1]} ft {S['drop'][0]} Al + {S['sec']} ft {SVC_COND} Cu")
+    bus("Service disconnects MB-A1, MB-A2, MB-B", zs, f"drop {S['drop'][1]} ft {S['drop'][0]} Al + {S['sec']} ft {SVC_COND} Cu")
     F = {f["tag"]: f for f in feeder_rows()}
     za = bus("Panel P-1", zs + run(R_CU[F["FA"]["cu"]], X_PVC[F["FA"]["cu"]], F["FA"]["L"]), f"+ {F['FA']['L']} ft {F['FA']['cu']} Cu (FA)")
-    bus("Sub-panel SP-B", za + run(R_CU[F["FS"]["cu"]], X_PVC[F["FS"]["cu"]], F["FS"]["L"]), f"+ {F['FS']['L']} ft {F['FS']['cu']} Cu (FS)")
+    bus("Panel SP-B", zs + run(R_CU[F["FS"]["cu"]], X_PVC[F["FS"]["cu"]], F["FS"]["L"]), f"+ {F['FS']['L']} ft {F['FS']['cu']} Cu (FS, from MB-A2)")
     bus("Panel P-2", zs + run(R_CU[F["FB"]["cu"]], X_PVC[F["FB"]["cu"]], F["FB"]["L"]), f"+ {F['FB']['L']} ft {F['FB']['cu']} Cu (FB)")
     return buses
 
@@ -174,7 +178,6 @@ def circuit_loads():
     out = _CL
     for key, c in ed.CKT.items():
         if c["va"] is not None: out[key] = c["va"]; continue
-        if c["cls"] == "Feeder": out[key] = rhu(LOAD["SP-B"]); continue
         out[key] = sum(DEV_VA.get(x["k"], 0) for fl in ed.LEVELS for x in ed.DEV[fl] if x["ckt"] == key)
     return out
 
@@ -190,7 +193,7 @@ def layout(pn):
 def _layout(pn):
     """Slots: 1-pole circuits and 2-pole loads placed to balance the legs. Returns ({ckt key: (slot, slot2 or None)}, VA per leg)."""
     VA = circuit_loads(); cs = [c for k, c in ed.CKT.items() if c["panel"] == pn]
-    PANELS["P-1"]["main"] = MAIN["A"]; PANELS["P-2"]["main"] = MAIN["B"]
+    PANELS["P-1"]["main"] = MAIN["P-1"]; PANELS["P-2"]["main"] = MAIN["B"]
     leg = lambda n: "A" if ((n - 1) // 2) % 2 == 0 else "B"
     nxt = 1; slots = {}; tot = {"A": 0.0, "B": 0.0}
     order = sorted(cs, key=lambda c: (-c["poles"], 0 if c["cls"] in ("Range", "Dryer", "HVAC", "Feeder") else 1))

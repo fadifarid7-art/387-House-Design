@@ -41,7 +41,7 @@ FD = e3.FD
 ISSUE = "ELECTRICAL DRAFT · 5 DEC 2026"
 BAD = [0]
 LVNAME = {"B": "Basement (Apt A)", "1": "First floor (Apt A)", "2": "Second floor (Apt B)"}
-SUB = {"B": "Front building · basement (Apt A, sub-panel SP-B)", "1": "Front building · first-floor flat (Apt A, panel P-1)", "2": "Front building · second-floor flat (Apt B, panel P-2)"}
+SUB = {"B": "Front building · basement (Apt A, panel SP-B)", "1": "Front building · first-floor flat (Apt A, panel P-1)", "2": "Front building · second-floor flat (Apt B, panel P-2)"}
 YLIM = {"B": (-1.5, 33.9), "1": (-4.2, 31.4), "2": (-1.8, 33.8)}
 AC_LS = e3.AC_LS
 
@@ -255,9 +255,9 @@ def power_notes(fl):
     out = [("Read with", ["EB-001 notes and legend, EB-004 riser,", "EB-005 to 007 panel schedules, EB-008", "feeders and equipment."]),
            ("Receptacles", ["Tamper-resistant. Walls: no point more", "than 6 ft from one (210.52(A)), checked", "along each wall space. Counters: every", "4 ft or less, 2 circuits (210.52(C)).",
                             "GFCI / DF at the breaker (EB-005..7)."])]
-    if fl == "B": out.append(("Service", ["Two meters with meter-main breakers", "where the meters are today: the south", "wall beside the basement door (owner).", "The utility confirms the new socket."]))
-    if fl == "B": out.append(("Feeders", ["FA, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS from P-1 down to SP-B (EB-004)."]))
-    if fl == "B": out.append(("Dehumidifier", ["DH-1's receptacle, P1-19: a dedicated", "20 A DF (AFCI + GFCI) circuit on P-1, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls F-1's blower on low (a control", "wire to F-1, MB-101)."]))
+    if fl == "B": out.append(("Service", ["Two meters where they are today: the", "south wall beside the basement door", "(owner). Apt A has two service", "disconnects, MB-A1 and MB-A2. The", "utility confirms the new socket."]))
+    if fl == "B": out.append(("Feeders", ["FA, FS, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS to SP-B: its own feeder, not via P-1."]))
+    if fl == "B": out.append(("Dehumidifier", [f"DH-1's receptacle, {q.tag(('P-1', 'DH'))}: a dedicated", "20 A DF (AFCI + GFCI) circuit on P-1, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls F-1's blower on low (a control", "wire to F-1, MB-101)."]))
     if fl != "B": out.append(("Outdoors", ["GFCI receptacles in in-use covers:", "Apt A front and back at grade, Apt B", "on its deck (210.52(E)); the back one", "serves the condensers (210.63)."]))
     return out
 
@@ -279,7 +279,7 @@ def plan_sheet(pdf, fl, light):
     P = m.Placer(fig, ax, hard + sym_shapes + lines + extra)
     room_names(P, fl, ax)
     for tip, t in tags: P.label(tip, t, FD, r0=.3, fs=3.3, rmax=3.0, lead=.6)
-    P.label(PANEL_AT[pn], {"P-1": "P-1, 200 A\n175 A main", "P-2": "P-2, 200 A\n125 A main", "SP-B": "SP-B, 100 A\nmain breaker"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
+    P.label(PANEL_AT[pn], {"P-1": f"P-1, 200 A\n{q.MAIN['P-1']} A main", "P-2": "P-2, 200 A\n125 A main", "SP-B": "SP-B, 100 A\nmain breaker"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
     if not light: service_labels(P, fl)
     if light:
         for x in ed.DEV[fl]:
@@ -329,11 +329,11 @@ def service_labels(P, fl):
         P.label((d.LS_COVER_X + .25, 9.0), "AC-2 circuit with LS-2, out and down\nthe wall to D-2 (EB-112)", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
         P.label((1.0, 3.0), "FB down from the attic", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
     if fl == "B":
-        P.label(ed.METERS, "Meters + meter-mains MB-A 175 A, MB-B 125 A\n(where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
+        P.label(ed.METERS, f"Meters; Apt A: service disconnects MB-A1 {q.MAIN['P-1']} A, MB-A2 {q.MAIN['SP-B']} A;\nApt B: MB-B 125 A (where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
         P.label(((pr.GM[0][0] + pr.GM[1][0]) / 2, 30.3), "Gas meters (PB-401)", GREY, r0=.8, fs=3.0, bold=False, lead=1.0)
         P.label((9.0, 29.1), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label(ed.CHIMNEY_UP, "FB up the old chimney's place", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
-        P.label((16.0, 15.9), "FS from P-1 above to SP-B", FD, r0=.6, fs=3.0, bold=False, lead=1.0)
+        P.label((19.7, 26.4), "FS from MB-A2 to SP-B", FD, r0=.6, fs=3.0, bold=False, lead=1.0)
 
 
 # ---------------------------------------------------------------------------------------------- point-by-point sheets
@@ -367,10 +367,10 @@ def calc_sheet(pdf, fl):
 # ---------------------------------------------------------------------------------------------- EB-001 notes and legend
 GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the service entrance are new; nothing existing is reused. Code: " + q.CODE + ", IRC for the two dwelling units. "
        "Design intent for the owner's review: the licensed electrician confirms the sizes, pulls the permit and arranges the service with the utility.",
-       "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, sub-panel SP-B in the basement, owner: \"to shut the basement off\"); Apt B = second floor "
-       "(panel P-2). Each has its own meter and meter-main breaker (its service disconnect) outside on the south wall beside the basement door, where the meters are today (owner); the utility confirms the new socket.",
-       "Loads by NEC 220 Part III, the standard method, for each apartment, SP-B and the building (EB-002). Each main is sized so the calculated load is 90 % of it or less, as at 390.",
-       "Feeders: copper SER cable (or THWN-2 in conduit), Table 310.12 for each apartment's feeder, 310.16 75 C for SP-B's; voltage drop under 1.1 % (EB-008). FB rises in the old "
+       "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, panel SP-B in the basement: separate panels on the one meter, each with its own service disconnect at the meter, so nothing on P-1 can switch the basement off; owner); Apt B = second floor "
+       "(panel P-2). Each has its own meter outside on the south wall beside the basement door, where the meters are today (owner). Apt A's meter feeds two service disconnects side by side, MB-A1 (P-1) and MB-A2 (SP-B); Apt B's has MB-B. The utility confirms the new socket.",
+       "Loads by NEC 220 Part III, the standard method, for P-1, SP-B (each by itself, a little conservative), Apt B and the building (EB-002). Each main is sized so the calculated load is 90 % of it or less, as at 390.",
+       "Feeders: copper SER cable (or THWN-2 in conduit), Table 310.12 for each apartment's feeder, 310.16 75 C for SP-B's (FS comes from MB-A2, not from P-1); voltage drop under 1.1 % (EB-008). FB rises in the old "
        "chimney's place and crosses the 1-hr floor between the apartments: firestop listed for the cable at every floor and the attic.",
        "Branch circuits: copper NM-B; 14 AWG on 15 A, 12 on 20 A, 10 on 30 A, 6 on the 50 A ranges. Boxes on studs; never on a 1-hr ceiling's membrane without a listed box or "
        "putty pad. Receptacles tamper-resistant; GFCI and AFCI protection at the breaker (DF = dual function) as the panel schedules show.",
@@ -390,7 +390,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
 def notes_sheet(pdf):
     sw_ok = switch_check()
     notes = [("Read with", ["EB-002 loads, EB-004 riser, EB-005 to", "007 panels, EB-008 feeders. Plans:", "EB-101 to 113. Layout D-101 to D-103;", "mechanical MB set; plumbing PB set."]),
-             ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B shuts the basement off.", "Condensers under the deck. Furnace,", "heater: the mech. closets."]),
+             ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B: the basement's own panel.", "Condensers under the deck. Furnace,", "heater: the mech. closets."]),
              ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath."]),
              ("Utility and city", ["The new meter socket where the old one", "is (the utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
     fig, bg = sheet("EB-001", "Electrical notes and legend", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
@@ -445,13 +445,13 @@ def all_lights_ok():
 
 # ---------------------------------------------------------------------------------------------- EB-002 loads
 def loads_sheet(pdf):
-    notes = [("Method", ["NEC 220 Part III, the standard method:", "each apartment, SP-B, and the building", "(both apartments on one service). The", "main: load / 0.90 rounded up (as 390)."]),
+    notes = [("Method", ["NEC 220 Part III, the standard method:", "P-1, SP-B, Apt B and the building (both", "apartments on one service). Apt A's two", "panels are each calculated by themselves.", "The main: load / 0.90 rounded up."]),
              ("Areas", ["Outside dimensions (220.11): from", "the layout's shell, rounded up."]),
              ("Nameplates", ["Typical values for the class; the", "electrician checks the ones bought."])]
     fig, bg = sheet("EB-002", "Electrical load calculations", "Front building · NEC 220", notes, scale="Not to scale · on 11 x 17")
     m.head(bg, "Load calculations, NEC 220 Part III (standard method)")
     y = 9.85
-    for k in ("A", "B", "SP-B"):
+    for k in ("P-1", "SP-B", "B"):
         rows_, tot = q.standard(k); u = q.UNITS[k]
         rows = [["Item", "How", "Connected VA", "Demand VA"]] + [[a, b_, f"{c:,}", "" if d_ is None else f"{d_:,}"] for a, b_, c, d_ in rows_]
         rows.append(["Total calculated load", f"{tot:,} VA / 240 V = {tot / q.V:.1f} A; / 0.90 = {tot / q.V / q.MARGIN:.1f} A", "", f"{tot:,}"])
@@ -490,8 +490,8 @@ def lighting_sheet(pdf):
 
 # ---------------------------------------------------------------------------------------------- EB-004 service and riser
 def riser_sheet(pdf):
-    notes = [("Service", ["The utility's drop as today, to a new", "2-position meter socket with a meter-", "main breaker in each position, where", "the meters are now: the south wall", "beside the basement door (owner)."]),
-             ("Grounding", ["Two rods 6 ft apart, #6 Cu. GEC to", f"the meter-mains #{q.GEC} Cu where a water", "pipe or other electrode is added", "(Table 250.66). Bond gas (250.104(B))."]),
+    notes = [("Service", ["The utility's drop as today, to a new", "2-position meter socket, where the", "meters are now: the south wall beside", "the basement door (owner). Apt A: two", "service disconnects, MB-A1 for P-1 and", "MB-A2 for SP-B, so P-1 cannot switch", "the basement off. Apt B: MB-B."]),
+             ("Grounding", ["Two rods 6 ft apart, #6 Cu. GEC to", f"the service disconnects #{q.GEC} Cu where a water", "pipe or other electrode is added", "(Table 250.66). Bond gas (250.104(B))."]),
              ("Fire separation", ["FB crosses the 1-hr floor: listed", "firestop at the floor and the attic."])]
     fig, bg = sheet("EB-004", "Service and riser diagram", "Front building · one-line", notes, scale="Not to scale · on 11 x 17")
     m.head(bg, "Service, meters, feeders and panels (one-line)")
@@ -504,7 +504,7 @@ def riser_sheet(pdf):
         for i, l_ in enumerate(t.split("\n")): bg.text(x, y - i * .14, l_, fontsize=5.0, ha=ha, va="center", color=INK)
     bx(.9, 8.3, 2.0, .9, "UTILITY", "transformer and drop\nor lateral (utility)")
     ln([(1.9, 8.3), (1.9, 7.55)], 1.8); lab(2.05, 7.95, f"service conductors: 3 x {q.SVC_COND} Cu\nor 3 x {q.SVC_COND_AL} Al ({q.SVC_A:.0f} A calc.)")
-    bx(.7, 5.9, 2.4, 1.65, "METER SOCKET", f"2 positions, south wall by the\nbasement door\nMB-A {q.MAIN['A']} A 2P\nMB-B {q.MAIN['B']} A 2P\n{fb['Meter-mains MB-A, MB-B']['need'] // 1000} kA rated, field-marked\nfault current (110.24)")
+    bx(.7, 5.9, 2.4, 1.65, "METER SOCKET", f"2 meters, south wall by the basement door\nApt A: MB-A1 {q.MAIN['P-1']} A 2P (P-1) and\nMB-A2 {q.MAIN['SP-B']} A 2P (SP-B), two service\ndisconnects side by side (230.71)\nApt B: MB-B {q.MAIN['B']} A 2P\n{fb['Service disconnects MB-A1, MB-A2, MB-B']['need'] // 1000} kA rated, field-marked (110.24)")
     ln([(1.3, 5.9), (1.3, 5.0)], .9); lab(1.4, 5.55, "GEC: 2 rods\n6 ft apart")
     for i in range(3): bg.plot([1.3 - .2 + i * .05, 1.3 + .2 - i * .05], [5.0 - i * .07, 5.0 - i * .07], color=FD, lw=.9)
     ln([(3.1, 7.1), (5.6, 7.1), (5.6, 5.9)], 1.4)
@@ -514,10 +514,11 @@ def riser_sheet(pdf):
     fa, fbb, fsx = F["FA"], F["FB"], F["FS"]
     lab(3.2, 7.32, f"FA: 3 x {fa['cu']} Cu + #{fa['egc']} EGC (or {fa['al']} Al), about {fa['L']} ft,\nbasement ceiling, up into the hall wall. VD {fa['pct']:.2f} %")
     lab(5.75, 6.5, f"FB: 3 x {fbb['cu']} Cu + #{fbb['egc']} EGC (or {fbb['al']} Al), about {fbb['L']} ft: basement ceiling,\nup the old chimney's place, attic, down the east wall. VD {fbb['pct']:.2f} %")
-    bx(4.4, 4.2, 2.4, 1.7, "P-1 · APT A", f"first-floor hall\n200 A bus, {q.MAIN['A']} A main (shutoff)\n120/240 V, 40 spaces\nsurge protector (230.67)\n{fb['Panel P-1']['need'] // 1000} kA")
+    bx(4.4, 4.2, 2.4, 1.7, "P-1 · APT A", f"first-floor hall\n200 A bus, {q.MAIN['P-1']} A main (shutoff)\n120/240 V, 40 spaces\nsurge protector (230.67)\n{fb['Panel P-1']['need'] // 1000} kA")
     bx(8.4, 4.2, 2.4, 1.7, "P-2 · APT B", f"second-floor living room\n200 A bus, {q.MAIN['B']} A main (shutoff)\n120/240 V, 40 spaces\nsurge protector (230.67)\n{fb['Panel P-2']['need'] // 1000} kA")
-    ln([(5.6, 4.2), (5.6, 2.9)], 1.2); lab(5.75, 3.7, f"FS: 2 x {fsx['cu']} Cu + {fsx['cu']} N + #{fsx['egc']} EGC\n(4-wire SER), about {fsx['L']} ft, 100 A 2P in P-1")
-    bx(4.4, 1.2, 2.4, 1.7, "SP-B · BASEMENT", f"bedroom, storage wall\n100 A main breaker:\nthe basement's shutoff\n20 spaces; neutral isolated\n{fb['Sub-panel SP-B']['need'] // 1000} kA")
+    ln([(3.1, 6.05), (3.9, 6.05), (3.9, 2.05), (4.4, 2.05)], 1.2)
+    lab(3.8, 4.0, f"FS: 3 x {fsx['cu']} Cu + #{fsx['egc']} EGC (or {fsx['al']} Al) SER,\nabout {fsx['L']} ft, from MB-A2 (100 A 2P).\nIt does not pass through P-1.", ha="right")
+    bx(4.4, 1.2, 2.4, 1.7, "SP-B · BASEMENT", f"bedroom, storage wall\n100 A main breaker:\nthe basement's shutoff\n20 spaces; neutral isolated\n{fb['Panel SP-B']['need'] // 1000} kA")
     save(fig, "EB-004", pdf)
 
 
@@ -533,7 +534,7 @@ def south_elevation(bg):
     x0, x1 = q.METER_X
     bg.add_patch(Rectangle((X(x1), g + 4.0 * k), (x1 - x0) * k, 1.9 * k, fc="white", ec=FD, lw=.8))
     for xx in ((x0 + x1) / 2 - .65, (x0 + x1) / 2 + .65): bg.add_patch(Circle((X(xx), g + 4.95 * k), .09, fc="white", ec=FD, lw=.6))
-    bg.text(X((x0 + x1) / 2), g + 6.4 * k, "meters +\nmeter-mains", fontsize=4.6, ha="center", va="bottom", color=INK)
+    bg.text(X((x0 + x1) / 2), g + 6.4 * k, "meters +\ndisconnects", fontsize=4.6, ha="center", va="bottom", color=INK)
     g0, g1 = pr.GM[0][0] - .25, pr.GM[1][0] + .43                            # the gas meters (owner: a couple of feet west of the electric meters), side by side over their two pipes
     bg.add_patch(Rectangle((X(g1), g + 2.0 * k), (g1 - g0) * k, 1.6 * k, fc="#ececec", ec=GREY, lw=.5))
     for gx in ((g0 * 3 + g1) / 4, (g0 + g1 * 3) / 4): bg.add_patch(Circle((X(gx), g + 3.0 * k), .028, fc="white", ec=GREY, lw=.4))
@@ -549,7 +550,7 @@ def south_elevation(bg):
 
 
 # ---------------------------------------------------------------------------------------------- EB-005..007 panel schedules
-SCHED_NOTES = [("Panels", ["P-1, P-2: 200 A, 40-space main-breaker", "load centers, 120/240 V, copper bus;", "mains 175 A (P-1), 125 A (P-2). SP-B:", "100 A main, 20 spaces. Type 2 surge",
+SCHED_NOTES = [("Panels", ["P-1, P-2: 200 A, 40-space main-breaker", "load centers, 120/240 V, copper bus;", f"mains {q.MAIN['P-1']} A (P-1), 125 A (P-2). SP-B:", "100 A main, 20 spaces. Type 2 surge",
                            "protectors (230.67). Neutrals isolated,", "ground bars bonded (250.24). Typed", "directories (408.4)."]),
                ("Protection", ["AFCI: combination (210.12). GFCI", "(210.8): baths, kitchens, laundry,", "basement, outdoors, A/C, ranges,", "dryers, dishwashers. DF = dual", "function AFCI + GFCI."])]
 
@@ -562,7 +563,7 @@ def panel_sheet(pdf, pn):
 
 
 def revit_panel(bg, pn, x0, ytop):
-    slots, tot_leg, VA = q.layout(pn); P_ = q.PANELS[pn]; nsp = P_["spaces"]; k = {"P-1": "A", "P-2": "B", "SP-B": "SP-B"}[pn]
+    slots, tot_leg, VA = q.layout(pn); P_ = q.PANELS[pn]; nsp = P_["spaces"]; k = {"P-1": "P-1", "P-2": "B", "SP-B": "SP-B"}[pn]
     info = {}
     for key, (a, b_) in slots.items():
         info[a] = (key, 0)
@@ -578,10 +579,10 @@ def revit_panel(bg, pn, x0, ytop):
     fb = next(b_ for b_ in q.fault_study() if b_["name"].endswith(pn))
     f3 = tw / 3; main = q.MAIN[k]
     loc = {"P-1": "First-floor hall, east wall", "P-2": "Second-floor living room, east wall", "SP-B": "Basement bedroom, storage wall"}[pn]
-    sup = {"P-1": "Meter-main MB-A, feeder FA", "P-2": "Meter-main MB-B, feeder FB", "SP-B": "P-1, 100 A 2P, feeder FS"}[pn]
+    sup = {"P-1": "Service disconnect MB-A1, feeder FA", "P-2": "Service disconnect MB-B, feeder FB", "SP-B": "Service disconnect MB-A2 (not P-1), feeder FS"}[pn]
     for row in [[("Location:", loc), ("Volts:", "120/240 Single"), ("A.I.C. Rating:", f"{fb['need']:,} (fault {fb['top']:,.0f} A)")],
                 [("Supply From:", sup), ("Phases:", "1"), ("Mains Type:", "MCB")],
-                [("Mounting:", "Flush"), ("Wires:", "3" if pn != "SP-B" else "4 (N + EGC)"), ("Mains Rating:", f"{P_['bus']} A")],
+                [("Mounting:", "Flush"), ("Wires:", "3 + EGC"), ("Mains Rating:", f"{P_['bus']} A")],
                 [("Enclosure:", "Type 1"), ("Serves:", q.UNITS[k]["name"].split(" (")[0]), ("MCB Rating:", f"{main} A")]]:
         for i, (kk, v) in enumerate(row):
             cell(x0 + i * f3, y, f3, rh); bg.text(x0 + i * f3 + .06, y - rh / 2, kk, fontsize=fs, va="center"); bg.text(x0 + i * f3 + 1.2, y - rh / 2, v, fontsize=fs, va="center")
@@ -596,7 +597,7 @@ def revit_panel(bg, pn, x0, ytop):
     def entry(p_):
         if p_ in info:
             key, j = info[p_]; c = ed.CKT[key]; va = VA[key]
-            wire_ = c["wire"] if key[1] != "SPB" else f"2-{q.feeder_size('SP-B')[0]}, N, {q.EGC[100]} Cu SER"
+            wire_ = c["wire"]
             return dict(desc=c["desc"][:58], wire=wire_[:20], prot=c["prot"], trip=f"{c['amps']} A", poles=str(c["poles"]), va=va / c["poles"], j=j, n=c["poles"], grey=False)
         if p_ in spare: return dict(desc="Spare", wire="", prot="", trip="20 A", poles="1", va=0, j=0, n=1, grey=True)
         return dict(desc="Space", wire="", prot="", trip="", poles="", va=0, j=0, n=1, grey=True)
@@ -641,9 +642,9 @@ def revit_panel(bg, pn, x0, ytop):
     cell(x0, yn, tw, rh * 2)
     bg.text(x0 + .06, yn - rh * .55, "Notes:", fontsize=fs, fontweight="bold", va="center")
     bg.text(x0 + .6, yn - rh * .55, "AFCI = combination AFCI breaker; GFCI = GFCI breaker; DF = dual-function AFCI + GFCI breaker. GFCI protection at the breaker: standard TR receptacles."
-             + (" P-1's load includes SP-B (feeder FS at its calculated load)." if pn == "P-1" else ""), fontsize=fs, va="center")
+             + (" SP-B is not fed from P-1: its own service disconnect MB-A2 feeds it." if pn == "SP-B" else ""), fontsize=fs, va="center")
     bg.text(x0 + .6, yn - rh * 1.45, "Connected load adds every circuit at full load at once; the estimated demand is the NEC 220 standard-method calculation (EB-002), which sizes the main."
-             + (f" A.I.C. {fb['need'] // 1000} kA: fully rated or a listed series rating with MB-A (240.86(B))." if fb["need"] > 10000 else ""), fontsize=fs, va="center")
+             + (f" A.I.C. {fb['need'] // 1000} kA: fully rated or a listed series rating with the service disconnects (240.86(B))." if fb["need"] > 10000 else ""), fontsize=fs, va="center")
 
 
 # ---------------------------------------------------------------------------------------------- EB-008 feeders, fault, equipment, internet
@@ -653,7 +654,7 @@ def feeder_sheet(pdf):
     rows = [["Tag", "From", "To", "OCPD", "Conductors", "Ground", "Sizing", "Length", "Calc. load", "Voltage drop"],
             ["SVC", "utility", "meter socket, south wall", "-", f"3 x {q.SVC_COND} Cu or 3 x {q.SVC_COND_AL} Al", "-", "310.16, 75 C", "utility", f"{q.SVC_A:.0f} A", "-"]]
     for f in q.feeder_rows():
-        rows.append([f["tag"], f["frm"], f["to"], f"{f['main']} A, 2 P", f"{'3' if f['k'] != 'SP-B' else '4'} x {f['cu']} Cu (or {f['al']} Al) SER", f"#{f['egc']} Cu", f["tab"],
+        rows.append([f["tag"], f["frm"], f["to"], f"{f['main']} A, 2 P", f"3 x {f['cu']} Cu (or {f['al']} Al) SER", f"#{f['egc']} Cu", f["tab"],
                      f"about {f['L']} ft", f"{f['I']:.0f} A", f"{f['pct']:.2f} % (Cu)"])
     y = rtable(bg, .7, 9.85, [.4, 1.75, 1.75, .7, 2.2, .5, 1.05, .7, .65, .85], rows, fs=5.0, rh=.17, title="FEEDER AND SERVICE SCHEDULE") - .14
     for f in q.feeder_rows():
@@ -666,8 +667,8 @@ def feeder_sheet(pdf):
     y = rtable(bg, .7, y, [1.5, 2.9, .6, .85, .85, .8, .85], rows, fs=5.0, rh=.17, title="AVAILABLE FAULT CURRENT, OHMIC METHOD (R + jX) · NEC 110.9, 110.10, 110.24") - .14
     for t_ in [f"Assumed until the utility gives its figures (the safe side): a {S['kva']} kVA transformer, {S['z']} % impedance less 10 % tolerance, X/R {S['xr']:g}, a {S['drop'][1]} ft {S['drop'][0]} Al drop, "
                f"{S['sec']} ft of service conductors. Ratings with a 10 % margin.",
-               "Result: meter-mains 22 kA; P-1 22 kA (fully rated, or a listed series rating with MB-A, 240.86(B), field marked 110.22(C)); SP-B and P-2 10 kA.",
-               "Field label at the meters (110.24) with the maximum available fault current and the date. Ask the utility for the real figure; if lower, P-1 may drop to 10 kA."]:
+               "Result: service disconnects 22 kA (fully rated); P-1, SP-B and P-2 10 kA at the fault currents above.",
+               "Field label at the meters (110.24) with the maximum available fault current and the date. Ask the utility for the real figure."]:
         bg.text(.7, y, t_, fontsize=5.0, color=INK, va="center"); y -= .14
     y -= .2
     y = rtable(bg, .7, y, [.55, 2.2, 1.5, .7, .85, .6, 1.0, 1.75, 1.6], equipment_rows(), fs=5.0, rh=.17, title="EQUIPMENT CONNECTIONS (MB-001)") - .3
