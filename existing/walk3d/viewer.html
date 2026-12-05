@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:100%}
 <li><span class="sw" style="background:#7f858c"></span>Grey cabinets with <span class="sw" style="background:#fafaf8"></span>white counters.</li></ul>
 <p><b>Drawn from the plans:</b> wall positions, door and window openings, fixtures, counters, appliances, beds.</p>
 <p><b>Assumed for looks:</b> furniture, rugs, art, lights, window heights (sill 2'-7", head 6'-6"), door styles, the view outside and the ground level, and the closets' insides (doors shown closed).</p>
-<p>Doors are shown open. The floors are not connected inside a building: each apartment has its own entrance, so pick a floor with the buttons.</p>
+<p>Doors are shown open. Pick a floor with the buttons: the stairs in 390 are drawn but not walkable, and each apartment in 441 has its own entrance. In 390's attic the ceiling slopes with the roof (7'-9" flat ceiling, steep sides).</p>
 <button id="iClose">Close</button></div></div>
 <div id="load"><div style="font-weight:600;color:var(--fg)">Loading the houses&hellip;</div><div id="lmsg">Building the rooms</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -123,7 +123,7 @@ function makeMaterials(){
   MAT.green=L(0x4c7a4a);MAT.pot=L(0xa86a45);MAT.door=L(0xfcfcfb);MAT.metal=L(0x9aa0a5);
   MAT.panel=L(0xaab0b5);MAT.mirror=new THREE.MeshPhongMaterial({color:0xe3eef4,specular:0xffffff,shininess:100,emissive:0x5d7380});
   MAT.glass=new THREE.MeshPhongMaterial({color:0xcfe6f5,transparent:true,opacity:.22,specular:0xffffff,shininess:80,depthWrite:false});
-  MAT.lamp=new THREE.MeshBasicMaterial({color:0xfff0d2});MAT.can=new THREE.MeshBasicMaterial({color:0xfffaf0});
+  MAT.glass2=new THREE.MeshPhongMaterial({color:0xcfe6f5,transparent:true,opacity:.22,specular:0xffffff,shininess:80,depthWrite:false,side:THREE.DoubleSide});MAT.lamp=new THREE.MeshBasicMaterial({color:0xfff0d2});MAT.can=new THREE.MeshBasicMaterial({color:0xfffaf0});
   MAT.rug1=L(0xffffff,{map:rugTex(1)});MAT.rug2=L(0xffffff,{map:rugTex(2)});
   MAT.art0=L(0xffffff,{map:artTex(0)});MAT.art1=L(0xffffff,{map:artTex(1)});MAT.art2=L(0xffffff,{map:artTex(2)});
   MAT.curtain=L(0xe2ebef,{transparent:true,opacity:.88,side:THREE.DoubleSide});
@@ -182,6 +182,11 @@ function buildLevel(lv){
     L.flat("tile",[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]],.012)}});
   if(lv.ceil_quads){lv.ceil_quads.forEach(function(q){var gq=new THREE.BufferGeometry(),v=[q[0],q[1],q[2],q[0],q[2],q[3]],P=[];v.forEach(function(p){P.push(p[0],p[1],p[2])});gq.setAttribute("position",new THREE.Float32BufferAttribute(P,3));gq.computeVertexNormals();L.add("ceil2",gq)})}else L.flat("ceil",lv.ceil||lv.floor,h);
   (lv.stairs||[]).forEach(function(st){stairs(L,st,h)});
+  (lv.landings||[]).forEach(function(q){var b=q.box;L.box("woodl",b[0],b[1],q.z-.12,b[2],b[3],q.z);L.box("white",b[0]+.05,b[1]+.05,0,b[2]-.05,b[3]-.05,q.z-.12)});
+  (lv.windows_diag||[]).forEach(function(wd){var p=wd.p,gq=new THREE.BufferGeometry(),a=[p[0][0],p[0][1],wd.z0],b2=[p[1][0],p[1][1],wd.z0],c=[p[1][0],p[1][1],wd.z1],d=[p[0][0],p[0][1],wd.z1];
+    gq.setAttribute("position",new THREE.Float32BufferAttribute([].concat(a,b2,c,a,c,d),3));gq.computeVertexNormals();L.add("glass2",gq);
+    var mx=(p[0][0]+p[1][0])/2,my=(p[0][1]+p[1][1])/2,dx=p[1][0]-p[0][0],dy=p[1][1]-p[0][1],ln=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
+    [[wd.z0-.1,wd.z0+.05],[wd.z1,wd.z1+.2],[(wd.z0+wd.z1)/2-.03,(wd.z0+wd.z1)/2+.03]].forEach(function(zz){var g=new THREE.BoxGeometry(ln+.4,.3,zz[1]-zz[0]);L.add("trim",g,new THREE.Matrix4().makeTranslation(mx,my,(zz[0]+zz[1])/2).multiply(new THREE.Matrix4().makeRotationZ(ang)))})});
   // door and window casings, leaves, glass
   var C=.26,P=.05,T2=.19;
   lv.doors.forEach(function(o){var a0=o.a0,a1=o.a1,w=o.w,H=6.67,hz=H+.22;
@@ -258,23 +263,23 @@ function buildLevel(lv){
   // lights: recessed cans become the pool the nearest few are drawn from
   g.userData.lights=lv.cans.map(function(c){return W(c[0],c[1],h-.7)});
   g.userData.cell=lv.nav;return g}
-function scenery(g,lv){var Lb=new Level(),r=rng(5),gy=lv.ground,cx=15.5,cy=15;
-  var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]});
+function scenery(g,lv){var Lb=new Level(),r=rng(5),gy=lv.ground;
+  var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]}),cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,cy=(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2;
   function out(x,y){var ex=Math.min.apply(null,xs)-9,ex2=Math.max.apply(null,xs)+9,ey=Math.min.apply(null,ys)-9,ey2=Math.max.apply(null,ys)+9;return x<ex||x>ex2||y<ey||y>ey2}
   for(var i=0;i<26;i++){var a=r()*Math.PI*2,d=40+r()*70,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d,s=.8+r()*1.0;
     Lb.cyl("trunk",x,y,gy,gy+8*s,.45*s,.45*s,6);Lb.ball(i%2?"leaf":"leaf2",x,y,gy+12*s,5*s,5*s,6.2*s)}
   for(var k=0;k<8;k++){var a2=k/8*Math.PI*2+r()*.5,d2=48+r()*20,x2=cx+Math.cos(a2)*d2,y2=cy+Math.sin(a2)*d2;if(Math.abs(Math.cos(a2))>.98)continue;
     var wd=22+r()*8,dp=24,hh=22+r()*8;Lb.box(k%2?"house":"house2",x2-wd/2,y2-dp/2,gy,x2+wd/2,y2+dp/2,gy+hh);Lb.box("roof",x2-wd/2-1,y2-dp/2-1,gy+hh,x2+wd/2+1,y2+dp/2+1,gy+hh+1.5)}
   Lb.build(g)}
-function stairs(L,st,h){var b=st.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],d=st.dir,ax=(d==="x+"||d==="x-"),len=ax?x1-x0:y1-y0,wid=ax?y1-y0:x1-x0,rise=st.rise||9,n=Math.max(4,Math.round(rise/.62)),sg=st.up===false?-1:1;
+function stairs(L,st,h){var b=st.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],d=st.dir,ax=(d==="x+"||d==="x-"),len=ax?x1-x0:y1-y0,wid=ax?y1-y0:x1-x0,rise=st.rise||9,z0=st.z0||0,n=Math.max(3,Math.round(rise/.62)),sg=st.up===false?-1:1;
   function seg(s0,s1){ // along-ascent interval [s0,s1] -> drawn range along the axis
     if(d==="x+")return[x0+s0,x0+s1];if(d==="x-")return[x1-s1,x1-s0];if(d==="y+")return[y0+s0,y0+s1];return[y1-s1,y1-s0]}
-  for(var i=0;i<n;i++){var a=seg(i*len/n,(i+1)*len/n),zt=sg>0?(i+1)*rise/n:-(n-i)*rise/n,zb=sg>0?i*rise/n:zt-rise/n;if(sg<0)zb=zt-.15;
+  for(var i=0;i<n;i++){var a=seg(i*len/n,(i+1)*len/n),zt=sg>0?z0+(i+1)*rise/n:-(n-i)*rise/n,zb=sg>0?(z0>0?0:z0+i*rise/n):zt-rise/n;if(sg<0)zb=zt-.15;
     if(ax){L.box("woodl",a[0],y0+.12,zt-.1,a[1],y1-.12,zt);if(sg>0)L.box("white",a[0],y0+.12,zb,a[1],y1-.12,zt-.1)}else{L.box("woodl",x0+.12,a[0],zt-.1,x1-.12,a[1],zt);if(sg>0)L.box("white",x0+.12,a[0],zb,x1-.12,a[1],zt-.1)}}
   // side strings and a rail on the open sides
   var zr=sg>0?rise:0;
-  if(ax){L.box("white",x0,y0,Math.min(0,sg*-rise)-.05,x1,y0+.12,sg>0?rise:0);L.box("white",x0,y1-.12,Math.min(0,sg*-rise)-.05,x1,y1,sg>0?rise:0)}
-  else{L.box("white",x0,y0,Math.min(0,sg*-rise)-.05,x0+.12,y1,sg>0?rise:0);L.box("white",x1-.12,y0,Math.min(0,sg*-rise)-.05,x1,y1,sg>0?rise:0)}}
+  if(ax){L.box("white",x0,y0,Math.min(0,sg*-rise)-.05,x1,y0+.12,sg>0?z0+rise:0);L.box("white",x0,y1-.12,Math.min(0,sg*-rise)-.05,x1,y1,sg>0?z0+rise:0)}
+  else{L.box("white",x0,y0,Math.min(0,sg*-rise)-.05,x0+.12,y1,sg>0?z0+rise:0);L.box("white",x1-.12,y0,Math.min(0,sg*-rise)-.05,x1,y1,sg>0?z0+rise:0)}}
 function cabFront(L,f,z0,z1){var b=f.box,bk=f.back;if(!bk)return;var x0=b[0],y0=b[1],x1=b[2],y1=b[3];
   var o=orient(b,bk==="y-"?"y+":bk==="y+"?"y-":bk==="x-"?"x+":"x-"); // front toward the open side
   var n=Math.max(1,Math.round(o.w/1.6)),q=o.w/n;
@@ -332,7 +337,7 @@ function furn(L,lv,f){var b=f.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],cx=(x0+x1)/2,c
 // ================================================================ app
 var renderer,scene,camera,scale,clock=new THREE.Clock();
 var S={bld:null,lvl:null,mode:"walk",yaw:0,pitch:0,pos:new THREE.Vector3(),fov:68,path:null,pi:0,dist:60,az:.6,el:.9,target:new THREE.Vector3(),fade:0};
-var DATA={},LV={},lights=[],ptL=[];
+var DATA={},ORDER=[],LV={},lights=[],ptL=[];
 function lvKey(b,i){return b+":"+i}
 function curLevel(){return DATA[S.bld].levels[S.lvl]}
 function curGroup(){return LV[lvKey(S.bld,S.lvl)]}
@@ -385,11 +390,13 @@ function setMode(m){S.mode=m;S.path=null;
   ptL.forEach(function(p){p.visible=m==="walk"});
   $("#hint").textContent=m==="walk"?"Drag to look around \u00b7 tap the floor to walk there":"Drag to turn \u00b7 pinch to zoom \u00b7 tap the floor to stand there";$("#hint").style.opacity=1;
   $("#rooms").style.display=m==="walk"?"flex":"none";
-  if(m==="doll"){S.az=Math.PI*.9;S.el=.95;S.dist=S.radius*1.9}else{goTo(S.lastStand||DATA[S.bld].levels[S.lvl].entrance)}
+  if(m==="doll"){S.az=Math.PI*.9;S.el=.95;S.dist=S.radius*2.15}else{goTo(S.lastStand||DATA[S.bld].levels[S.lvl].entrance)}
 }
 function faceXY(x,y,tx,ty){var dx=-(tx-x),dz=ty-y;S.yaw=Math.atan2(-dx,-dz)}
 function placeAt(x,y,faceTo){S.pos.copy(W(x,y,EYE));S.path=null;S.lastStand=[x,y];if(faceTo)faceXY(x,y,faceTo[0],faceTo[1]);S.pitch=-.04}
-function goTo(xy){var lv=curLevel(),nv=lv.nav,c=nearestFree(nv,xy[0],xy[1]);if(!c)return;var p=cellXY(nv,c[0],c[1]);placeAt(p[0],p[1],[p[0]+(lv.entrance[0]<15?6:-6),p[1]+ (lv.id==="2"?6:0)])}
+function shellMid(lv){var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]});return[(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2]}
+function bestDir(nv,x,y){var best=null,bd=-1;for(var a=0;a<24;a++){var th=a/24*Math.PI*2,d=0;while(d<45){var c=cellAt(nv,x+Math.cos(th)*d,y+Math.sin(th)*d);if(!free(nv,c[0],c[1]))break;d+=.5}if(d>bd){bd=d;best=th}}return[x+Math.cos(best)*10,y+Math.sin(best)*10]}
+function goTo(xy){var lv=curLevel(),nv=lv.nav,c=nearestFree(nv,xy[0],xy[1]);if(!c)return;var p=cellXY(nv,c[0],c[1]);placeAt(p[0],p[1],bestDir(nv,p[0],p[1]))}
 function standIn(room){var lv=curLevel(),nv=lv.nav,r=room.rect,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,best=null,bd=-1;
   for(var iy=0;iy<nv.ny;iy++)for(var ix=0;ix<nv.nx;ix++){if(!free(nv,ix,iy))continue;var p=cellXY(nv,ix,iy);if(p[0]<r[0]||p[0]>r[2]||p[1]<r[1]||p[1]>r[3])continue;var d=Math.hypot(p[0]-cx,p[1]-cy);if(d>bd){bd=d;best=p}}
   if(!best){var c=nearestFree(nv,cx,cy);if(c)best=cellXY(nv,c[0],c[1])}
@@ -439,7 +446,7 @@ function frame(){requestAnimationFrame(frame);var dt=Math.min(clock.getDelta(),.
 // ---- UI
 function seg(parent,items,cur,fn){parent.textContent="";items.forEach(function(it,i){var b=el("button",{"aria-pressed":String(i===cur)},it);b.addEventListener("click",function(){fn(i)});parent.appendChild(b)})}
 function buildUI(){
-  var ids=Object.keys(DATA);seg($("#bld"),ids.map(function(k){return DATA[k].short}),ids.indexOf(S.bld),function(i){var b=ids[i];if(b!==S.bld){showLevel(b,DATA[b].start);setMode("walk");goTo(curLevel().entrance)}});
+  var ids=ORDER;seg($("#bld"),ids.map(function(k){return DATA[k].short}),ids.indexOf(S.bld),function(i){var b=ids[i];if(b!==S.bld){showLevel(b,DATA[b].start);setMode("walk");goTo(curLevel().entrance)}});
   seg($("#lvl"),DATA[S.bld].levels.map(function(l){return l.label}),S.lvl,function(i){if(i!==S.lvl){var m=S.mode;showLevel(S.bld,i);setMode(m==="doll"?"doll":"walk");if(m!=="doll")goTo(curLevel().entrance)}});
   var rm=$("#rooms");rm.textContent="";var lv=curLevel();
   var ent=el("button",{class:"chip"},"Entrance");ent.addEventListener("click",function(){fadeBlink();goTo(lv.entrance)});rm.appendChild(ent);
@@ -449,7 +456,7 @@ function start(){
   $("#info").addEventListener("click",function(e){if(e.target.id==="info")$("#info").classList.remove("on")});
   document.querySelectorAll("#mode button").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.m)})});
   $("#bHome").addEventListener("click",function(){setMode("walk");fadeBlink();goTo(curLevel().entrance)});
-  var first=Object.keys(DATA)[0];showLevel(first,DATA[first].start);setMode("walk");
+  var first=ORDER[0];showLevel(first,DATA[first].start);setMode("walk");
   $("#load").classList.add("off");frame()}
 window.WALK={scene:function(){return scene},group:curGroup,S:S,DATA:DATA,showLevel:showLevel,setMode:setMode,goTo:goTo,standIn:standIn,placeAt:placeAt,walkTo:walkTo,tap:tap,curLevel:curLevel,camera:function(){return camera},renderer:function(){return renderer}};
 function boot(){
@@ -457,7 +464,7 @@ function boot(){
   try{init()}catch(e){$("#lmsg").textContent="This browser can't show 3D here ("+e.message+").";return}
   var jobs=BUILDINGS.map(function(b){return fetch(b.file).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){return d}).catch(function(){return null})});
   Promise.all(jobs).then(function(res){
-    res.forEach(function(d){if(!d)return;DATA[d.id]=d;d.levels.forEach(function(lv,i){var g=buildLevel(lv);g.visible=false;scene.add(g);LV[lvKey(d.id,i)]=g})});
+    res.forEach(function(d){if(!d)return;DATA[d.id]=d;ORDER.push(d.id);d.levels.forEach(function(lv,i){var g=buildLevel(lv);g.visible=false;scene.add(g);LV[lvKey(d.id,i)]=g})});
     if(!Object.keys(DATA).length){$("#lmsg").textContent="The house data did not load. Reload to try again.";return}
     start()})}
 boot();
