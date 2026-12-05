@@ -43,9 +43,10 @@ def plies(b):
     return int(b["size"].split("-ply")[0])
 
 
-def beam_calc():
+def beam_calc(cont=False):
+    """The rough check of every beam on the layout (d.BEAMS), or, with cont=True, of the contingency beam (d.CONTINGENT: not drawn, not priced)."""
     rows = []
-    for b in d.BEAMS:
+    for b in (d.CONTINGENT if cont else d.BEAMS):
         L = b["x1"] - b["x0"]; n = plies(b); t = TRIB[b["tag"]]
         if b["tag"] == "B-4":
             dl = (LL_FLOOR + DL_FLOOR) * t * 2 + DL_WALL * 2 + (LL_ATTIC + DL_ATTIC) * t; ll = (LL_FLOOR * 2 + LL_ATTIC) * t
@@ -57,7 +58,7 @@ def beam_calc():
         Mcap = FB * S / 12; Vcap = FV * A * 2 / 3
         defl = 5 * (ll / 12) * (L * 12) ** 4 / (384 * E_ * I)                # in., live load only
         rows.append(dict(tag=b["tag"], L=L, n=n, t=t, w=w, M=M, Mcap=Mcap, V=V, Vcap=Vcap, R=V, ratio=max(M / Mcap, V / Vcap), lim=(L * 12) / defl if defl else 9999,
-                         size=b["size"], need=b["need"]))
+                         size=b["size"], need=b.get("need", False)))
     return rows
 
 
@@ -71,9 +72,10 @@ POSTS = [  # id, x, y, beams carried, where it lands
 ]
 
 
-def post_calc():
-    bc = {r["tag"]: r for r in beam_calc()}; out = []
+def post_calc(cont=False):
+    bc = {r["tag"]: r for r in beam_calc(cont)}; out = []
     for pid, x, y, tags, where in POSTS:
+        if not all(t in bc for t in tags): continue
         P = sum(bc[t]["R"] for t in tags) + 150                              # + the post's own weight and the wall's studs
         if "brick" in where: land = f"bearing plate {math.ceil(math.sqrt(P / BRICK) / 2) * 2:.0f} x {math.ceil(math.sqrt(P / BRICK) / 2) * 2:.0f} in. min. (brick {BRICK} psi)"
         elif "footing" in where:
@@ -103,12 +105,13 @@ def beams_on(ax, fl):
         if b["lvl"] != fl: continue
         for yy in (b["y"] - d.BEAM_W / 2, b["y"] + d.BEAM_W / 2): ax.plot([b["x0"], b["x1"]], [yy, yy], color=d.STRC, lw=.9, ls=(0, (6, 1.5, 1, 1.5)), zorder=7)
     for pid, x, y, tags, where in POSTS:
-        lv = {("B-1", "B-2"): ("B", "1", "2"), ("B-3",): ("1",), ("B-4",): ("B",)}[tags]
+        if tags == ("B-4",): continue                                       # the contingency's posts are not drawn
+        lv = {("B-1", "B-2"): ("B", "1", "2"), ("B-3",): ("1",)}[tags]
         if fl in lv:
             ax.add_patch(Rectangle((x - .22, y - .22), .44, .44, fc=d.STRC, ec="white", lw=.4, zorder=8))
             ax.text(x, y + (-.75 if pid in ("P1", "P3") else .75 if pid in ("P2", "P4") else (-.7 if x < 16 else .7)), pid, fontsize=4.4, color=d.STRC, fontweight="bold", ha="center", va="center", zorder=8.5,
                     bbox=dict(fc="white", ec="none", pad=.3, alpha=.9))
-    for fl_, tag, at in (("1", "B-1", (16.3, 13.0)), ("2", "B-2", (16.3, 13.0)), ("1", "B-3", (7.4, 10.1)), ("B", "B-4", (17.4, 20.55))):
+    for fl_, tag, at in (("1", "B-1", (16.3, 13.0)), ("2", "B-2", (16.3, 13.0)), ("1", "B-3", (7.4, 10.1))):
         if fl_ == fl:
             b = next(x for x in d.BEAMS if x["tag"] == tag)
             ax.text(at[0], at[1], f"{tag}{'' if b['need'] else ' (if bearing)'}\n{b['size'].replace(' x ', '×')}", fontsize=3.8, color=d.STRC, fontweight="bold", ha="center", va="center", zorder=8.5,
@@ -159,7 +162,7 @@ def plan_sheet(pdf, fl):
         ax.add_patch(Rectangle(r_[:2], r_[2], r_[3], fc="#cfe3f7", ec=BLUE, lw=.4, zorder=4.8))
     beams_on(ax, fl); dm.tags(ax, bearing); new_tags(ax, mdl, fl); joist_arrows(ax, fl)
     if fl == "B":
-        ax.text(15.4, 25.6, "B-4 and P5 / P6 depend on the engineer\nfinding the old walls above bearing", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8)
+        ax.text(24.2, 26.0, "No beam in the basement: nothing here ever\nheld the walls above (B-4 is a contingency:\nS-001 and S-201)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
         ax.text(7.0, 14.0, "brick foundation wall, y 14.5: P1 and P2 land here", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
@@ -199,7 +202,7 @@ def notes_sheet(pdf):
     X = [.7, 4.85, 9.0]; n = 88; FS = 6.0
     y = 9.75; y = cx.h2(bg, X[0], y, "WHAT IS ASSUMED (OPEN A CEILING TO CONFIRM)")
     for t in ["JOISTS run north-south, 2 x 10 at 16 in., on every floor (D-101). So east-west walls can bear on them; north-south walls cannot, unless a post or a point load sits on them.",
-              "BEARING LINES: the middle line (y 14.6) stands on the basement's north foundation wall; B-3 (y 10.8) and B-4 (y 19.9) only if the engineer finds those lines bearing. B-1, B-2 are needed either way.",
+              "BEARING LINES: the middle line (y 14.6) stands on the basement's north foundation wall; B-3 (y 10.8) only if the engineer finds that line bearing. B-1, B-2 are needed either way. The old closet and laundry walls at y 18.6 have nothing under them in the basement, so they were probably only partitions: no beam in the basement (B-4 is a contingency, below).",
               "BUILDING: a 1911 wood-frame duplex with wood siding on a brick foundation (inspection report). Wall studs, plates and rafters unknown until opened; brick strength unknown.",
               "LOADS used for the check on S-201: floors 40 psf live + 12 dead; attic 20 live + 15 dead; an 8 ft wall 85 lb per ft. Roof assumed to bear on the exterior walls, not on the middle line (verify: the report found rafter separation).",
               "SOIL 1500 psf (assumed; the engineer or a probe decides). Old brick 150 psi bearing (assumed; lime mortar, cracks and moisture reported)."]:
@@ -218,10 +221,10 @@ def notes_sheet(pdf):
                            "Inspection: the city's framing inspection before anything is closed in."]):
         y = cx.para(bg, X[1], y, f"{i + 1}.  " + t, n - 4, fs=FS, lh=.146, gap=.09)
     y -= .06; y = cx.h2(bg, X[1], y, "WHAT THE ENGINEER DECIDES")
-    for t in ["Is each east-west stretch tagged on S-101..103 bearing? (B-3, B-4 and the old closet walls at y 18.6.)",
+    for t in ["Is each east-west stretch tagged on S-101..103 bearing? (B-3, and the old closet walls at y 18.6: do the joists above lap or splice over them? Do the 15 ft joist spans south of the middle line hold on their own?)",
               "Beam sizes (S-201 is a rough hand check: every size holds, with room), post sizes and bearing, footing sizes and depth.",
               "Where the posts stand on brick (P1, P2): the bearing plate or a concrete pad; the brick's condition.",
-              "Any post or beam in a doorway: P5 stands in the basement storage door (D-101 shows the clash; the owner picks the fix).",
+              "CONTINGENCY, not drawn and not priced: B-4 in the basement ceiling at y 19.9 with posts P5, P6, only if the open framing shows the old walls at y 18.6 carried the joists (crushed sill, sag, doubled joists, a lap over the wall).",
               "Repairs the open framing needs: sistering, replacement, re-leveling, the rafters."]:
         y = cx.para(bg, X[1], y, t, n - 6, fs=FS, lh=.146, gap=.07, bullet="•")
     y = 9.75; y = cx.h2(bg, X[2], y, "RULES FOR EVERY TRADE (IRC R502)")
@@ -252,10 +255,14 @@ def calc_sheet(pdf):
     y = cx.table(bg, .7, y, ["Beam", "Size (preliminary)", "Span, ft", "Trib. width, ft", "Load, plf", "Moment, k-ft: load / capacity", "Shear, k: load / capacity", "Live deflection", "End reaction, k", "Used"],
                  rows, [1.0, 1.6, .55, .75, .6, 1.3, 1.15, .8, .85, .5], [14, 22, 7, 9, 7, 20, 18, 10, 11, 6], fs=5.2, lh=.125)
     y -= .08
-    for t in ["Loads (psf): 2nd-floor floor 40 live + 12 dead; attic floor 20 live + 15 dead (R-49 insulation, ceiling); walls 85 plf each. B-4 carries the first floor, the second floor and the attic floor through two stacked walls at y 19.9 (the one line all three levels share).",
-              "Capacity: 2.0E LVL, Fb 2600 psi with the depth factor, Fv 285 psi, E 2.0 million psi, plies acting together. Live deflection limit L/360. All four pass with 40 % or more to spare: the sizes on D-101 hold on this rough check; the engineer can go lighter or keep them.",
+    for t in ["Loads (psf): 2nd-floor floor 40 live + 12 dead; attic floor 20 live + 15 dead (R-49 insulation, ceiling); walls 85 plf each. Contingency B-4 (table below the posts) carries the first floor, the second floor and the attic floor through two stacked walls at y 19.9.",
+              "Capacity: 2.0E LVL, Fb 2600 psi with the depth factor, Fv 285 psi, E 2.0 million psi, plies acting together. Live deflection limit L/360. All three pass with 55 % or more to spare: the sizes on D-101 hold on this rough check; the engineer can go lighter or keep them.",
               "Trib. width: half of each joist span either side of the beam's line (joists north-south, bearing at the foundation wall, the exterior walls and the beam lines)."]:
         y = cx.para(bg, .7, y, t, 150, fs=5.4, lh=.13, gap=.05, bullet="•")
+    cb = beam_calc(True)[0]; cp = post_calc(True)
+    y = cx.para(bg, .7, y, "CONTINGENCY, NOT DRAWN AND NOT PRICED: B-4 with P5 and P6 under the old closet and laundry walls at y 18.6, only if the open framing shows those walls carried the joists. "
+                f"Rough check: {cb['size'].replace(' x ', '×')}, {cb['L']:.1f} ft, {round(cb['ratio'] * 100)} % used, {cp[0]['P'] / 1000:.1f} k on each post, a new 24 x 24 x 12 in. footing each, slab cut and patched. "
+                "Nothing in the basement ever held those walls, so it is expected NOT to be needed.", 150, fs=5.4, lh=.13, gap=.05, bullet="•", col=BRN)
     y -= .06; y = cx.h2(bg, .7, y, "POSTS AND WHAT THEY STAND ON")
     prow = []
     for p in post_calc():
@@ -263,7 +270,7 @@ def calc_sheet(pdf):
     y = cx.table(bg, .7, y, ["Post", "At (x, y), ft", "Carries", "Load, k", "Lands on", "Bearing / footing to price"], prow, [.45, .9, .85, .5, 2.7, 3.0], [6, 12, 12, 6, 40, 44], fs=5.2, lh=.125)
     y -= .08
     for t in ["Post load = the end reactions of every beam stacked on it + 150 lb for the post and the wall studs round it. A post in line below another (P1, P2: B-2 over B-1) is one continuous stack down to the foundation.",
-              "Footings: new 12 in. thick pads under the basement slab (P5, P6) and at the first floor (P4), sized at 1500 psf and never less than 24 x 24 in. P1 and P2 do not need a footing: the brick wall is the footing, but its old lime mortar and cracks (report) mean a steel plate at least as wide as shown, or a concrete pad the engineer designs.",
+              "Footings: a new 12 in. thick pad at the first floor (P4), sized at 1500 psf and never less than 24 x 24 in. P1 and P2 do not need a footing: the brick wall is the footing, but its old lime mortar and cracks (report) mean a steel plate at least as wide as shown, or a concrete pad the engineer designs.",
               "Footings are poured BEFORE the old wall above comes out, and cured (7 days minimum, engineer's call). The slab is saw-cut and patched; the basement's dimple mat and moisture notes (D-101) are run over the patch."]:
         y = cx.para(bg, .7, y, t, 150, fs=5.4, lh=.13, gap=.05, bullet="•")
     # ---- the P1 / P2 stack, drawn (right of the tables)
@@ -283,7 +290,8 @@ def calc_sheet(pdf):
     # ---- what to price
     yy = 9.75; bg.text(10.45, yy, "PRICE IN TWO PARTS", fontsize=6.6, fontweight="bold", color=INK, va="center")
     yy = cx.para(bg, 10.45, yy - .22, "NEEDED FOR CERTAIN: B-1, B-2, P1, P2 with their plates, the shoring and the floor-opening framing.", 56, fs=5.4, lh=.13, gap=.04)
-    cx.para(bg, 10.45, yy, "ONLY IF THE OLD WALLS ABOVE BEAR (engineer): B-3, P3, P4 (one footing) and B-4, P5, P6 (two footings, slab cut and patched).", 56, fs=5.4, lh=.13, gap=.04)
+    yy = cx.para(bg, 10.45, yy, "ONLY IF THE OLD LIVING-ROOM WALL ABOVE BEARS (engineer): B-3, P3, P4 (one footing).", 56, fs=5.4, lh=.13, gap=.04)
+    cx.para(bg, 10.45, yy - .06, "NOT DRAWN, NOT PRICED: the contingency B-4, P5, P6 (the note under the posts table).", 56, fs=5.4, lh=.13, gap=.04, col=BRN)
     cx.save(fig, number, pdf)
 
 

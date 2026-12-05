@@ -17,7 +17,7 @@ import b441_pr as pr  # noqa: E402
 import b441_ed as ed  # noqa: E402
 
 ZONE = {"1": "j2", "A": "at", "Bj": "bj"}                     # a beam's joist layer in the mechanical model -> the plumbing zone
-POST_LVLS = {"B-1": ("1",), "B-2": ("2",), "B-3": ("1",), "B-4": ("B",)}
+POST_LVLS = {"B-1": ("1",), "B-2": ("2",), "B-3": ("1",)}
 
 
 def post_box(p, half=.2):   # a nominal 4-3/4 in. post; the engineer sets the real size (a few pipes and stacks pass within an inch of a post: listed to the owner)

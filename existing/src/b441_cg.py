@@ -195,13 +195,13 @@ def carries(fl, s):
     """(status, words, beam tag or None) for a removed stretch: ASSUMES joists north-south, so east-west walls may bear, north-south walls do not."""
     mid = Point((s["a"][0] + s["b"][0]) / 2, (s["a"][1] + s["b"][1]) / 2)
     if box(*CHIM[fl]).buffer(.7).contains(mid) or s["axis"] == "D": return ("CHIMNEY", "the old chimney's walls and breast: brick, taken down with it (chimney notes)", None)
-    # B-1 and B-2 belong to the middle line on the first and second floors; B-3 to the living room's wall; B-4 to the new line at y 19.945
+    # B-1 and B-2 belong to the middle line on the first and second floors; B-3 to the living room's wall (B-4, in the basement, is only a contingency)
     for tag, lvls in (("B-1", ("1",)), ("B-2", ("2",)), ("B-3", ("1", "2"))):
         b = next(x for x in d.BEAMS if x["tag"] == tag)
         if fl in lvls and s["axis"] == "H" and abs(s["at"] - b["y"]) < .8 and min(s["a"][0], s["b"][0]) < b["x1"] + .5 and max(s["a"][0], s["b"][0]) > b["x0"] - .5:
             return ("BEARING" if b["need"] else "MAYBE BEARING", f"on the {tag} line: {b['size']}" + ("" if b["need"] else ", only if the engineer finds it bearing"), tag)
     if s["axis"] == "H" and 17.9 < s["at"] < 19.6 and fl in ("1", "2", "B"):
-        return ("MAYBE BEARING", "old closet / laundry wall: its job moves to the new wall at y 19.945 (B-4 in the basement ceiling, if it is bearing)", "B-4")
+        return ("CHECK", "old closet / laundry wall, mid-span, nothing under it in the basement: probably only a partition. Open the ceiling above: if the joists lap or splice over it, shore it and ask the engineer (S-001)", None)
     if s["axis"] == "H": return ("CHECK", "east-west, across the joists, so it could bear: the engineer checks it when a ceiling is open", None)
     return ("NON-BEARING", "north-south, along the joists, so assumed non-bearing: check for a post or a point load above", None)
 

@@ -142,8 +142,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   foundation wall and no pipe can go down inside it (owner to approve).
   Beams (owner, 4 Dec 2026: "add the beams"): `BEAMS` in `b441_draft.py`, drawn on D-101 to D-103 with a preliminary table (the
   engineer sizes them). B-1 (2nd floor's floor framing) and B-2 (its ceiling) carry the middle bearing line where the hall opens to
-  the kitchen; B-3 (living room) and B-4 (basement ceiling) only if those walls bear (joist direction to be confirmed by opening a
-  ceiling). Each is flush with the joists, so no duct, pipe, boot or recessed light crosses it and nothing stands at a post. The other
+  the kitchen; B-3 (living room) only if that wall bears (joist direction to be confirmed by opening a
+  ceiling). No beam in the basement (owner, 5 Dec 2026): nothing there ever held the old walls above it, so B-4 is only a priced-if-needed
+  contingency (`CONTINGENT` in `b441_draft.py`, S-001 and S-201), not drawn and not checked by the other sets. Each is flush with the joists, so no duct, pipe, boot or recessed light crosses it and nothing stands at a post. The other
   sets read the same list: the mechanical and plumbing plans draw the beams, the lights step off them (`off_beams` in `b441_ed.py`),
   and Apt B's two water pipes to bath 1 pass south of B-2's posts (a 3 x 4 in. box in bedroom 1's entry corner, `PBOX2`).
   `python3 src/b441_st.py` checks every beam against every trade (CLASH / NOTE / OK).
@@ -238,7 +239,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   - `drawings/441-Baird_Demolition_Draft.pdf` (`src/b441_dm.py`): DM-001 scope, hazards (lead, asbestos, mold, insects, old wiring, gas,
     chimney), order of work, quantities; DM-101..103 plans of every wall that comes out (tagged, "shore first" where it may bear).
   - `drawings/441-Baird_Structure_Draft.pdf` (`src/b441_sr.py`; `python3 src/b441_sr.py calc` prints the numbers): S-001 assumptions and
-    rules; S-101..103 plans (old walls out and what they carry, new walls and what carries them, beams B-1..B-4, posts P1..P6, chimney
+    rules; S-101..103 plans (old walls out and what they carry, new walls and what carries them, beams B-1..B-3, posts P1..P4 (B-4, P5, P6 are a contingency note only), chimney
     floor opening); S-201 beam and post checks (preliminary: the engineer sizes); S-202 six framing details.
   - `drawings/441-Baird_Insulation_Draft.pdf` (`src/b441_in.py`): I-001 basis (2015 IECC with WV amendments, zone 5A ASSUMED, existing
     cavities filled per R503.1.1 as read: the city confirms), assemblies (W1 wall: 2 in. closed-cell foam + dense-pack, W2 the new 2x6

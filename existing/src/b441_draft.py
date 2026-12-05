@@ -51,8 +51,9 @@ SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95),
 CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises through the closets between the bedrooms
 # Beams where bearing walls come out (owner, 4 Dec 2026). Joists ASSUMED north-south, 2 x 10 at 16 in. (verify): the bearing lines run east-west.
 # The middle line (y 14.62) stands on the basement's north foundation wall on every floor; the hall opens to the kitchen through it on both
-# floors (B-1, B-2). B-3 and B-4 only if the engineer finds the old walls bearing: the living room's east-west wall (y 10.8) and the old
-# closet / laundry walls at y 18.4-19.3 (their job moves to the new wall line at y 19.945, which stacks on all three levels). Flush with the
+# floors (B-1, B-2). B-3 only if the engineer finds the old living-room wall (y 10.8) bearing. B-4 (a beam in the basement ceiling at y 19.945, for the old
+# closet / laundry walls at y 18.4-19.3) is NOT drawn (owner, 5 Dec 2026): nothing in the basement ever held those walls, so they were probably only
+# partitions; it stays a priced-if-needed contingency (CONTINGENT, S-001), decided when the basement ceiling is open. Flush with the
 # joists (hangers), so ceilings stay flat. Sizes are preliminary, for pricing: the engineer sizes every beam, post and footing.
 SHOW_NOTES = False                               # the layout sheets only: notes drawn on the plan itself (other sets draw the plan too)
 BEAM_W = 5.25 / 12                               # 3-ply 1-3/4 in. LVL
@@ -63,13 +64,16 @@ BEAMS = [
          size="2-ply 1-3/4 x 9-1/4 LVL", say="flush in the 2nd floor's ceiling framing; posts over B-1's"),
     dict(tag="B-3", lvl="1", y=10.8, x0=0.165, x1=14.6, need=False, layer="1", posts=((0.165, 10.8), (14.4, 10.8)),
          size="4-ply 1-3/4 x 9-1/4 LVL (or deeper, dropped)", say="flush in the 2nd floor's floor framing over the living room; a post where the old walls met, on a new footing"),
-    dict(tag="B-4", lvl="B", y=19.945, x0=12.4, x1=20.23, need=False, layer="Bj", posts=((12.565, 19.945), (20.065, 19.945)),
-         size="3-ply 1-3/4 x 9-1/4 LVL", say="flush in the basement's ceiling under the new hall / bedroom 2 wall; posts in the basement walls on new footings"),
 ]
 
 
+CONTINGENT = [                                   # NOT drawn, not checked, not priced: only if the open framing shows the old walls at y 18.6 carried the joists
+    dict(tag="B-4", lvl="B", y=19.945, x0=12.4, x1=20.23, size="3-ply 1-3/4 x 9-1/4 LVL", posts=((12.565, 19.945), (20.065, 19.945)),
+         say="flush in the basement's ceiling under the new hall / bedroom 2 wall; two posts on new footings (24 x 24 x 12 in. min.)"),
+]
+
 STRC = "#7a4a12"                                 # structure (beams, posts) on the sheets
-BEAM_LABEL = {"B-1": (16.3, 13.75), "B-2": (16.3, 13.75), "B-3": (7.4, 10.15), "B-4": (17.4, 20.6)}
+BEAM_LABEL = {"B-1": (16.3, 13.75), "B-2": (16.3, 13.75), "B-3": (7.4, 10.15)}
 
 
 def beam_shape(b, grow=0.0):
@@ -77,7 +81,7 @@ def beam_shape(b, grow=0.0):
 
 
 def beams_in_ceiling(fl):
-    """The beams in a level's ceiling: the basement's (B-4), the first floor's (B-1, B-3), the second floor's (B-2)."""
+    """The beams in a level's ceiling: the first floor's (B-1, B-3), the second floor's (B-2). The basement has none (B-4 is a contingency)."""
     return [b for b in BEAMS if b["lvl"] == fl]
 B1 = (0.33, 14.62 + T / 2, 8.33, 14.62 + T / 2 + 5.0)          # bath 1 (inside faces), both floors: 8'-0" x 5'-0" in bedroom 1's north-east corner (owner, 3 Dec)
 B1S = B1[3] + T / 2                              # its south wall (centre line)
