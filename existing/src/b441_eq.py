@@ -32,7 +32,7 @@ AREA_HOW = {"A": f"first floor {AREA_LV['1']:.1f} + basement {AREA_LV['B']:.1f} 
 APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
             hood=("Range hood, ducted, fan + light", 360), hoodr=("Range hood, recirculating", 150), fridge=("Refrigerator", 720),
             fan=("Bath fan / light, 80 cfm", 50), efd=("Living-area fan EF-1D, continuous", 30), mirror=("LED mirror, light + anti-fog", 60),
-            whv=("Gas water heater, power-vent fan", 240), dh=("Dehumidifier DH-1 (basement storage), pump included", 780))   # on P-1 (owner, 5 Dec): 6.5 A at 120 V
+            whv=("Gas water heater, power-vent fan", 240), dh=("Dehumidifier DH-1 (basement storage)", 780))   # on P-1 (owner, 5 Dec): 6.5 A at 120 V
 BLOWER = 7.0                                  # A, variable-speed furnace blower (as 390)
 
 

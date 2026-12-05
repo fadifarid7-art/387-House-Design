@@ -541,7 +541,6 @@ def south_elevation(bg):
     bg.add_patch(Rectangle((X(6.7), g + 2.2 * k), .8 * k, 1.0 * k, fc="white", ec=FD, lw=.5)); bg.text(X(6.3), g + 1.9 * k, "data\nentry", fontsize=4.0, ha="center", va="top", color=INK)
     wx = next(dv["p"][0] for dv in ed.DEV["B"] if dv.get("tag") == "WP")
     bg.add_patch(Circle((X(wx), g + 1.5 * k), .05, fc="white", ec=FD, lw=.5)); bg.text(X(wx) - .09, g + 1.5 * k, "WP", fontsize=4.0, ha="right", va="center", color=INK)
-    bg.add_patch(Rectangle((X(24.4), g - .3 * k), 3.2 * k, 1.2 * k, fill=False, ec="#8fa9c4", lw=.5, ls=(0, (2, 1.5)))); bg.text(X(22.8), g - .9 * k, "egress well", fontsize=4.0, ha="center", va="top", color=GREY)
     bg.text(X(31.0), g + H * k + .08, "west", fontsize=4.6, color=GREY, va="bottom"); bg.text(X(0), g + H * k + .08, "east", fontsize=4.6, color=GREY, va="bottom", ha="right")
     for i, t in enumerate(["Where the meters are today (owner): west of the basement door. New 2-position socket in the same place, 5 ft to its centre,",
                            "3 ft clear in front, clear of the door. Gas meters a couple of feet west (owner): the gas company checks their clearance to the socket.",

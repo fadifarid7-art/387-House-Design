@@ -441,7 +441,7 @@ def circuits():
         ckt(pn, "AC", f"Condenser AC-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
-        if one: ckt(pn, "DH", "Dehumidifier DH-1 + pump: LEAVE ON", 20, 1, "GFCI", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
+        if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "GFCI", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
         if one: ckt(pn, "SPB", "Sub-panel SP-B, basement (feeder FS)", SPB_MAIN, 2, "-", "Feeder", va=None, wire="")
     pn = "SP-B"
     ckt(pn, "LT", "Lighting: living / kitchen, storage, W/D, entrance; EF-1D, chime", 15, 1, "AFCI")

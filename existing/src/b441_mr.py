@@ -92,7 +92,7 @@ F2_OPENING = (21.19, 18.42, 22.28, 19.47)         # CC-2's supply up through the
 FAN_HALF = 4.5 / 12                               # half a fan housing (9 in.), set between two joists
 # Registers. kind: 'chase' = high on a wall, the stack in a chase beside it; 'wall' = high on a wall; 'floor' = floor register over the basement
 # (long side along the joists); 'ceil' = ceiling register under the attic; 'soffit' = in a face of the soffit; 'plenum' = in the basement plenum's face.
-REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm=70, stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
+REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm=65, stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
               dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=11.07, side=-1, cfm=65, code="LIV2", stack_at=(11.07, 14.99)),   # two stacks in the chase at bedroom 1's door end, 6 in. ducts (headroom below)
               dict(fl="1", room="Kitchen", kind="chase", axis="h", c=14.62, at=20.78, side=-1),             # the closet's kitchen wall; stack in the closet's corner
               # floor registers (owner, 3 Dec 2026): each beside a wall, its long side along that wall ('ax': x = east-west, y = north-south), never
@@ -237,10 +237,10 @@ WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2
 CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the chase (owner: oversized): condensate and the pans
 # Owner, 5 Dec 2026: a basement dehumidifier DH-1 (automatic, humidistat 50 %), ducted into F-1's supply trunk so every basement register delivers its dry air.
 # In the storage (the one exception to "no appliance": owner to confirm), against the wall nearest the plenum; its 6 in. discharge goes straight up into the
-# trunk's underside; its pump's tube goes up to the joists and east to the condensate line at the chase's stack.
+# trunk's underside; its condensate drains by gravity (no pump, owner) to the floor drain FD-B beside it, tied into the building drain under the slab.
 DH = dict(tag="DH-1", box=(18.35, 17.2, 19.65, 19.6), out=(19.0, 18.9), out_d=6, pints=70, cfm=150, amps=6.5, va=780, plug=(19.9, 17.9),
-          say="70-pint/day ducted dehumidifier, about 12 x 30 x 15 in. on a 4 in. stand and drain pan; condensate pump; humidistat 50 % (adjustable 40-60 %)")
-DH_TUBE = [(19.0, 17.02), (22.0, 17.02), (22.0, 17.15), (22.11, 17.15)]   # between the 3/4 in. hot (y 16.75) and the gas (17.3), 3 in. from each
+          say="70-pint/day ducted dehumidifier, about 12 x 30 x 15 in. on a 4 in. stand and drain pan; condensate by gravity to the floor drain FD-B (no pump); humidistat 50 % (adjustable 40-60 %)")
+FD_B = (19.6, 16.4)                                      # FD-B: the floor drain beside DH-1 (its hose ends open over it); its trap arm turns south under the wall line at x 20.0
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
 GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
 HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
@@ -275,7 +275,6 @@ LS_LIMIT = dict(length=100.0, lift=30.0, free=15.0)    # ASSUMED from the Fit's 
 COND_X = {"1": (6.2, 9.25), "2": (12.2, 15.25)}           # under the deck, along 441's north wall; control side (valves) west, assumed
 COND_Y = (-1.0 - mq.UNIT["D"] / 12, -1.0)                 # 12 in. off the wall, fronts (fan air) north toward 390
 DISC = dict(x=(29.0, 30.0), ws=(28.25, 2.09, 30.75, 5.09))  # D-1, D-2 on the recess wall in the open pocket, 30 x 36 in. in front (north)
-EGRESS_WELL = (21.2, 29.95, 24.4, 32.95)
 CROSS = set()                                    # declared crossings below the basement's joists: none (M8)
 
 

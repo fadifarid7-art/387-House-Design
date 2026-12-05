@@ -145,6 +145,8 @@ def build():
     P("SAN", "3", "B", "slab", [WD, (28.4, 16.0), (28.4, 17.6)]); P("SAN", "2", "B", "slab", [(29.3, 15.03), (29.3, 16.3), (28.4, 17.2)], fx="WB")
     P("SAN", "2", "B", "slab", [CR, (CR[0], 15.75), (29.3, 16.3)], fx="CR")                                     # the condensate receptor's own trapped drain, into the washer's line under the slab
     P("SAN", "4", "B", "slab", [(28.4, 17.6), EXIT], main=True)
+    FB = mr.FD_B                                                                                              # FD-B: DH-1's drain, by gravity (owner, 5 Dec: no pump): a 2 in. floor drain, its arm under the storage's west wall line into the 3 in. building drain
+    P("SAN", "2", "B", "slab", [FB, (20.0, FB[1]), (20.0, 17.6)], apt="1", fx="FDB")
     P("SAN", "3", "B", "bu", [S2, (27.45, 15.03), WD], offset=True); P("SAN", "2", "B", "bu", [S3, WD], offset=True)   # on the basement ceiling: the two stacks meet
     R("SAN", "3", "B", S1, up=True, say="S-1"); R("SAN", "3", "B", WD, up=True, say="S-2+3")
     for p, s in (((4.25, 16.2), "CO"), ((28.4, 16.25), "CO"), ((21.48, 16.9), "CO"), ((28.4, 29.0), "CO-2")): MARKS.append(dict(lvl="B", kind="co", p=p, say=s))
@@ -153,6 +155,7 @@ def build():
     P("V", "1-1/2", "B", "bw", [(21.48, 15.03), (21.48, 15.1), (23.95, 15.1), (23.95, YV)], fx="LAV")        # in the wall furring, 42 in. up, then up through the floor into the chase
     P("V", "1-1/2", "B", "bw", [(29.3, 15.03), (29.3, 15.1), (27.45, 15.1), (27.45, YV)], fx="WB")
     P("V", "1-1/2", "B", "bw", [CR, (CR[0], 15.1), (29.3, 15.1)], fx="CR")                                      # the receptor's own vent, into the washer's vent in the furring
+    P("V", "1-1/2", "B", "bw", [(20.0, FB[1]), (20.0, 15.1), (21.48, 15.1)], apt="1", fx="FDB")             # FD-B's vent: up the storage's west wall from its arm, 42 in. up, then along the north furring to the lavatory's vent
     R("V", "1-1/2", "B", (4.87, YV), say="vent"); R("V", "1-1/2", "B", (23.95, YV), say="vent"); R("V", "1-1/2", "B", (27.45, YV), say="vent")
     R("V", "1-1/2", "1", (4.87, YV), say="from KS-B"); R("V", "1-1/2", "1", (23.95, YV), say="from bsmt"); R("V", "1-1/2", "1", (27.45, YV), say="from bsmt")
     # ---------------------------------------------------------------- gas: meters to the closets' chase
@@ -162,8 +165,7 @@ def build():
     # ---------------------------------------------------------------- condensate and the heaters' pan drains: chase to the basement washer box
     P("CD", "2", "B", "bj", [mr.CD_STACK, (mr.CD_STACK[0], 17.15), (CR[0], 17.15), (CR[0], 15.25)], apt="12", airgap=True)   # 2 in. (owner: oversized), beside the building drain's line (y 17.6, under the slab);
     #                                                                                                          it drops in the furring and ends open 4 in. over its OWN receptor (air gap), never into the washer's standpipe
-    P("CD", "1/2", "B", "bj", mr.DH_TUBE, apt="1", fx="DH")                                                       # DH-1's pump tube (3/8 in. OD, drawn 1/2): up from the pump, east in the joists, into the 2 in. condensate line above its trap (owner, 5 Dec)
-    MARKS.append(dict(lvl="B", kind="cr", p=CR, say="CR"))
+    MARKS.append(dict(lvl="B", kind="cr", p=CR, say="CR")); MARKS.append(dict(lvl="B", kind="fdb", p=mr.FD_B, say="FD-B"))
     for q in ((mr.CD_STACK[0], 17.15), (CR[0], 17.15)): MARKS.append(dict(lvl="B", kind="cdco", p=q, say="CO"))   # a cleanout at each turn of the condensate drain
     R("CD", "2", "B", mr.CD_STACK, up=True, say="CD")
     return PIPES
@@ -254,9 +256,6 @@ def checks():
         if worst is not None and worst >= 1.0:
             out.append(("OK", f"floor {f}, kitchen corner cabinet: the sink's drain (centre {KS_Z['drain']:.0f} in. over the floor) and its water ({KS_Z['water']:.1f} in.) pass "
                         f"{'under' if zlo > KS_Z['drain'] else 'over'} the dryer duct DV-{f} ({zlo:.0f} to {zhi:.0f} in.): {worst:.1f} in. clear at the least"))
-    well = mr.EGRESS_WELL                                                     # the gas meters: 3 ft from the egress window's well
-    gap = well[0] - max(g[0] for g in GM) - .2
-    out.append(("OK" if gap >= 3.0 else "PROBLEM", f"the gas meters are {gap:.1f} ft east of the egress window's well (3 ft min.)"))
     sd = mr.band(mr.SOFFIT_DUCT, mr.SOFFIT_DUCT_SIZE[0] / 12).bounds; gap = (sd[1] - min(p_[1] for p_ in mr.SOFFIT2)) * 12
     out.append(("FLAG" if gap < 3.5 else "OK", f"second-floor soffit: {gap:.1f} in. between the 12 x 8 duct and the soffit's north face for the two 3/4 in. water pipes "
                 "(3-1/2 in. needed)"))

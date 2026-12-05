@@ -27,7 +27,7 @@ import sheetx as sx  # noqa: E402
 
 FPI = 8 / 3                                                # 3/8 in. = 1 ft
 ISSUE = "PLUMBING DRAFT 1 · 3 DEC 2026"
-lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CD", "1/2"): .052, ("CW", "1-1/4"): .115})
+lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CW", "1-1/4"): .115})
 lk.CC["CD"] = ("#dccbf2", "#6a3fa0")
 NAME = {"CW": "Cold water", "HW": "Hot water", "SAN": "Drain", "V": "Vent", "G": "Gas", "CD": "Condensate"}
 MAT = {"CW": "PEX-A, cold", "HW": "PEX-A, hot (insulated)", "SAN": "PVC DWV drain", "V": "PVC DWV vent", "G": "Black steel, Sch. 40", "CD": "PVC DWV, condensate"}
@@ -137,6 +137,8 @@ def symbols(ax, lvl, systems):
             ax.add_patch(Rectangle((p[0] - .3, p[1] - .1), .6, .2, fc="white", ec="#4a5562", lw=.7, zorder=11.4)); lk.txt(ax, C, p[0], p[1], "WB", fs=3.0, bold=True, col="#4a5562", z=11.5, halo=False)
         elif k["kind"] == "cr" and ("CD" in systems or "SAN" in systems):                  # the condensate receptor: a trapped 2 in. standpipe, open on top
             ax.add_patch(Rectangle((p[0] - .16, p[1] - .1), .32, .2, fc="white", ec=lk.CC["CD"][1], lw=.8, zorder=11.4)); lk.txt(ax, C, p[0], p[1], "CR", fs=2.8, bold=True, col=lk.CC["CD"][1], z=11.5, halo=False)
+        elif k["kind"] == "fdb" and ("SAN" in systems or "V" in systems):                 # FD-B: DH-1's floor drain, grate on the storage floor
+            ax.add_patch(Rectangle((p[0] - .13, p[1] - .13), .26, .26, fc="white", ec=lk.CC["SAN"][1], lw=.8, zorder=11.4)); ax.add_patch(Circle(p, .07, fc="none", ec=lk.CC["SAN"][1], lw=.5, zorder=11.5))
         elif k["kind"] == "cdco" and "CD" in systems:
             ax.add_patch(Circle(p, .14, fc="white", ec=lk.CC["CD"][1], lw=.8, zorder=11.5)); ax.plot([p[0] - .1, p[0] + .1], [p[1] - .1, p[1] + .1], color=lk.CC["CD"][1], lw=.6, zorder=11.6)
         elif k["kind"] == "exit" and "SAN" in systems:
@@ -170,7 +172,6 @@ def legend(bg, x, y, rows, title="On this sheet"):
 def material(bg, x, y, lvl, systems, extra=(), title=None):
     rows = [["Item", "Size", "Length"]]
     for (sy, size), L in sorted(pr.takeoff(lvl, systems).items(), key=lambda kv: (list(lk.CC).index(kv[0][0]), -lk.OD[kv[0]])):
-        if (sy, size) == ("CD", "1/2"): rows.append(["Condensate pump tube, vinyl (DH-1)", "3/8 in. OD", f"{math.ceil(L * 1.1 / 5) * 5:.0f} ft"]); continue
         rows.append([MAT[sy], size + " in.", f"{math.ceil(L * 1.1 / 5) * 5:.0f} ft"])
     rows += [list(r) for r in extra]
     return lk.tbl(bg, C, x, y, title or "Material list · this sheet (plan runs + 10 %)", [1.75, .62, 1.0], rows, fs=4.6, rh=.165)
@@ -304,7 +305,7 @@ def drains(pdf, lvl):
                  ((29.3, 15.6), (30.3, 13.2)[::1], "", None)]
         items = items[:-1] + [((29.3, 16.0), (29.45, 20.45), "Washer: 2 in. standpipe\nand trap in the furring", "SAN"),
                               ((25.0, 17.15), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the mech. chase, through\nthe joists (2-1/2 in. holes at mid-depth), 1/8 in. per ft or\nmore; a cleanout at each turn (circles)", "CD"),
-                              ((20.5, 17.02), (14.5, 25.6), "DH-1's pump tube (3/8 in., drawn 1/2): up from the\ndehumidifier, east in the joists between the hot line\nand the gas, into the 2 in. line above its air gap", "CD"),
+                              ((19.6, 16.4), (16.3, 15.7), "FD-B: DH-1's floor drain, 2 in., under the slab into the\nbuilding drain (no pump). Its hose ends open over the\ngrate (air gap). A trap-seal device (it dries when DH-1\nis off); vented up the storage's west wall (PB-301)", "SAN"),
                               (pr.CR, (30.1, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the furring.\nThe line ends open over it (air\ngap); nothing else drains into it", "CD")]
         side = [("This sheet", ["The drains under the basement slab", "(dashed), the basement's own fixtures,", "and where the stacks from the two", "floors above land."]),
                 ("Not known", ["The existing building drain: where", "it is, its size, its state, where it", "leaves and the sewer's depth. Camera", "it before pricing. A backwater valve",
@@ -345,7 +346,8 @@ def vents(pdf, lvl):
     if lvl == "B":
         items = [((22.6, 15.1), (19.0, 19.0), "Lavatory's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase.\nIt is the dry vent of the wet-vented bath (PB-201).", "V"),
                  ((28.4, 15.1), (26.4, 22.0), "Washer's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase. The\ncondensate receptor CR's vent joins it here", "V"),
-                 ((4.87, pr.YV), (5.5, 19.4), "Kitchen sink's vent, 1-1/2 in.:\nup in the furring into bath 1's chase", "V")]
+                 ((4.87, pr.YV), (5.5, 19.4), "Kitchen sink's vent, 1-1/2 in.:\nup in the furring into bath 1's chase", "V"),
+                 ((20.0, 15.8), (16.3, 15.7), "FD-B's vent (DH-1's floor drain), 1-1/2 in.: up the\nstorage's west wall from its trap arm, 42 in. up, then\nalong the north furring to the lavatory's vent", "V")]
         side = [("This sheet", ["The basement's vents. Each rises into", "a first-floor chase and joins that", "floor's vent header 3'-6\" above the", "first floor (PB-302)."]),
                 ("Rule", ["A vent stays a dry pipe until it is", "6 in. above the highest fixture it", "serves; it slopes back to its drain."])]
         how = ("How the basement is vented", ["The bath is one wet-vented group (IPC 912): the lavatory's vent serves the toilet and the tub.", "The kitchen sink and the washer have their own vents; the condensate receptor's vent joins the washer's. All three rise into the first floor's chases."])
@@ -504,7 +506,8 @@ def combined(pdf, lvl):
 # ---------------------------------------------------------------------------------------------- PB-001
 FX = [("Toilet, 1.28 gpf tank", 3, 2, "1/2", "-", "3", "2", 3, 2.2), ("Lavatory", 3, 2, "1/2", "1/2", "1-1/2 (2 in. drain)", "1-1/2", 1, .7), ("Tub / shower, pressure-balanced valve", 3, 2, "1/2", "1/2", "1-1/2", "1-1/2", 2, 1.4),
       ("Kitchen sink", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4), ("Dishwasher (through the sink)", 1, 1, "-", "1/2", "-", "-", 0, 1.4), ("Washer box, 2 in. standpipe", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4),
-      ("Hose bibb, frost-proof", 1, 0, "1/2", "-", "-", "-", 0, 2.5)]
+      ("Hose bibb, frost-proof", 1, 0, "1/2", "-", "-", "-", 0, 2.5),
+      ("Floor drain FD-B, DH-1's condensate (air gap)", 1, 0, "-", "-", "2", "1-1/2", 2, 0)]
 GPM = [(1, 3.0), (2, 5.0), (3, 6.5), (4, 8.0), (5, 9.4), (6, 10.7), (7, 11.8), (8, 12.8), (9, 13.7), (10, 14.6), (12, 16.0), (14, 17.0), (16, 18.0), (18, 18.8), (20, 19.6), (25, 21.5), (30, 23.3)]
 
 
@@ -561,7 +564,7 @@ def notes_sheet(pdf):
     rows.append(["Water heater, 50 gal gas", 1, 1, "3/4", "3/4", "pan drain 1", "-", "-", "-"])
     yb = lk.tbl(bg, C, .7, y - .02, "Fixture schedule", [2.3, .45, .45, .4, .4, 1.2, .55, .6, .65], rows, fs=4.6, rh=.16)
     rows = [["Stack / pipe", "Serves", "Size", "DFU", "Limit"], ["S-1", "bath 1, both floors + the basement kitchen sink", "3 in.", "14", "48 (stack)"], ["S-2", "bath 2's toilets, lavatories, the two washers", "3 in.", "12", "48"],
-            ["S-3", "bath 2's tubs, the two kitchen sinks", "2 in.", "8", "10"], ["Building drain", "everything", "3 in., then 4 in.", "42", "42 / 216"]]
+            ["S-3", "bath 2's tubs, the two kitchen sinks", "2 in.", "8", "10"], ["Building drain", "everything (3 in. to x = 28.4 ft: S-1 + FD-B)", "3 in., then 4 in.", "16 / 44", "42 / 216"]]
     lk.tbl(bg, C, 7.95, y - .02, "Drain sizes (IPC Tables 710.1(1), 710.1(2))", [.9, 2.4, .9, .35, .6], rows, fs=4.6, rh=.16)
     if yb < .7: print(f"   PB-001 runs off the sheet (y {yb:.2f})")
     save(fig, "PB-001", pdf)

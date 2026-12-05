@@ -715,13 +715,11 @@ def keynotes(fl, L):
                  "(north of it the ground is too high: a cap needs 1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
                  "No vent terminal at this level: all four appliances go out the roof (MB-103). No line set in the basement: each runs on its own floor's "
                  "ceiling (MB-102, MB-103).", Point(30.94, 25.4), None, EXH),
-                ("Egress sill about 1'-6\" over grade: a well only if needed (verify grade); one would end 0.3 ft from the lot line. 3 ft from every cap.",
-                 box(*mr.EGRESS_WELL), None, "#4a5866"),
                 ("Joists: not seen (the ceiling is covered today). ASSUMED north-south at 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Push up one ceiling tile and look before ordering.", None, (4.0, 20.0), AMB),
                 (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day, ducted; the storage's one appliance, owner to OK): its own humidistat holds 50 %. Air in from the storage "
                  "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so every basement register delivers it; "
-                 "it calls F-1's blower on low (EB-111). Pump tube to the condensate line (PB-201). On P-1, not SP-B: it keeps running when the basement is off.",
+                 "it calls F-1's blower on low (EB-111). Drains by gravity to the floor drain FD-B (PB-201): no pump. On P-1, not SP-B: it keeps running when the basement is off.",
                  box(*mr.DH["box"]), None, "#3f7fbf")]
     if fl == "1":
         e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); e1b = next(f for f in D["fans"] if f["tag"] == "EF-1B"); dv = next(x for x in D["dry"] if x["tag"] == "DV-1")

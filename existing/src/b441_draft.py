@@ -214,8 +214,8 @@ def basement():
           ("panel", 20.25, 22.05, 20.25, 23.25, "SP-B", None), ("wd", 28.23, 15.0, 30.38, 17.3),   # SP-B on the bedroom face of the storage wall
           ("bed", 25.61, 22.95, 30.61, 29.62, "x")]                                  # in the south-west corner, head to the south wall (owner)
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx,
-                windows=[w for w in openings_of("B") if w[0] == "win"] + [("win", "h", 29.785, 21.5, 24.1)],   # the new egress window
-                egress=[(21.2, 29.95, 24.4)], openings=[], dims=dims, odims=odims)
+                windows=[w for w in openings_of("B") if w[0] == "win"],   # no new window (owner, 5 Dec: the city OK'd a basement with none)
+                egress=[], openings=[], dims=dims, odims=odims)
 
 
 def openings_of(fl):
@@ -400,8 +400,8 @@ NOTES = {
                           "SP-B: bedroom wall by the storage, 30 x 36", "in. clear. Water main valve: upstairs; the",
                           "basement's disconnect: storage ceiling.", "Smoke / CO alarms linked. Chimney removed."]),
           ("Verify", ["Ceiling 7 ft min. (IRC R305): the scan", "says 7'-7\" to the joists; tape it. Joists:",
-                      "push up one ceiling tile in the middle and", "look. Egress window: sill about 1'-6\" above",
-                      "grade; a well only if needed (verify grade).", "No windows in the living room: fans.",
+                      "push up one ceiling tile in the middle and", "look. No basement window (owner; the city",
+                      "has OK'd it). No windows in the living room: fans.",
                       "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The north half is",
                       "solid ground, not dug (owner). Beams and", "footings: the table on the plan (engineer)."])],
     "1": [HEAD,
@@ -471,6 +471,8 @@ def beam_table(bg, fl):
         for ln in ["First: downspouts and grading carry rain away from the house; fix any leak.",
                    "Dehumidifier DH-1 (storage room), humidistat 50 % (40-60 %): ducted to every",
                    "basement register; on P-1, breaker labelled LEAVE ON (MB-101, EB-111).",
+                   "Its drain: gravity to a floor drain, FD-B, tied into the building drain; no pump",
+                   "(PB-201). A trap-seal device keeps the floor drain's trap from drying.",
                    "Earth floor: sealed 10-12 mil sheet over the ground where earth is exposed",
                    "under the north half; seams lapped and taped, edges up the walls.",
                    "Slab: moisture test, seal cracks, then a dimple mat or epoxy moisture coating.",
