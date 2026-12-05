@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b441_draft as d  # noqa: E402
 
 T = d.T
+XTOL = .12                                        # ft: where a wall CROSSES or butts another (not alongside it) only its own footprint counts, so no stub is left at a junction
 TOL = .45                                         # ft: a scanned wall within this of a layout wall is "the same wall" (the scan is good to about 2 in.)
 CHIM = {"B": d.CHIMNEY, "1": (12.56, 19.17, 14.86, 24.6), "2": (12.56, 19.17, 14.86, 24.6)}   # the old chimney, each level (D-101..D-103)
 LV = {"B": "Basement", "1": "First floor", "2": "Second floor"}
@@ -104,6 +105,27 @@ def _merge(segs, tol=.35, gap=.7):
     return [tuple(s) for s in segs]
 
 
+def _orient(box_or_pts):
+    """'h' / 'v' for a layout box or a centre line given as ((x0, y0), (x1, y1)); 'd' for a diagonal."""
+    if hasattr(box_or_pts, "bounds"):
+        x0, y0, x1, y1 = box_or_pts.bounds; return "h" if (x1 - x0) >= (y1 - y0) else "v"
+    (x0, y0), (x1, y1) = box_or_pts; dx, dy = abs(x1 - x0), abs(y1 - y0)
+    if dy <= .3 * max(dx, .01) or dy < .25: return "h"
+    if dx <= .3 * max(dy, .01) or dx < .25: return "v"
+    return "d"
+
+
+def _near_fn(boxes, orient):
+    """A point test: 'is this point on one of `boxes`'? A box alongside the wall (same direction) counts within TOL (the scan's error);
+    a box that crosses it counts only within its own footprint (XTOL), so a wall ends where the other begins."""
+    par = unary_union([b for b in boxes if _orient(b) == orient]).buffer(TOL) if any(_orient(b) == orient for b in boxes) else None
+    perp = unary_union([b for b in boxes if _orient(b) != orient]).buffer(XTOL) if any(_orient(b) != orient for b in boxes) else None
+    def f(p):
+        pt = Point(p)
+        return (par is not None and par.contains(pt)) or (perp is not None and perp.contains(pt))
+    return f
+
+
 _CACHE = {}
 
 
@@ -111,18 +133,20 @@ def model(fl):
     """{'rem': [seg], 'new': [seg], 'today': polygon, 'layout': polygon} with seg = dict(id, a, b, len, axis, at)."""
     if fl in _CACHE: return _CACHE[fl]
     td = today(fl); lw = unary_union(layout_walls(fl)); ch = box(*CHIM[fl]).buffer(.25)
-    near_layout = lw.buffer(TOL); near_today = td.buffer(TOL)
+    lbx = layout_walls(fl)
     rem = []
     for g in scan_pieces(fl):
         a, b, L = centerline(g)
         if L < .8: continue
-        for s in runs((a, b), lambda p: near_layout.contains(Point(p)) and not ch.contains(Point(p))):
+        near_l = _near_fn(lbx, _orient((a, b)))
+        for s in runs((a, b), lambda p: near_l(p) and not ch.contains(Point(p))):
             if math.dist(s[0], s[1]) >= .5: rem.append((s[0][0], s[0][1], s[1][0], s[1][1]))
     new = []
     for bx in layout_walls(fl):
         x0, y0, x1, y1 = bx.bounds; hz = (x1 - x0) >= (y1 - y0)
         c = ((x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)) if hz else (((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1))
-        for s in runs(c, lambda p: near_today.contains(Point(p)) and not ch.contains(Point(p))):
+        near_t = _near_fn(scan_pieces(fl), _orient(bx))
+        for s in runs(c, lambda p: near_t(p) and not ch.contains(Point(p))):
             if math.dist(s[0], s[1]) >= 1.2: new.append((s[0][0], s[0][1], s[1][0], s[1][1]))      # shorter bits are the scan's door gaps
 
     def fin(segs, tag):
