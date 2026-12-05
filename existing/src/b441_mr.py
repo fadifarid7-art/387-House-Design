@@ -235,6 +235,12 @@ WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                              
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
 CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the chase (owner: oversized): condensate and the pans
+# Owner, 5 Dec 2026: a basement dehumidifier DH-1 (automatic, humidistat 50 %), ducted into F-1's supply trunk so every basement register delivers its dry air.
+# In the storage (the one exception to "no appliance": owner to confirm), against the wall nearest the plenum; its 6 in. discharge goes straight up into the
+# trunk's underside; its pump's tube goes up to the joists and east to the condensate line at the chase's stack.
+DH = dict(tag="DH-1", box=(18.35, 17.2, 19.65, 19.6), out=(19.0, 18.9), out_d=6, pints=70, cfm=150, amps=6.5, va=780, plug=(19.9, 17.9),
+          say="70-pint/day ducted dehumidifier, about 12 x 30 x 15 in. on a 4 in. stand and drain pan; condensate pump; humidistat 50 % (adjustable 40-60 %)")
+DH_TUBE = [(19.0, 17.02), (22.0, 17.02), (22.0, 17.15), (22.11, 17.15)]   # between the 3/4 in. hot (y 16.75) and the gas (17.3), 3 in. from each
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
 GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
 HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
@@ -796,6 +802,8 @@ def bands(D=None):
     t = TRUNK["B"]; tw = TRUNK_W["B"]
     add("B", tag="trunk 1", kind="trunk", unit="1", w=tw, depth=TRUNK_DEPTH["B"], bot=J - TRUNK_DEPTH["B"] / 12, top=J, shape=band(t, tw), path=t)
     add("B", tag="plenum 1", kind="trunk", unit="1", w=0, depth=PLEN1_D, bot=J - PLEN1_D / 12, top=J, shape=box(*PLEN1), obj="trunk 1")
+    add("B", tag="DH-1 discharge", kind="supply", unit="1", w=DH["out_d"] / 12, depth=DH["out_d"], bot=J - DH["out_d"] / 12, top=J, shape=Point(DH["out"]).buffer(DH["out_d"] / 24),
+        path=[DH["out"]], obj="DH-1 discharge")                                    # the duct rising from the unit meets the trunk's underside here
     add("Bj", tag="F-1 supply opening", kind="boot", unit="1", w=0, depth=0, bot=None, top=None, shape=box(*F1_OPENING))
     for i, (a_, b_) in enumerate(R1B_BAYS):
         add("Bj", tag=f"AL-RET bay {i + 1}", kind="boot", unit="1", w=0, depth=0, bot=None, top=None, shape=box(a_, R1B_WALL[0], b_, R1B_WALL[1]), obj="AL-RET")

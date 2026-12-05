@@ -54,6 +54,7 @@ CHIMNEY = (12.4, 20.4, 15.02, 24.77)             # basement scan; it rises throu
 # floors (B-1, B-2). B-3 and B-4 only if the engineer finds the old walls bearing: the living room's east-west wall (y 10.8) and the old
 # closet / laundry walls at y 18.4-19.3 (their job moves to the new wall line at y 19.945, which stacks on all three levels). Flush with the
 # joists (hangers), so ceilings stay flat. Sizes are preliminary, for pricing: the engineer sizes every beam, post and footing.
+SHOW_NOTES = False                               # the layout sheets only: notes drawn on the plan itself (other sets draw the plan too)
 BEAM_W = 5.25 / 12                               # 3-ply 1-3/4 in. LVL
 BEAMS = [
     dict(tag="B-1", lvl="1", y=14.62, x0=12.4, x1=20.23, need=True, layer="1", posts=((12.565, 14.62), (20.065, 14.62)),
@@ -359,7 +360,7 @@ def fixture(ax, f):
     elif k == "uw":                                             # under the counter: dashed
         x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f3f6fb", ec=FXE, lw=.6, ls=(0, (2.5, 1.5)), zorder=6.05))
         ax.text((x0 + x1) / 2, (y0 + y1) / 2, f[5], fontsize=5.0, color=FXE, fontweight="bold", ha="center", va="center", zorder=6.2)
-        if f[5] == "W": ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
+        if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
         lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "F", "bed": "queen", "island": "island", "dw": "DW"}[k]
@@ -393,7 +394,7 @@ NOTES = {
                           "door (south wall, at grade) and no inside", "stair (owner, 2 Dec 2026): get that in writing.",
                           "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
                           "scanned south half (about 450 sf).",
-                          "Storage: one room, its door from the living", "room (owner); no appliances in it.",
+                          "Storage: one room, its door from the living", "room (louvered); only DH-1, the dehumidifier.",
                           "Apt A's furnace and heater stand in the", "first floor's mech. closet over the bath;",
                           "its ducts run on this open ceiling.",
                           "SP-B: bedroom wall by the storage, 30 x 36", "in. clear. Water main valve: upstairs; the",
@@ -464,6 +465,18 @@ def beam_table(bg, fl):
         for ln in ["Both baths are private, each off its own bedroom: no shared or guest bath.", "No linen closet.",
                    "A countertop over the washer and dryer, one with the kitchen's south counter.", "Solid-core doors on the bedrooms and baths (sound)."]:
             bg.text(x, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
+    if fl == "B":                                             # damp-proofing and dry air, 5 Dec 2026
+        y -= .3
+        bg.text(x, y, "DRY BASEMENT (MOISTURE CONTROL)", fontsize=5.6, fontweight="bold", color=INK, va="center"); y -= .2
+        for ln in ["First: downspouts and grading carry rain away from the house; fix any leak.",
+                   "Dehumidifier DH-1 (storage room), humidistat 50 % (40-60 %): ducted to every",
+                   "basement register; on P-1, breaker labelled LEAVE ON (MB-101, EB-111).",
+                   "Earth floor: sealed 10-12 mil sheet over the ground where earth is exposed",
+                   "under the north half; seams lapped and taped, edges up the walls.",
+                   "Slab: moisture test, seal cracks, then a dimple mat or epoxy moisture coating.",
+                   "Walls: foam board against the concrete, the framed wall in front of it.",
+                   "No poly sheet on the walls (it traps moisture). Insulate the exposed pipes."]:
+            bg.text(x, y, ln, fontsize=4.8, color=INK, va="center"); y -= .15
 
 
 def wrap_(t, n):
@@ -475,6 +488,8 @@ def wrap_(t, n):
 
 
 def main():
+    global SHOW_NOTES
+    SHOW_NOTES = True
     sx.KIND[:] = ["LAYOUT · OWNER-APPROVED", "FULL GUT · 2 UNITS"]
     sx.ISSUE2[:] = ["LAYOUT · 5 DEC 2026 · DRAFT 14 + BEAMS"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls · north down"]

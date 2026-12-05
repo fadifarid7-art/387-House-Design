@@ -32,7 +32,7 @@ AREA_HOW = {"A": f"first floor {AREA_LV['1']:.1f} + basement {AREA_LV['B']:.1f} 
 APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
             hood=("Range hood, ducted, fan + light", 360), hoodr=("Range hood, recirculating", 150), fridge=("Refrigerator", 720),
             fan=("Bath fan / light, 80 cfm", 50), efd=("Living-area fan EF-1D, continuous", 30), mirror=("LED mirror, light + anti-fog", 60),
-            whv=("Gas water heater, power-vent fan", 240))
+            whv=("Gas water heater, power-vent fan", 240), dh=("Dehumidifier DH-1 (basement storage), pump included", 780))   # on P-1 (owner, 5 Dec): 6.5 A at 120 V
 BLOWER = 7.0                                  # A, variable-speed furnace blower (as 390)
 
 
@@ -43,7 +43,8 @@ def ac(apt):
 
 UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=2, ranges=2,
                    fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Hood RH-1B", APPL["hoodr"][1]), ("WH-1 vent fan", APPL["whv"][1]),
-                          ("Bath fans x 3", 3 * APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirrors x 3", 3 * APPL["mirror"][1])]),
+                          ("Bath fans x 3", 3 * APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirrors x 3", 3 * APPL["mirror"][1]),
+                          ("Dehumidifier DH-1", APPL["dh"][1])]),
          "B": dict(name="Apt B (second floor)", panel="P-2", sa=2, laundry=1, dryers=1, ranges=1,
                    fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-2", APPL["hood"][1]), ("WH-2 vent fan", APPL["whv"][1]),
                           ("Bath fans x 2", 2 * APPL["fan"][1]), ("Mirrors x 2", 2 * APPL["mirror"][1])]),

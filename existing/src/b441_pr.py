@@ -162,6 +162,7 @@ def build():
     # ---------------------------------------------------------------- condensate and the heaters' pan drains: chase to the basement washer box
     P("CD", "2", "B", "bj", [mr.CD_STACK, (mr.CD_STACK[0], 17.15), (CR[0], 17.15), (CR[0], 15.25)], apt="12", airgap=True)   # 2 in. (owner: oversized), beside the building drain's line (y 17.6, under the slab);
     #                                                                                                          it drops in the furring and ends open 4 in. over its OWN receptor (air gap), never into the washer's standpipe
+    P("CD", "1/2", "B", "bj", mr.DH_TUBE, apt="1", fx="DH")                                                       # DH-1's pump tube (3/8 in. OD, drawn 1/2): up from the pump, east in the joists, into the 2 in. condensate line above its trap (owner, 5 Dec)
     MARKS.append(dict(lvl="B", kind="cr", p=CR, say="CR"))
     for q in ((mr.CD_STACK[0], 17.15), (CR[0], 17.15)): MARKS.append(dict(lvl="B", kind="cdco", p=q, say="CO"))   # a cleanout at each turn of the condensate drain
     R("CD", "2", "B", mr.CD_STACK, up=True, say="CD")

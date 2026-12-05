@@ -257,6 +257,7 @@ def power_notes(fl):
                             "GFCI / DF at the breaker (EB-005..7)."])]
     if fl == "B": out.append(("Service", ["Two meters with meter-main breakers", "where the meters are today: the south", "wall beside the basement door (owner).", "The utility confirms the new socket."]))
     if fl == "B": out.append(("Feeders", ["FA, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS from P-1 down to SP-B (EB-004)."]))
+    if fl == "B": out.append(("Dehumidifier", ["DH-1's receptacle, P1-19: a dedicated", "20 A GFCI circuit on P-1, not SP-B, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls F-1's blower on low (a control", "wire to F-1, MB-101)."]))
     if fl != "B": out.append(("Outdoors", ["GFCI receptacles in in-use covers:", "Apt A front and back at grade, Apt B", "on its deck (210.52(E)); the back one", "serves the condensers (210.63)."]))
     return out
 

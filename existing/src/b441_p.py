@@ -27,7 +27,7 @@ import sheetx as sx  # noqa: E402
 
 FPI = 8 / 3                                                # 3/8 in. = 1 ft
 ISSUE = "PLUMBING DRAFT 1 · 3 DEC 2026"
-lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CW", "1-1/4"): .115})
+lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CD", "1/2"): .052, ("CW", "1-1/4"): .115})
 lk.CC["CD"] = ("#dccbf2", "#6a3fa0")
 NAME = {"CW": "Cold water", "HW": "Hot water", "SAN": "Drain", "V": "Vent", "G": "Gas", "CD": "Condensate"}
 MAT = {"CW": "PEX-A, cold", "HW": "PEX-A, hot (insulated)", "SAN": "PVC DWV drain", "V": "PVC DWV vent", "G": "Black steel, Sch. 40", "CD": "PVC DWV, condensate"}
@@ -170,6 +170,7 @@ def legend(bg, x, y, rows, title="On this sheet"):
 def material(bg, x, y, lvl, systems, extra=(), title=None):
     rows = [["Item", "Size", "Length"]]
     for (sy, size), L in sorted(pr.takeoff(lvl, systems).items(), key=lambda kv: (list(lk.CC).index(kv[0][0]), -lk.OD[kv[0]])):
+        if (sy, size) == ("CD", "1/2"): rows.append(["Condensate pump tube, vinyl (DH-1)", "3/8 in. OD", f"{math.ceil(L * 1.1 / 5) * 5:.0f} ft"]); continue
         rows.append([MAT[sy], size + " in.", f"{math.ceil(L * 1.1 / 5) * 5:.0f} ft"])
     rows += [list(r) for r in extra]
     return lk.tbl(bg, C, x, y, title or "Material list · this sheet (plan runs + 10 %)", [1.75, .62, 1.0], rows, fs=4.6, rh=.165)
@@ -303,6 +304,7 @@ def drains(pdf, lvl):
                  ((29.3, 15.6), (30.3, 13.2)[::1], "", None)]
         items = items[:-1] + [((29.3, 16.0), (29.45, 20.45), "Washer: 2 in. standpipe\nand trap in the furring", "SAN"),
                               ((25.0, 17.15), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the mech. chase, through\nthe joists (2-1/2 in. holes at mid-depth), 1/8 in. per ft or\nmore; a cleanout at each turn (circles)", "CD"),
+                              ((20.5, 17.02), (14.5, 25.6), "DH-1's pump tube (3/8 in., drawn 1/2): up from the\ndehumidifier, east in the joists between the hot line\nand the gas, into the 2 in. line above its air gap", "CD"),
                               (pr.CR, (30.1, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the furring.\nThe line ends open over it (air\ngap); nothing else drains into it", "CD")]
         side = [("This sheet", ["The drains under the basement slab", "(dashed), the basement's own fixtures,", "and where the stacks from the two", "floors above land."]),
                 ("Not known", ["The existing building drain: where", "it is, its size, its state, where it", "leaves and the sewer's depth. Camera", "it before pricing. A backwater valve",

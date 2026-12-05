@@ -475,7 +475,7 @@ def plan_notes(fl):
                                        "and run south in it to a register under", "the south window: nothing new hangs", "across the living room or bedroom."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage and",
-                           "bath only (6'-11\"). SP-B and the solid", "ground stay clear. Storage: no appliance."]),
+                           "bath only (6'-11\"). SP-B and the solid", "ground stay clear. Storage: only DH-1."]),
                 ("Verify", ["The joists: ASSUMED north-south, 16 in.", "o.c. Push up one ceiling tile and look.", "7'-7\" to the joists; grade at the west-",
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":
@@ -514,6 +514,10 @@ def plan_sheet(pdf, fl):
         op = box(*mr.F1_OPENING); patch(ax, op, fc="none", ec=SUP, lw=.7, zorder=8.9)
         ax.plot([op.bounds[0], op.bounds[2]], [op.bounds[1], op.bounds[3]], color=SUP, lw=.4, zorder=8.9); ax.plot([op.bounds[0], op.bounds[2]], [op.bounds[3], op.bounds[1]], color=SUP, lw=.4, zorder=8.9)
         l_ = mr.LINES2; ax.add_patch(Rectangle(l_[:2], l_[2] - l_[0], l_[3] - l_[1], fc="#3f7fbf", ec="#3f7fbf", lw=.3, zorder=9.13)); block.append(box(*l_).buffer(.05))
+        dh = box(*mr.DH["box"]); patch(ax, dh, fc="#e8f1fa", ec="#3f7fbf", lw=.7, zorder=8.8); block.append(dh.buffer(.04))            # DH-1 on the floor, its discharge up into the trunk
+        dc = Point(mr.DH["out"]).buffer(mr.DH["out_d"] / 24); patch(ax, dc, fc="white", ec=SUP, lw=.6, zorder=8.95)
+        ax.plot([mr.DH["out"][0] - .17, mr.DH["out"][0] + .17], [mr.DH["out"][1], mr.DH["out"][1]], color=SUP, lw=.4, zorder=8.96)
+        ax.plot([mr.DH["out"][0], mr.DH["out"][0]], [mr.DH["out"][1] - .17, mr.DH["out"][1] + .17], color=SUP, lw=.4, zorder=8.96)
     else:
         block += chase_marks(ax, fl)
     if fl in ("B", "2"):
@@ -649,6 +653,7 @@ def plan_sheet(pdf, fl):
         P.label(((mr.PLEN1[0] + mr.PLEN1[2]) / 2, mr.PLEN1[3]), "plenum under furnace F-1\n(its supply opening: X)", SUP, r0=.7, fs=3.4, lead=1.2)
         P.label((cx_, mr.CLOSET[1]), "mech. closets above (dashed)", SUP, r0=.6, fs=3.3, bold=False, lead=.3)
         P.label((mr.R1B_BAYS[1][1], mr.R1B_WALL[1]), "AL-RET up in the wall", RET, r0=.6, fs=3.3, bold=False, lead=1.0)
+        P.label((mr.DH["box"][0], (mr.DH["box"][1] + mr.DH["box"][3]) / 2), "DH-1 dehumidifier\nup into the trunk", "#3f7fbf", r0=.6, fs=3.4, lead=1.2)
     if fl == "1":
         t0 = mr.TRUNK["B"]
         P.label(((t0[0][0] + t0[1][0]) / 2, t0[0][1]), "trunk below (MB-101)", SUP, r0=.8, fs=3.4, bold=False, lead=1.6)
@@ -696,7 +701,7 @@ def keynotes(fl, L):
                  "upstairs).", None, (6.5, 24.5)),
                 ("Living room and bedroom: nothing deeper than 7 in. below the joists (7'-0\", R305.1). The trunk, the plenum and the 8 in. branches run "
                  "over the storage and the bath only (6'-11\"). Ducts 8 in. apart (centres), every run 1/2 in. clear; no crossings. The storage stays one "
-                 "full room with no appliance in it (owner).", Point(16.5, 18.95), None),
+                 "full room, DH-1 (the dehumidifier) the only appliance in it (owner, 5 Dec).", Point(16.5, 18.95), None),
                 (f"AL-RET (bedroom, {s1['bsmt']} CFM, 10 ft or more from the range): a 14 x 20 filter grille LOW in the bedroom's north wall into a lined "
                  f"cavity; two 3-1/4 in. sheet-metal stacks (8 and 13 in. wide, {D['ret_fpm']['R1B_bays']:.0f} fpm) rise either side of the joist at x 21.1 "
                  "(assumed) in this wall and the first-floor wall behind F-1, into F-1's return box. No return duct on this ceiling.",
@@ -713,7 +718,11 @@ def keynotes(fl, L):
                 ("Egress sill about 1'-6\" over grade: a well only if needed (verify grade); one would end 0.3 ft from the lot line. 3 ft from every cap.",
                  box(*mr.EGRESS_WELL), None, "#4a5866"),
                 ("Joists: not seen (the ceiling is covered today). ASSUMED north-south at 16 in. o.c.; every boot, stack and the supply opening is set "
-                 "between two assumed joists. Push up one ceiling tile and look before ordering.", None, (4.0, 20.0), AMB)]
+                 "between two assumed joists. Push up one ceiling tile and look before ordering.", None, (4.0, 20.0), AMB),
+                (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day, ducted; the storage's one appliance, owner to OK): its own humidistat holds 50 %. Air in from the storage "
+                 "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so every basement register delivers it; "
+                 "it calls F-1's blower on low (EB-111). Pump tube to the condensate line (PB-201). On P-1, not SP-B: it keeps running when the basement is off.",
+                 box(*mr.DH["box"]), None, "#3f7fbf")]
     if fl == "1":
         e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); e1b = next(f for f in D["fans"] if f["tag"] == "EF-1B"); dv = next(x for x in D["dry"] if x["tag"] == "DV-1")
         r1 = next(r for r in D["rets"] if r["name"] == "A1-RET")
@@ -794,7 +803,7 @@ def gen():
         "One system per apartment: direct-vent condensing gas furnace (96 % AFUE, 2-stage, 14 in. cabinet), cased cooling coil, outdoor condenser (inverter, low "
         "side-discharge, under the deck). ROOM SWAP (owner): each apartment's furnace and water heater stand in a mech. closet where the W/D and linen were, one closet "
         "over the other and both over the basement, doors to the hall, the kitchen side closed. LAYOUT DRAFT 14 (owner): bath 1 in bedroom 1's north-east corner; no laundry room: a 24 in. washer "
-        "and vented dryer under each kitchen's south counter. The pantry is gone; the basement storage is one full room with no appliance in it. F-1 is DOWNFLOW on its coil into a plenum on "
+        "and vented dryer under each kitchen's south counter. The pantry is gone; the basement storage is one full room with only the dehumidifier DH-1 in it. F-1 is DOWNFLOW on its coil into a plenum on "
         "the basement ceiling; F-2 is UPFLOW on a return platform, its coil on top, into the attic. Apt A is ONE zone (owner): thermostat T-1 on the first floor, "
         "the branches set by manual balancing dampers. 50-gal power direct-vent gas water heaters (plumbing set, PB sheets). Electric ranges and dryers.",
         "Mech. closets (IRC M1305.1, M1305.1.1): 35-1/2 x 60 in. clear. 3 in. at each furnace's sides, back and front (verify the model's closet clearances); the "
@@ -930,7 +939,9 @@ def notes_sheet(pdf):
         if k == "1":
             rows += [["T-1", UNITNAME[k], "Thermostat, first-floor hall: one zone for all of Apt A (owner: the main floor has priority)", "", "", "thermostat cable", "MB-102"],
                      ["BD", "", "Manual balancing dampers with locking quadrants on every basement-ceiling branch (all A1- and AL- branches); AL-KIT and AL-BA at their registers", "",
-                      f"basement {s1['bsmt']} CFM", "", "basement ceiling"]]
+                      f"basement {s1['bsmt']} CFM", "", "basement ceiling"],
+                     [mr.DH["tag"], UNITNAME[k], "Dehumidifier, ducted, " + mr.DH["say"].split("; ")[0].replace("70-pint/day ducted dehumidifier, ", "") + ": humidistat 50 % (owner, 5 Dec); intake from the storage, 6 in. discharge with a back-draft damper into F-1's trunk; calls F-1's blower on low",
+                      f"{mr.DH['pints']} pints/day", f"about {mr.DH['cfm']} CFM", f"120 V, {mr.DH['amps']} A, 20 A GFCI circuit on P-1, not SP-B (leave on)", "basement storage, MB-101"]]
         else:
             rows += [["T-2", UNITNAME[k], "Thermostat, second-floor hall", "", "", "thermostat cable", "MB-103"]]
         rows += [[f"WH-{k}", UNITNAME[k], "Gas water heater, 50 gal, power direct vent, high input (about 62k Btu/h, as 390): 24 in. pan with 1 in. drain, leak shutoff", "50 gal", "",

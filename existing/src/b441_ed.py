@@ -441,6 +441,7 @@ def circuits():
         ckt(pn, "AC", f"Condenser AC-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
+        if one: ckt(pn, "DH", "Dehumidifier DH-1 + pump: LEAVE ON", 20, 1, "GFCI", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
         if one: ckt(pn, "SPB", "Sub-panel SP-B, basement (feeder FS)", SPB_MAIN, 2, "-", "Feeder", va=None, wire="")
     pn = "SP-B"
     ckt(pn, "LT", "Lighting: living / kitchen, storage, W/D, entrance; EF-1D, chime", 15, 1, "AFCI")
@@ -561,6 +562,7 @@ def basement_devices(fl):
     dev(fl, "R", (29.9, 14.78), (0, 1), C(fl, "DRY"), tag="30A")
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
     dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
+    dev(fl, "R", mr.DH["plug"], (-1, 0), ("P-1", "DH"), tag="DH")                                 # DH-1's receptacle, on the storage's west wall behind the unit (dedicated, GFCI, P-1)
     dev(fl, "WP", (12.1, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                            # Apt A's front receptacle: at grade, 3 ft west of the gas meters (their regulators' vents)
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
