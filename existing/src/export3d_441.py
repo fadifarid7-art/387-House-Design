@@ -1,0 +1,268 @@
+"""441 Baird St: the proposed (after the gut) layout as 3D walk-through data -> ../walk3d/data_441.json
+
+Reads the same geometry model the construction sets draw from (b441_draft / b441_cg), cuts the door, bifold, entrance and window openings out of
+the walls, places furniture (improvised, then checked: nothing on a wall, a door swing, a fixture or another piece), builds a walking grid and
+flood-fills it from the entrance so every room is proved reachable.
+
+Frame (as the sheets): +x west, +y south, x = 0 is the east wall.  The viewer maps  X = -x, Z = y, Y = up  (a proper, un-mirrored map: east is +X,
+south is +Z).  Run from existing/src:  python3 export3d_441.py
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+from shapely import contains_xy
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import b441_cg as cg  # noqa: E402
+import b441_draft as d  # noqa: E402
+
+T = d.T
+DOOR_H = 6.67           # 6'-8" door head
+SILL, HEAD = 2.6, 6.5   # window sill and head (ASSUMED: the scan gives widths only)
+CELL = .25              # walking grid (ft)
+RAD = .7                # how close to anything the walker may come (ft)
+TILE_ROOMS = ("Bath", "Mech")
+
+
+def rnd(v, n=3):
+    return round(float(v), n)
+
+
+def rings(g):
+    out = []
+    for p in (g.geoms if hasattr(g, "geoms") else [g]):
+        if p.is_empty or p.area < 1e-4 or p.geom_type != "Polygon": continue
+        out.append([[[rnd(x), rnd(y)] for x, y in list(p.exterior.coords)[:-1]]] +
+                   [[[rnd(x), rnd(y)] for x, y in list(i.coords)[:-1]] for i in p.interiors])
+    return out
+
+
+def opening_box(axis, w, a0, a1, half=.2):
+    return box(a0, w - half, a1, w + half) if axis == "h" else box(w - half, a0, w + half, a1)
+
+
+def level(fl, h, label, entrance):
+    L = d.basement() if fl == "B" else d.flat(fl)
+    shell = Polygon(d.SHELL[fl])
+    interior = shell.buffer(-T, join_style=2)                        # the clear floor: inside the shell walls
+    walls = unary_union(cg.layout_walls(fl))
+    door_ops = []
+    for dr in L["doors"]:
+        axis, w, a0, a1 = dr[0], dr[1], dr[2], dr[3]
+        door_ops.append(dict(axis=axis, w=rnd(w), a0=rnd(a0), a1=rnd(a1), hinge=dr[4], swing=dr[5], kind="entry" if (w < .3 or w > 29.7) else "door"))
+    for b in L["bifolds"]:
+        door_ops.append(dict(axis=b[0], w=rnd(b[1]), a0=rnd(b[2]), a1=rnd(b[3]), hinge="lo", swing=0, kind="bifold"))
+    win_ops = [dict(axis=w[1], w=rnd(w[2]), a0=rnd(w[3]), a1=rnd(w[4]), z0=SILL, z1=HEAD) for w in L["windows"]]
+    cuts = [opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops + win_ops]
+    full = walls.difference(unary_union(cuts))
+    pieces = [dict(z0=0, z1=h, r=r) for r in rings(full)]
+    for o in door_ops:                                              # head over each door
+        g = walls.intersection(opening_box(o["axis"], o["w"], o["a0"], o["a1"]))
+        if not g.is_empty: pieces += [dict(z0=DOOR_H, z1=h, r=r) for r in rings(g)]
+    for o in win_ops:                                               # sill and head at each window
+        g = walls.intersection(opening_box(o["axis"], o["w"], o["a0"], o["a1"]))
+        if not g.is_empty:
+            pieces += [dict(z0=0, z1=SILL, r=r) for r in rings(g)] + [dict(z0=HEAD, z1=h, r=r) for r in rings(g)]
+    sill_g = unary_union([walls.intersection(opening_box(o["axis"], o["w"], o["a0"], o["a1"])) for o in win_ops])
+    base = rings(unary_union([full, sill_g]).buffer(.035, join_style=2))                  # baseboard footprint (0.5 ft high)
+    rooms = []
+    for name, rect, kind, extra in L["rooms"]:
+        nm = name.replace("\n", " ").strip() or "Laundry closet"
+        nm = nm.split(" (")[0]
+        rooms.append(dict(name=nm, rect=[rnd(v) for v in rect], floor="tile" if nm.startswith(TILE_ROOMS) else "oak", small=kind == "small"))
+    fx = []
+    for f in L["fx"]:
+        t = f[0]
+        if t == "wc":
+            x, y = f[1], f[2]; fx.append(dict(t="wc", box=[rnd(x - .75), rnd(y), rnd(x + .75), rnd(y + 2.3)]))
+        elif t == "van":
+            fx.append(dict(t="van", box=[rnd(v) for v in f[1:5]], sinks=[rnd(v) for v in (f[5] if len(f) > 5 else [(f[1] + f[3]) / 2])]))
+        elif t == "panel":
+            fx.append(dict(t="panel", box=[rnd(v) for v in f[1:5]], label=f[5], clear=[rnd(v) for v in f[6]]))
+        elif t == "wh":
+            fx.append(dict(t="wh", box=[rnd(f[1] - .8), rnd(f[2] - .8), rnd(f[1] + .8), rnd(f[2] + .8)]))
+        elif t == "bed":
+            head = "x-" if (fl != "B" and f[1] > 10) else "y+"           # bed 2: head to its x-min wall; bed 1 and the basement bed: head to the south wall
+            fx.append(dict(t="bed", box=[rnd(v) for v in f[1:5]], head=head))
+        else:
+            fx.append(dict(t=t, box=[rnd(v) for v in f[1:5]], tag=f[5] if len(f) > 5 and isinstance(f[5], str) else ""))
+    for f_ in fx:                                                   # which side of a fixture is against a wall (its back)
+        b = f_["box"]; strips = {"x-": box(b[0] - .2, b[1] + .1, b[0] - .02, b[3] - .1), "x+": box(b[2] + .02, b[1] + .1, b[2] + .2, b[3] - .1),
+                                 "y-": box(b[0] + .1, b[1] - .2, b[2] - .1, b[1] - .02), "y+": box(b[0] + .1, b[3] + .02, b[2] - .1, b[3] + .2)}
+        sc = {k: v.intersection(walls).area / v.area for k, v in strips.items()}; k = max(sc, key=sc.get)
+        f_["back"] = k if sc[k] > .5 else None
+    furn = furniture(fl)
+    cans = lights(rooms, interior)
+    walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
+    return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
+                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans,
+                ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
+
+
+def lights(rooms, interior):
+    """Recessed ceiling lights on an even grid in every room (illustrative: the real layout is the electrical set's)."""
+    out = []
+    for r in rooms:
+        x0, y0, x1, y1 = r["rect"]; w, h = x1 - x0, y1 - y0
+        sp = 3.6 if (r["small"] or r["name"].startswith(("Bath", "Mech"))) else 4.6
+        nx, ny = max(1, round(w / sp)), max(1, round(h / sp))
+        for i in range(nx):
+            for j in range(ny):
+                p = (x0 + w * (i + .5) / nx, y0 + h * (j + .5) / ny)
+                if interior.contains(Point(p)): out.append([rnd(p[0], 2), rnd(p[1], 2)])
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ furniture (improvised)
+def F(t, x0, y0, x1, y1, face=None, **kw):
+    """face = the way the front points: 'x+','x-','y+','y-' (drawn frame)."""
+    return dict(t=t, box=[x0, y0, x1, y1], face=face, **kw)
+
+
+def furniture(fl):
+    f = []
+    if fl in ("1", "2"):
+        one = fl == "1"
+        sx = (6.2, 12.2) if one else (1.0, 7.0)                      # sofa, back to the bath wall
+        tx = (7.0, 11.5) if one else (2.0, 6.5)                      # the television, on the north wall
+        cx = (sx[0] + sx[1]) / 2
+        tl = cx - 1.3 if one else 3.6                                # floor 2: panel P-2's working space is on the east wall
+        arm = F("chair", .7, 7.3, 3.2, 9.8, "x+", arm=True) if one else F("chair", 8.2, 6.2, 10.7, 8.7, "x-", arm=True)
+        f += [F("rug", sx[0] - .5, 5.8, sx[1] + .5, 11.4, None, c="rug1") if one else F("rug", 3.5, 5.8, sx[1] + .5, 11.4, None, c="rug1"),
+              F("sofa", sx[0], 11.7, sx[1], 14.35, "y-"),
+              F("table", tl, 8.3, tl + 2.6, 9.8, None, h=1.4, c="wood"),
+              F("tv", tx[0], .34, tx[1], 1.2, "y+"), arm,
+              F("plant", .6, .6, 1.7, 1.7, None, h=4.2),
+              F("table", 14.3, 5.6, 17.3, 11.2, None, h=2.45, c="wood", dining=True),
+              F("chair", 13.2, 6.4, 14.15, 7.5, "x+"), F("chair", 13.2, 9.3, 14.15, 10.4, "x+"),
+              F("chair", 17.45, 6.4, 18.4, 7.5, "x-"), F("chair", 17.45, 9.3, 18.4, 10.4, "x-"),
+              F("pendant", 15.8, 8.4, 15.8, 8.4, None),
+              F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0),
+              F("art", 24.4, 29.5, 26.4, 29.6, "y-", z0=3.8, z1=5.6, c=2) if False else None]
+        f += [F("rug", .8, 20.9, 7.6, 29.6, None, c="rug2"),                                      # bedroom 1
+              F("night", 6.3, 28.1, 7.8, 29.55, "y-"), F("art", 2.2, 29.5, 5.2, 29.6, "y-", z0=4.1, z1=6.1, c=1),
+              F("dresser", 1.0, 20.2, 5.0, 21.6, "y+"),
+              F("chair", 9.2, 26.5, 11.4, 28.7, "y-", arm=True)]
+        f += [F("rug", 15.2, 22.5, 24.5, 29.2, None, c="rug2"),                                   # bedroom 2
+              F("night", 15.15, 28.45, 16.6, 29.55, "y-"), F("art", 15.03, 24.4, 15.13, 27.2, "x+", z0=4.1, z1=6.0, c=2),
+              F("dresser", 20.4, 20.2, 23.2, 21.5, "y+"),
+              F("desk", 22.4, 28.0, 26.0, 29.55, "y-"), F("chair", 23.3, 26.7, 24.7, 27.9, "y+")]
+    else:
+        f += [F("rug", 2.2, 20.5, 8.8, 26.5, None, c="rug1"),
+              F("sofa", 5.0, 20.5, 8.0, 26.4, "x+", long="y"),
+              F("table", 3.0, 22.4, 4.5, 25.1, None, h=1.4, c="wood"),
+              F("tv", .34, 21.5, 1.2, 25.0, "x-"),
+              F("table", 2.9, 18.2, 4.7, 20.0, None, h=2.45, c="wood", round=True),
+              F("chair", 1.8, 18.6, 2.75, 19.6, "x+"), F("chair", 4.85, 18.6, 5.8, 19.6, "x-"),
+              F("plant", 10.4, 28.2, 11.8, 29.5, None, h=3.8),
+              F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
+              F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
+              F("shelf", 13.0, 14.9, 19.7, 15.8, "y+"), F("shelf", 13.0, 23.0, 19.7, 23.9, "y-"), F("shelf", 18.9, 16.0, 19.8, 22.5, "x+"),
+              F("crate", 13.4, 20.2, 15.0, 22.0, None, h=1.6)]
+    return [x for x in f if x]
+
+
+# ------------------------------------------------------------------------------------------------ walking grid and checks
+def shape_of(b, pad=0):
+    return box(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)
+
+
+def door_leaf_polys(door_ops):
+    """The open door leaf (a thin slab at the hinge, square to the wall); for a bifold the whole closed panel."""
+    out = []
+    for o in door_ops:
+        a0, a1, w = o["a0"], o["a1"], o["w"]
+        if o["kind"] == "bifold":
+            out.append(opening_box(o["axis"], w, a0, a1, .12)); continue
+        s = o["swing"]; hx = a0 if o["hinge"] == "lo" else a1; wd = a1 - a0
+        if o["axis"] == "h": out.append(box(hx - .06, w if s > 0 else w - wd, hx + .06, w + wd if s > 0 else w))
+        else: out.append(box(w if s > 0 else w - wd, hx - .06, w + wd if s > 0 else w, hx + .06))
+    return out
+
+
+def swing_zones(door_ops):
+    out = []
+    for o in door_ops:
+        if o["kind"] == "bifold": out.append(opening_box(o["axis"], o["w"], o["a0"], o["a1"], 1.0)); continue
+        wd = o["a1"] - o["a0"]; s = o["swing"]
+        lo = wd + .1 if s < 0 else .2; hi = wd + .1 if s > 0 else .2
+        out.append(box(o["a0"] - .1, o["w"] - lo, o["a1"] + .1, o["w"] + hi) if o["axis"] == "h"
+                   else box(o["w"] - lo, o["a0"] - .1, o["w"] + hi, o["a1"] + .1))
+    return out
+
+
+def nav_and_checks(lv, walls, interior):
+    problems = []
+    solid = [shape_of(f["box"]) for f in lv["fx"] if f["t"] != "panel"]
+    furn = [x for x in lv["furn"] if x["t"] not in ("rug", "pendant", "art")]
+    furn_solid = [shape_of(x["box"]) for x in furn]
+    leaves = door_leaf_polys(lv["doors"])
+    swing = swing_zones(lv["doors"])
+    clear = [shape_of(f["clear"]) for f in lv["fx"] if f["t"] == "panel"]
+    for i, x in enumerate(furn):
+        g = shape_of(x["box"]).buffer(-.02)                          # 1/4 in. of slack: a piece may touch a wall
+        if not interior.buffer(.02).contains(g): problems.append(f"{lv['id']}: {x['t']} {x['box']} is off the floor / inside a wall")
+        elif g.intersection(walls).area > .01: problems.append(f"{lv['id']}: {x['t']} {x['box']} overlaps a wall")
+        for s_ in solid:
+            if g.intersection(s_).area > .01: problems.append(f"{lv['id']}: {x['t']} {x['box']} overlaps a fixture")
+        for s_ in swing:
+            if g.intersection(s_).area > .01: problems.append(f"{lv['id']}: {x['t']} {x['box']} is in a door's swing")
+        for s_ in clear:
+            if g.intersection(s_).area > .01: problems.append(f"{lv['id']}: {x['t']} {x['box']} is in a panel's working space")
+        for y in furn[:i]:
+            if shape_of(y["box"]).intersection(g).area > .01: problems.append(f"{lv['id']}: {x['t']} {x['box']} overlaps {y['t']} {y['box']}")
+    minx, miny, maxx, maxy = interior.bounds
+    nx, ny = int(math.ceil((maxx - minx) / CELL)), int(math.ceil((maxy - miny) / CELL))
+    xs = minx + (np.arange(nx) + .5) * CELL; ys = miny + (np.arange(ny) + .5) * CELL
+    XX, YY = np.meshgrid(xs, ys)
+    block = unary_union([walls] + solid + furn_solid).buffer(RAD)
+    block = unary_union([block] + [l.buffer(.3) for l in leaves])        # an open leaf is only kept 1 ft clear: the walker passes its swing, not through it
+    grid = contains_xy(interior.difference(block), XX, YY)         # [iy, ix]
+    ex, ey = lv["entrance"]
+    ix, iy = int((ex - minx) / CELL), int((ey - miny) / CELL)
+    seen = np.zeros_like(grid); stack = []
+    if grid[iy, ix]: stack.append((iy, ix)); seen[iy, ix] = True
+    else: problems.append(f"{lv['id']}: the entrance point {lv['entrance']} is not walkable")
+    while stack:
+        a, b = stack.pop()
+        for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            na, nb = a + da, b + db
+            if 0 <= na < ny and 0 <= nb < nx and grid[na, nb] and not seen[na, nb]:
+                seen[na, nb] = True; stack.append((na, nb))
+    grid &= seen                                                   # only what can be reached from the door
+    for r in lv["rooms"]:
+        if r["small"] and r["name"] != "Hall": continue            # closets and the wardrobe are not walked into
+        x0, y0, x1, y1 = r["rect"]
+        ii = (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)
+        n = int((grid & ii).sum())
+        r["cells"] = n
+        if n < 4: problems.append(f"{lv['id']}: room '{r['name']}' is not reachable from the entrance (only {n} walkable cells)")
+    rows = ["".join("1" if v else "0" for v in grid[j]) for j in range(ny)]
+    return dict(x0=rnd(minx), y0=rnd(miny), cell=CELL, nx=nx, ny=ny, rows=rows), problems
+
+
+def build():
+    out = dict(id="441", name="441 Baird St", short="441 Baird", start=1, levels=[]); problems = []
+    specs = [("B", 7.58, "Basement", (1.9, 28.2)), ("1", 8.0, "First floor", (2.0, 12.6)), ("2", 8.0, "Second floor", (10.5, 2.0))]
+    for fl, h, lab, ent in specs:
+        lv, walls, interior = level(fl, h, lab, ent)
+        lv["nav"], pr = nav_and_checks(lv, walls, interior)
+        problems += pr
+        out["levels"].append(lv)
+    return out, problems
+
+
+if __name__ == "__main__":
+    data, problems = build()
+    dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d"); os.makedirs(dst, exist_ok=True)
+    with open(os.path.join(dst, "data_441.json"), "w") as fh: json.dump(data, fh, separators=(",", ":"))
+    for lv in data["levels"]:
+        print(lv["label"], "pieces", len(lv["pieces"]), "furn", len(lv["furn"]), "nav", lv["nav"]["nx"], "x", lv["nav"]["ny"],
+              "rooms", [(r["name"], r.get("cells")) for r in lv["rooms"] if not r["small"]])
+    print("PROBLEMS:", len(problems))
+    for p in problems: print("  ", p)
