@@ -28,6 +28,7 @@ ISSUE = "FINISHES DRAFT · 5 DEC 2026"
 NUM = {"B": "F-101", "1": "F-102", "2": "F-103"}
 SAY = {"B": "BASEMENT", "1": "FIRST FLOOR", "2": "SECOND FLOOR"}
 SHELL_KEY = {"B": "B", "1": "1", "2": "2"}
+H_BASE_ROOM = 7.6                                             # the basement ceiling: 7'-7" (M sets)
 H_ROOM = 8.0                                                   # ASSUMED wall height for quantities (the M sets use 8'-0" up, 7'-7" in the basement)
 LVP, TILE, SLAB = "#e6cfa6", "#c9d3dc", "#dedcd6"
 
@@ -64,14 +65,15 @@ RULES = [
 def room_fin(fl, name):
     """Finish codes of one room of the layout: (floor, base, walls, ceiling, notes)."""
     n = name.replace("\n", " ").lower()
-    if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2")
+    if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2; solid-core door (DR-1)")
     if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "furnace and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
-    if n == "": return ("FL-2", "tile base", "WL-2", "CL-2", "washer and dryer closet: the drain pan and the dryer vent are on the P and M sets")
+    if n == "": return ("FL-2", "tile base", "WL-2", "CL-2", "washer and dryer closet: bifold doors (layout); the drain pan and the dryer vent are on the P and M sets")
     if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-2", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
-    if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1")
+    if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1; the 24 in. washer and dryer sit under the south counter")
     if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2 + BS-1", "CL-2" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel")
     if "closet" in n or "wardrobe" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "shelf and rod on blocking; bifold doors (layout)")
     if "hall" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "")
+    if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "solid-core door (DR-1); wardrobe bifolds as the layout draws them")
     return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "")
 
 
@@ -106,7 +108,8 @@ def qty():
         parts = cg.layout_walls(fl)[len(d.SHELL[SHELL_KEY[fl]]):]                      # the partitions only: the shell's own sides come first
         wall_len = inner.length + 2 * sum(max(b.bounds[2] - b.bounds[0], b.bounds[3] - b.bounds[1]) for b in parts)   # exterior walls: ONE finished face; partitions: both
         wins = d.basement()["windows"] if fl == "B" else d.flat(fl)["windows"]
-        wall = wall_len * H_ROOM - sum(w[4] - w[3] for w in wins) * 4.0
+        hh = H_BASE_ROOM if fl == "B" else H_ROOM
+        wall = wall_len * hh - sum(w[4] - w[3] for w in wins) * 4.0
         out[fl] = dict(floor=fa, ceil=net, wall=wall, wall_len=wall_len, rooms=len(rs))
     return out
 
@@ -124,7 +127,12 @@ def draw_fx(ax, fl):
         if f[0] == "tub": ax.add_patch(Rectangle((min(x0, x1), min(y0, y1)), abs(x1 - x0), abs(y1 - y0), fc="none", ec=BLUE, lw=.7, hatch="xx", zorder=5.1))
 
 
-def label(ax, r):
+def tubs_of(fl):
+    fx = d.basement()["fx"] if fl == "B" else d.flat(fl)["fx"]
+    return [tuple(float(v) for v in f[1:5]) for f in fx if f[0] == "tub"]
+
+
+def label(ax, r, tubs=()):
     x0, y0, x1, y1 = r["box"]; w, h = x1 - x0, y1 - y0
     cxm, cym = (x0 + x1) / 2, (y0 + y1) / 2
     nm = r["name"]
@@ -134,6 +142,16 @@ def label(ax, r):
         rot = 90 if h > w * 1.6 else 0
         ax.text(cxm, cym, nm, fontsize=3.6, ha="center", va="center", rotation=rot, zorder=8, color=INK, bbox=dict(fc="white", ec="none", pad=.5, alpha=.85)); return
     f, b, wl, c = r["fin"][0], r["fin"][1], r["fin"][2], r["fin"][3]
+    tw, th = .105 * max(len(nm), len(f"{f} · {wl} · {c}")) + .3, .85                 # the label's rough extent in feet
+    def hits(px, py): return any(min(tx0, tx1) < px + tw / 2 and max(tx0, tx1) > px - tw / 2 and min(ty0, ty1) < py + th / 2 and max(ty0, ty1) > py - th / 2 for tx0, ty0, tx1, ty1 in tubs)
+    if hits(cxm, cym):                                                                   # slide it off the tub, inside the room
+        best = None
+        for dx in [i * .4 for i in range(-12, 13)]:
+            for dy in [i * .4 for i in range(-12, 13)]:
+                px, py = cxm + dx, cym + dy
+                if px - tw / 2 < x0 or px + tw / 2 > x1 or py - th / 2 < y0 or py + th / 2 > y1 or hits(px, py): continue
+                if best is None or dx * dx + dy * dy < best[0]: best = (dx * dx + dy * dy, px, py)
+        if best: cxm, cym = best[1], best[2]
     ax.text(cxm, cym, f"{nm}\n{f} · {wl} · {c}", fontsize=4.0, ha="center", va="center", zorder=8, color=INK, linespacing=1.35, bbox=dict(fc="white", ec="none", pad=.7, alpha=.88))
 
 
@@ -162,7 +180,8 @@ def plan_sheet(pdf, fl):
         r_ = (a0, w - d.T / 2, a1 - a0, d.T) if axis == "h" else (w - d.T / 2, a0, d.T, a1 - a0)
         ax.add_patch(Rectangle(r_[:2], r_[2], r_[3], fc="#cfe3f7", ec=BLUE, lw=.5, zorder=4.8))
     draw_fx(ax, fl)
-    for r in rs: label(ax, r)
+    tb = tubs_of(fl)
+    for r in rs: label(ax, r, tb)
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
     y = cx.legend(bg, x, 9.95, [(dict(fc=LVP, ec="#c9b48f", hatch="--", lw=.4), "FL-1 plank (LVP)"), (dict(fc=TILE, ec="#8d99a6", hatch="++", lw=.4), "FL-2 tile"),
@@ -171,7 +190,7 @@ def plan_sheet(pdf, fl):
     y -= .08
     q = qty()[fl]; fa = q["floor"]
     rows = [("Floor FL-1 (plank)", f"{fa.get('FL-1', 0):.0f} sf"), ("Floor FL-2 (tile)", f"{fa.get('FL-2', 0):.0f} sf"), ("Floor FL-3 (slab, epoxy)", f"{fa.get('FL-3', 0):.0f} sf"),
-            ("Ceilings, drywall", f"{q['ceil']:.0f} sf"), ("Walls: inside face of the exterior walls, both faces of partitions (8 ft, before door openings)", f"{q['wall']:.0f} sf")]
+            ("Ceilings, drywall", f"{q['ceil']:.0f} sf"), ("Walls: inside face of exterior walls, both faces of partitions (8 ft; basement 7 ft 7 in.; before door openings)", f"{q['wall']:.0f} sf")]
     y = cx.h2(bg, x, y, "ROUGH QUANTITIES (± 10 %)", fs=6.0)
     y = cx.table(bg, x, y, ["Item", "Quantity"], rows, [2.65, .9], [42, 12], fs=4.8)
     y -= .1
@@ -236,6 +255,7 @@ def schedule_sheet(pdf):
             rows.append((LVL[fl], r["name"], f"{r['sf']:.0f}" if r["sf"] else f"~{r['area']:.0f}", f, b, wl, c, nt))
     y = cx.table(bg, .7, 9.75, ["Level", "Room", "sf", "Floor", "Base", "Walls", "Ceiling", "Notes"], rows,
                  [.85, 1.9, .4, .5, 1.2, 1.7, .6, 5.3], [13, 28, 5, 7, 18, 26, 8, 80], fs=5.0, lh=.112, pad=.04)
+    cx.para(bg, .7, y - .1, "Room areas are the layout's labelled sizes. The living / dining L overlaps the kitchen box by about 10 sf, so the first-floor rows add to about 806 sf against 794 sf of floor and ceiling (F-102). Ceiling heights: 8 ft in the flats, 7 ft 7 in. in the basement (M sets).", 150, fs=4.8, lh=.112, col=GREY)
     cx.save(fig, number, pdf)
 
 

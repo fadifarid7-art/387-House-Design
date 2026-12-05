@@ -96,7 +96,7 @@ ROWS = {                                                       # assembly id -> 
     "W3": ("Basement brick walls: east, west, south, and the north earth wall", "Masonry repaired and the water source fixed first (D-101). 2 in. XPS (R-10), or 2-1/2 in. EPS for the same R-10, glued to the brick, taped, then a 2x4 wall 1/2 in. off the foam, mineral wool (no poly), 1/2 in. drywall (foam must be covered).", "R-10 + R-15 = R-25", "R-15 continuous or R-19 cavity"),
     "C1": ("2nd-floor ceiling, SOUTH part: under the attic", "Air-seal the ceiling plane first (top plates, chases, wire and pipe holes, the old chimney opening). Baffles at the eaves. Blown fiberglass or cellulose to R-49, at least R-38 over the exterior top plate. Insulated, gasketed attic hatch.", "R-49 (about 17 to 20 in. fiberglass, 14 in. cellulose): measure the attic first, it is low", "R-49"),
     "C2": ("2nd-floor ceiling, NORTH part: no attic", "The roof sits only 4 to 7 in. over the top plate (M sets): no room to blow. Air-seal the ceiling plane, then fill the roof-joist bays: dense-pack, or closed-cell foam against the underside of the roof deck. A bay with no air gap must not be left vented or filled with fiber alone: unvented roofs need foam against the deck (IRC R806.5). Roofer, engineer and the city decide with the reroof.", "as deep as the joists allow, R-20 to R-30 (verify the depth)", "R-49, or R-30 where the roof leaves no room (IECC R402.2.2: up to 500 sf or 20 %; city confirms)"),
-    "R1": ("Rim joists at the first and second floor decks", "Cut-and-seal rigid foam in every joist bay at the exterior wall, or 2 in. closed-cell spray foam; sealed to the sill and the subfloor. Not insulated from the outside: the siding stays. Where the basement ceiling is left open, foam in the rim bays gets a 1/2 in. drywall or other thermal barrier (IRC R316.4).", "R-13 or better", "R-20 or 13+5 (same as the wall)"),
+    "RJ": ("Rim joists at the first and second floor decks", "Cut-and-seal rigid foam in every joist bay at the exterior wall, or 2 in. closed-cell spray foam; sealed to the sill and the subfloor. Not insulated from the outside: the siding stays. Where the basement ceiling is left open, foam in the rim bays gets a 1/2 in. drywall or other thermal barrier (IRC R316.4).", "R-13 or better", "R-20 or 13+5 (same as the wall)"),
     "X1": ("The floor between the flats, and walls between rooms (optional)", "Mineral wool batts for sound in the joist bays between flats and in the bathroom and bedroom walls. Not an energy item; fire separation is not required here (owner, 5 Dec 2026).", "R-15 to R-23", "none required"),
     "F1": ("The basement slab, and the floor over the north half (unknown)", "Slab: a dimple mat and a sealed vapor layer under the finish floor (D-101). No insulation: the slab is existing and is not being replaced (a NEW slab in zone 5 would need R-10 for 2 ft). The first floor's north half over the 'solid ground' is checked when the floor is opened: a crawl needs R-30 under the joists, a floor on grade needs nothing.", "-", "Floor over unconditioned: R-30"),
 }
@@ -119,7 +119,7 @@ def plan_sheet(pdf, fl):
     else:
         for (x, y) in ((.17, 10.0), (.17, 24.0), (9.8, .17), (25.2, 5.26), (15.5, 29.78)): tag(ax, x, y, "W1")
         tag(ax, 30.77, 10.0, "W1"); tag(ax, 30.77, 27.0, "W1")
-        for (x, y) in ((6.0, 29.78), (24.0, 29.78), (.17, 15.0), (30.77, 14.0)): tag(ax, x, y, "R1", color=BLUE, r=.5)
+        for (x, y) in ((6.0, 29.78), (24.0, 29.78), (.17, 15.0), (30.77, 14.0)): tag(ax, x, y, "RJ", color=BLUE, r=.5)
         if fl == "1":
             tag(ax, 30.77, 19.98, "W2", color=BRN)
             ax.text(28.6, 15.6, "NEW 2x6 wall:\nrecess closed in (W2)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, linespacing=1.2, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
@@ -139,10 +139,10 @@ def plan_sheet(pdf, fl):
     if fl == "2": sw.append((dict(fc=ATT, ec=GRN, hatch="....", lw=.5), "Attic floor insulation, R-49, south part (C1)"))
     if fl == "2": sw.append((dict(fc="#d9ecd3", ec=GRN, hatch="////", lw=.5), "North part, no attic: fill the roof-joist bays (C2)"))
     sw += [(dict(fc="#cfe3f7", ec=BLUE), "Window: stays; seal its rough opening (D5)"), (dict(fc="#e4e6e9", ec="#b9bdc3", lw=.35), "New layout wall (reference)")]
-    if fl != "B": sw.append((dict(fc="white", ec=BLUE, lw=.9), "R1 tag: rim joist insulated and sealed (D2)"))
+    if fl != "B": sw.append((dict(fc="white", ec=BLUE, lw=.9), "RJ tag: rim joist insulated and sealed (D2)"))
     y = cx.legend(bg, x, 9.95, sw)
     y -= .08
-    need = {"B": ["W3", "R1", "F1"], "1": ["W1", "W2", "R1", "F1", "X1"], "2": ["W1", "R1", "C1", "C2", "X1"]}[fl]
+    need = {"B": ["W3", "RJ", "F1"], "1": ["W1", "W2", "RJ", "F1", "X1"], "2": ["W1", "RJ", "C1", "C2", "X1"]}[fl]
     rows = [(k, ROWS[k][0], ROWS[k][2], ROWS[k][3]) for k in need]
     y = cx.h2(bg, x, y, "ASSEMBLIES ON THIS LEVEL (FULL BUILD ON I-001)", fs=6.0)
     y = cx.table(bg, x, y, ["ID", "Where", "R", "Code target"], rows, [.3, 1.35, .75, 1.14], [4, 26, 15, 21], fs=4.4, lh=.102)
@@ -184,7 +184,7 @@ def notes_sheet(pdf):
     y = cx.table(bg, X[0], y, ["Element", "2015 IECC, zone 5", "This design"], rows, [.95, 1.2, 1.8], [14, 18, 28], fs=5.0)
     # ---- assemblies
     y = 9.75; y = cx.h2(bg, X[1], y, "ASSEMBLIES (TAGS ON I-101 TO I-103)")
-    for k in ("W1", "W2", "W3", "C1", "C2", "R1"):
+    for k in ("W1", "W2", "W3", "C1", "C2", "RJ"):
         w, b, r, c = ROWS[k]
         bg.text(X[1], y, f"{k}   {w}", fontsize=FS, fontweight="bold", color=INK, va="center"); y -= .17
         y = cx.para(bg, X[1], y, b, n - 4, fs=6.6, lh=.16, gap=.0)
@@ -192,7 +192,7 @@ def notes_sheet(pdf):
     # ---- quantities
     y = 9.75; y = cx.h2(bg, X[2], y, "ROUGH QUANTITIES (SHELLS; HEIGHTS ASSUMED)")
     q = qty(); wall = q["1"]["wall"] + q["2"]["wall"]
-    rows = [("Exterior walls, 1st + 2nd", f"{wall:.0f} sf", "after windows (4 ft tall, assumed); 9 ft walls"),
+    rows = [("Exterior walls, 1st + 2nd", f"{wall:.0f} sf", "after windows (4 ft tall, assumed); 9 ft = 8 ft room + floor depth"),
             ("   of it: foam 2 in.", f"{wall:.0f} sf", "closed-cell, 2 in. thick"),
             ("   of it: dense-pack fill", f"{wall:.0f} sf", "to the stud depth"),
             ("New 2x6 recess wall", f"{q['recess']:.0f} ft", f"{q['recess'] * H_WALL:.0f} sf, in the total above"),
@@ -351,7 +351,7 @@ def detail_sheet(pdf):
     notes = [("Read with", ["I-001 (assemblies), I-002 (air sealing, testing)."]), ("This sheet", ["Typical details. Diagrams, not shop drawings:", "the contractor follows them, the city inspects."])]
     fig, bg = cx.sheet(number, "Insulation and air sealing details", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
     cx.head(bg, "Insulation and air sealing details", "Six typical conditions. Drawn thicker than true scale where a layer is thin.")
-    for i, (title, fn) in enumerate([("D1  EXTERIOR WALL (W1, W2)", d1), ("D2  RIM JOIST (R1)", d2), ("D3  BASEMENT BRICK WALL (W3)", d3),
+    for i, (title, fn) in enumerate([("D1  EXTERIOR WALL (W1, W2)", d1), ("D2  RIM JOIST (RJ)", d2), ("D3  BASEMENT BRICK WALL (W3)", d3),
                                       ("D4  ATTIC FLOOR AT THE EAVE (C1)", d4), ("D5  WINDOW AND DOOR OPENING", d5), ("D6  HOLES THROUGH THE CEILING", d6)]):
         col, row = i % 3, i // 3
         x0 = .8 + col * 4.15; y0 = 9.6 - row * 4.45

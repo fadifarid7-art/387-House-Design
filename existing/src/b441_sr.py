@@ -163,7 +163,7 @@ def plan_sheet(pdf, fl):
     beams_on(ax, fl); dm.tags(ax, bearing); new_tags(ax, mdl, fl); joist_arrows(ax, fl)
     if fl == "B":
         ax.text(24.2, 26.0, "No beam in the basement: nothing here today, so the walls above\nprobably never bore here (B-4 is a contingency:\nS-001 and S-201)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
-        ax.text(7.0, 14.0, "brick foundation wall, y 14.5: P1 and P2 land here", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
+        ax.text(7.0, 13.2, "brick foundation wall, y 14.5: P1 and P2 land here", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
     y = cx.legend(bg, x, 9.95, [(dict(fc="#fde9e6", ec=RED, hatch="xxxx", lw=.5), "Old wall out that may carry load (shore first)"),
@@ -281,12 +281,15 @@ def calc_sheet(pdf):
     bg.add_patch(Rectangle((10.5, 1.2), 2.4, .8, fc="#e8d6c4", ec=INK, lw=.6, hatch="xxx")); bg.text(11.7, .98, "basement north wall: brick", fontsize=4.8, ha="center", va="center")
     bg.add_patch(Rectangle((cxp - .5, 2.0), 1.0, .06, fc=INK, ec=INK)); bg.text(cxp + .6, 2.03, "steel bearing plate", fontsize=4.4, va="center")
     for yy, lab in ((2.1, "first-floor framing (bears on the wall)"), (4.6, "B-1, in the 2nd-floor floor framing"), (7.2, "B-2, in the attic floor framing")):
-        bg.add_patch(Rectangle((10.5, yy), 2.4, .3, fc="#d9b98b", ec=d.STRC, lw=.8)); bg.text(cxp + .15, yy + .5, lab, fontsize=4.8, color=d.STRC, fontweight="bold", va="center")
+        if yy == 2.1: bg.add_patch(Rectangle((10.5, yy), 2.4, .3, fc="#d9b98b", ec=d.STRC, lw=.8))
+        else:                                                                   # the beam ends AT the post and bears on it; the joists run on past, lighter
+            bg.add_patch(Rectangle((10.5, yy), cxp - .08 - 10.5, .3, fc="#d9b98b", ec=d.STRC, lw=.8)); bg.add_patch(Rectangle((cxp + .08, yy), 12.9 - cxp - .08, .3, fc="#efe3d0", ec=d.STRC, lw=.5))
+        bg.text(cxp + .15, yy + .5, lab, fontsize=4.8, color=d.STRC, fontweight="bold", va="center")
     bg.add_patch(Rectangle((cxp - .08, 2.06), .16, 5.35, fc="#efe3c8", ec=INK, lw=.6))
-    for yy, lab in ((7.35, f"{bc['B-2']['R'] / 1000:.1f} k from B-2"), (4.95, f"{bc['B-1']['R'] / 1000:.1f} k from B-1")):
-        bg.annotate("", xy=(cxp - .55, yy - .45), xytext=(cxp - .55, yy), arrowprops=dict(arrowstyle="-|>", lw=.9, color=RED)); bg.text(cxp - .65, yy - .22, lab, fontsize=4.8, color=RED, ha="right", va="center")
-    bg.annotate("", xy=(cxp + .65, 2.1), xytext=(cxp + .65, 3.3), arrowprops=dict(arrowstyle="-|>", lw=.9, color=RED))
-    bg.text(cxp + .75, 3.0, f"{pc['P1']['P'] / 1000:.1f} k down the stack\nto the plate on the brick", fontsize=4.8, color=RED, va="center")
+    for yy, lab in ((7.2, f"{bc['B-2']['R'] / 1000:.1f} k, B-2"), (4.6, f"{bc['B-1']['R'] / 1000:.1f} k, B-1")):       # the reaction arrives from the beam's end, onto the post
+        bg.annotate("", xy=(cxp - .3, yy - .02), xytext=(cxp - .3, yy + .45), arrowprops=dict(arrowstyle="-|>", lw=.9, color=RED)); bg.text(cxp - .4, yy - .17, lab, fontsize=4.8, color=RED, ha="right", va="center")
+    bg.annotate("", xy=(cxp - .3, 2.1), xytext=(cxp - .3, 3.3), arrowprops=dict(arrowstyle="-|>", lw=.9, color=RED))
+    bg.text(cxp - .4, 2.95, f"{pc['P1']['P'] / 1000:.1f} k down the stack\nto the plate on the brick", fontsize=4.8, color=RED, ha="right", va="center")
     bg.text(10.5, .7, "Each stack is continuous: no post on a joist, no framing cut for it.", fontsize=4.8, color=INK, va="center")
     # ---- what to price
     yy = 9.75; bg.text(10.45, yy, "PRICE IN TWO PARTS", fontsize=6.6, fontweight="bold", color=INK, va="center")
@@ -370,7 +373,7 @@ def d5(bg, x, y):                                     # elevation of a joist wit
 
 def d6(bg, x, y):
     _wood(bg, x + .3, y + 1.4, 2.4, 1.3, "#f3e8c9")
-    bg.add_patch(Circle((x + 1.1, y + 2.05), .3, fc="white", ec=INK, lw=.7)); _t(bg, x + 1.1, y + 1.55, "hole: 3 in. max\n(2 x 10)", ha="center", fs=4.2)
+    bg.add_patch(Circle((x + 1.1, y + 2.05), .21, fc="white", ec=INK, lw=.7)); _t(bg, x + 1.1, y + 1.55, "hole: 3 in. max\n(2 x 10)", ha="center", fs=4.2)
     bg.plot([x + .3, x + .3], [y + 2.7, y + 1.4], color=INK); bg.plot([x + 2.7, x + 2.7], [y + 2.7, y + 1.4], color=INK)
     bg.add_patch(Rectangle((x + 2.0, y + 2.45), .35, .25, fc="white", ec=INK, lw=.7)); _t(bg, x + 2.1, y + 3.0, "notch: 1-1/2 in. max\nnot in the middle third", ha="center", fs=4.2)
     bg.annotate("", xy=(x + .15, y + 2.7), xytext=(x + .15, y + 2.05), arrowprops=dict(arrowstyle="<->", lw=.5)); _t(bg, x + .1, y + 3.0, "2 in. min. to the edge", fs=4.2)

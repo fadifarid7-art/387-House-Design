@@ -118,6 +118,11 @@ def plan_sheet(pdf, fl):
         y = cx.table(bg, x, y, ["ID", "Where (ft from the east / north faces)", "ft", "Offset"], vrows, [.3, 1.4, .28, 1.5], [4, 30, 4, 29], fs=4.6, lh=.108, colors={(i, 3): AMB for i in range(len(vrows))})
         y = cx.para(bg, x, y - .14, "The old wall and the approved line are further apart than the scan's error (about 2 in.): the scans of two levels may not register. Find the real wall on site. If it is on the line, it stays. If it is off, it comes out and a new wall goes on the line, or the layout is adjusted: owner and engineer decide. The layout line governs the new finish.", 62, fs=4.8, lh=.112, gap=.03)
         y -= .08
+    if fl == "B":
+        y -= .16
+        y = cx.h2(bg, x, y, "ONE KEPT STUB", fs=6.0)
+        y = cx.para(bg, x, y, "The old wall at x 12.6 (y 17.7 to 20.4) stays as framing but is cut back where the new storage door goes (D-101: y 18.0 to 20.8).", 62, fs=4.8, lh=.112, bullet="•", gap=.03)
+        y -= .08
     y = cx.h2(bg, x, y, "EVERY ROOM ON THIS LEVEL", fs=6.0)
     for t in ["Out to the studs, joists and subfloor: plaster and lath or drywall, ceilings, floor coverings, trim, doors, cabinets, fixtures, appliances.",
               "Out: all wiring (incl. any knob-and-tube), plumbing, gas piping, ducts, registers, old heating and water-heating equipment.",
@@ -168,7 +173,7 @@ def notes_sheet(pdf):
              "Ceilings and plaster or drywall, insulation and old finishes out, top down: attic, second floor, first floor, basement. Dust contained; HEPA clean each day.",
              "Old wiring, plumbing, gas and ducts out. Floors up to the subfloor.",
              "★ ENGINEER SHORING PLAN (S-001): temporary posts and beams under every bearing stretch tagged on DM-102 and DM-103, BEFORE the next step.",
-             "Tagged walls out, then the old chimney down, from the roof to the slab, a few courses at a time, the brick lowered to the floor (about 15 to 25 tons: a rough figure, 14 sq ft footprint by about 35 ft).",
+             "Tagged walls out, then the old chimney down, from the roof to the slab, a few courses at a time, the brick lowered to the floor (about 15 to 25 tons: a rough figure, about 12 sq ft footprint by about 35 ft).",
              "★ ENGINEER AND OWNER WALK THE OPEN FRAMING: joists, bearing, cracked or insect-damaged members, rafters (the report found rafter separation). The repair list is written now (S-001); no new framing before it.",
              "Clean to bare framing; protect the floor and the openings; then new framing (S sheets)."]
     for i, t in enumerate(steps): y = cx.para(bg, X[1], y, f"{i + 1}.  " + t, n - 4, fs=FS, lh=.146, gap=.09)
@@ -178,7 +183,7 @@ def notes_sheet(pdf):
     rows = []
     for fl in ("B", "1", "2"):
         t = tt[fl]; rows.append((LVL[fl], f"{t['n']}", f"{t['rem']:.0f}", f"{t['new']:.0f}", f"{t['floor']:.0f}"))
-    rows.append(("Chimney", "1", "-", "-", "14 sq ft"))
+    rows.append(("Chimney", "1", "-", "-", "about 12 sq ft"))
     y = cx.table(bg, X[2], y, ["Level", "Stretches out", "Wall out, ft", "New wall, ft", "Floor, sf"], rows, [1.05, .8, .8, .75, .55], [14, 10, 10, 10, 10], fs=5.0)
     y -= .14; y = cx.h2(bg, X[2], y, "KEEP IN MIND")
     for t in ["The scan shows wall lines, not what is inside them. Open one wall at each level first: the stud size, any brick or plank fill, any old plumbing or wire in the way.",
