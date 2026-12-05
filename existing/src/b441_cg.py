@@ -23,6 +23,7 @@ import b441_draft as d  # noqa: E402
 
 T = d.T
 XTOL = .12                                        # ft: where a wall CROSSES or butts another (not alongside it) only its own footprint counts, so no stub is left at a junction
+SHIFT = .17                                       # ft (2 in.): a kept old wall farther than this from its layout line is listed as "stays, verify the offset"
 TOL = .45                                         # ft: a scanned wall within this of a layout wall is "the same wall" (the scan is good to about 2 in.)
 CHIM = {"B": d.CHIMNEY, "1": (12.56, 19.17, 14.86, 24.6), "2": (12.56, 19.17, 14.86, 24.6)}   # the old chimney, each level (D-101..D-103)
 LV = {"B": "Basement", "1": "First floor", "2": "Second floor"}
@@ -149,6 +150,35 @@ def model(fl):
         for s in runs(c, lambda p: near_t(p) and not ch.contains(Point(p))):
             if math.dist(s[0], s[1]) >= 1.2: new.append((s[0][0], s[0][1], s[1][0], s[1][1]))      # shorter bits are the scan's door gaps
 
+    # KEEP, BUT OFF THE LINE: an old wall that counts as "the same wall" yet sits more than SHIFT from the layout's centre line (the two levels' scans
+    # do not register to 2 in. everywhere). It stays (the layout line governs the new finish) but must be checked on site.
+    shifted = []
+    for g in scan_pieces(fl):
+        a, b, L = centerline(g)
+        if L < .8: continue
+        o = _orient((a, b))
+        if o == "d": continue
+        pars = [bx for bx in lbx if _orient(bx) == o]
+        def off_of(p, o=o, pars=pars):
+            best = None
+            for bx in pars:
+                x0, y0, x1, y1 = bx.bounds
+                if o == "h":
+                    if not (x0 - .1 <= p[0] <= x1 + .1): continue
+                    v = abs(p[1] - (y0 + y1) / 2)
+                else:
+                    if not (y0 - .1 <= p[1] <= y1 + .1): continue
+                    v = abs(p[0] - (x0 + x1) / 2)
+                if best is None or v < best: best = v
+            return best
+        def not_shifted(p, off_of=off_of):
+            v = off_of(p)
+            return v is None or v <= SHIFT or v > TOL + T / 2 or ch.contains(Point(p))
+        for s_ in runs((a, b), not_shifted):
+            if math.dist(s_[0], s_[1]) >= .8:
+                mid = ((s_[0][0] + s_[1][0]) / 2, (s_[0][1] + s_[1][1]) / 2)
+                shifted.append((s_[0][0], s_[0][1], s_[1][0], s_[1][1], off_of(mid)))
+
     def fin(segs, tag):
         out = []
         for x0, y0, x1, y1 in _merge(segs):
@@ -161,9 +191,30 @@ def model(fl):
         out.sort(key=lambda s: (round(min(s["a"][1], s["b"][1]) / 1.5), min(s["a"][0], s["b"][0])))
         for i, s in enumerate(out): s["id"] = f"{tag}{i + 1}"
         return out
-    m = dict(rem=fin(rem, "R"), new=fin(new, "N"), today=td, layout=lw, chimney=CHIM[fl])
+    vs = []
+    for x0, y0, x1, y1, off in shifted:
+        hz = abs(x1 - x0) >= abs(y1 - y0)
+        vs.append(dict(a=(x0, y0), b=(x1, y1), len=math.dist((x0, y0), (x1, y1)), axis="H" if hz else "V", at=(y0 + y1) / 2 if hz else (x0 + x1) / 2, off=off))
+    vs.sort(key=lambda s_: (s_["axis"], round(s_["at"], 1), min(s_["a"][0], s_["b"][0], s_["a"][1], s_["b"][1])))
+    out_v = []
+    for s_ in vs:                                       # join collinear pieces (same line, 1 ft apart or less)
+        if out_v and out_v[-1]["axis"] == s_["axis"] and abs(out_v[-1]["at"] - s_["at"]) < .15:
+            p_ = out_v[-1]; k = 0 if s_["axis"] == "H" else 1
+            lo = min(p_["a"][k], p_["b"][k]); hi = max(p_["a"][k], p_["b"][k]); lo2 = min(s_["a"][k], s_["b"][k]); hi2 = max(s_["a"][k], s_["b"][k])
+            if lo2 - hi < 1.0:
+                if s_["axis"] == "H": p_["a"] = (min(lo, lo2), p_["at"]); p_["b"] = (max(hi, hi2), p_["at"])
+                else: p_["a"] = (p_["at"], min(lo, lo2)); p_["b"] = (p_["at"], max(hi, hi2))
+                p_["len"] = math.dist(p_["a"], p_["b"]); p_["off"] = max(p_["off"], s_["off"]); continue
+        out_v.append(dict(s_))
+    for i, s_ in enumerate(out_v): s_["id"] = f"V{i + 1}"
+    m = dict(rem=fin(rem, "R"), new=fin(new, "N"), shift=out_v, today=td, layout=lw, chimney=CHIM[fl])
     _CACHE[fl] = m
     return m
+
+
+def windows(fl):
+    """The windows that stay: the layout's own list (the old window in the closed-in recess is gone)."""
+    return [w for w in (d.basement() if fl == "B" else d.flat(fl))["windows"] if w[0] == "win"]
 
 
 def seg_shape(s, w=T + .12):
@@ -201,7 +252,7 @@ def carries(fl, s):
         if fl in lvls and s["axis"] == "H" and abs(s["at"] - b["y"]) < .8 and min(s["a"][0], s["b"][0]) < b["x1"] + .5 and max(s["a"][0], s["b"][0]) > b["x0"] - .5:
             return ("BEARING" if b["need"] else "MAYBE BEARING", f"on the {tag} line: {b['size']}" + ("" if b["need"] else ", only if the engineer finds it bearing"), tag)
     if s["axis"] == "H" and 17.9 < s["at"] < 19.6 and fl in ("1", "2", "B"):
-        return ("CHECK", "old closet / laundry wall, mid-span, nothing under it in the basement: probably only a partition. Open the ceiling above: if the joists lap or splice over it, shore it and ask the engineer (S-001)", None)
+        return ("CHECK", "old closet / laundry wall, about a quarter of the joist span from the north wall, nothing under it in the basement: probably only a partition. Open the ceiling above: if the joists lap or splice over it, shore it and ask the engineer (S-001)", None)
     if s["axis"] == "H": return ("CHECK", "east-west, across the joists, so it could bear: the engineer checks it when a ceiling is open", None)
     return ("NON-BEARING", "north-south, along the joists, so assumed non-bearing: check for a post or a point load above", None)
 
@@ -216,6 +267,10 @@ def supported_below(fl, s):
     over = ln.intersection(lw).length + ln.intersection(unary_union(beams)).length if beams else ln.intersection(lw).length
     f = min(over / max(ln.length, .01), 1.0)
     if fl == "1" and max(s["a"][1], s["b"][1]) < 14.4: return (True, "over the solid-ground half: on the floor framing (verify)")
+    if f > .8 and fl == "2":                                          # the wall below may itself be new and unsupported: the two floors' load lands on one doubled joist
+        for ns in model("1")["new"]:
+            if LineString([ns["a"], ns["b"]]).buffer(.35).intersection(ln).length > .5 * ln.length and not supported_below("1", ns)[0]:
+                return (False, f"the wall below ({ns['id']} on S-102) is itself new, on a doubled joist: both floors load it. Blocking or a doubled joist for the two")
     if f > .8: return (True, "wall or beam below")
     if s["axis"] == "H": return (True, "across the joists: rides on them if it is only a partition; a wall or beam below if it must bear")
     if f > .3: return (False, f"{round(f * 100)} % over a wall or beam below; the rest needs a doubled joist or blocking")

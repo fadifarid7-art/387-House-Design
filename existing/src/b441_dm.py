@@ -47,11 +47,13 @@ def draw_today(ax, fl):
     ax.add_patch(Rectangle((ch.bounds[0], ch.bounds[1]), ch.bounds[2] - ch.bounds[0], ch.bounds[3] - ch.bounds[1], fc="#f6c9c4", ec=RED, lw=.8, hatch="////", zorder=4.6))
     ax.text((ch.bounds[0] + ch.bounds[2]) / 2, (ch.bounds[1] + ch.bounds[3]) / 2, "OLD\nCHIMNEY", fontsize=4.6, color=RED, fontweight="bold", ha="center", va="center", zorder=8,
             bbox=dict(fc="white", ec="none", pad=.5, alpha=.9))
-    for _k, axis, w, a0, a1 in d.openings_of(fl):                                  # the windows stay
+    for _k, axis, w, a0, a1 in cg.windows(fl):                                     # the windows that stay (the closed-in recess window is not one)
         r_ = (a0, w - d.T / 2, a1 - a0, d.T) if axis == "h" else (w - d.T / 2, a0, d.T, a1 - a0)
         ax.add_patch(Rectangle(r_[:2], r_[2], r_[3], fc="#cfe3f7", ec=BLUE, lw=.5, zorder=4.8))
     for bx in cg.layout_walls(fl):                                                 # the new layout, for reference only
         b_ = bx.bounds; ax.add_patch(Rectangle(b_[:2], b_[2] - b_[0], b_[3] - b_[1], fill=False, ec="#7aa6d6", lw=.45, ls=(0, (3, 2)), zorder=3.5))
+    for v in mdl["shift"]:                                                         # kept, but the scan puts it off the layout line: amber outline
+        ax.add_patch(MPoly(list(cg.seg_shape(v).exterior.coords), closed=True, fill=False, ec=AMB, lw=.9, ls=(0, (2, 1.5)), zorder=4.9))
     return mdl
 
 
@@ -95,20 +97,27 @@ def plan_sheet(pdf, fl):
     cx.head(bg, f"{LVL[fl]}: demolition plan", "Old walls from the phone scan against the approved layout. A red stretch comes out; a grey one stays as bare framing. True north is down the sheet.")
     ax = cx.plan_axes(fig, fl)
     if fl == "B": solid_ground(ax)
-    draw_today(ax, fl); tags(ax, mdl["rem"])
+    draw_today(ax, fl); tags(ax, mdl["rem"]); tags(ax, mdl["shift"], AMB)
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0)
     m.scale_bar(bg, 1.3, .62)
     x = 9.75
     y = cx.legend(bg, x, 9.95, [(dict(fc=cx.RED + "00", ec=RED, hatch="xxxx", lw=.5), "Old wall that comes out (tag = id)"),
                                 (dict(fc=KEEP, ec=KEEP), "Old wall that stays, as bare framing"),
                                 (dict(fc="#f6c9c4", ec=RED, hatch="////", lw=.6), "Old chimney: comes out, basement to roof"),
+                                (dict(fc="none", ec=AMB, ls=(0, (2, 1.5)), lw=.9), "Stays, but off the layout line: verify (V tag)"),
                                 (dict(fc="#cfe3f7", ec=BLUE), "Window: stays, protect it"),
                                 (dict(fc="none", ec="#7aa6d6", ls=(0, (3, 2)), lw=.5), "New layout wall (reference, not demolition)")])
     rows = [(s["id"], cg.fmt(s), f"{s['len']:.1f}", do_say(fl, s)) for s in mdl["rem"]]
     cols = {(i, 3): RED for i, s in enumerate(mdl["rem"]) if cg.carries(fl, s)[0] in ("BEARING", "MAYBE BEARING")}
     y -= .08
     y = cx.table(bg, x, y, ["ID", "Where (ft from the east / north faces)", "ft", "Action"], rows, [.3, 1.4, .28, 1.5], [4, 30, 4, 29], fs=4.6, lh=.108, colors=cols)
-    y -= .12
+    if mdl["shift"]:
+        y -= .1
+        y = cx.h2(bg, x, y, "STAYS, BUT THE SCAN PUTS IT OFF THE NEW LINE (VERIFY)", fs=6.0)
+        vrows = [(v["id"], cg.fmt(v), f"{v['len']:.1f}", f"{v['off'] * 12:.0f} in. off") for v in mdl["shift"]]
+        y = cx.table(bg, x, y, ["ID", "Where (ft from the east / north faces)", "ft", "Offset"], vrows, [.3, 1.4, .28, 1.5], [4, 30, 4, 29], fs=4.6, lh=.108, colors={(i, 3): AMB for i in range(len(vrows))})
+        y = cx.para(bg, x, y - .14, "The old wall and the approved line are further apart than the scan's error (about 2 in.): the scans of two levels may not register. Find the real wall on site. If it is on the line, it stays. If it is off, it comes out and a new wall goes on the line, or the layout is adjusted: owner and engineer decide. The layout line governs the new finish.", 62, fs=4.8, lh=.112, gap=.03)
+        y -= .08
     y = cx.h2(bg, x, y, "EVERY ROOM ON THIS LEVEL", fs=6.0)
     for t in ["Out to the studs, joists and subfloor: plaster and lath or drywall, ceilings, floor coverings, trim, doors, cabinets, fixtures, appliances.",
               "Out: all wiring (incl. any knob-and-tube), plumbing, gas piping, ducts, registers, old heating and water-heating equipment.",
@@ -141,7 +150,7 @@ def notes_sheet(pdf):
     y = 9.75; y = cx.h2(bg, X[0], y, "WHAT COMES OUT, WHAT STAYS")
     for t in ["OUT: every interior finish (plaster and lath or drywall, ceilings, floors, trim, doors, cabinets, fixtures, appliances); all wiring (the inspector found knob-and-tube), plumbing, gas piping, ducts and the old furnaces and water heaters; the old walls tagged R on DM-101..103; the old chimney, basement to roof (its roof opening is framed and roofed over: roofer).",
               "FIRST FLOOR, WEST SIDE: the recess is closed in (D-102): the old recess walls come out and a new exterior wall goes up (S-102, I-102). That is the one piece of exterior work in this gut.",
-              "STAYS: foundation, exterior walls and siding, windows, the two entrance doors (basement door, flat entrances), the stairs outside, roof framing and roofing, floor framing and subfloor. Repairs to any of it are on the S sheets, found only after the gut."]:
+              "STAYS: foundation, exterior walls and siding, windows, the three entrance doors (basement, first floor, second floor), the stairs outside, roof framing and roofing, floor framing and subfloor. Repairs to any of it are on the S sheets, found only after the gut."]:
         y = cx.para(bg, X[0], y, t, n, fs=FS, lh=.146, gap=.08, bullet="•")
     y -= .08; y = cx.h2(bg, X[0], y, "TEST AND SORT OUT BEFORE ANY DEMOLITION")
     for t in ["LEAD: assume lead paint (1911; peeling paint in the report). An EPA lead-safe (RRP) certified contractor, containment, HEPA vacuum, no dry sanding.",

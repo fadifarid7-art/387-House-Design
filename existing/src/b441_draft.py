@@ -43,7 +43,7 @@ SCAN = json.load(open(os.path.join(D, "441_polycam_plan.json")))
 ORG = {"B": (7.68, 203.78 - (359.42 - 185.95)), "1": (453.32, 30.31), "2": (7.68, 486.78)}
 SCAN_FL = {"B": "1", "1": "2", "2": "3"}
 
-# outer faces of the shell (ft). The first floor has a recess on the east side (U9 on EX-202) that the second floor does not.
+# outer faces of the shell (ft). The first floor has a recess on the west side (U9 on EX-202) that the second floor does not.
 SHELL = {"1": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],       # the west recess (U9) is closed in: owner, draft 5
          "1_today": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 16.92), (27.71, 16.92), (27.71, 23.04), (30.94, 23.04), (30.94, 29.95), (0, 29.95)],
          "2": [(0, 0), (19.64, 0), (19.64, 5.09), (30.94, 5.09), (30.94, 29.95), (0, 29.95)],
@@ -406,7 +406,7 @@ NOTES = {
                       "push up one ceiling tile in the middle and", "look. No basement window (owner; the city",
                       "has OK'd it); the bedroom's escape: ask in writing.",
                       "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The north half is",
-                      "solid ground, not dug (owner). Beams and", "footings: the table on the plan (engineer)."])],
+                      "solid ground, not dug (owner). No beam in", "the basement (contingency: S-001)."])],
     "1": [HEAD,
           ("This level", ["Full gut. 2 bedrooms, 2 baths, each bath", "private to its bedroom; 5 ft tubs.",
                           "Bath 1 (8'-0\" x 5'-0\") is in bedroom 1's", "north-east corner, its tub, toilet and sink",
@@ -453,8 +453,13 @@ BEAM_FRAMING = {"B": ["Chimney out: fill its hole in the slab level with the flo
 def beam_table(bg, fl):
     """The beams overhead on this level, with their preliminary sizes (owner, 4 Dec 2026): beside the plan."""
     x, y = 10.05, 3.95
-    bg.text(x, y, "BEAMS OVERHEAD (PRELIMINARY: THE ENGINEER SIZES)", fontsize=5.6, fontweight="bold", color=STRC, va="center")
-    y -= .2
+    if not beams_in_ceiling(fl):
+        bg.text(x, y, "NO BEAM IN THIS CEILING", fontsize=5.6, fontweight="bold", color=STRC, va="center"); y -= .2
+        bg.text(x, y, "Nothing stands under the old walls above today. A beam B-4 is only a contingency", fontsize=4.8, color=INK, va="center"); y -= .15
+        bg.text(x, y, "if the open framing shows otherwise (S-001, S-201): not drawn, not priced.", fontsize=4.8, color=INK, va="center"); y -= .15
+    else:
+        bg.text(x, y, "BEAMS OVERHEAD (PRELIMINARY: THE ENGINEER SIZES)", fontsize=5.6, fontweight="bold", color=STRC, va="center")
+        y -= .2
     for b in beams_in_ceiling(fl):
         bg.text(x, y, f"{b['tag']}{'' if b['need'] else ' (if bearing)'}: {b['size']}, about {b['x1'] - b['x0']:.0f} ft", fontsize=5.0, fontweight="bold", color=INK, va="center")
         y -= .16

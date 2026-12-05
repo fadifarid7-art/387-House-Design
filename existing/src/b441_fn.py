@@ -45,7 +45,7 @@ CODES = [
     ("WL-2", "Walls", "Moisture-resistant board (paperless fiberglass-faced in the basement), same paint in satin. Baths above the tile, the mechanical closets, the W/D closet, every basement wall."),
     ("WL-3", "Walls", "Tub and shower walls: 1/2 in. cement board, waterproof membrane, tile to the ceiling; same tile as the floor or its wall version. Sample B."),
     ("BS-1", "Kitchen", "Backsplash: tile from the counter to the underside of the upper cabinets, and behind the range to the ceiling. Sample B."),
-    ("CL-1", "Ceiling", "1/2 in. drywall on the joists (5/8 in. Type X under Apt B, as the M and E sets already draw it), flat white. The old ceiling heights stay."),
+    ("CL-1", "Ceiling", "1/2 in. drywall on the joists (the M and E sets draw 5/8 in. Type X under Apt B; fire separation is not being changed (owner), so Type X is optional until those sets are reconciled), flat white. The old ceiling heights stay."),
     ("CL-2", "Ceiling", "Moisture-resistant board, mold-resistant flat paint: baths, mechanical and W/D closets, and the basement. The baths' dropped ceilings are on the M sheets."),
     ("TR-1", "Trim", "Painted wood or MDF: 3-1/4 in. base, 2-1/4 in. casing, window stool and apron. The old trim is lead-painted and stays out (DM-001)."),
     ("DR-1", "Doors", "Interior doors: solid-core (1-3/8 in.) on the bedrooms and baths for sound (owner, D-102), primed flat or shaker panel, lever hardware; bifolds at the wardrobes and closets as the layout draws them. The entrance doors and windows stay. Samples F, G."),
@@ -53,7 +53,7 @@ CODES = [
 RULES = [
     "ORDER: rough-ins and inspections, insulation (I sheets) and its inspection, THEN drywall; floors last. Paint after the drywall is sanded; tile before the base; LVP after paint, trim after LVP, so nothing is scuffed.",
     "BLOCKING: solid wood in every wall behind a grab bar, wall cabinet, shelf, TV, handrail and closet pole, put in before the drywall closes. The electrician and plumber locate the boxes; the carpenter locates the blocking and writes it on the wall.",
-    "TUB AND SHOWER WALLS: cement board only, membrane over it, no paper-faced board behind tile, no poly behind the membrane; the tub's flange is lapped over the membrane.",
+    "TUB AND SHOWER WALLS: cement board only, membrane over it, no paper-faced board behind tile, no poly behind the membrane; the wall membrane laps OVER the tub's flange, so water sheds into the tub.",
     "MOISTURE: nothing goes over a wet floor or wall. The slab is moisture-tested before the basement floor goes down (D-101); the LVP is a floating floor so it can come up if water ever gets in.",
     "SUBFLOOR: where the gut finds a patched, sagging or squeaking subfloor, fix it first (S-001); plywood underlayment under the tile floors only.",
     "PAINT: lead-safe work practices apply to every old surface left (RRP); new drywall and trim only need primer and paint. Low-VOC paint in every room.",
@@ -65,7 +65,7 @@ def room_fin(fl, name):
     """Finish codes of one room of the layout: (floor, base, walls, ceiling, notes)."""
     n = name.replace("\n", " ").lower()
     if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2")
-    if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "furnace and water heater closet: the pan and the floor drain stay clear of the tile")
+    if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "furnace and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
     if n == "": return ("FL-2", "tile base", "WL-2", "CL-2", "washer and dryer closet: the drain pan and the dryer vent are on the P and M sets")
     if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-2", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
     if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1")
@@ -103,7 +103,8 @@ def qty():
         for r in rs:
             if r["fin"][0] in fa: fa[r["fin"][0]] += r["area"]
         fa["FL-1"] = net - fa["FL-2"] - fa["FL-3"]
-        wall_len = inner.length + 2 * sum(max(b.bounds[2] - b.bounds[0], b.bounds[3] - b.bounds[1]) for b in cg.layout_walls(fl))
+        parts = cg.layout_walls(fl)[len(d.SHELL[SHELL_KEY[fl]]):]                      # the partitions only: the shell's own sides come first
+        wall_len = inner.length + 2 * sum(max(b.bounds[2] - b.bounds[0], b.bounds[3] - b.bounds[1]) for b in parts)   # exterior walls: ONE finished face; partitions: both
         wins = d.basement()["windows"] if fl == "B" else d.flat(fl)["windows"]
         wall = wall_len * H_ROOM - sum(w[4] - w[3] for w in wins) * 4.0
         out[fl] = dict(floor=fa, ceil=net, wall=wall, wall_len=wall_len, rooms=len(rs))
@@ -170,7 +171,7 @@ def plan_sheet(pdf, fl):
     y -= .08
     q = qty()[fl]; fa = q["floor"]
     rows = [("Floor FL-1 (plank)", f"{fa.get('FL-1', 0):.0f} sf"), ("Floor FL-2 (tile)", f"{fa.get('FL-2', 0):.0f} sf"), ("Floor FL-3 (slab, epoxy)", f"{fa.get('FL-3', 0):.0f} sf"),
-            ("Ceilings, drywall", f"{q['ceil']:.0f} sf"), ("Walls, both faces of every wall (8 ft)", f"{q['wall']:.0f} sf")]
+            ("Ceilings, drywall", f"{q['ceil']:.0f} sf"), ("Walls: inside face of the exterior walls, both faces of partitions (8 ft, before door openings)", f"{q['wall']:.0f} sf")]
     y = cx.h2(bg, x, y, "ROUGH QUANTITIES (± 10 %)", fs=6.0)
     y = cx.table(bg, x, y, ["Item", "Quantity"], rows, [2.65, .9], [42, 12], fs=4.8)
     y -= .1
@@ -216,7 +217,7 @@ def notes_sheet(pdf):
     y -= .08; y = cx.h2(bg, X[2], y, "OPEN")
     for t in ["The owner picks the samples (F-201): nothing is ordered before.",
               "Basement ceiling: drywall with boxed duct soffits, or open joists painted one colour with the ducts? The M sheets draw the ducts under the joists.",
-              "Whether the first-floor ceiling stays 5/8 in. Type X: the M and E sets already draw it that way; fire separation is not being changed (owner), so this only matches them.",
+              "Whether the ceilings stay 5/8 in. Type X where the M, P, E and layout sets draw a 1-hr floor: fire separation is not being changed (owner), so those sets and this one need one decision.",
               "Tile floors need a stiff subfloor: the engineer confirms the joists (S-001) before the tile is ordered."]:
         y = cx.para(bg, X[2], y, t, 42, fs=5.0, lh=.118, bullet="•", gap=.05)
     cx.save(fig, number, pdf)

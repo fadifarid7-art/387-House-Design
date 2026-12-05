@@ -157,12 +157,12 @@ def plan_sheet(pdf, fl):
     ax.text((ch.bounds[0] + ch.bounds[2]) / 2, (ch.bounds[1] + ch.bounds[3]) / 2,
             "OLD CHIMNEY\nout; slab\npatched" if fl == "B" else "FLOOR\nOPENING:\nframe in\n(S-202 D4)", fontsize=3.8, color=RED, fontweight="bold", ha="center", va="center", zorder=8, linespacing=1.1,
             bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
-    for _k, axis, w, a0, a1 in d.openings_of(fl):
+    for _k, axis, w, a0, a1 in cg.windows(fl):
         r_ = (a0, w - d.T / 2, a1 - a0, d.T) if axis == "h" else (w - d.T / 2, a0, d.T, a1 - a0)
         ax.add_patch(Rectangle(r_[:2], r_[2], r_[3], fc="#cfe3f7", ec=BLUE, lw=.4, zorder=4.8))
     beams_on(ax, fl); dm.tags(ax, bearing); new_tags(ax, mdl, fl); joist_arrows(ax, fl)
     if fl == "B":
-        ax.text(24.2, 26.0, "No beam in the basement: nothing here ever\nheld the walls above (B-4 is a contingency:\nS-001 and S-201)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
+        ax.text(24.2, 26.0, "No beam in the basement: nothing here today, so the walls above\nprobably never bore here (B-4 is a contingency:\nS-001 and S-201)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
         ax.text(7.0, 14.0, "brick foundation wall, y 14.5: P1 and P2 land here", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
@@ -204,7 +204,7 @@ def notes_sheet(pdf):
     for t in ["JOISTS run north-south, 2 x 10 at 16 in., on every floor (D-101). So east-west walls can bear on them; north-south walls cannot, unless a post or a point load sits on them.",
               "BEARING LINES: the middle line (y 14.6) stands on the basement's north foundation wall; B-3 (y 10.8) only if the engineer finds that line bearing. B-1, B-2 are needed either way. The old closet and laundry walls at y 18.6 have nothing under them in the basement, so they were probably only partitions: no beam in the basement (B-4 is a contingency, below).",
               "BUILDING: a 1911 wood-frame duplex with wood siding on a brick foundation (inspection report). Wall studs, plates and rafters unknown until opened; brick strength unknown.",
-              "LOADS used for the check on S-201: floors 40 psf live + 12 dead; attic 20 live + 15 dead; an 8 ft wall 85 lb per ft. Roof assumed to bear on the exterior walls, not on the middle line (verify: the report found rafter separation).",
+              "LOADS used for the check on S-201: floors 40 psf live + 12 dead; attic 20 live + 15 dead; an 8 ft wall 85 lb per ft. Roof assumed to bear on the exterior walls, not on the middle line (verify: the report found rafter separation; S-201 shows what it would add).",
               "SOIL 1500 psf (assumed; the engineer or a probe decides). Old brick 150 psi bearing (assumed; lime mortar, cracks and moisture reported)."]:
         y = cx.para(bg, X[0], y, t, n, fs=FS, lh=.146, gap=.08, bullet="•")
     y -= .06; y = cx.h2(bg, X[0], y, "WHAT THE INSPECTION REPORT FOUND (FRAMING)")
@@ -222,13 +222,13 @@ def notes_sheet(pdf):
         y = cx.para(bg, X[1], y, f"{i + 1}.  " + t, n - 4, fs=FS, lh=.146, gap=.09)
     y -= .06; y = cx.h2(bg, X[1], y, "WHAT THE ENGINEER DECIDES")
     for t in ["Is each east-west stretch tagged on S-101..103 bearing? (B-3, and the old closet walls at y 18.6: do the joists above lap or splice over them? Do the 15 ft joist spans south of the middle line hold on their own?)",
-              "Beam sizes (S-201 is a rough hand check: every size holds, with room), post sizes and bearing, footing sizes and depth.",
+              "Beam sizes (S-201 is a rough hand check that passes, with the roof assumption below), post sizes and bearing, footing sizes and depth.",
               "Where the posts stand on brick (P1, P2): the bearing plate or a concrete pad; the brick's condition.",
               "CONTINGENCY, not drawn and not priced: B-4 in the basement ceiling at y 19.9 with posts P5, P6, only if the open framing shows the old walls at y 18.6 carried the joists (crushed sill, sag, doubled joists, a lap over the wall).",
               "Repairs the open framing needs: sistering, replacement, re-leveling, the rafters."]:
         y = cx.para(bg, X[1], y, t, n - 6, fs=FS, lh=.146, gap=.07, bullet="•")
     y = 9.75; y = cx.h2(bg, X[2], y, "RULES FOR EVERY TRADE (IRC R502)")
-    for t in ["Never cut, notch or drill LVL or a beam. Pipes, ducts and wires go around it (b441_st.py checks this on every sheet).",
+    for t in ["Never cut, notch or drill LVL or a beam. Pipes, ducts and wires go around it (the layout set is checked against the beams on every sheet).",
               "Holes in a joist: 3 in. at most in a 2 x 10, at least 2 in. from the top and bottom, none in a notch. Notches: not in the middle third of the span; at most 1/6 of the depth (1-1/2 in.), or 1/4 at the ends.",
               "No joist is cut for a drain, a duct or a floor opening without a header and a trimmer (S-202 D4) or the engineer's written OK.",
               "Plumbing walls are 2 x 6 so the 3 in. drains fit (P sheets). New exterior wall at the recess: 2 x 6, with the wall's insulation on I-102.",
@@ -246,7 +246,7 @@ def calc_sheet(pdf):
              ("This sheet", ["A rough hand check so the sizes can be priced.", "Not a design: the engineer sizes and stamps."])]
     fig, bg = cx.sheet(number, "Beams, posts and footings: rough check", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
     cx.head(bg, "Beams, posts and footings: a rough load check",
-            "Simple spans, uniform load, 2.0E LVL plies fastened together. Every beam size on the layout passes with room; the post loads give the footing sizes to price.")
+            "Simple spans, uniform load, 2.0E LVL plies fastened together. Every beam size on the layout passes this rough check; the post loads give the footing sizes to price.")
     rows = []
     for r in beam_calc():
         rows.append((r["tag"] + ("" if r["need"] else " (if bearing)"), r["size"].replace(" x ", "×"), f"{r['L']:.1f}", f"{r['t']:.1f}", f"{r['w']:.0f}",
@@ -255,14 +255,15 @@ def calc_sheet(pdf):
     y = cx.table(bg, .7, y, ["Beam", "Size (preliminary)", "Span, ft", "Trib. width, ft", "Load, plf", "Moment, k-ft: load / capacity", "Shear, k: load / capacity", "Live deflection", "End reaction, k", "Used"],
                  rows, [1.0, 1.6, .55, .75, .6, 1.3, 1.15, .8, .85, .5], [14, 22, 7, 9, 7, 20, 18, 10, 11, 6], fs=5.2, lh=.125)
     y -= .08
-    for t in ["Loads (psf): 2nd-floor floor 40 live + 12 dead; attic floor 20 live + 15 dead (R-49 insulation, ceiling); walls 85 plf each. Contingency B-4 (table below the posts) carries the first floor, the second floor and the attic floor through two stacked walls at y 19.9.",
-              "Capacity: 2.0E LVL, Fb 2600 psi with the depth factor, Fv 285 psi, E 2.0 million psi, plies acting together. Live deflection limit L/360. All three pass with 55 % or more to spare: the sizes on D-101 hold on this rough check; the engineer can go lighter or keep them.",
+    for t in ["Loads (psf): 2nd-floor floor 40 live + 12 dead; attic floor 20 live + 15 dead (R-49 insulation, ceiling); walls 85 plf each. Contingency B-4 (the note above the posts table) carries the first floor, the second floor and the attic floor through two stacked walls at y 19.9.",
+              "Capacity: 2.0E LVL, Fb 2600 psi with the depth factor, Fv 285 psi, E 2.0 million psi, plies acting together. Live deflection limit L/360. All three pass the rough check on strength and deflection (B-3's live deflection uses 63 % of its limit). The sizes are on D-102 and D-103; the engineer can go lighter or keep them.",
+              "ROOF NOT IN THESE LOADS: the check lets the roof bear on the exterior walls only. If the roof framing bears on the middle line (the north part has a low-slope roof, and the report found rafter separation), add about 15 ft x 45 psf = 0.7 klf: B-2 then uses about 80 %, and P1 and P2 rise to roughly 8 to 9 k, which on a 6x6 plate is over the 150 psi the old brick is assumed to take: use an 8x8 plate or a spreader. P1 and P2 are already near that limit (143 of 150 psi). Open the roof framing and confirm before B-2 and the plates are priced.",
               "Trib. width: half of each joist span either side of the beam's line (joists north-south, bearing at the foundation wall, the exterior walls and the beam lines)."]:
         y = cx.para(bg, .7, y, t, 150, fs=5.4, lh=.13, gap=.05, bullet="•")
     cb = beam_calc(True)[0]; cp = post_calc(True)
     y = cx.para(bg, .7, y, "CONTINGENCY, NOT DRAWN AND NOT PRICED: B-4 with P5 and P6 under the old closet and laundry walls at y 18.6, only if the open framing shows those walls carried the joists. "
                 f"Rough check: {cb['size'].replace(' x ', '×')}, {cb['L']:.1f} ft, {round(cb['ratio'] * 100)} % used, {cp[0]['P'] / 1000:.1f} k on each post, a new 24 x 24 x 12 in. footing each, slab cut and patched. "
-                "Nothing in the basement ever held those walls, so it is expected NOT to be needed.", 150, fs=5.4, lh=.13, gap=.05, bullet="•", col=BRN)
+                "Nothing in the basement holds those walls today, so it is expected NOT to be needed.", 150, fs=5.4, lh=.13, gap=.05, bullet="•", col=BRN)
     y -= .06; y = cx.h2(bg, .7, y, "POSTS AND WHAT THEY STAND ON")
     prow = []
     for p in post_calc():
@@ -325,7 +326,7 @@ def d1(bg, x, y):                                     # section along the joists
     for xx, sg in ((1.3, -1), (1.8, 1)):                                              # face-mount hangers
         bg.plot([x + xx, x + xx, x + xx + sg * .22], [y + 2.3, y + 1.9, y + 1.9], color=INK, lw=1.3)
     _t(bg, x + .1, y + 1.45, "joist", fs=4.4, col=GREY); _t(bg, x + 2.55, y + 1.45, "joist", fs=4.4, col=GREY); _t(bg, x + 1.55, y + 1.45, "hangers", ha="center", fs=4.4, col=GREY)
-    _t(bg, x + .1, y + .6, "Beam flush with the joists' top and bottom: the ceiling stays\nflat. Joists hang from the beam in face-mount hangers\n(size for joist and load, nails in every hole). The beam\nbears on a post at each end, never on a notch or a pipe.\nNo hole, notch or cut in the beam: ducts, pipes and wires\ngo under or around it (b441_st.py checks this).", fs=4.6)
+    _t(bg, x + .1, y + .6, "Beam flush with the joists' top and bottom: the ceiling stays\nflat. Joists hang from the beam in face-mount hangers\n(size for joist and load, nails in every hole). The beam\nbears on a post at each end, never on a notch or a pipe.\nNo hole, notch or cut in the beam: ducts, pipes and wires\ngo under or around it (the layout set is checked for this).", fs=4.6)
 
 
 def d2(bg, x, y):
