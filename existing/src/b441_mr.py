@@ -183,7 +183,7 @@ HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=27.0, ducted=True, up
 # EF-2B's cap 10 ft from the appliance vent kits. The basement's stay: the west wall's ground is too high north of y 24 (a cap needs 1'-6"
 # over it) and the east wall has the outside stair (no exhaust onto it), so the south wall is EF-1D's nearest. Nothing onto the deck. DV-1 and DV-2 (the under-counter dryers): through the kitchen's corner cabinet and out the west wall where a dryer
 # vents today (owner, 3 Dec 2026): under 3 ft from the county's lot line and from the kitchen windows, so both are FLAGGED, not refused.
-EXH_PATH = {"EF-1D": [(8.4, 17.45), (6.375, 17.45), (6.375, 29.95)],                  # south wall, west of the walk to the basement door
+EXH_PATH = {"EF-1D": [(8.4, 17.45), (7.2, 17.45), (7.2, 29.95)],                  # south wall, west of the walk to the basement door
             "EF-1C": [(24.4, 17.28), (29.4, 17.28), (29.4, 26.125), (30.94, 26.125)],  # west wall, low
             "DV-1B": [(29.3, 15.1), (30.2, 15.1), (30.2, 24.625), (30.94, 24.625)],    # west wall, low
             "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in bath 2's dropped ceiling
@@ -345,7 +345,6 @@ def fixtures(fl):
 
 def panel_boxes(fl):
     out = [box(*f[6]) for f in mq.layout(fl)["fx"] if f[0] == "panel" and len(f) > 6 and f[6]]
-    if fl == "B": out.append(box(20.23, 21.4, 23.23, 23.9))                       # SP-B's working space (drawn on D-101)
     return out
 
 

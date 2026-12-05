@@ -127,7 +127,6 @@ def base(ax, fl):
     for t in ax.texts: t.set_zorder(6.2)
     beams(ax, fl)
     if fl == "B":
-        ax.add_patch(Rectangle((20.23, 21.4), 3.0, 2.5, fill=False, ec=PANEL, lw=.5, ls=(0, (2, 1.5)), zorder=6.6))
         for x0, y, x1 in L.get("egress", []):
             ax.add_patch(Rectangle((x0, y), x1 - x0, 3.0, fill=False, ec="#8fa9c4", lw=.6, ls=(0, (2, 1.5)), zorder=5))
     hard = [walls, mr.fixtures(fl), mr.swings(fl).buffer(.08)] + [box(*(r_ if False else (a0, w - .2, a1, w + .2) if axis == "h" else (w - .2, a0, w + .2, a1))) for _k, axis, w, a0, a1 in L["windows"]]
@@ -475,7 +474,7 @@ def plan_notes(fl):
                                        "and run south in it to a register under", "the south window: nothing new hangs", "across the living room or bedroom."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage and",
-                           "bath only (6'-11\"). SP-B and the solid", "ground stay clear. Storage: only DH-1."]),
+                           "bath only (6'-11\"). The solid", "ground stay clear. Storage: only DH-1."]),
                 ("Verify", ["The joists: ASSUMED north-south, 16 in.", "o.c. Push up one ceiling tile and look.", "7'-7\" to the joists; grade at the west-",
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":

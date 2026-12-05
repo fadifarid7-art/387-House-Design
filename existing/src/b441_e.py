@@ -271,7 +271,7 @@ def plan_sheet(pdf, fl, light):
     S = [s for s in (symd(x) for x in ed.DEV[fl] if x["k"] in kinds) if s]
     for s in S: draw_sym(ax, s)
     sym_shapes = [sym_box(s) for s in S]
-    pn = {"B": "SP-B", "1": "P-1", "2": "P-2"}[fl]; panel_sym(ax, PANEL_AT[pn]); sym_shapes.append(Point(PANEL_AT[pn]).buffer(.7))
+    pn = {"B": "SP-B", "1": "P-1", "2": "P-2"}[fl]; panel_sym(ax, PANEL_AT[pn], n=(0, -1) if pn == "SP-B" else (1, 0)); sym_shapes.append(Point(PANEL_AT[pn]).buffer(.7))
     tags = []; lines = draw_circuits(ax, fl, kinds, None, tags)
     if light: lines += legs(ax, fl)
     extra = []
@@ -279,7 +279,7 @@ def plan_sheet(pdf, fl, light):
     P = m.Placer(fig, ax, hard + sym_shapes + lines + extra)
     room_names(P, fl, ax)
     for tip, t in tags: P.label(tip, t, FD, r0=.3, fs=3.3, rmax=3.0, lead=.6)
-    P.label(PANEL_AT[pn], {"P-1": f"P-1, 200 A\n{q.MAIN['P-1']} A main", "P-2": "P-2, 200 A\n125 A main", "SP-B": "SP-B, 100 A\nmain breaker"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
+    P.label(PANEL_AT[pn], {"P-1": f"P-1, 200 A\n{q.MAIN['P-1']} A main", "P-2": "P-2, 200 A\n125 A main", "SP-B": "SP-B, 100 A main breaker\nFS from MB-A2, 10 ft"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
     if not light: service_labels(P, fl)
     if light:
         for x in ed.DEV[fl]:
@@ -333,7 +333,6 @@ def service_labels(P, fl):
         P.label(((pr.GM[0][0] + pr.GM[1][0]) / 2, 30.3), "Gas meters (PB-401)", GREY, r0=.8, fs=3.0, bold=False, lead=1.0)
         P.label((9.0, 29.1), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label(ed.CHIMNEY_UP, "FB up the old chimney's place", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
-        P.label((19.7, 26.4), "FS from MB-A2 to SP-B", FD, r0=.6, fs=3.0, bold=False, lead=1.0)
 
 
 # ---------------------------------------------------------------------------------------------- point-by-point sheets
@@ -518,7 +517,7 @@ def riser_sheet(pdf):
     bx(8.4, 4.2, 2.4, 1.7, "P-2 · APT B", f"second-floor living room\n200 A bus, {q.MAIN['B']} A main (shutoff)\n120/240 V, 40 spaces\nsurge protector (230.67)\n{fb['Panel P-2']['need'] // 1000} kA")
     ln([(3.1, 6.05), (3.9, 6.05), (3.9, 2.05), (4.4, 2.05)], 1.2)
     lab(3.8, 4.0, f"FS: 3 x {fsx['cu']} Cu + #{fsx['egc']} EGC (or {fsx['al']} Al) SER,\nabout {fsx['L']} ft, from MB-A2 (100 A 2P).\nIt does not pass through P-1.", ha="right")
-    bx(4.4, 1.2, 2.4, 1.7, "SP-B · BASEMENT", f"bedroom, storage wall\n100 A main breaker:\nthe basement's shutoff\n20 spaces; neutral isolated\n{fb['Panel SP-B']['need'] // 1000} kA")
+    bx(4.4, 1.2, 2.4, 1.7, "SP-B · BASEMENT", f"south wall by the entrance\n100 A main breaker:\nthe basement's shutoff\n20 spaces; neutral isolated\n{fb['Panel SP-B']['need'] // 1000} kA")
     save(fig, "EB-004", pdf)
 
 
@@ -578,7 +577,7 @@ def revit_panel(bg, pn, x0, ytop):
     cell(x0, y, tw, .3, f"Branch Panel: {pn}", bold=True, size=10, lw=.7); y -= .3
     fb = next(b_ for b_ in q.fault_study() if b_["name"].endswith(pn))
     f3 = tw / 3; main = q.MAIN[k]
-    loc = {"P-1": "First-floor hall, east wall", "P-2": "Second-floor living room, east wall", "SP-B": "Basement bedroom, storage wall"}[pn]
+    loc = {"P-1": "First-floor hall, east wall", "P-2": "Second-floor living room, east wall", "SP-B": "Basement, south wall by the entrance"}[pn]
     sup = {"P-1": "Service disconnect MB-A1, feeder FA", "P-2": "Service disconnect MB-B, feeder FB", "SP-B": "Service disconnect MB-A2 (not P-1), feeder FS"}[pn]
     for row in [[("Location:", loc), ("Volts:", "120/240 Single"), ("A.I.C. Rating:", f"{fb['need']:,} (fault {fb['top']:,.0f} A)")],
                 [("Supply From:", sup), ("Phases:", "1"), ("Mains Type:", "MCB")],

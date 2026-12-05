@@ -198,7 +198,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   draft 1, 21 sheets. EB-001 notes, legend and the checks (switches clear of every door swing, the 6 ft receptacle rule, every room's
   light); EB-002 NEC 220 standard method (P-1 24.9 kVA, 125 A; SP-B 17.7 kVA, 100 A; Apt B 23.4 kVA, 125 A; building 51.5 kVA,
   215 A, 4/0 Cu service); EB-003 lighting by room; EB-004 one-line and the south wall (the meters where they are today, beside the
-  basement door, owner 3 Dec 2026; Apt A has two service disconnects at the meter, MB-A1 for P-1 and MB-A2 for the basement panel SP-B, so nothing on P-1 can switch the basement off: owner, 5 Dec 2026); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.1 % or less), fault study (service disconnects 22 kA), equipment,
+  basement door, owner 3 Dec 2026; Apt A has two service disconnects at the meter, MB-A1 for P-1 and MB-A2 for the basement panel SP-B, so nothing on P-1 can switch the basement off: owner, 5 Dec 2026; SP-B stands on the south wall just inside the entrance, behind the meters, a 10 ft feeder; its fault current is 11.1 kA there, so it is a 22 kA panel); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.1 % or less), fault study (service disconnects 22 kA), equipment,
   internet; EB-101 to 103 lighting plans, EB-111 to 113 power plans, EB-301 to 303 point-by-point. 390's owner choices carried over
   for the 441 owner to confirm (recessed lights only, no closet lights, one fan / light per bath); outdoor receptacles drawn as the
   code requires (390's waiver does not carry over); Apt A's alarms (basement and first floor) on one P-1 circuit, interconnected.

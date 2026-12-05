@@ -79,8 +79,7 @@ def dh_checks():
     room = box(12.73, 14.78, 19.9, 24.0); u = box(*mr.DH["box"]); sw = mr.swings("B")
     ok(room.contains(u), "DH-1 stands inside the storage room", "DH-1 is not inside the storage room")
     ok(not u.intersects(sw.buffer(.1)), "DH-1 is clear of every door swing", "DH-1 is in a door swing")
-    sp = box(20.23, 21.4, 23.23, 23.9)
-    ok(not u.intersects(sp), "DH-1 is clear of SP-B's working space", "DH-1 is in SP-B's working space")
+    ok(not any(u.intersects(pb) for pb in mr.panel_boxes("B")), "DH-1 is clear of SP-B's working space", "DH-1 is in SP-B's working space")
     trunk = next(x for x in mr.bands()["B"] if x["tag"] == "trunk 1")
     dc = Point(mr.DH["out"]).buffer(mr.DH["out_d"] / 24)
     ok(trunk["shape"].contains(dc), "DH-1's discharge rises inside trunk 1's footprint",

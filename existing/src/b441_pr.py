@@ -127,13 +127,13 @@ def build():
     P("HW", "3/4", "B", "bj", [HA, (HA[0], YH), (5.75, YH), (5.75, 15.0)], apt="1", thru=True, ts=-1)   # Apt A hot, the same
     P("CW", "3/4", "B", "bj", [(BV[0][0], YB), (BV[0][0], YA)], apt="1", fx="BV", notag=True)               # the basement disconnect: a tee off each, a valve, then the basement's own lines
     P("HW", "3/4", "B", "bj", [(BV[1][0], YH), (BV[1][0], YH2)], apt="1", fx="BV", notag=True)
-    P("CW", "3/4", "B", "bj", [(29.45, YA), (4.9, YA)], apt="1", bsmt=True, tf=.72)                           # the basement's cold, the whole north wall
+    P("CW", "3/4", "B", "bj", [(29.45, YA), (3.95, YA)], apt="1", bsmt=True, tf=.72)                           # the basement's cold, the whole north wall
     P("HW", "3/4", "B", "bj", [(29.25, YH2), (5.3, YH2)], apt="1", bsmt=True, tf=.72)                         # the basement's hot
     for sy, y, xs in (("CW", YA, ((4.9, 15.2), (21.3, 15.2), (23.55, 15.2), (26.3, 15.0), (29.45, 15.05))),
                       ("HW", YH2, ((5.3, 15.2), (21.66, 15.2), (26.66, 15.0), (29.25, 15.05)))):
         for x, y1 in xs: P(sy, "1/2", "B", "bj", [(x, y), (x, y1)], apt="1", drop=True)
-    P("CW", "1/2", "B", "bj", [(5.9, YA), (5.9, 29.45)], apt="1", fx="HB", drop=True, hb=True)
-    MARKS.append(dict(lvl="B", kind="hb", p=(5.9, 29.62), say="HB-1"))
+    P("CW", "1/2", "B", "bj", [(3.95, YA), (3.95, 29.45)], apt="1", fx="HB", drop=True, hb=True)
+    MARKS.append(dict(lvl="B", kind="hb", p=(3.95, 29.62), say="HB-1"))
     MARKS.append(dict(lvl="B", kind="ws", p=WS, say="WS"))
     MARKS.append(dict(lvl="B", kind="wb", p=FIXB["WB"], say="WB")); MARKS.append(dict(lvl="1", kind="wb", p=FIX["WB"], say="WB")); MARKS.append(dict(lvl="2", kind="wb", p=FIX["WB"], say="WB"))
     VALVES.extend([dict(lvl="B", p=(WS[0], 18.9), vert=True), dict(lvl="B", p=BV[0], vert=True, bv=True), dict(lvl="B", p=BV[1], vert=True, bv=True), dict(lvl="1", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55), dict(lvl="2", p=(mr.WH_COLD[0], (YCW + mr.WH_COLD[1]) / 2), vert=True, k=.55)])   # on the cold drop, over each heater

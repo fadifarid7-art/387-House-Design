@@ -117,9 +117,8 @@ FEEDERS = {
     "FB": dict(frm="Meter-main MB-B (south wall)", to="P-2 (second-floor living)", k="B", L=70,
                route="basement ceiling to the old chimney's place, up behind the wardrobes through both floors (firestopped at the 1-hr floor), "
                      "across the attic, down the east wall to P-2"),
-    "FS": dict(frm="Service disconnect MB-A2, 100 A (south wall)", to="SP-B (basement bedroom)", k="SP-B", L=35,
-               route="from MB-A2 on the basement ceiling, along the south edge into the bedroom over its door, then north along the storage's west wall and down to SP-B; "
-                     "it never touches P-1"),
+    "FS": dict(frm="Service disconnect MB-A2, 100 A (south wall)", to="SP-B (basement, south wall)", k="SP-B", L=10,
+               route="from MB-A2 straight through the south wall behind the meters and down to SP-B just inside the entrance; it never touches P-1"),
 }
 CM = {"14": 4110, "12": 6530, "10": 10380, "8": 16510, "6": 26240, "4": 41740, "3": 52620, "2": 66360, "1": 83690, "1/0": 105600, "2/0": 133100,
       "3/0": 167800, "4/0": 211600, "250 kcmil": 250000, "300 kcmil": 300000}
