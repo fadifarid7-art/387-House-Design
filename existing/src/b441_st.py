@@ -20,7 +20,7 @@ ZONE = {"1": "j2", "A": "at", "Bj": "bj"}                     # a beam's joist l
 POST_LVLS = {"B-1": ("1",), "B-2": ("2",), "B-3": ("1",), "B-4": ("B",)}
 
 
-def post_box(p, half=.2):
+def post_box(p, half=.2):   # a nominal 4-3/4 in. post; the engineer sets the real size (a few pipes and stacks pass within an inch of a post: listed to the owner)
     return box(p[0] - half, p[1] - half, p[0] + half, p[1] + half)
 
 
@@ -54,6 +54,15 @@ def checks():
                         out.append(("CLASH", f"{b['tag']}: post at {q} meets {p['sy']} {p['size']} in."))
                 for r in pr.RISERS:
                     if r["lvl"] == fl and Point(r["p"]).distance(pb) < .15: out.append(("CLASH", f"{b['tag']}: post at {q} meets riser {r['say']}"))
+        for q in b["posts"]:                                                                 # a post never stands in a door, bifold or window opening
+            pb = post_box(q, .25)
+            for fl in POST_LVLS[b["tag"]]:
+                Lf = d.basement() if fl == "B" else d.flat(fl)
+                for o in list(Lf["doors"]) + list(Lf["bifolds"]) + list(Lf["windows"]):
+                    ax_, w, a0, a1 = o[0], o[1], o[2], o[3]
+                    if o[0] in ("win",): ax_, w, a0, a1 = o[1], o[2], o[3], o[4]
+                    ob = box(w - .2, a0, w + .2, a1) if ax_ == "v" else box(a0, w - .2, a1, w + .2)
+                    if ob.intersects(pb): out.append(("CLASH", f"{b['tag']}: post at {q} stands in the opening {o[0]} {o[1:4]}"))
         if b["layer"] == "Bj":                                                               # the basement's cables: under the beam
             for f, pts in ed.ROUTES.get("B", []):
                 if LineString(pts).intersects(sh): out.append(("NOTE", f"{b['tag']}: feeder {f} passes under the beam, fastened to its underside"))

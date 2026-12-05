@@ -419,7 +419,7 @@ def circuits():
     CKT.clear()
     for pn, apt in (("P-1", "A"), ("P-2", "B")):
         one = pn == "P-1"; f = "1" if one else "2"; F = "first floor" if one else "second floor"
-        ckt(pn, "LT", "Lighting: living, kitchen, hall, entrance; alarms" + (" (incl. basement)" if one else "") + ", chime", 15, 1, "AFCI")
+        ckt(pn, "LT", "Lighting: living, kitchen, hall; alarms" + (" (incl. bsmt)" if one else "") + ", chime", 15, 1, "AFCI")
         ckt(pn, "LT1", "Bedroom 1 + bath 1: lights, fan / light, mirror", 15, 1, "DF")
         ckt(pn, "LT2", "Bedroom 2 + bath 2: lights, fan / light, mirror", 15, 1, "DF")
         ckt(pn, "BR1", "Receptacles: bedroom 1", 15, 1, "AFCI", "Receptacles")
@@ -441,7 +441,7 @@ def circuits():
         ckt(pn, "AC", f"Condenser AC-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
-        if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "GFCI", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
+        if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "DF", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
         if one: ckt(pn, "SPB", "Sub-panel SP-B, basement (feeder FS)", SPB_MAIN, 2, "-", "Feeder", va=None, wire="")
     pn = "SP-B"
     ckt(pn, "LT", "Lighting: living / kitchen, storage, W/D, entrance; EF-1D, chime", 15, 1, "AFCI")
@@ -552,7 +552,6 @@ def basement_devices(fl):
     for p in ((6.4, 24.6), (18.6, 25.0)): dev(fl, "SD", p, ckt=("P-1", "LT"))                 # on Apt A's alarm circuit: all of Apt A's alarms interconnect
     place_general(fl, room(fl, "Living / kitchen"), C(fl, "LIV"))
     place_general(fl, room(fl, "Bedroom"), C(fl, "BR"))
-    place_general(fl, room(fl, "Storage"), C(fl, "LIV"))
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
     dev(fl, "R", (20.4, 16.53 if False else 14.78), (0, 1), C(fl, "BA"), tag="GFCI")
     dev(fl, "R", (11.0, 14.78), (0, 1), C(fl, "FR"), tag="REF")

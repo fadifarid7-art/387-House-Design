@@ -38,7 +38,7 @@ from b390_eq import rtable  # noqa: E402
 from common import INK, GREY  # noqa: E402
 
 FD = e3.FD
-ISSUE = "ELECTRICAL DRAFT · 3 DEC 2026"
+ISSUE = "ELECTRICAL DRAFT · 5 DEC 2026"
 BAD = [0]
 LVNAME = {"B": "Basement (Apt A)", "1": "First floor (Apt A)", "2": "Second floor (Apt B)"}
 SUB = {"B": "Front building · basement (Apt A, sub-panel SP-B)", "1": "Front building · first-floor flat (Apt A, panel P-1)", "2": "Front building · second-floor flat (Apt B, panel P-2)"}
@@ -257,7 +257,7 @@ def power_notes(fl):
                             "GFCI / DF at the breaker (EB-005..7)."])]
     if fl == "B": out.append(("Service", ["Two meters with meter-main breakers", "where the meters are today: the south", "wall beside the basement door (owner).", "The utility confirms the new socket."]))
     if fl == "B": out.append(("Feeders", ["FA, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS from P-1 down to SP-B (EB-004)."]))
-    if fl == "B": out.append(("Dehumidifier", ["DH-1's receptacle, P1-19: a dedicated", "20 A GFCI circuit on P-1, not SP-B, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls F-1's blower on low (a control", "wire to F-1, MB-101)."]))
+    if fl == "B": out.append(("Dehumidifier", ["DH-1's receptacle, P1-19: a dedicated", "20 A DF (AFCI + GFCI) circuit on P-1, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls F-1's blower on low (a control", "wire to F-1, MB-101)."]))
     if fl != "B": out.append(("Outdoors", ["GFCI receptacles in in-use covers:", "Apt A front and back at grade, Apt B", "on its deck (210.52(E)); the back one", "serves the condensers (210.63)."]))
     return out
 
@@ -690,6 +690,7 @@ def equipment_rows():
         rows.append([f"WH-{f}", "Gas water heater, power vent", "mech. closet", "120 V", "about 2 A", q.tag((pn, "MECH")), "20 A, 1 P, DF", "cord and plug", "heater + leak shutoff"])
     rows += [["RH", "Range hoods RH-1, RH-2 ducted; RH-1B recirc.", "kitchens", "120 V", "360 / 150 VA", "HD circuits", "15 A, AFCI / DF", "its own switch", "junction box above"],
              ["EF", "Bath fan / light combos (MB-001)", "every bath", "120 V", "65 W", "bath's lighting", "15 A, DF", "wall switch, 2 gangs", "humidity sensing fan"],
+             ["DH-1", "Dehumidifier, ducted (MB-001)", "basement storage", "120 V", f"{mr.DH['amps']} A", q.tag(("P-1", "DH")), "20 A, 1 P, DF", "cord and plug; humidistat; calls F-1's fan", "on P-1, not SP-B: LEAVE ON"],
              ["EF-1D", "Basement living-area fan, continuous", "basement", "120 V", "30 W", q.tag(("SP-B", "LT")), "15 A, AFCI", "runs continuously", "mechanical ventilation"]]
     return rows
 

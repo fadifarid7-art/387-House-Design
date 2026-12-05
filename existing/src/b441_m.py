@@ -36,7 +36,7 @@ WALLG, FXG, AMB, OK_ = "#b7bcc3", "#9aa1a9", "#b8860b", "#2e7d32"
 HALO = [withStroke(linewidth=1.4, foreground="white")]
 SYS = {k: mq.system(k) for k in mq.SYSTEMS}
 D = mr.layout()
-ISSUE = "MECHANICAL DRAFT · 3 DEC 2026"
+ISSUE = "MECHANICAL DRAFT · 5 DEC 2026"
 UNITNAME = {"1": "Apt A (first floor + basement)", "2": "Apt B (second floor)"}
 APT = {"1": "Apt A", "2": "Apt B"}
 
@@ -706,7 +706,7 @@ def keynotes(fl, L):
                  f"cavity; two 3-1/4 in. sheet-metal stacks (8 and 13 in. wide, {D['ret_fpm']['R1B_bays']:.0f} fpm) rise either side of the joist at x 21.1 "
                  "(assumed) in this wall and the first-floor wall behind F-1, into F-1's return box. No return duct on this ceiling.",
                  box(mr.R1B_BAYS[0][0], mr.R1B_WALL[0], mr.R1B_BAYS[1][1], mr.R1B_WALL[1]), None, RET),
-                (f"No windows: EF-1D runs all the time, 100 CFM boost as the kitchen exhaust (R303.1 ex.); 6 in. duct (7'-1\") to the SOUTH wall, "
+                (f"No basement windows (owner): EF-1D runs all the time, 100 CFM boost as the kitchen exhaust (R303.1 ex.); 6 in. duct (7'-1\") to the SOUTH wall, "
                  f"{ed['open']:.1f} ft from the door, off the walk (R303.5.2).", Point(*ed["p"]), None, EXH),
                 ("Down the chase from the two closets (firestopped at the 1-hr floor): ONE 2 in. drain stack (oversized, owner) for the coils' and furnaces' condensate and the "
                  "two heaters' pan drains, to its own trapped receptor by the washer box, ending open over it (air gap, PB-201); gas up to all four appliances. "
@@ -718,7 +718,7 @@ def keynotes(fl, L):
                 ("Joists: not seen (the ceiling is covered today). ASSUMED north-south at 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Push up one ceiling tile and look before ordering.", None, (4.0, 20.0), AMB),
                 (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day, ducted; the storage's one appliance, owner to OK): its own humidistat holds 50 %. Air in from the storage "
-                 "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so every basement register delivers it; "
+                 "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so the registers along it deliver it (the bath's, on the plenum upstream, does not; the room air mixes); "
                  "it calls F-1's blower on low (EB-111). Drains by gravity to the floor drain FD-B (PB-201): no pump. On P-1, not SP-B: it keeps running when the basement is off.",
                  box(*mr.DH["box"]), None, "#3f7fbf")]
     if fl == "1":
@@ -837,7 +837,7 @@ def gen():
         "and a grille beside the bedroom 2 door on the second; a grille beside the basement bedroom door. No return from a kitchen, bath, closet or the "
         "storage.",
         "Ventilation (IRC M1505.4 / ASHRAE 62.2): every bath fan is a combo fan / light that runs all the time at low speed and boosts on a timer and humidity sensor. The "
-        "basement living room has no windows: its fan EF-1D runs all the time too (IRC R303.1 exceptions 1 and 2; 6 fc of light per the electrical set) and boosts to "
+        "basement has no windows (owner; the city OK'd it): its fan EF-1D runs all the time too and serves the living room and the bedroom (IRC R303.1 exceptions 1 and 2; 6 fc or more of light per the electrical set) and boosts to "
         "100 CFM as the basement kitchen's exhaust. Rates on MB-003. Each fan to its own cap with a back-draft damper.",
         "Outside caps (IRC M1504.3): 3 ft from lot lines, windows, doors and the gable vent; 10 ft from the furnace and heater intakes unless 3 ft above them; wall "
         "caps 1'-6\" or more above grade; none onto a walk, the stair, the deck or a condenser (R303.5.2). EACH FAN GOES OUT ITS NEAREST USABLE WALL (owner). "
@@ -938,8 +938,8 @@ def notes_sheet(pdf):
             rows += [["T-1", UNITNAME[k], "Thermostat, first-floor hall: one zone for all of Apt A (owner: the main floor has priority)", "", "", "thermostat cable", "MB-102"],
                      ["BD", "", "Manual balancing dampers with locking quadrants on every basement-ceiling branch (all A1- and AL- branches); AL-KIT and AL-BA at their registers", "",
                       f"basement {s1['bsmt']} CFM", "", "basement ceiling"],
-                     [mr.DH["tag"], UNITNAME[k], "Dehumidifier, ducted, " + mr.DH["say"].split("; ")[0].replace("70-pint/day ducted dehumidifier, ", "") + ": humidistat 50 % (owner, 5 Dec); intake from the storage, 6 in. discharge with a back-draft damper into F-1's trunk; calls F-1's blower on low",
-                      f"{mr.DH['pints']} pints/day", f"about {mr.DH['cfm']} CFM", f"120 V, {mr.DH['amps']} A, 20 A GFCI circuit on P-1, not SP-B (leave on)", "basement storage, MB-101"]]
+                     [mr.DH["tag"], UNITNAME[k], "Dehumidifier, ducted, 12 x 30 x 15 in., humidistat 50 %; 6 in. discharge, back-draft damper, into F-1's trunk; calls its fan on low",
+                      f"{mr.DH['pints']} pints/day", f"about {mr.DH['cfm']} CFM", f"120 V, {mr.DH['amps']} A, 20 A DF circuit on P-1, not SP-B (leave on)", "basement storage, MB-101"]]
         else:
             rows += [["T-2", UNITNAME[k], "Thermostat, second-floor hall", "", "", "thermostat cable", "MB-103"]]
         rows += [[f"WH-{k}", UNITNAME[k], "Gas water heater, 50 gal, power direct vent, high input (about 62k Btu/h, as 390): 24 in. pan with 1 in. drain, leak shutoff", "50 gal", "",
@@ -956,7 +956,7 @@ def notes_sheet(pdf):
 def loads_sheet(pdf):
     notes = [("Method", ["ACCA Manual J method, simplified and", "written out room by room, as at 390:", "heat loss = U x A x (70 - 9 F) per surface",
                          "  + infiltration + ventilation;", "heat gain = U x A x CLTD + glass x SHGC", "  x sun + people, lights, appliances", "  + infiltration + ventilation."]),
-             ("Assumed (verify)", ["Flats' ceilings 8'-0\", basement 7'-7\";", "window heights 5 ft (4 ft basement);", "the gut insulates as listed below;",
+             ("Assumed (verify)", ["Flats' ceilings 8'-0\", basement 7'-7\";", "window heights 5 ft (none in the basement);", "the gut insulates as listed below;",
                                    "the north half is solid ground (owner):", "the basement's north wall holds earth,", "the first floor's north half sits on it."])]
     fig, bg = sheet("MB-002", "Heating and cooling loads", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
     head(bg, "Heating and cooling loads · room by room · Manual J method (390's conditions)")
@@ -1091,7 +1091,7 @@ def dist_sheet(pdf):
         tags = ["EF-1A", "EF-1B", "EF-1C", "EF-1D"] if k == "1" else ["EF-2A", "EF-2B"]
         rows.append([APT[k][-1], f"{a:,.0f}", f"{bd}", f"{0.03 * a:.1f} + {7.5 * (bd + 1):.1f} = {f['need']:.1f}", " + ".join(f"{t} {r}" for t, r in zip(tags, f["rates"])) + f" = {f['total']} CFM"])
     bv = mq.basement_vent()
-    rows.append(["A: bsmt", f"{bv['area']:,.0f}", "1", f"{0.03 * bv['area']:.1f} + 15.0 = {bv['need']:.1f}", f"EF-1C + EF-1D (living, no windows) = {bv['have']} CFM: meets 62.2 on its own"])
+    rows.append(["A: bsmt", f"{bv['area']:,.0f}", "1", f"{0.03 * bv['area']:.1f} + 15.0 = {bv['need']:.1f}", f"EF-1C + EF-1D (basement, no windows) = {bv['have']} CFM: meets 62.2 on its own"])
     y = table(bg, xx, y, [.5, .55, .55, 1.3, 3.88], rows, fs=4.6, rh=.13) - .2
     h2(bg, xx, y, "WHAT PASSES THE 1-HR FLOOR BETWEEN THE UNITS (IRC R302.3, R302.4)", 5.9); y -= .12
     import b441_pr as pr                                                        # ONE list of what passes the floor, the same on PB-001

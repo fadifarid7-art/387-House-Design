@@ -37,7 +37,7 @@ round_duct, register, sidewall, wall_return, jump, LINESET = M3.round_duct, M3.r
 
 # ---------------------------------------------------------------------------------------------- 441's own assumptions (verify on site)
 CEIL = {"B": 7.58, "1": 8.0, "2": 8.0}       # basement 7'-7" (scan); flats 8'-0" assumed (the export's heights are not usable)
-WIN_H = {"B": 4.0, "1": 5.0, "2": 5.0}       # window heights (the scan gives widths only); basement: the new egress window
+WIN_H = {"B": 4.0, "1": 5.0, "2": 5.0}       # window heights (the scan gives widths only); basement: none: the basement has no window (owner)
 FOOT = Polygon(d.SHELL["1"])                 # the building's footprint (outside faces); same for both flats
 BFOOT = Polygon(d.SHELL["B"])                # the basement: only the scanned south half (drawn y 14.46 to 29.95)
 NORTH_Y = 14.46                              # north of this (drawn y < 14.46) the first floor sits over solid ground, not dug (owner)
@@ -283,7 +283,7 @@ def room(k, fl, name):
 # ---------------------------------------------------------------------------------------------- ventilation (IRC M1505.4 / ASHRAE 62.2)
 def fans(k):
     """Continuously running fans of a unit and their low-speed rates. Apt B: the whole-house rate shared equally, rounded up to 5 CFM.
-    Apt A: the three bath fans at 20 CFM and the basement living-room fan (it has no windows: IRC R303.1 exceptions 1 and 2) raised
+    Apt A: the three bath fans at 20 CFM and the basement living-room fan (the basement has no windows: IRC R303.1 exceptions 1 and 2) raised
     to make up the rest, rounded up to 5 CFM."""
     v = system(k)["vent"]
     if k == "1":

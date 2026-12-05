@@ -26,7 +26,7 @@ import b441_samples as smp  # noqa: E402
 import sheetx as sx  # noqa: E402
 
 FPI = 8 / 3                                                # 3/8 in. = 1 ft
-ISSUE = "PLUMBING DRAFT 1 · 3 DEC 2026"
+ISSUE = "PLUMBING DRAFT 1 · 5 DEC 2026"
 lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CW", "1-1/4"): .115})
 lk.CC["CD"] = ("#dccbf2", "#6a3fa0")
 NAME = {"CW": "Cold water", "HW": "Hot water", "SAN": "Drain", "V": "Vent", "G": "Gas", "CD": "Condensate"}
@@ -305,14 +305,14 @@ def drains(pdf, lvl):
                  ((29.3, 15.6), (30.3, 13.2)[::1], "", None)]
         items = items[:-1] + [((29.3, 16.0), (29.45, 20.45), "Washer: 2 in. standpipe\nand trap in the furring", "SAN"),
                               ((25.0, 17.15), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the mech. chase, through\nthe joists (2-1/2 in. holes at mid-depth), 1/8 in. per ft or\nmore; a cleanout at each turn (circles)", "CD"),
-                              ((19.6, 16.4), (16.3, 15.7), "FD-B: DH-1's floor drain, 2 in., under the slab into the\nbuilding drain (no pump). Its hose ends open over the\ngrate (air gap). A trap-seal device (it dries when DH-1\nis off); vented up the storage's west wall (PB-301)", "SAN"),
+                              ((19.6, 16.4), (16.3, 15.7), "FD-B: DH-1's floor drain, 2 in., under the slab into the\nbuilding drain (no pump). Its hose ends open over the\ngrate, 1 in. or more above it (air gap). A trap-seal device\n(the trap dries when DH-1 is off). Vented up the storage's west wall (PB-301).\nIf the sewer is too high, FD-B drains to the ejector's sealed basin instead", "SAN"),
                               (pr.CR, (30.1, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the furring.\nThe line ends open over it (air\ngap); nothing else drains into it", "CD")]
         side = [("This sheet", ["The drains under the basement slab", "(dashed), the basement's own fixtures,", "and where the stacks from the two", "floors above land."]),
                 ("Not known", ["The existing building drain: where", "it is, its size, its state, where it", "leaves and the sewer's depth. Camera", "it before pricing. A backwater valve",
                                "if the street's manhole is higher than", "this floor (IPC 715)."]),
                 ("Slab", ["Saw-cut only the trenches drawn;", "bed the pipe in sand; a sleeve under", "each wall footing (structural)."])]
         how = ("How the drains work", ["Three stacks bring the two floors down: S-1 behind bath 1's toilets, S-2 behind bath 2's, S-3 for the", "two tubs of bath 2 and the two kitchen sinks. S-2 and S-3 join on the basement ceiling (over the tub,",
-                                       "below the joists) and drop in the wall between the bath and the W/D. All drains 1/4 in. per ft.", "Load: Apt A 26 + Apt B 16 = 42 drainage fixture units: 3 in. carries S-1's 14; the last run is 4 in.",
+                                       "below the joists) and drop in the wall between the bath and the W/D. All drains 1/4 in. per ft.", "Load: Apt A 28 (with FD-B) + Apt B 16 = 44 drainage fixture units: 3 in. carries S-1's 14 and FD-B's 2; the last run is 4 in.",
                                        "Condensate and the heaters' pan drains: one 2 in. line (oversized) to its own trapped receptor CR, ending open (air gap).", "Test: 10 ft head of water or 5 psi air, 15 min, before the slab is patched."])
         extra = [("Cleanout, flush with the floor", "3 / 4 in.", "4"), ("Washer box with standpipe", "2 in.", "1"), ("Receptor CR: standpipe and trap", "2 in.", "1"), ("Cleanout tee, condensate line", "2 in.", "2")]
     else:
@@ -347,7 +347,7 @@ def vents(pdf, lvl):
         items = [((22.6, 15.1), (19.0, 19.0), "Lavatory's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase.\nIt is the dry vent of the wet-vented bath (PB-201).", "V"),
                  ((28.4, 15.1), (26.4, 22.0), "Washer's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase. The\ncondensate receptor CR's vent joins it here", "V"),
                  ((4.87, pr.YV), (5.5, 19.4), "Kitchen sink's vent, 1-1/2 in.:\nup in the furring into bath 1's chase", "V"),
-                 ((20.0, 15.8), (16.3, 15.7), "FD-B's vent (DH-1's floor drain), 1-1/2 in.: up the\nstorage's west wall from its trap arm, 42 in. up, then\nalong the north furring to the lavatory's vent", "V")]
+                 ((20.0, 15.8), (16.3, 15.7), "FD-B's vent (DH-1's floor drain), 1-1/2 in.: up the storage's\nwest wall from its trap arm, 42 in. up, then along the north\nfurring into the lavatory's vent (the wet-vented bath's dry\nvent: the plumber confirms IPC 912 allows it, else its own vent)", "V")]
         side = [("This sheet", ["The basement's vents. Each rises into", "a first-floor chase and joins that", "floor's vent header 3'-6\" above the", "first floor (PB-302)."]),
                 ("Rule", ["A vent stays a dry pipe until it is", "6 in. above the highest fixture it", "serves; it slopes back to its drain."])]
         how = ("How the basement is vented", ["The bath is one wet-vented group (IPC 912): the lavatory's vent serves the toilet and the tub.", "The kitchen sink and the washer have their own vents; the condensate receptor's vent joins the washer's. All three rise into the first floor's chases."])

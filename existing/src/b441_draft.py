@@ -16,7 +16,7 @@ EX-203; true north points down the sheet, about 8 deg toward +x. The y = 0 wall 
 first-floor doors and the outside stair), y = 29.95 faces south (Baird St, the basement door), x = 30.94 faces west.
 Owner (QC M3): the north half under the first floor (y < 14.46) is solid ground, not dug. Owner (M8, 2 Dec 2026): on both floors the furnace
 and water heater move into today's W/D + linen spot (x 20.23 to 22.75, y 14.78 to 19.78, over the basement; doors on the hall side) and the
-old mech. rooms (the old bath) become laundries with linen shelves; the basement storage stays one big room.
+old mech. rooms (the old bath) become laundries (no linen closet: owner, 5 Dec); the basement storage stays one big room.
 Run: python3 src/b441_draft.py  ->  drawings/441-Baird_Layout-Draft.pdf and drawings/png/D-101..D-103.png
 """
 import json
@@ -391,7 +391,7 @@ HEAD = ("Layout", ["Owner-approved (draft 14, 3 Dec 2026):", "bath 1 moved, the 
 NOTES = {
     "B": [HEAD,
           ("This level", ["Part of the first-floor flat (2 units):", "the city accepts it with its own outside",
-                          "door (south wall, at grade) and no inside", "stair (owner, 2 Dec 2026): get that in writing.",
+                          "door (south wall, at grade), no inside stair", "and no window (owner, 2 and 5 Dec 2026): get", "that in writing, the bedroom's escape too.",
                           "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
                           "scanned south half (about 450 sf).",
                           "Storage: one room, its door from the living", "room (louvered); only DH-1, the dehumidifier.",
@@ -401,7 +401,7 @@ NOTES = {
                           "basement's disconnect: storage ceiling.", "Smoke / CO alarms linked. Chimney removed."]),
           ("Verify", ["Ceiling 7 ft min. (IRC R305): the scan", "says 7'-7\" to the joists; tape it. Joists:",
                       "push up one ceiling tile in the middle and", "look. No basement window (owner; the city",
-                      "has OK'd it). No windows in the living room: fans.",
+                      "has OK'd it); the bedroom's escape: ask in writing.",
                       "Dry walls and floor; radon test. Sewer", "depth (an ejector?). The north half is",
                       "solid ground, not dug (owner). Beams and", "footings: the table on the plan (engineer)."])],
     "1": [HEAD,
@@ -469,12 +469,13 @@ def beam_table(bg, fl):
         y -= .3
         bg.text(x, y, "DRY BASEMENT (MOISTURE CONTROL)", fontsize=5.6, fontweight="bold", color=INK, va="center"); y -= .2
         for ln in ["First: downspouts and grading carry rain away from the house; fix any leak.",
-                   "Dehumidifier DH-1 (storage room), humidistat 50 % (40-60 %): ducted to every",
-                   "basement register; on P-1, breaker labelled LEAVE ON (MB-101, EB-111).",
+                   "Dehumidifier DH-1 (storage room), humidistat 50 % (40-60 %): ducted into the",
+                   "supply trunk; on P-1, breaker labelled LEAVE ON (MB-101, EB-111).",
                    "Its drain: gravity to a floor drain, FD-B, tied into the building drain; no pump",
                    "(PB-201). A trap-seal device keeps the floor drain's trap from drying.",
-                   "Earth floor: sealed 10-12 mil sheet over the ground where earth is exposed",
-                   "under the north half; seams lapped and taped, edges up the walls.",
+                   "Open the floor to see: where earth shows, a sealed 10-12 mil sheet over it,",
+                   "seams lapped and taped, edges up the walls. The north wall holds earth:",
+                   "foam board, no poly, a drainage path (engineer and owner to choose).",
                    "Slab: moisture test, seal cracks, then a dimple mat or epoxy moisture coating.",
                    "Walls: foam board against the concrete, the framed wall in front of it.",
                    "No poly sheet on the walls (it traps moisture). Insulate the exposed pipes."]:
@@ -500,7 +501,7 @@ def main():
     with PdfPages(out) as pdf:
         for number, fl, title, sub in SHEETS:
             fig, bg = sx.sheet(number, title, "441 Baird St", sub, NOTES[fl])
-            ax = sx.axes(fig, 1.2, 1.25 if fl == "B" else 1.6, (-2.0, 33.0), (-0.8, 33.7) if fl == "B" else (-1.5, 31.5), 4.0)   # basement: room for the egress well
+            ax = sx.axes(fig, 1.2, 1.25 if fl == "B" else 1.6, (-2.0, 33.0), (-0.8, 33.7) if fl == "B" else (-1.5, 31.5), 4.0)   # basement
             draw(ax, fl, basement() if fl == "B" else flat(fl))
             sx.north(ax, 31.9, 30.6 if fl == "B" else 28.6, NORTH_VEC, r=.75)
             beam_table(bg, fl)
