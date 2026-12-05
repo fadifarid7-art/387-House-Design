@@ -73,7 +73,7 @@ def room_fin(fl, name):
     if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2 + BS-1", "CL-2" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel")
     if "closet" in n or "wardrobe" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "shelf and rod on blocking; bifold doors (layout)")
     if "hall" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "")
-    if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "solid-core door (DR-1); wardrobe bifolds as the layout draws them")
+    if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "solid-core door (DR-1)" + ("; wardrobe bifolds as the layout draws them" if fl != "B" else ""))
     return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "")
 
 
@@ -255,7 +255,7 @@ def schedule_sheet(pdf):
             rows.append((LVL[fl], r["name"], f"{r['sf']:.0f}" if r["sf"] else f"~{r['area']:.0f}", f, b, wl, c, nt))
     y = cx.table(bg, .7, 9.75, ["Level", "Room", "sf", "Floor", "Base", "Walls", "Ceiling", "Notes"], rows,
                  [.85, 1.9, .4, .5, 1.2, 1.7, .6, 5.3], [13, 28, 5, 7, 18, 26, 8, 80], fs=5.0, lh=.112, pad=.04)
-    cx.para(bg, .7, y - .1, "Room areas are the layout's labelled sizes. The living / dining L overlaps the kitchen box by about 10 sf, so the first-floor rows add to about 806 sf against 794 sf of floor and ceiling (F-102). Ceiling heights: 8 ft in the flats, 7 ft 7 in. in the basement (M sets).", 150, fs=4.8, lh=.112, col=GREY)
+    cx.para(bg, .7, y - .1, "Room areas are the layout's labelled sizes. The living / dining L overlaps the kitchen box by about 11 to 12 sf, so the first-floor and second-floor rows each add to about 806 sf against 794 and 795 sf of floor and ceiling (F-102, F-103). Ceiling heights: 8 ft in the flats, 7 ft 7 in. in the basement (M sets).", 150, fs=4.8, lh=.112, col=GREY)
     cx.save(fig, number, pdf)
 
 

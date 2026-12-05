@@ -97,7 +97,7 @@ ROWS = {                                                       # assembly id -> 
     "C1": ("2nd-floor ceiling, SOUTH part: under the attic", "Air-seal the ceiling plane first (top plates, chases, wire and pipe holes, the old chimney opening). Baffles at the eaves. Blown fiberglass or cellulose to R-49, at least R-38 over the exterior top plate. Insulated, gasketed attic hatch.", "R-49 (about 17 to 20 in. fiberglass, 14 in. cellulose): measure the attic first, it is low", "R-49"),
     "C2": ("2nd-floor ceiling, NORTH part: no attic", "The roof sits only 4 to 7 in. over the top plate (M sets): no room to blow. Air-seal the ceiling plane, then fill the roof-joist bays: dense-pack, or closed-cell foam against the underside of the roof deck. A bay with no air gap must not be left vented or filled with fiber alone: unvented roofs need foam against the deck (IRC R806.5). Roofer, engineer and the city decide with the reroof.", "as deep as the joists allow, R-20 to R-30 (verify the depth)", "R-49, or R-30 where the roof leaves no room (IECC R402.2.2: up to 500 sf or 20 %; city confirms)"),
     "RJ": ("Rim joists at the first and second floor decks", "Cut-and-seal rigid foam in every joist bay at the exterior wall, or 2 in. closed-cell spray foam; sealed to the sill and the subfloor. Not insulated from the outside: the siding stays. Where the basement ceiling is left open, foam in the rim bays gets a 1/2 in. drywall or other thermal barrier (IRC R316.4).", "R-13 or better", "R-20 or 13+5 (same as the wall)"),
-    "X1": ("The floor between the flats, and walls between rooms (optional)", "Mineral wool batts for sound in the joist bays between flats and in the bathroom and bedroom walls. Not an energy item; fire separation is not required here (owner, 5 Dec 2026).", "R-15 to R-23", "none required"),
+    "X1": ("The floor between the flats, and walls between rooms (optional)", "Mineral wool batts for sound in the joist bays between flats and in the bathroom and bedroom walls. Not an energy item; fire separation is not being changed (owner); the code status is to be confirmed.", "R-15 to R-23", "none required for energy"),
     "F1": ("The basement slab, and the floor over the north half (unknown)", "Slab: a dimple mat and a sealed vapor layer under the finish floor (D-101). No insulation: the slab is existing and is not being replaced (a NEW slab in zone 5 would need R-10 for 2 ft). The first floor's north half over the 'solid ground' is checked when the floor is opened: a crawl needs R-30 under the joists, a floor on grade needs nothing.", "-", "Floor over unconditioned: R-30"),
 }
 
@@ -166,7 +166,7 @@ def plan_sheet(pdf, fl):
 def notes_sheet(pdf):
     number = "I-001"
     notes = [("Read with", ["I-002 air sealing and testing; I-10x plans; I-201 details;", "D-101 moisture notes; S-001; M and E sets (penetrations)."]),
-             ("Scope", ["Interior gut only: exterior walls, siding, windows, roof", "stay. Insulation goes in the walls that are open.", "Fire separation not required (owner, 5 Dec 2026)."])]
+             ("Scope", ["Interior gut only: exterior walls, siding, windows, roof", "stay. Insulation goes in the walls that are open.", "Fire separation: not being changed (owner); code status to be confirmed."])]
     fig, bg = cx.sheet(number, "Insulation: basis, targets, assemblies", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
     cx.head(bg, "Insulation and air sealing: basis, targets, assemblies, rough quantities",
             "Fill every open wall, ceiling and rim-joist cavity as the table shows (the code's alteration rule, as I read it); the city confirms it.")
@@ -196,7 +196,7 @@ def notes_sheet(pdf):
             ("   of it: foam 2 in.", f"{wall:.0f} sf", "closed-cell, 2 in. thick"),
             ("   of it: dense-pack fill", f"{wall:.0f} sf", "to the stud depth"),
             ("New 2x6 recess wall", f"{q['recess']:.0f} ft", f"{q['recess'] * H_WALL:.0f} sf, in the total above"),
-            ("Basement brick walls", f"{q['B']['wall']:.0f} sf", f"{q['B']['per']:.0f} ft perimeter, 8 ft high (assumed)"),
+            ("Basement brick walls", f"{q['B']['wall']:.0f} sf", f"{q['B']['per']:.0f} ft perimeter, 8 ft high to the rim (assumed)"),
             ("Attic floor, R-49 (C1)", f"{q['att']:.0f} sf", "south part of the 2nd-floor ceiling"),
             ("Low-slope roof bays (C2)", f"{q['nroof']:.0f} sf", "north part, no attic"),
             ("Rim joists, 2 floors", f"{q['1']['per'] + q['2']['per']:.0f} ft", "about 10 in. tall"),
@@ -286,7 +286,7 @@ def d2(bg, x, y):                                                 # section thro
     _r(bg, x + .2, y + 3.23, .62, .06, "#efe3c8"); _r(bg, x + .2, y + 3.29, .12, .2, "#efe3c8")
     _r(bg, x + .32, y + 2.44, .34, .68, FOAM)
     _t(bg, x + 2.85, y + 1.8, "brick foundation", fs=4.2); bg.plot([x + .85, x + 2.8], [y + 1.8, y + 1.8], color=GREY, lw=.4)
-    _t(bg, x + 2.85, y + 2.75, "joist", fs=4.2); _t(bg, x + 1.0, y + 2.28, "sealant under the sill", fs=4.0, col=BRN)
+    _t(bg, x + 2.85, y + 2.75, "joist", fs=4.2); _t(bg, x + 1.0, y + 2.28, "sealant under the sill", fs=4.0, col=BRN); bg.plot([x + .55, x + .45], [y + 2.28, y + 2.33], color=BRN, lw=.4)
     _t(bg, x + 1.1, y + 2.0, "foam or rigid-foam plug, sealed, in EVERY joist bay", fs=4.2, col=BRN)
     bg.plot([x + .5, x + .5], [y + 1.95, y + 2.4], color=BRN, lw=.4)
     _t(bg, x, y + .15, "The rim joist is the leakiest part of an old house: the bays at the exterior walls get a plug of\nclosed-cell foam (or rigid foam cut to fit and sealed with can foam), sealed to the sill below\nand the subfloor above, on both the basement top and the second-floor deck. Done after the\nwiring and plumbing are through it.", fs=4.4)
@@ -330,7 +330,7 @@ def d5(bg, x, y):                                                 # plan section
     _t(bg, x + 3.0, top - .1, "flashing tape", fs=4.0, col=GREY); _t(bg, x + 3.0, top - .3, "backer rod + sealant", fs=4.0, col=GREY)
     _t(bg, x + 1.0, top - dep - .15, "window (stays)", fs=4.4, col=BLUE); _t(bg, x + .05, top - dep - .4, "low-expansion foam in the gap each side", fs=4.4, col=BRN)
     _t(bg, x + 2.95, top - dep - .12, "stud", fs=4.2)
-    _t(bg, x, y + .15, "With the old casing off, the gap between the window frame and the rough opening is the biggest\nleak in the wall. Fill it with low-expansion foam (the 'window and door' kind, it does not bow\nthe frame), backer rod and sealant on the outside edge, flashing tape lapped over the old\nflashing. Same at both entrance doors. Fiberglass stuffed in the gap is NOT sealing.", fs=4.4)
+    _t(bg, x, y + .15, "With the old casing off, the gap between the window frame and the rough opening is the biggest\nleak in the wall. Fill it with low-expansion foam (the 'window and door' kind, it does not bow\nthe frame), backer rod and sealant on the outside edge, flashing tape lapped over the old\nflashing. Same at all three entrance doors. Fiberglass stuffed in the gap is NOT sealing.", fs=4.4)
 
 
 def d6(bg, x, y):                                                 # penetrations at the attic floor
@@ -341,7 +341,7 @@ def d6(bg, x, y):                                                 # penetrations
     bg.plot([x + 1.9, x + 1.9], [y + 2.6, y + 3.6], color=BLUE, lw=2.0); _r(bg, x + 1.82, y + 2.7, .16, .1, FOAM, ec=BRN, lw=.4)
     _t(bg, x + 2.0, y + 3.7, "duct / pipe / wire:\nfoam round the hole", fs=4.0, col=BRN, linespacing=1.1)
     _r(bg, x + 2.25, y + 2.7, .5, .55, "#efe3c8", hatch="//", ec=INK, lw=.4)
-    _t(bg, x + 2.5, y + 3.35, "hatch: gasket\n+ dam", fs=3.8, col=BRN, ha="center", linespacing=1.05)
+    _t(bg, x + 2.5, y + 2.42, "hatch: gasket + dam", fs=3.8, col=BRN, ha="center")
     _t(bg, x + 1.5, y + 2.15, "drywall, taped: part of the air barrier", fs=4.2, ha="center")
     _t(bg, x, y + .15, "Every hole through the ceiling is sealed on the attic side before the fill: wires and pipes with foam,\nducts with mastic and foam, boxes in a sealed housing. Only airtight, IC-rated disk lights go\nunder the attic. A fan duct leaves its housing with a sealed collar, a damper, and insulation\nup to its cap. A hatch has weatherstrip, and a dam of wood to keep the fill from sliding in.", fs=4.4)
 

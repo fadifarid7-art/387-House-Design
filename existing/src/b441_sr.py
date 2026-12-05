@@ -174,7 +174,9 @@ def plan_sheet(pdf, fl):
                                 (dict(fc=d.STRC, ec=d.STRC), "Post (P) · dash-dot = beam in this ceiling")])
     y -= .06
     # ---- what each removed wall carries
-    rows = [(s["id"], cg.carries(fl, s)[0].title(), cg.carries(fl, s)[1]) for s in bearing]
+    grp = {}                                                                   # stretches with the same status and words share one row
+    for s in bearing: grp.setdefault((cg.carries(fl, s)[0].title(), cg.carries(fl, s)[1]), []).append(s["id"])
+    rows = [(", ".join(ids), st, wd) for (st, wd), ids in grp.items()]
     nfree = [s["id"] for s in free if cg.carries(fl, s)[0] == "NON-BEARING"]; chim = [s["id"] for s in free if cg.carries(fl, s)[0] == "CHIMNEY"]
     if nfree: rows.append((", ".join(nfree), "Non-bearing", "north-south, along the joists: assumed to carry nothing; check each for a post or point load above"))
     if chim: rows.append((", ".join(chim), "Chimney", "come down with the chimney; frame the floor opening (S-202 D4)"))
@@ -257,11 +259,11 @@ def calc_sheet(pdf):
     y -= .08
     for t in ["Loads (psf): 2nd-floor floor 40 live + 12 dead; attic floor 20 live + 15 dead (R-49 insulation, ceiling); walls 85 plf each. Contingency B-4 (the note above the posts table) carries the first floor, the second floor and the attic floor through two stacked walls at y 19.9.",
               "Capacity: 2.0E LVL, Fb 2600 psi with the depth factor, Fv 285 psi, E 2.0 million psi, plies acting together. Live deflection limit L/360. All three pass the rough check on strength and deflection (B-3's live deflection uses 63 % of its limit). The sizes are on D-102 and D-103; the engineer can go lighter or keep them.",
-              "ROOF NOT IN THESE LOADS: the check lets the roof bear on the exterior walls only. If the roof framing bears on the middle line (the north part has a low-slope roof, and the report found rafter separation), add about 15 ft x 45 psf = 0.7 klf: B-2 then uses about 80 %, and P1 and P2 rise to roughly 8 to 9 k, which on a 6x6 plate is over the 150 psi the old brick is assumed to take: use an 8x8 plate or a spreader. P1 and P2 are already near that limit (143 of 150 psi). Open the roof framing and confirm before B-2 and the plates are priced.",
+              "ROOF NOT IN THESE LOADS: the check lets the roof bear on the exterior walls only. If the roof framing bears on the middle line (the north part has a low-slope roof, and the report found rafter separation), add about 15 ft of roof width x 45 psf (30 snow + 15 dead; both assumed) = 0.68 klf: B-2 then uses about 81 %, and P1 and P2 rise to about 8 k (7.8), which on a 6x6 plate is 217 psi, over the 150 psi the old brick is assumed to take (an 8x8 plate gives 122 psi): use an 8x8 plate or a spreader. P1 and P2 are already near that limit (143 of 150 psi). Open the roof framing and confirm before B-2 and the plates are priced.",
               "Trib. width: half of each joist span either side of the beam's line (joists north-south, bearing at the foundation wall, the exterior walls and the beam lines)."]:
         y = cx.para(bg, .7, y, t, 150, fs=5.4, lh=.13, gap=.05, bullet="•")
     cb = beam_calc(True)[0]; cp = post_calc(True)
-    y = cx.para(bg, .7, y, "CONTINGENCY, NOT DRAWN AND NOT PRICED: B-4 with P5 and P6 under the old closet and laundry walls at y 18.6, only if the open framing shows those walls carried the joists. "
+    y = cx.para(bg, .7, y, "CONTINGENCY, NOT DRAWN AND NOT PRICED: B-4 with P5 and P6 (at y 19.9) near the old closet and laundry walls at y 18.6, only if the open framing shows those walls carried the joists. "
                 f"Rough check: {cb['size'].replace(' x ', '×')}, {cb['L']:.1f} ft, {round(cb['ratio'] * 100)} % used, {cp[0]['P'] / 1000:.1f} k on each post, a new 24 x 24 x 12 in. footing each, slab cut and patched. "
                 "Nothing in the basement holds those walls today, so it is expected NOT to be needed.", 150, fs=5.4, lh=.13, gap=.05, bullet="•", col=BRN)
     y -= .06; y = cx.h2(bg, .7, y, "POSTS AND WHAT THEY STAND ON")
@@ -279,9 +281,11 @@ def calc_sheet(pdf):
     bg.text(10.45, 8.3, "P1 / P2: ONE POST STACK, ATTIC TO BRICK", fontsize=6.6, fontweight="bold", color=INK, va="center")
     cxp = 11.45
     bg.add_patch(Rectangle((10.5, 1.2), 2.4, .8, fc="#e8d6c4", ec=INK, lw=.6, hatch="xxx")); bg.text(11.7, .98, "basement north wall: brick", fontsize=4.8, ha="center", va="center")
-    bg.add_patch(Rectangle((cxp - .5, 2.0), 1.0, .06, fc=INK, ec=INK)); bg.text(cxp + .6, 2.03, "steel bearing plate", fontsize=4.4, va="center")
+    bg.add_patch(Rectangle((cxp - .5, 2.0), 1.0, .06, fc=INK, ec=INK)); bg.text(cxp + .6, 2.12, "steel bearing plate", fontsize=4.4, va="center")
     for yy, lab in ((2.1, "first-floor framing (bears on the wall)"), (4.6, "B-1, in the 2nd-floor floor framing"), (7.2, "B-2, in the attic floor framing")):
-        if yy == 2.1: bg.add_patch(Rectangle((10.5, yy), 2.4, .3, fc="#d9b98b", ec=d.STRC, lw=.8))
+        if yy == 2.1:                                                           # the floor framing runs up to the post, not through it
+            yy = 2.25
+            bg.add_patch(Rectangle((10.5, yy), cxp - .08 - 10.5, .3, fc="#d9b98b", ec=d.STRC, lw=.8)); bg.add_patch(Rectangle((cxp + .08, yy), 12.9 - cxp - .08, .3, fc="#d9b98b", ec=d.STRC, lw=.8))
         else:                                                                   # the beam ends AT the post and bears on it; the joists run on past, lighter
             bg.add_patch(Rectangle((10.5, yy), cxp - .08 - 10.5, .3, fc="#d9b98b", ec=d.STRC, lw=.8)); bg.add_patch(Rectangle((cxp + .08, yy), 12.9 - cxp - .08, .3, fc="#efe3d0", ec=d.STRC, lw=.5))
         bg.text(cxp + .15, yy + .5, lab, fontsize=4.8, color=d.STRC, fontweight="bold", va="center")
@@ -293,7 +297,7 @@ def calc_sheet(pdf):
     bg.text(10.5, .7, "Each stack is continuous: no post on a joist, no framing cut for it.", fontsize=4.8, color=INK, va="center")
     # ---- what to price
     yy = 9.75; bg.text(10.45, yy, "PRICE IN TWO PARTS", fontsize=6.6, fontweight="bold", color=INK, va="center")
-    yy = cx.para(bg, 10.45, yy - .22, "NEEDED FOR CERTAIN: B-1, B-2, P1, P2 with their plates, the shoring and the floor-opening framing.", 56, fs=5.4, lh=.13, gap=.04)
+    yy = cx.para(bg, 10.45, yy - .22, "NEEDED ON THE ASSUMED FRAMING: B-1, B-2, P1, P2 with their plates, the shoring and the floor-opening framing.", 56, fs=5.4, lh=.13, gap=.04)
     yy = cx.para(bg, 10.45, yy, "ONLY IF THE OLD LIVING-ROOM WALL ABOVE BEARS (engineer): B-3, P3, P4 (one footing).", 56, fs=5.4, lh=.13, gap=.04)
     cx.para(bg, 10.45, yy - .06, "NOT DRAWN, NOT PRICED: the contingency B-4, P5, P6 (the note under the posts table).", 56, fs=5.4, lh=.13, gap=.04, col=BRN)
     cx.save(fig, number, pdf)
@@ -375,8 +379,8 @@ def d6(bg, x, y):
     _wood(bg, x + .3, y + 1.4, 2.4, 1.3, "#f3e8c9")
     bg.add_patch(Circle((x + 1.1, y + 2.05), .21, fc="white", ec=INK, lw=.7)); _t(bg, x + 1.1, y + 1.55, "hole: 3 in. max\n(2 x 10)", ha="center", fs=4.2)
     bg.plot([x + .3, x + .3], [y + 2.7, y + 1.4], color=INK); bg.plot([x + 2.7, x + 2.7], [y + 2.7, y + 1.4], color=INK)
-    bg.add_patch(Rectangle((x + 2.0, y + 2.45), .35, .25, fc="white", ec=INK, lw=.7)); _t(bg, x + 2.1, y + 3.0, "notch: 1-1/2 in. max\nnot in the middle third", ha="center", fs=4.2)
-    bg.annotate("", xy=(x + .15, y + 2.7), xytext=(x + .15, y + 2.05), arrowprops=dict(arrowstyle="<->", lw=.5)); _t(bg, x + .1, y + 3.0, "2 in. min. to the edge", fs=4.2)
+    bg.add_patch(Rectangle((x + 2.0, y + 2.49), .35, .21, fc="white", ec=INK, lw=.7)); _t(bg, x + 2.1, y + 3.0, "notch: 1-1/2 in. max\nnot in the middle third", ha="center", fs=4.2)
+    bg.annotate("", xy=(x + .15, y + 2.7), xytext=(x + .15, y + 2.42), arrowprops=dict(arrowstyle="<->", lw=.5)); _t(bg, x + .1, y + 3.0, "2 in. min. to the edge", fs=4.2)
     _t(bg, x + .1, y + .75, "IRC R502.8: a hole no wider than 1/3 of the depth (3 in. in a 2 x 10), its edge at least 2 in. from the\ntop and bottom, no hole in a notch. A notch no deeper than 1/6 of the depth, never in the middle\nthird of the span; 1/4 at the end. The mechanical, plumbing and electrical sheets keep to this: a\nlarger hole needs the engineer's OK.", fs=4.6)
 
 

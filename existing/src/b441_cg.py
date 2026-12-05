@@ -187,6 +187,20 @@ def model(fl):
             elif (not hz) and abs(x1 - x0) > .3: ax = "D"
             else: ax = "H" if hz else "V"
             out.append(dict(a=(x0, y0), b=(x1, y1), len=math.dist((x0, y0), (x1, y1)), axis=ax, at=(y0 + y1) / 2 if ax == "H" else (x0 + x1) / 2))
+        if tag == "R":                                          # a run that is part chimney, part ordinary wall: split it where the chimney footprint ends
+            zone = box(*CHIM[fl]).buffer(.7); split = []
+            for s_ in out:
+                ln_ = LineString([s_["a"], s_["b"]]); inz = ln_.intersection(zone)
+                if s_["axis"] in ("H", "V") and not inz.is_empty and .8 < inz.length < s_["len"] - .8:
+                    k = 0 if s_["axis"] == "H" else 1
+                    lo, hi = min(s_["a"][k], s_["b"][k]), max(s_["a"][k], s_["b"][k]); zlo, zhi = inz.bounds[k], inz.bounds[k + 2]
+                    cuts = sorted({round(max(lo, min(hi, v_)), 3) for v_ in (zlo, zhi)} - {lo, hi})
+                    pts = [lo] + cuts + [hi]
+                    for a_, b_ in zip(pts, pts[1:]):
+                        A = (a_, s_["at"]) if k == 0 else (s_["at"], a_); B = (b_, s_["at"]) if k == 0 else (s_["at"], b_)
+                        split.append(dict(a=A, b=B, len=b_ - a_, axis=s_["axis"], at=s_["at"]))
+                else: split.append(s_)
+            out = split
         out = [s for s in out if s["len"] >= .8]
         out.sort(key=lambda s: (round(min(s["a"][1], s["b"][1]) / 1.5), min(s["a"][0], s["b"][0])))
         for i, s in enumerate(out): s["id"] = f"{tag}{i + 1}"
@@ -252,7 +266,7 @@ def carries(fl, s):
         if fl in lvls and s["axis"] == "H" and abs(s["at"] - b["y"]) < .8 and min(s["a"][0], s["b"][0]) < b["x1"] + .5 and max(s["a"][0], s["b"][0]) > b["x0"] - .5:
             return ("BEARING" if b["need"] else "MAYBE BEARING", f"on the {tag} line: {b['size']}" + ("" if b["need"] else ", only if the engineer finds it bearing"), tag)
     if s["axis"] == "H" and 17.9 < s["at"] < 19.6 and fl in ("1", "2", "B"):
-        return ("CHECK", "old closet / laundry wall, about a quarter of the joist span from the north wall, nothing under it in the basement: probably only a partition. Open the ceiling above: if the joists lap or splice over it, shore it and ask the engineer (S-001)", None)
+        return ("CHECK", "old closet / laundry wall, about 4 ft (a quarter of the joist span) south of the basement's north foundation wall, nothing under it in the basement: probably only a partition. Open the ceiling above: if the joists lap or splice over it, shore it and ask the engineer (S-001)", None)
     if s["axis"] == "H": return ("CHECK", "east-west, across the joists, so it could bear: the engineer checks it when a ceiling is open", None)
     return ("NON-BEARING", "north-south, along the joists, so assumed non-bearing: check for a post or a point load above", None)
 
@@ -267,11 +281,18 @@ def supported_below(fl, s):
     over = ln.intersection(lw).length + ln.intersection(unary_union(beams)).length if beams else ln.intersection(lw).length
     f = min(over / max(ln.length, .01), 1.0)
     if fl == "1" and max(s["a"][1], s["b"][1]) < 14.4: return (True, "over the solid-ground half: on the floor framing (verify)")
+    extra = ""
+    if abs(s["a"][0] - 12.565) < .4 and abs(s["b"][0] - 12.565) < .4 and fl in ("1", "2") and max(s["a"][1], s["b"][1]) > 18.0 and min(s["a"][1], s["b"][1]) < 20.8:
+        extra = "; the basement storage door (y 18.0 to 20.8) is below: header or doubled joists over it"
+    if fl == "2":
+        for v in model("1")["shift"]:
+            if LineString([v["a"], v["b"]]).buffer(.7).intersection(ln).length > .5:
+                extra += f"; rests on the old wall {v['id']} on S-102, which is off the line (DM-102): only if it is confirmed or rebuilt on the line"
     if f > .8 and fl == "2":                                          # the wall below may itself be new and unsupported: the two floors' load lands on one doubled joist
         for ns in model("1")["new"]:
             if LineString([ns["a"], ns["b"]]).buffer(.35).intersection(ln).length > .5 * ln.length and not supported_below("1", ns)[0]:
                 return (False, f"the wall below ({ns['id']} on S-102) is itself new, on a doubled joist: both floors load it. Blocking or a doubled joist for the two")
-    if f > .8: return (True, "wall or beam below")
+    if f > .8: return (True, "wall or beam below" + extra)
     if s["axis"] == "H": return (True, "across the joists: rides on them if it is only a partition; a wall or beam below if it must bear")
     if f > .3: return (False, f"{round(f * 100)} % over a wall or beam below; the rest needs a doubled joist or blocking")
     return (False, "no wall below: double the joist (or solid blocking at 24 in.) under it")

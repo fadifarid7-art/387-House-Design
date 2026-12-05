@@ -114,14 +114,14 @@ def plan_sheet(pdf, fl):
     if mdl["shift"]:
         y -= .1
         y = cx.h2(bg, x, y, "STAYS, BUT THE SCAN PUTS IT OFF THE NEW LINE (VERIFY)", fs=6.0)
-        vrows = [(v["id"], cg.fmt(v), f"{v['len']:.1f}", f"{v['off'] * 12:.0f} in. off") for v in mdl["shift"]]
+        vrows = [(v["id"], cg.fmt(v), f"{v['len']:.1f}", f"{v['off'] * 12:.1f} in. off") for v in mdl["shift"]]
         y = cx.table(bg, x, y, ["ID", "Where (ft from the east / north faces)", "ft", "Offset"], vrows, [.3, 1.4, .28, 1.5], [4, 30, 4, 29], fs=4.6, lh=.108, colors={(i, 3): AMB for i in range(len(vrows))})
         y = cx.para(bg, x, y - .14, "The old wall and the approved line are further apart than the scan's error (about 2 in.): the scans of two levels may not register. Find the real wall on site. If it is on the line, it stays. If it is off, it comes out and a new wall goes on the line, or the layout is adjusted: owner and engineer decide. The layout line governs the new finish.", 62, fs=4.8, lh=.112, gap=.03)
         y -= .08
     if fl == "B":
         y -= .16
         y = cx.h2(bg, x, y, "ONE KEPT STUB", fs=6.0)
-        y = cx.para(bg, x, y, "The old wall at x 12.6 (y 17.7 to 20.4) stays as framing but is cut back where the new storage door goes (D-101: y 18.0 to 20.8).", 62, fs=4.8, lh=.112, bullet="•", gap=.03)
+        y = cx.para(bg, x, y, "The old wall at x 12.6 (y 17.7 to 20.4) is 2.7 ft long; 2.4 ft of it falls in the new storage door's opening (D-101: y 18.0 to 20.8). Cut it back to the door jamb at y 18.0: only about 0.3 ft of it is left.", 62, fs=4.8, lh=.112, bullet="•", gap=.03)
         y -= .08
     y = cx.h2(bg, x, y, "EVERY ROOM ON THIS LEVEL", fs=6.0)
     for t in ["Out to the studs, joists and subfloor: plaster and lath or drywall, ceilings, floor coverings, trim, doors, cabinets, fixtures, appliances.",
