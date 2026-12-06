@@ -164,3 +164,7 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   TV) from the living room; W/D side by side (top-load) in the recess beside the kitchen under a sloped (stair) ceiling, matching the Laundry rect. The photos are ultra-wide, so rooms read larger than
   they are; scale cannot be confirmed from them. Kitchen size stays as surveyed (x 13.64-20.72, y -0.06-11.14) until the user gives a tape measurement (sink-wall length and room depth) or a straight-on photo.
   The tour kitchen reads small mainly because of the round table + 3 chairs, 3 ft fridge and the odd 11 in. counter between range and corner counter (x 17.7-18.64): remove table/chairs, standard run.
+- 390 MIDDLE FLAT VIDEO CHECK (user's Drive video IMG_0015.mov, 2 min; kept in the scratchpad only, never committed): orientation and layout match the model (checked against tour node 390_1_02: fridge at the south
+  end of the west-side run, dishwasher, base, sink, corner, window over the corner counter, range west of the window on the north wall). Using the 24 in. dishwasher as a ruler, the real run (fridge to corner) is
+  roughly 8-10 ft vs 11.2 ft in the model, so the model kitchen is NOT undersized (rough, +/- 15%). The tour kitchen reads small because of the pendant + round table + chairs, the double-door fridge right at the camera and the hood.
+  Real appliances seen: ~30 in. white top-freezer fridge, 24 in. dishwasher, 30 in. electric range, microwave on the counter. Real W/D (top-load) sit side by side at the end of a short hall. No kitchen size change planned.
