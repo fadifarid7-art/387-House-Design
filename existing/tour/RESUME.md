@@ -217,3 +217,5 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
       x 19.9-21.9 on the south wall with the mirror centred over it, toilet on the same south wall at about x 22.4-23.9 (centreline >= 15 in. from the vanity and from the tub at x 24.6, >= 24 in. clear in front), identify the
       partition in the screenshot and move it only as far as needed (user asked to move the wall), keep the door swing and a 30 in. clear path, then update the electrical (GFCI, vanity light, fan) and plumbing sheets later
       (user: trades come after the tour). Check the same arrangement in the other bathrooms of both houses (toilet beside the vanity, never across from the mirror).
+- 390 ATTIC Bedroom 1 node 390_3_00 (user screenshot images/51.webp): REMOVE the single armchair [18.0,20.8,20.2,23.0] (data level 3 furn 'chair', arm true, face y+) near the NE corner, beside the dresser.
+  Consistent with the earlier armchair removals (441 Bedroom 1, 390 lower and middle Living rooms). Rule: no single-person armchairs anywhere in the tour; audit every 'chair' with arm:true in both houses.
