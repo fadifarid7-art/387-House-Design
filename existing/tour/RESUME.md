@@ -130,3 +130,24 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
     wall at about x 8.1-11.7, chair north of it with 36 in. pull-out; the window is at x 8.1-11.1). The closet (the Wardrobe, bifold on the x 12.565 wall, y 21.0-28.0)
     is drawn closed: open it (all doors open) and ADJUST it so the desk fits: the closet is too long for the corner, so shorten the opening (about y 21.0-26.0) or
     narrow the doors, keeping bifold leaves clear of the desk chair; the user expects the same change on the first floor (same template). Re-render Bedroom 1 on both floors.
+- 390 Forest, LOWER FLAT findings (user, 5 screenshots images/23-27.webp; the user moves on to the Middle flat next):
+  * 390_0_00 Living room (img 23): remove the white armchair [16.0,27.4,18.2,29.6] by the dining table and plant ("does not belong").
+  * Kitchen "half missing" (img 24, taken from node 390_0_00): STALE RENDER. 390_0_00.jpg was rendered 03:06 UTC, before commit 6b4b392 (04:14 UTC, "build ranges,
+    dishwashers and under-counter machines that stand outside a counter box"), so the range, dishwasher and microwave place are missing in that view; the Kitchen node
+    390_0_01 (04:19) does show range, dishwasher, sink, hood, fridge. The data is right (ref [16.4,10.23,19.15,12.73], range [19.15..21.65], dw [21.65..23.65], sink
+    [23.65..26.65]). Nodes rendered before that commit and therefore STALE: 390_0_00 and 441_1_00..441_1_07 (03:39-04:09 UTC): re-render them all after the fixes, and make
+    the QC compare each image's render time to the last generator change. Kitchen asks: microwave above the oven (no hood), standard fridge, oven + dishwasher visible.
+    The round dinette [21.0,14.6,23.4,17.0] with 4 chairs is only ~1.2 ft from the counter fronts (counter y 12.31, chair y 13.5): re-place or remove it so there is >= 3 ft.
+  * 390_0_02 Bedroom 1 (img 25): the desk [2.95,18.97,6.45,20.97] with its chair [3.9,21.2,5.2,22.4] clashes: it butts against the bath 1 wall and the bath door (door x 6.5-9.0
+    on the y 18.8 wall) and the chair leaves only ~1.5 ft to the bed (bed [0.95,23.9,7.62,28.9]). Move or remove it so it clears the bath door, its swing and the bed (>= 30 in.),
+    or drop the desk from this room if it will not fit (user wants no clashing furniture).
+  * 390_0_04 Laundry / mech (img 26): equipment drawn at the wrong sizes. The washer/dryer are two slabs ~14 in. wide with their round doors facing sideways; the furnace
+    is a tall panel with a black window; "I need proper sizes for the mechanical equipment ... if it needs to be a top-down (stacked) unit for the washer dryer that's fine".
+    Use real equipment: ONE stacked front-load washer/dryer, 27 in. W x 31-32 in. D x about 76 in. H (fits the data's 2.4 x 2.58 ft box), doors facing the room, vent duct
+    to the wall; furnace 17.5 in. W x 29 in. D (data [5.1,10.38,6.56,12.8]) with a cased cooling coil on top and the 14 x 8 supply trunk, gas/condensate/vent pipes;
+    water heater (data [7.05,11.16,8.65,12.76], about 19 in. round) as a real 40-gal tank about 55 in. high with flue, T&P valve and pan; the panel and clearance as drawn.
+    Every size must match the equipment schedules on the M and P sheets; check the same for 390's other flats and for 441's closets.
+  * 390_0_03 Bedroom 2 (img 27): the desk [16.0,0.75,20.0,2.75] with its chair [17.2,2.9,18.8,4.1] does not fit: the chair sits ~0.6 ft from the bed's foot (bed [19.4,3.1,26.07,8.1],
+    head on the east wall, where the room's only window is: east wall y 2.2-4.5, sill 4.6 ft). User question: can the bed be rotated and put against the window to free room for a
+    desk? Options for the redraw: (A) keep the bed, slide the desk about 1.5 ft west (x ~14.0-18.0), remove the corner plant [13.6,0.8,14.5,1.7]; (B) rotate the bed so its long side lies along
+    the east (window) wall (x 21.07-26.07, y ~0.75-7.4) which frees ~1.7 ft more; trade-off: that side of the bed is against the wall. Decide with the user, then re-render.
