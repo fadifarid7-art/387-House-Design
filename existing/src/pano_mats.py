@@ -148,7 +148,8 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     peel = m.noise(m.pos(), 520, 2, 0.5)
     roll = m.noise(m.pos(), 60, 3, 0.6)
     hgt = m.math("ADD", m.math("MULTIPLY", peel, 0.6), m.math("MULTIPLY", roll, 0.4))
-    sp = scan("plaster")
+    # scanned plaster relief: off by default (no visible change on new drywall at 4096 px, about 30% more render time); TOUR_PLASTER=1 turns it on
+    sp = scan("plaster") if os.environ.get("TOUR_PLASTER") else None
     if sp:
         uvm = m.mapv(m.uv(), (1.0, 1.0, 1.0))
         dsp = m.image(sp["disp"], False, uvm); rgh = m.image(sp["rough"], False, uvm)

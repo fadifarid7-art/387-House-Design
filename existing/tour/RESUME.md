@@ -260,19 +260,25 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   6 beds/sofas/dressers, 7 mechanical/stairs/attic ceilings, 8 assembly/re-render/QC. User said "build tier 1 first": ONLY tier 1 is released; the review notes above are still on hold until "go".
 - TIER 1 STATUS (built, pushed; tour NOT re-rendered or republished):
   * Scanned materials (pano_mats.py): oak floor = Poly Haven oak_veneer_01 on the existing per-plank geometry (each plank its own slice, hsv 1.12 / 0.84 for the standing honey tone); counters and vanity tops = ambientCG Marble019
-    (white, fine grey veining, one continuous slab); walls and ceilings = Poly Haven white_plaster_02 roughness + bump only, over the old paint colour (new drywall: it reads smooth, by design). Textures are NOT committed:
+    (white, fine grey veining, one continuous slab); walls and ceilings = the old procedural paint (Poly Haven white_plaster_02 roughness + bump was tried and dropped: invisible on new drywall, see Timing). Textures are NOT committed:
     run `python3 fetch_assets.py` (2K JPGs into tour/assets/tex/, gitignored); without them pano_mats falls back to the old procedural materials. Network hosts needed are on the environment allowlist
     (api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com). long_white_tiles / grey tiles / marble_01 were rejected (aged, chipped, or with tile joints).
-  * Wall hardware (export_devices.py -> walk3d/devices_441.json, devices_390.json; pano_devices.py builds them): receptacles 16 in., GFCIs 44 in., switches 48 in. to the top (gangs as drawn), thermostats 60 in. (441 only),
-    smoke detectors, data plates, door chime, bath fan grilles, supply registers (top 6 in. below the ceiling), floor/ceiling registers, return grilles; all from b441_ed/b441_mr and b390_e/b390_mr. Where a device file exists the
-    old generic door-side switch+outlet and smoke alarms are off. Skipped at build time (printed): registers on the 441 second-floor soffit and basement plenum (the tour does not model those), 441 kitchen R at (29.4, 9.15),
-    a few 390 plates on window/exterior spots. 390 thermostats are not in its E set (its "T" is a data/TV outlet): take them from b390_m (T1 main-floor hall, T2 attic stair hall) in a later pass. export_devices.py needs the
-    system python (matplotlib), not the bpy venv; rerun it whenever the E or M sets change.
+  * Wall hardware (export_devices.py -> walk3d/devices_441.json, devices_390.json; pano_devices.py builds them): positions, gangs and kinds come from b441_ed/b441_mr and b390_e/b390_mr. Heights FROM THE SHEETS: 441 switches
+    48 in. to the top; 390 switches 48 in. to the centre, receptacles 16 in., counter receptacles 44 in. Heights ASSUMED (not on the sheets): 441 receptacles 16 in. and GFCIs 44 in. (same as 390), thermostat 60 in.,
+    door chime 6.9 ft, supply registers top 6 in. below the ceiling, low returns bottom 7.5 in. Kinds built: receptacles, GFCIs, switches (gangs as drawn), thermostats (441 only), smoke detectors, data plates, door chime,
+    bath fan grilles, supply registers, floor/ceiling registers, return grilles. Where a device file exists the old generic door-side switch+outlet and smoke alarms are off.
+    Clearance test in build_devices (against B.log): a plate that would sit inside furniture, a cabinet, an appliance or a mirror is left out ("hidden", printed); a plate touching a door casing slides along the wall
+    0.1 to 0.6 ft; smoke detectors step off ceiling cans; the bath fan grille frames the can where there is one; floor registers under a rug or furniture are hidden. The tour's casings are wider than the schedule's, which
+    is why some switches had to slide (see Trim). Skipped at build time (printed): registers on the 441 second-floor soffit and basement plenum (the tour does not model those), 441 kitchen R at (29.4, 9.15), a few 390
+    plates on window/exterior spots. 390 thermostats are not in its E set (its "T" is a data/TV outlet): take them from b390_m (T1 main-floor hall, T2 attic stair hall) in a later pass. export_devices.py needs the system
+    python (matplotlib), not the bpy venv; rerun it whenever the E or M sets change. 390 frame conversion (u = y, v = 31 - x) verified by a test render of 390_3_00 (attic Bedroom 1: outlet, high wall supplies, smoke detector
+    all land on the right walls); the other 390 levels are checked by the clash script only, not by eye.
   * Trim: NOT changed. Finding for the user: the 441 finish schedule TR-1 says 3-1/4 in. base and 2-1/4 in. casing, no crown; the tour draws a 6 in. stepped base and a 3-1/2 in. craftsman casing with a built-up head.
     Ask which is wanted (match the schedule, or change the schedule to the tour's look); crown is not in the set, so none was added.
   * Render settings: tested 32 samples / noise 0.03 against the default 10 / 0.06 on 441_1_02: no visible gain at 4096 px (resolution is the limit, not noise), 21 min against 9 min. Keep the defaults; if more sharpness is
     wanted, raise the panorama resolution instead (6144 px is about 2.3x the time and file size). Dust and edge wear deliberately left out (fresh gut renovation).
-  * Timing: about 8 to 10 min per node at the defaults with the scanned materials (was about 4 to 5): the full 52-node pass is 7 to 9 hours of machine time. The container only makes progress while a tool call is
-    running (a detached render stalls between turns), so drive a full pass with foreground waits (`timeout 570 bash -c 'until [ -f ... ]; do sleep 5; done'`), one level at a time.
-  * Test renders (scratchpad t1/a, b, c; not committed): 441_1_02 Kitchen, 441_1_04 Bath 1, 441_1_07 Hall. ALL 52 published nodes are now stale against the generators (materials + devices); do the full re-render once,
+  * Timing (441_1_04, defaults): 523 s with the scanned plaster layer, 399 s without it, and no visible difference on the walls, so the plaster layer is OFF by default (TOUR_PLASTER=1 turns it back on). Expect about
+    6 to 8 min per node (was 4 to 5 before tier 1): the full 52-node pass is roughly 6 to 7 hours of machine time. Run it detached (nohup setsid ... &), one level at a time, and wait on the output files; an earlier note
+    here that a detached render stalls between turns was wrong (process time matched the wall clock).
+  * Test renders (scratchpad t1/a..f; not committed): 441_1_02 Kitchen, 441_1_04 Bath 1, 441_1_07 Hall, 390_3_00 attic Bedroom 1. ALL 52 published nodes are now stale against the generators (materials + devices); do the full re-render once,
     after the review notes are applied, not before.
