@@ -115,3 +115,18 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   LATER (the user said it comes after the tour): the trade sheets must be adjusted for this layout: layout D-101 and the 441 plumbing (bath + W/D drains, FD-B, DH-1 and its
   duct, the first-floor F-1/WH-1 closet at x 20.2-23.2 now above Storage), electrical (W/D circuit in the kitchen, microwave circuit replacing the hood circuit, switch for the
   bath door on the west side, storage lights), mechanical (no dryer vent, bath exhaust path, hood duct removed) and construction (moved walls, structure). Ask before editing those sets.
+- Second-floor findings (user, 4 screenshots, scratchpad images/19-22.webp; the first and second floors share one furniture/door template in data_441.json, so a fix
+  in data/exporter covers both floors unless noted):
+  * 441_2_02 Kitchen (img 19): replace the overhead hood over the range with an over-the-range microwave (same rule as every kitchen); resolve the INSIDE CORNER where the
+    dishwasher/sink run meets the range run with a lazy Susan base (and a corner upper that matches), standard cabinet widths, no blank counter corner.
+  * 441_2_05 Bedroom 2 (img 20): the bed must sit with its long side flush against the south (window) wall, same orientation (head still on the west wall), exactly as the
+    earlier Bedroom 2 note; remove the desk and chair from this room (they go to Bedroom 1's corner); nightstand to the north side at the head; check the window sill height
+    and that no register is behind the bed. The art panel on the west wall stays above the bed head.
+  * 441_2_07 Hall (img 21): a doorway whose leaf looks hinged/swung wrong (the user: "fix the door way for this bedroom"). In the data this is Bedroom 1's hall door:
+    'v' wall x 12.565, y 16.8-19.3, hinge 'hi' (y 19.3), swing -1 (into Bedroom 1's leg). The render shows the hinge knuckles on the OTHER jamb, so the exporter/renderer may
+    read hinge 'lo'/'hi' mirrored on 'v' walls. Audit hinge side and swing for EVERY door (both floors, both houses, and the basement) against that rule, fix the data or the
+    renderer, and open every interior door (the entrance stays closed). Same door as the first-floor Hall finding (441_1_07).
+  * 441_2_03 Bedroom 1 (img 22): remove the white armchair [9.2,26.5,11.4,28.7] and put a desk and chair there (under the south window, desk ~4 ft wide on the south
+    wall at about x 8.1-11.7, chair north of it with 36 in. pull-out; the window is at x 8.1-11.1). The closet (the Wardrobe, bifold on the x 12.565 wall, y 21.0-28.0)
+    is drawn closed: open it (all doors open) and ADJUST it so the desk fits: the closet is too long for the corner, so shorten the opening (about y 21.0-26.0) or
+    narrow the doors, keeping bifold leaves clear of the desk chair; the user expects the same change on the first floor (same template). Re-render Bedroom 1 on both floors.
