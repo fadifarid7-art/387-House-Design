@@ -154,3 +154,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
 - DECISION for 390_0_03 Bedroom 2 (user: "I just need enough to put a desk, whichever is better"): use option A. Keep the bed as is (head on the east wall, both sides open); desk 4 x 2 ft slid west to
   [14.0,0.75,18.0,2.75] on the north wall, chair [15.0,2.9,16.6,4.1] facing it, corner plant [13.6,0.8,14.5,1.7] removed. Check: chair pulled out about 3 ft (to y ~5.75) stays >= 2 ft from the bed foot (x 19.4), clear of the west
   door leaf (hinge y 6.9, leaf along y 6.9) and the dresser [16.5,8.39,19.5,9.89]. Rotating the bed (option B) is not needed.
+- 390 Forest, MIDDLE FLAT findings (user, images/28-29.webp): Living room b: remove the single armchair in the middle of the room (data level 1 furn 'chair' arm [8.2,1.3,10.4,3.5]).
+  Kitchen (Living room a view): remove the round table [15.2,4.0,17.4,6.2] and its 3 chairs [15.75,6.4..], [15.75,2.8..], [14.1,4.55..]; no custom / odd cabinets (standard widths only, fillers <= 3 in.);
+  OTR microwave over the range, standard fridge, lazy Susan at inside corners. The user thinks the kitchen is drawn too SMALL compared with the real one: the model kitchen is x 13.64-20.72, y -0.06-11.14
+  (about 7.1 x 11.2 ft); verify against the photos and the scan. The user's Google Drive photo folders (two links) could NOT be opened from this session (they redirect to a Google sign-in); need the
+  folders shared as "anyone with the link" (viewer), or the photos uploaded to the chat, or the Drive connector. Photos are inspection photos: keep them in the scratchpad, never commit them.
