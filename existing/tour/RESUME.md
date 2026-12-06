@@ -199,3 +199,6 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
       [21.0,7.25,24.0,10.0] rise 3.58, then [18.8,10.4,24.0,13.65] rise 5.97 (3.58+5.97 = 9.55 ft). Rebuild every stair from ONE staircase definition per stairwell (same footprint on every floor): uniform riser <= 7.75 in.
       (about 16 risers of ~7.2 in. for 9.6 ft), tread >= 10 in., clear width >= 36 in., landings >= stair width, headroom >= 6 ft 8 in., one continuous handrail (30-38 in.) anchored to walls with real brackets, guards at
       open edges, stringers/skirt boards, no floating parts; floor-to-floor must equal the sum of risers; add stairs to the QC (all 4 levels + 441 basement stair).
+- 390 UPPER FLAT Bedroom 4 node 390_2_04 (user screenshot images/47.webp): REMOVE the dresser [19.0,5.4,22.0,6.9] (level 2 furn 'dresser', face y-): it sits on the south wall only ~0.6 ft from the foot of the bed
+  [20.43,-0.2,27.1,4.8] (head on the east wall), so there is no way to walk around the bed. Also check the plant [23.2,5.8,24.2,6.8] beside it (same strip, ~1 ft from the bed foot; remove or move it) and keep >= 30 in.
+  (36 in. preferred) clear along the foot and the free side of the bed; the room is x 13.75-27.1, y -0.2-6.9, so the bed fills the east end: if a dresser is wanted, put it on the west wall (x ~14-16) or use the closet.
