@@ -629,14 +629,15 @@ def shrubs(B, pts, gz, rs, s=1.0):
     """Low leafy mounds: a dark core with a shell of small leaf cards."""
     for (x, y) in pts:
         r = (1.5 + rs.rand() * 0.7) * s; hh = (2.4 + rs.rand() * 1.4) * s
-        B.lathe("hedge", [(0.001, gz), (r * 0.8, gz), (r * 0.95, gz + hh * 0.5), (r * 0.6, gz + hh * 0.9), (0.001, gz + hh * 0.97)], x, y, 10, smooth=True)
-        n = 160
+        B.lathe("hedge", [(0.001, gz), (r * 0.75, gz), (r * 0.85, gz + hh * 0.5), (r * 0.5, gz + hh * 0.85), (0.001, gz + hh * 0.9)], x, y, 10, smooth=True, rnd=0.0)
+        n = 420
         d = rs.randn(n, 3); d[:, 2] = np.abs(d[:, 2]); d /= np.linalg.norm(d, axis=1, keepdims=True)
         P = np.array([x, y, gz]) + d * np.array([r, r, hh]) * (0.92 + rs.rand(n, 1) * 0.16)
         t1 = np.cross(d, rs.randn(n, 3)); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(d, t1)
-        sz = 0.22 + rs.rand(n, 1) * 0.2
+        sz = 0.25 + rs.rand(n, 1) * 0.3
+        nr = d + rs.randn(n, 3) * 0.5; nr /= np.linalg.norm(nr, axis=1, keepdims=True)
         V = np.stack([P - t1 * sz - t2 * sz, P + t1 * sz - t2 * sz, P + t1 * sz + t2 * sz, P - t1 * sz + t2 * sz], 1).reshape(-1, 3)
-        B.add("hedge", V, np.repeat(d, 4, 0), quads=np.arange(n * 4).reshape(n, 4), rnd=np.repeat(rs.rand(n), 4))
+        B.add("hedge", V, np.repeat(nr, 4, 0), quads=np.arange(n * 4).reshape(n, 4), rnd=np.repeat(rs.rand(n), 4))
 
 
 def house(B, x0, y0, x1, y1, gz, ht, mat, ridge_x=True, rs=None):

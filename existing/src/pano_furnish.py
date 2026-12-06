@@ -118,22 +118,50 @@ def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=()
         fronts(B, a, b, 0.36, top - 0.03, 0.07, mat, 0.57 if drawers else None, 1.6, tag)
 
 
-def counter_top(B, x0, x1, d, z, cuts=(), th=0.12, over=0.09, mat="counter"):
-    """Stone top with an eased edge; cuts = [(xa, xb, ya, yb)] openings (ya/yb None = full depth)."""
-    cuts = sorted(cuts)
-    xs = [x0 - 0.0]
-    segs = []; cur = x0
-    for (a, b, ya, yb) in cuts:
-        if a > cur + 1e-3: segs.append((cur, a, None))
-        segs.append((a, b, (ya, yb))); cur = b
-    if cur < x1 - 1e-3: segs.append((cur, x1, None))
-    for i, (a, b, cut) in enumerate(segs):
-        fl = (" x-" if i > 0 else "") + (" x+" if i < len(segs) - 1 else "")
-        if cut is None:
-            B.rbox(mat, a, -over, z, b, d, z + th, r=0.014, seg=2, flat=fl)
+def counter_top(B, x0, x1, d, z, cuts=(), th=0.12, over=0.09, mat="counter", noover=(), sq0=False, sq1=False):
+    """Stone top with an eased edge; cuts = [(xa, xb, ya, yb)] openings (ya/yb None = full depth). 'noover' = stretches with
+    no front overhang (where another run's top butts against the front); sq0 / sq1 = square end that butts a neighbour."""
+    xs = sorted(set([x0, x1] + [v for c in cuts for v in c[:2]] + [v for n in noover for v in n]))
+    xs = [v for v in xs if x0 - 1e-6 <= v <= x1 + 1e-6]
+    segs = []
+    for a, b in zip(xs[:-1], xs[1:]):
+        if b - a < 1e-3: continue
+        m = (a + b) / 2
+        cut = next(((c[2], c[3]) for c in cuts if c[0] < m < c[1]), 0)
+        ov = 0.0 if any(n[0] < m < n[1] for n in noover) else over
+        segs.append((a, b, cut, ov))
+    for i, (a, b, cut, ov) in enumerate(segs):
+        fl = (" x-" if (i > 0 or sq0) else "") + (" x+" if (i < len(segs) - 1 or sq1) else "") + (" y-" if ov == 0.0 else "")
+        if cut == 0:
+            B.rbox(mat, a, -ov, z, b, d, z + th, r=0.014, seg=2, flat=fl)
         elif cut[0] is not None:
-            B.rbox(mat, a, -over, z, b, cut[0], z + th, r=0.014, seg=2, flat=fl)
+            B.rbox(mat, a, -ov, z, b, cut[0], z + th, r=0.014, seg=2, flat=fl)
             B.rbox(mat, a, cut[1], z, b, d, z + th, r=0.014, seg=2, flat=fl)
+        # where the overhang stops, close the step with a short return so no open end shows
+    return segs
+
+
+def run_frame(C, g):
+    fr = C.front(g["box"], g.get("back")); M, w, d = orient(g["box"], fr)
+    return fr, M, w, d
+
+
+def run_ext(C, lv, f, M, w, d):
+    """How far this run's uppers reach past its two ends to meet the uppers of a run it butts into (inside corner),
+    and whether each end butts another counter at all."""
+    e0 = e1 = 0.0; j0 = j1 = False
+    for g in lv["fx"]:
+        if g is f or g["t"] != "counter": continue
+        ga, gb, gya, gyb = local_span(M, g["box"])
+        if gyb < d - 0.3 and gya > 0.3: continue
+        if gya > d - 0.05 or gyb < 0.05: continue
+        if abs(ga - w) < 0.15:
+            j1 = True
+            if gb - ga > 1.3 and gyb > d - 0.1 and gyb - gya > d + 0.3: e1 = max(e1, (gb - 1.05) - w)
+        if abs(gb) < 0.15:
+            j0 = True
+            if gb - ga > 1.3 and gyb > d - 0.1 and gyb - gya > d + 0.3: e0 = min(e0, (ga + 1.05))
+    return e0, e1, j0, j1
 
 
 def basin(B, cx, cy, hx, hy, ztop, depth, mat="steel", rad=0.12, drain="chrome"):
@@ -254,9 +282,10 @@ def kitchen_run(B, lv, C, f):
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
     hidden = blocked(M, w, -0.25, hit)
     sinkspans = [(max(0, i[1] - i[2] - 0.2), min(w, i[1] + i[2] + 0.2)) for i in items if i[0] == "sink"]
+    e0, e1, j0, j1 = run_ext(C, lv, f, M, w, d)
     B.push(M)
     base_run(B, 0, w, d, top, skip, hidden=hidden, sinks=sinkspans, tag="%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]))
-    counter_top(B, 0, w, d, top, cuts)
+    counter_top(B, 0, w, d, top, cuts, noover=hidden, sq0=j0, sq1=j1)
     busy = [(a, bb) for (_, a, bb) in [(i[0], i[1], i[2]) for i in items if i[0] != "sink"]]
     for it in items:
         if it[0] == "sink":
@@ -281,22 +310,26 @@ def kitchen_run(B, lv, C, f):
     # uppers only where there is a wall to hang them on, and not inside a chase or return wall
     def nowall(x, y): return not (C.is_wall(x, y, 0.08) or not C.inside(x, y))
     def solid(x, y): return C.is_wall(x, y, 0.0)
-    spans = cut_spans([(0.0, w)], blocked(M, w, d + 0.17, nowall) + blocked(M, w, d - 0.5, solid), keep=0.3)
+    spans = cut_spans([(e0, w + e1)], blocked(M, w, d + 0.17, nowall) + blocked(M, w, d - 0.5, solid), keep=0.3)
     # the part of the upper run buried in a perpendicular run's uppers or a tall fridge gets no door fronts
     tall = []
     for g in lv["fx"]:
         if g is f or g["t"] not in ("counter", "ref"): continue
         if g["t"] == "ref": tall.append(g["box"]); continue
-        gfr = C.front(g["box"], g.get("back")); gb = g["box"]
+        gfr, gM, gw, gd = run_frame(C, g); gb = g["box"]
         if not _has_wall(C, gb, OPP[gfr]): continue
-        tall.append({"y-": (gb[0], gb[3] - 1.05, gb[2], gb[3]), "y+": (gb[0], gb[1], gb[2], gb[1] + 1.05), "x-": (gb[2] - 1.05, gb[1], gb[2], gb[3]), "x+": (gb[0], gb[1], gb[0] + 1.05, gb[3])}[gfr])
+        ge0, ge1, _, _ = run_ext(C, lv, g, gM, gw, gd)
+        pa = gM @ np.array([ge0, gd - 1.05, 0, 1.0]); pb = gM @ np.array([gw + ge1, gd, 0, 1.0])
+        tall.append((min(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[0], pb[0]), max(pa[1], pb[1])))
     def uhit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in tall)
     uhidden = blocked(M, w, d - 1.25, uhit)
+    wins = []
     for o in lv["windows"]:
         if (o["axis"] == "h") != (back[0] == "y"): continue
         if abs(o["w"] - wall_line) > 0.6: continue
         bx = (o["a0"], o["w"], o["a1"], o["w"]) if o["axis"] == "h" else (o["w"], o["a0"], o["w"], o["a1"])
         a, bb, _, _ = local_span(M, bx)
+        if bb > 0 and a < w: wins.append((max(a, 0), min(bb, w), o["z0"], 0.34))
         a -= 0.42; bb += 0.42; nx = []
         for s in spans:
             if bb <= s[0] or a >= s[1]: nx.append(s)
@@ -308,8 +341,16 @@ def kitchen_run(B, lv, C, f):
     utop = min(h - 0.9, 7.05); ubot = 4.55
     ranges = [(i[1], i[2]) for i in items if i[0] == "range"]
     # a return wall or tall unit at either end limits the uppers (ends that run into a side wall are fine)
-    for (a, bb) in spans:
+    # tile right up to the window casings; where a low window sill dips below the counter a stone upstand and a tiled
+    # sill block close the gap so the faucet stands in front of solid work
+    tsp = cut_spans(cut_spans([(e0, w + e1)], blocked(M, w, d + 0.17, nowall) + blocked(M, w, d - 0.5, solid), keep=0.3), [(wa - 0.27, wb + 0.27) for (wa, wb, _, _) in wins], keep=0.1)
+    for (a, bb) in tsp:
         B.rbox("subway", a, d - 0.03, zt, bb, d, ubot + 0.02, r=0.003)
+    for (wa, wb, wz0, wD) in wins:
+        if wz0 < zt + 0.3:
+            B.rbox("counter", wa - 0.27, d - 0.05, zt, wb + 0.27, d, zt + 0.36, r=0.008)
+            B.rbox("counter", wa + 0.06, d - 0.02, wz0 + 0.05, wb - 0.06, d + 0.16, zt + 0.36, r=0.008)
+    for (a, bb) in spans:
         us = [(a, bb)]
         for (ra, rb) in ranges:
             nx = []
@@ -522,7 +563,7 @@ def tub(B, lv, C, f):
         # fixed glass screen on the open side, from the valve end
         gl = w * 0.5; gz1 = min(6.4, zc - 0.35)
         ga, gb = (0.035, gl) if end == 0 else (w - gl, w - 0.035)
-        B.rbox("glass", ga, 0.1, rim + 0.03, gb, 0.132, gz1, r=0.004)
+        B.rbox("glass2", ga, 0.1, rim + 0.03, gb, 0.132, gz1, r=0.004)
         B.rbox("chrome", ga, 0.07, rim, gb, 0.16, rim + 0.045, r=0.006)
         B.rbox("chrome", (0.035 if end == 0 else w - 0.08), 0.07, rim, (0.08 if end == 0 else w - 0.035), 0.16, gz1, r=0.006)
     # a folded towel on the rim and a bath mat in front

@@ -148,6 +148,8 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     base = m.ramp(f, [(0.25, (0.285, 0.150, 0.056)), (0.50, (0.385, 0.215, 0.085)), (0.78, (0.465, 0.280, 0.120))])
     hue = m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 7.31)), 0.496, 0.504)
     base = m.hsv(base, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.94, 1.02), m.lin(rnd, 0.93, 1.06))
+    lp = m.n("ShaderNodeLightPath")
+    base = m.mix(lp.outputs["Is Camera Ray"], m.hsv(base, 0.5, 0.42, 1.05), base)
     m.P(Base_Color=base, Roughness=m.lin(f, 0.50, 0.40), Coat_Weight=0.35, Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.26, 0.36),
         Normal=m.bump(m.math("ADD", m.math("MULTIPLY", fine, 0.6), m.math("MULTIPLY", streak, 0.4)), 0.08, 0.0003))
     M["oak"] = m
@@ -229,8 +231,23 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     mx = m.n("ShaderNodeMixShader")
     t.links.new(cam, mx.inputs[0]); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2])
     t.links.new(mx.outputs[0], m.out.inputs["Surface"])
-    M["glass"] = m
     M["glass2"] = m
+    m = NT("glass")                     # window glass: the same, but the view out is held back for the eye only so the
+    t = m.t                             # daylit street keeps its colour instead of burning out (light still passes in full)
+    lp = m.n("ShaderNodeLightPath")
+    tr = m.n("ShaderNodeBsdfTransparent")
+    m.put(tr.inputs[0], m.mix(lp.outputs["Is Camera Ray"], (0.97, 0.985, 0.975, 1), (0.40, 0.41, 0.42, 1)))
+    gl = m.n("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
+    geo = m.n("ShaderNodeNewGeometry")
+    dt = m.n("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+    t.links.new(geo.outputs["Normal"], dt.inputs[0]); t.links.new(geo.outputs["Incoming"], dt.inputs[1])
+    cosv = m.math("ABSOLUTE", dt.outputs["Value"])
+    fres = m.math("ADD", m.math("MULTIPLY", m.math("POWER", m.math("SUBTRACT", 1.0, cosv), 5.0), 0.9), 0.05)
+    cam = m.math("MULTIPLY", fres, m.math("MAXIMUM", lp.outputs["Is Camera Ray"], lp.outputs["Is Glossy Ray"]))
+    mx = m.n("ShaderNodeMixShader")
+    t.links.new(cam, mx.inputs[0]); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2])
+    t.links.new(mx.outputs[0], m.out.inputs["Surface"])
+    M["glass"] = m
 
     # ---- textiles
     def fabric(name, col, sheen=0.35, weave=900, bump=0.25, mott=0.05):
@@ -258,10 +275,9 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     def rug(name, c1, c2, c3):
         m = NT(name)
         v = m.attr("gc")
-        pat = m.noise(m.mapv(v, (1, 1, 0.2)), 0.9, 4, 0.6, 1.2)
-        col = m.ramp(pat, [(0.40, c1), (0.50, c2), (0.60, c3)])
-        mot = m.noise(m.mapv(v, (1, 1, 0.2)), 3.5, 4, 0.7, 0.6)
-        col = m.mix(m.math("MULTIPLY", mot, 0.30), col, (*c3, 1))
+        pat = m.noise(m.mapv(v, (1, 1, 0.2)), 14, 3, 0.7)
+        mid = tuple((a + b2) / 2 for a, b2 in zip(c1, c2))
+        col = m.ramp(pat, [(0.35, mid), (0.65, c2)])
         pile = m.noise(m.pos(), 260, 3, 0.7)
         col = m.hsv(col, 0.5, 1.0, m.lin(pile, 0.90, 1.08))
         m.P(Base_Color=col, Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6, Normal=m.bump(pile, 0.5, 0.002))
@@ -358,7 +374,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     M["extrim"] = simple("extrim", (0.70, 0.70, 0.68), 0.5)
     M["exdoor"] = simple("exdoor", (0.10, 0.045, 0.03), 0.4)
     m = NT("roof")
-    m.P(Base_Color=m.mix(m.noise(m.pos(), 12, 3, 0.7), (0.05, 0.048, 0.046, 1), (0.10, 0.095, 0.09, 1)), Roughness=0.9)
+    m.P(Base_Color=m.mix(m.noise(m.pos(), 12, 3, 0.7), (0.10, 0.095, 0.09, 1), (0.17, 0.16, 0.15, 1)), Roughness=0.9)
     M["roof"] = m
     M["winglass"] = simple("winglass", (0.02, 0.03, 0.04), 0.03)
     m = NT("asphalt"); m.P(Base_Color=m.mix(m.noise(m.pos(), 40, 3, 0.7), (0.035, 0.035, 0.037, 1), (0.065, 0.065, 0.068, 1)), Roughness=0.85); M["asphalt"] = m
