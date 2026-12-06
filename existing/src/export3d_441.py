@@ -55,6 +55,9 @@ def level(fl, h, label, entrance):
     for dr in L["doors"]:
         axis, w, a0, a1 = dr[0], dr[1], dr[2], dr[3]
         door_ops.append(dict(axis=axis, w=rnd(w), a0=rnd(a0), a1=rnd(a1), hinge=dr[4], swing=dr[5], kind="entry" if (w < .3 or w > 29.7) else "door"))
+    for o in door_ops:                                              # the storage door: the drawings swing it OUT into the kitchen, beside the fridge; the model swings it INTO the storage room (owner to confirm)
+        if fl == "B" and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 18.0) < .01:
+            o["swing"], o["hinge"] = 1, "lo"
     for b in L["bifolds"]:
         door_ops.append(dict(axis=b[0], w=rnd(b[1]), a0=rnd(b[2]), a1=rnd(b[3]), hinge="lo", swing=0, kind="bifold"))
     win_ops = [dict(axis=w[1], w=rnd(w[2]), a0=rnd(w[3]), a1=rnd(w[4]), z0=SILL, z1=HEAD) for w in L["windows"]]
@@ -163,7 +166,7 @@ def furniture(fl):
               F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
               F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
               F("shelf", 13.0, 14.9, 19.7, 15.8, "y+"), F("shelf", 13.0, 23.0, 19.7, 23.9, "y-"), F("shelf", 18.9, 16.0, 19.8, 22.5, "x+"),
-              F("crate", 13.4, 20.2, 15.0, 22.0, None, h=1.6)]
+              F("crate", 13.4, 21.1, 15.0, 22.8, None, h=1.6)]
     return [x for x in f if x]
 
 
