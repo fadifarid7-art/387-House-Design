@@ -138,11 +138,28 @@ def level_nodes(bid, li, lv):
     for nd in nodes: cnt[nd["name"]] = cnt.get(nd["name"], 0) + 1
     seen = {}
     out = []
+    from shapely.geometry import Polygon, Point
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    solid = prep(unary_union([Polygon(p["r"][0], p["r"][1:]).buffer(0) for p in lv["pieces"] if p["z0"] == 0 and p["z1"] > 3.5]))
+    shell = prep(Polygon(lv["shell"][0]).buffer(0))
+    def open_at(x, y):
+        return shell.contains(Point(x, y)) and not solid.contains(Point(x, y))
+    def openview(pos):                      # the heading (degrees, 0 = +y, positive towards +x) with the longest clear view
+        d = []
+        for a in range(72):
+            th = a * math.pi / 36; r = 0.0
+            while r < 40:
+                if not open_at(pos[0] + math.sin(th) * r, pos[1] + math.cos(th) * r): break
+                r += 0.25
+            d.append(min(r, 18.0))
+        sm = [sum(d[(a + q) % 72] for q in range(-5, 6)) for a in range(72)]
+        return int(np.argmax(sm)) * 5
     for k, nd in enumerate(nodes):
         seen[nd["name"]] = seen.get(nd["name"], 0) + 1
         nm = nd["name"] if cnt[nd["name"]] == 1 else "%s %s" % (nd["name"], "ab"[seen[nd["name"]] - 1] if cnt[nd["name"]] <= 2 else seen[nd["name"]])
         nid = "%s_%d_%02d" % (bid, li, k)
-        out.append(dict(id=nid, building=bid, level=li, name=nm, room=nd["name"], pos=[nd["pos"][0], nd["pos"][1], EYE], yaw0=0,
+        out.append(dict(id=nid, building=bid, level=li, name=nm, room=nd["name"], pos=[nd["pos"][0], nd["pos"][1], EYE], yaw0=0, view=openview(nd["pos"]),
                         links=["%s_%d_%02d" % (bid, li, v) for v in sorted(link[k], key=lambda v: euc[k, v])], img="img/%s.jpg" % nid, preview="img/%s_s.jpg" % nid))
     return out
 
@@ -158,7 +175,8 @@ def main():
         for li, lv in enumerate(data["levels"]):
             nodes = level_nodes(bid, li, lv)
             ent = lv["entrance"]
-            start = min(nodes, key=lambda nd: math.hypot(nd["pos"][0] - ent[0], nd["pos"][1] - ent[1]))["id"]
+            main = [nd for nd in nodes if nd["room"].startswith(("Living", "Kitchen", "Hall", "Stair", "Rec", "Family"))] or nodes
+            start = min(main, key=lambda nd: math.hypot(nd["pos"][0] - ent[0], nd["pos"][1] - ent[1]))["id"]
             rooms = [dict(name=re.sub(r" \(\d+\)$", "", r["name"]), rect=r["rect"], small=bool(r.get("small"))) for r in lv["rooms"] if not r["name"].startswith("CHASE")]
             bd["levels"].append(dict(index=li, id=lv["id"], label=lv["label"], outline=lv["shell"][0], rooms=rooms, start=start, nodes=[nd["id"] for nd in nodes],
                                      doors=[dict(axis=o["axis"], w=o["w"], a0=o["a0"], a1=o["a1"]) for o in lv["doors"]]))

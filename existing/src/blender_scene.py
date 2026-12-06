@@ -78,6 +78,13 @@ class Ctx:
         return best
 
     def faces(self, o):
+        m = (o["a0"] + o["a1"]) / 2
+        for p in self.lv["pieces"]:      # the header piece over the opening gives the wall faces exactly
+            if p["z0"] > 3.5:
+                r = p["r"][0]; xs = [q[0] for q in r]; ys = [q[1] for q in r]
+                al, ac = (xs, ys) if o["axis"] == "h" else (ys, xs)
+                if min(al) - 0.05 <= m <= max(al) + 0.05 and min(ac) - 0.05 <= o["w"] <= max(ac) + 0.05 and 0.2 < max(ac) - min(ac) < 1.3:
+                    return min(ac), max(ac)
         a = self.span(o["axis"], o["w"], o["a0"] - 0.06); b = self.span(o["axis"], o["w"], o["a1"] + 0.06)
         c = [s for s in (a, b) if s]
         if not c: return o["w"] - 0.19, o["w"] + 0.19
@@ -243,7 +250,7 @@ def build_floor(B, lv, C):
 # =============================================================================================== doors
 def door_leaf(B, wd, H=6.57, t=0.115, hardware=True, pull=False):
     """Two-panel shaker door in its own frame: x from the hinge edge (0) to the latch edge (wd), y = thickness centred on 0."""
-    st, tr, br, mr = 0.38, 0.38, 0.72, 0.40
+    st, tr, br, mr = min(0.38, wd * 0.24), 0.38, 0.72, 0.40
     zb = 0.04
     B.rbox("door", 0, -t / 2, zb, st, t / 2, H, r=0.006); B.rbox("door", wd - st, -t / 2, zb, wd, t / 2, H, r=0.006)
     B.rbox("door", st, -t / 2, zb, wd - st, t / 2, zb + br, r=0.006, flat="x- x+")
@@ -316,13 +323,13 @@ def build_doors(B, lv, C):
             a0, a1 = (own0, own1 + J) if pair[di][0] == "first" else (own0 - J, own1)
         kind = o["kind"]
         if kind == "bifold":
-            n = 4; q = (W - 2 * J) / n
+            n = 4 if W > 3.4 else 2; q = (W - 2 * J) / n
             for i in range(n):
                 u0 = a0 + J + i * q + 0.008
                 Mi = frame(u0, w, 0.0) if hz else frame(w, u0, math.pi / 2)
                 B.push(Mi); door_leaf(B, q - 0.016, H - J - 0.03, 0.09, hardware=False)
-                if i in (1, 2):
-                    px = q - 0.016 - 0.12 if i == 1 else 0.12
+                if i in ((1, 2) if n == 4 else (1,)):
+                    px = q - 0.016 - 0.12 if (i == 1 and n == 4) else 0.12
                     for s in (-1, 1): B.tube("black", [(px, s * 0.045, 3.0), (px, s * 0.085, 3.0)], 0.045, 14)
                 B.pop()
             continue

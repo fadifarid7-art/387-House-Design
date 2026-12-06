@@ -27,7 +27,7 @@ canvas{display:block}
 .chip.on{background:var(--acc);color:var(--acc-fg);font-weight:600}
 #mapbox{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;line-height:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #map{width:128px;height:128px;cursor:pointer}
-#where{align-self:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;box-shadow:var(--shadow);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+#where{display:none;align-self:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;box-shadow:var(--shadow);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
 #hint{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--mut);font-size:13px;box-shadow:var(--shadow);transition:opacity .6s;text-align:center;max-width:100%;box-sizing:border-box}
 #spots{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .spot{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
@@ -72,7 +72,7 @@ canvas{display:block}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 function el(t,a,txt){var e=document.createElement(t);for(var k in (a||{}))e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
-var TOUR=null,NODE={},S={node:null,yaw:0,pitch:0,fov:78,busy:false,gyro:false};
+var TOUR=null,NODE={},S={node:null,yaw:0,pitch:-.2,fov:78,busy:false,gyro:false};
 var renderer,scene,camera,sphA,sphB,texCache={},EYE=5.4;
 var D2R=Math.PI/180;
 
@@ -108,6 +108,7 @@ var seq=0;
 function go(id,opt){
   var n=NODE[id];if(!n)return;opt=opt||{};
   var from=S.node,my=++seq;S.busy=true;
+  if(opt.face===false&&n.view!=null){S.yaw=n.view*D2R;S.yawTarget=null}
   if(from&&opt.face!==false&&from.building===n.building&&from.level===n.level){ // keep walking direction: face the way we moved
     var dx=n.pos[0]-from.pos[0],dy=n.pos[1]-from.pos[1];if(opt.turn)S.yawTarget=Math.atan2(dx,dy)}
   loadTex(n.preview).then(function(t){
@@ -135,15 +136,15 @@ function buildUI(){
   var n=S.node,b=building(n.building),lv=levelOf(n);
   var bl=$("#bld");bl.textContent="";TOUR.buildings.forEach(function(x){var q=el("button",{"aria-pressed":x.id===b.id?"true":"false"},x.short);q.onclick=function(){if(x.id!==S.node.building){var L=x.levels[x.start]||x.levels[0];S.yaw=0;go(L.start,{face:false})}};bl.appendChild(q)});
   var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false"},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
-  var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id)};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
-  $("#where").textContent=b.short+" · "+lv.label+" · "+n.name;
+  var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id,{face:false})};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
+  $("#where").textContent=n.name;
   buildSpots();drawMap();dirty=true}
 var spots=[];
 function buildSpots(){
   var box=$("#spots");box.textContent="";spots=[];
   S.node.links.forEach(function(id){var m=NODE[id];if(!m)return;
     var dx=m.pos[0]-S.node.pos[0],dy=m.pos[1]-S.node.pos[1],dist=Math.hypot(dx,dy);if(dist<.1)return;
-    var r=Math.max(3.2,Math.min(dist*.55,7.5)),ux=dx/dist,uy=dy/dist;
+    var r=Math.min(Math.max(5,Math.min(dist*.6,9)),Math.max(3,dist-.8)),ux=dx/dist,uy=dy/dist;
     var b=el("button",{"class":"spot","aria-label":"Go to "+m.name,title:m.name});
     b.innerHTML='<i></i><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M16 30 L26 19 L36 30" fill="none" stroke="#2b3238" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     b.onclick=function(ev){ev.stopPropagation();go(id)};
@@ -160,7 +161,7 @@ function placeSpots(){
     var x=(v1.x*.5+.5)*w,y=(-v1.y*.5+.5)*h;
     if(x<-40||x>w+40||y<-40||y>h+40){s.el.style.display="none";return}
     var ang=Math.atan2((v2.x-v1.x)*w,-(-(v2.y-v1.y))*h); // screen direction of "away from you"
-    var sc=Math.max(.5,Math.min(1.25,(h/Math.tan(camera.fov*D2R/2))/(depth*150)));
+    var sc=Math.max(.62,Math.min(1.3,(h/Math.tan(camera.fov*D2R/2))/(depth*150)));
     s.el.style.display="";
     s.el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+sc.toFixed(3)+","+(sc*.62).toFixed(3)+") rotate("+ang.toFixed(3)+"rad)";
   })}
@@ -186,7 +187,7 @@ function drawMap(){
 }
 $("#map").addEventListener("click",function(ev){var r=ev.currentTarget.getBoundingClientRect(),k=ev.currentTarget.width/r.width,px=(ev.clientX-r.left)*k,py=(ev.clientY-r.top)*k,best=null,bd=1e9;
   levelOf(S.node).nodes.forEach(function(id){var m=NODE[id],q=mapXY(m.pos[0],m.pos[1]),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;best=id}});
-  if(best&&best!==S.node.id)go(best)});
+  if(best&&best!==S.node.id)go(best,{face:false})});
 
 // ---- input: drag, pinch, wheel, keys, optional device orientation
 function bindInput(){
@@ -224,7 +225,8 @@ function frame(){
   requestAnimationFrame(frame);
   if(S.yawTarget!=null){var d=Math.atan2(Math.sin(S.yawTarget-S.yaw),Math.cos(S.yawTarget-S.yaw));if(Math.abs(d)<.004){S.yawTarget=null}else{S.yaw+=d*.12;dirty=true}}
   if(!dirty)return;dirty=false;
-  camera.fov=S.fov+(S.fovFx||0);camera.updateProjectionMatrix();
+  var ef=S.fov+(S.fovFx||0),asp=camera.aspect||1;if(asp<1){ef=2*Math.atan(Math.tan(ef*D2R/2)*Math.min(1/asp,1.45))/D2R}
+  camera.fov=ef;camera.updateProjectionMatrix();
   camera.up.set(0,1,0);camera.position.set(0,0,0);camera.lookAt(dirOf(S.yaw,S.pitch));camera.updateMatrixWorld(true);
   renderer.render(scene,camera);
   if(S.node){placeSpots();drawMap()}
