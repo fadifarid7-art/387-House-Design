@@ -227,3 +227,9 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
       is freed; check the new plan against the electrical (switch beside the door) and plumbing sheets later.
   (b) PLANT [8.3,20.5,9.3,21.5] (level 3 furn 'plant') sits right in front of the Bath A doorway (opening x 8.8-11.3 at y 19.7): remove it or relocate it (e.g. the Bedroom 1 window corner or beside the desk), keep >= 3 ft clear
       in front of every doorway. The other attic plant [17.6,6.6,18.6,7.6] (Bedroom 2) is not at a door; leave it unless it blocks the bed side (check 30 in.).
+- 390 ATTIC Bedroom 2 node 390_3_01 (user screenshot images/53.webp): the plant [17.6,6.6,18.6,7.6] (level 3 furn 'plant') stands in the walkway between the door leaf and the bed foot/nightstand [19.35,5.5,20.85,7.0]:
+  REMOVE or RELOCATE it (overrides my earlier "leave it" note); keep >= 30 in. clear along the bed side and the door.
+- USER RULE: fill ODD POCKETS (alcoves, niches, wall returns, dead corners, knee-wall ends, ends of halls) in every room of both houses with something that looks good so rooms do not look empty, without breaking any
+  clearance rule: ideas by pocket size/type: a slim bookcase or shelf unit, a console table with a lamp and art, a bench or storage ottoman, a floor lamp + basket, a tall plant ONLY where it is not near a doorway,
+  a framed art group or wall mirror on the wall, a small desk/drop-zone with hooks and a shoe tray at entries, a rug runner in halls. NOT single-person armchairs. Procedure: list every room's free floor pockets
+  (from the nav grid / room polygons minus furniture and 3 ft door zones), propose one piece per pocket sized to fit (>= 30 in. walkway left), draw them, then QC checks for empty corners and clutter.
