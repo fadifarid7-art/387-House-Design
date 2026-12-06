@@ -27,3 +27,6 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   swing (into the room it serves, hinged on the wall side, clear of fixtures, not across the hall), fix it in the data/exporter and re-render
   every view that shows it. Screenshot: scratchpad images/9.webp. Same view also shows a blank grey framed rectangle on the wall
   (looks like an empty picture frame/panel): give it real art or remove it.
+- Bedroom 2, 441 first floor (and the same layout on the second floor): bed foot (x 21.69) to desk end (x 22.4) is only ~8 in., ~19 in. to the
+  desk chair. Plan: keep the bed head on the west wall, slide the desk and chair east along the south wall (~1.3 ft) to give ~2 ft+ at the bed foot
+  (check the east bifold closet clearance), re-render Bedroom 2 views. Check every bedroom in both houses for 30 in. min. walkway around beds and desks.
