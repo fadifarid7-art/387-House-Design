@@ -53,3 +53,13 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   (42 in. preferred) with chairs pulled out. If short, shift the table (and pendant) north ~0.5-1 ft (north chair/wall has room, wall y 0.33) or
   drop the south chair. Verify with the nav grid: a 36 in. wide route from the living-room centre to the kitchen centre, chairs in pulled-out
   positions, doors/swings included, and also a route sofa-to-kitchen that does not squeeze between the table and the fridge.
+- Basement living sofa FLIPPED (user, screenshot of 441 basement Living / kitchen b, node 441_0_01, scratchpad images/13.webp): "why is this couch
+  flipped when the tv is on the other side of it and it is super close to the coffee table". Data (data_441.json level 0 furn): TV [0.34,21.5,1.2,25.0]
+  face 'x-' (on the x-low wall, its front points INTO the wall; the first floor TV on y 0.34 uses face 'y+' into the room); sofa [5.0,20.5,8.0,26.4]
+  face 'x+' (front points away from the TV, its back is toward the coffee table); coffee table [3.0,22.4,4.5,25.1] ends only 0.5 ft from the sofa back
+  line x 5.0. Convention used by pano_furnish.orient: face = direction the front looks (first floor sofa face 'y-' toward its TV on the north wall).
+  Fix: sofa face 'x-' (toward the TV) and move it east so its front edge is ~1.3-1.5 ft from the coffee table (box ~x 5.9-8.9, keep y 20.5-26.4 so
+  it stays clear of the SP-B panel clearance x 4.35-6.85, y >= 26.6); rug [2.2,20.5,8.8,26.5] widen to ~9.4 so the sofa front legs sit on it; TV face
+  'x+' (screen into the room, check the render); the round dinette chair at [4.85,18.6,5.8,19.6] is ~0.9 ft from the sofa's north end, check clearance.
+  Also audit EVERY sofa, armchair, TV, bed and desk facing in both houses (face vs the TV/window/wall it should face) and the sofa-to-coffee-table gap
+  (14-18 in. target). Re-render the basement Living / kitchen a and b views.
