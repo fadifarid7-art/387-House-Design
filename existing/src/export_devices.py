@@ -1,6 +1,6 @@
 """Wall and ceiling devices for the panorama tour, read from the electrical and mechanical sets -> ../walk3d/devices_<bid>.json
 
-    python3 export_devices.py          # 441 (b441_ed devices, b441_mr registers / returns / thermostats / bath fans)
+    python3 export_devices.py          # 441 (b441_ed, b441_mr) and 390 (b390_e, b390_mr)
 
 One list per tour level: {k, p:[x,y], n:[nx,ny]} plus w/hgt (ft) for grilles. Kinds:
   R duplex receptacle, G GFCI receptacle (counters, baths), S switch (gang), T thermostat, SD smoke detector,
@@ -48,12 +48,47 @@ def export_441():
     return out
 
 
+def export_390():
+    """build390's frame is x north, y west; the tour's is u = y (west), v = 31 - x (south): a pure rotation, as export3d_390."""
+    import b390_e as E
+    import b390_mr as mr
+    P = lambda x, y: [round(float(y), 3), round(31.0 - float(x), 3)]
+    N = lambda n: [round(float(n[1]), 3), round(-float(n[0]), 3)]
+    out = []
+    for fl in (3, 4, 5, 6):
+        D = E.level_devices(fl); D = D if isinstance(D, list) else D[0]
+        ds = []
+        for x in D:
+            k = {"R": "R", "G": "G", "S": "S", "T": "DATA", "SC": "SD"}.get(x["k"])          # 390: T is a data / TV outlet; its thermostats are not in the E set
+            if not k: continue
+            d = dict(k=k, p=P(x["x"], x["y"]), n=[0, 0] if k == "SD" else N(x["n"]), room=str(x.get("room", "")))
+            if k == "S": d["gang"] = len(x["gang"]) if isinstance(x.get("gang"), (list, tuple)) else int(x.get("gang", 1))
+            ds.append(d)
+        L = mr.layout(5 if fl == 6 else fl)
+        for r in L["regs"]:
+            if r["fl"] != fl: continue
+            a, b = [int(v) / 12 for v in r["g"].split("x")]
+            if r.get("floor") or r["kind"] == "floor":
+                u = N(r.get("u", (0, 1)))
+                ds.append(dict(k="REGF", p=P(*r["p"]), n=[0, 0], ax="x" if abs(u[0]) > abs(u[1]) else "y", w=max(a, b), hgt=min(a, b), room=str(r["room"])))
+            else: ds.append(dict(k="REG", p=P(*r["p"]), n=N(r["n"]), w=a, hgt=b, room=str(r["room"])))
+        for r in L["rets"]:
+            if r["fl"] != fl: continue
+            a, b = [int(v) / 12 for v in str(r.get("size", "14x20")).split("x")]
+            ds.append(dict(k="RETH" if r.get("high") else "RETL", p=P(*r["p"]), n=N(r["n"]), w=a, hgt=b, room=str(r["room"])))
+        for r in L["exh"]:
+            if r["fl"] == fl: ds.append(dict(k="FAN", p=P(*r["a"]), n=[0, 0], room=str(r["room"])))
+        out.append(ds)
+    return out
+
+
 def main():
-    levels = export_441()
-    path = os.path.join(HERE, "..", "walk3d", "devices_441.json")
-    json.dump(dict(id="441", levels=levels), open(path, "w"), separators=(",", ":"))
     from collections import Counter
-    for i, ds in enumerate(levels): print("441 level", i, dict(Counter(d["k"] for d in ds)))
+    for bid, fn in (("441", export_441), ("390", export_390)):
+        levels = fn()
+        path = os.path.join(HERE, "..", "walk3d", "devices_%s.json" % bid)
+        json.dump(dict(id=bid, levels=levels), open(path, "w"), separators=(",", ":"))
+        for i, ds in enumerate(levels): print(bid, "level", i, dict(Counter(d["k"] for d in ds)))
 
 
 if __name__ == "__main__":
