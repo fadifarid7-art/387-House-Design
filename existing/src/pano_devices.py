@@ -57,8 +57,7 @@ def gfci(B, z, out=0.018):
     for zo in (z - 0.018, z + 0.018): B.rbox("plastic", -0.03, -out - 0.009, zo - 0.012, 0.03, -out - 0.004, zo + 0.012, r=0.003)
 
 
-def switch(B, gang=1):
-    zt = 4.0; z = zt - 0.1875
+def switch(B, gang=1, z=4.0 - 0.1875):
     w = 0.229 + 0.151 * (gang - 1)
     plate(B, z, w=w)
     for g in range(gang):
@@ -77,28 +76,73 @@ def grille(B, w, h, z0, out=0.02, slat=0.045, lip=0.07):
     B.rbox("whitesat", -0.008, -out - 0.014, z0, 0.008, -out - 0.001, z0 + h, r=0.002)                 # centre bar
 
 
+# plan half-width (ft) and height range (ft) of each wall device, for the clearance test
+def _extent(d, zc, bid):
+    k = d["k"]
+    if k in ("R", "DATA", "NET"): return 0.13, 1.33 - 0.2, 1.33 + 0.2
+    if k == "G": return 0.13, 3.67 - 0.2, 3.67 + 0.2
+    if k == "S":
+        z = 4.0 if str(bid) == "390" else 4.0 - 0.1875
+        return 0.13 + 0.076 * (d.get("gang", 1) - 1), z - 0.2, z + 0.2
+    if k == "T": return 0.2, 4.85, 5.15
+    if k == "DB": return 0.34, 6.68, 7.12
+    if k == "REG": return d["w"] / 2 + 0.08, zc - 0.5 - d["hgt"] - 0.08, zc - 0.42
+    if k == "RETH": return d["w"] / 2 + 0.08, zc - 0.1 - d["hgt"] - 0.07, zc - 0.03
+    return d["w"] / 2 + 0.08, 0.54, 0.62 + d["hgt"] + 0.08          # RETL
+
+
 def build_devices(B, lv, C, bid, li):
+    """Every device is tested against what is already built (B.log): a plate that would sit inside a cabinet, an appliance, a mirror or a piece of
+    furniture standing on the wall is left out (hidden in real life too); one that touches a door casing slides along its wall until it is clear."""
+    import numpy as np
     devs = load(bid, li)
     if devs is None: return False
-    h = lv["h"]; skipped = []
+    h = lv["h"]; skipped = []; hidden = []; moved = 0
+    solid = [(m, t, lo, hi) for (m, t, lo, hi) in B.log if t not in ("shell", "floor") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
+    LO = np.array([e[2] for e in solid]); HI = np.array([e[3] for e in solid])
+    isdoor = np.array([e[1].startswith("door") for e in solid])
+    cans = [(c[0], c[1]) for c in lv.get("cans", [])]
+
+    def hits(lo, hi):
+        if not len(solid): return np.zeros(0, bool)
+        return np.all(LO < np.asarray(hi) - 0.004, axis=1) & np.all(HI > np.asarray(lo) + 0.004, axis=1)
+
+    def wall_box(x, y, n, hw, z0, z1):
+        t = (-n[1], n[0])                                   # along the wall
+        xs = [x - t[0] * hw, x + t[0] * hw, x - t[0] * hw + n[0] * 0.07, x + t[0] * hw + n[0] * 0.07]
+        ys = [y - t[1] * hw, y + t[1] * hw, y - t[1] * hw + n[1] * 0.07, y + t[1] * hw + n[1] * 0.07]
+        return (min(xs), min(ys), z0), (max(xs), max(ys), z1)
+
     B.tag = "devices"
     for d in devs:
-        k, p, n = d["k"], d["p"], d["n"]
+        k, p, n = d["k"], list(d["p"]), d["n"]
         if k in ("SD", "FAN", "REGF", "REGC"):
             x, y = p
             if not C.inside(x, y) or C.is_wall(x, y, 0.05): skipped.append(d); continue
             zc = C.ceil_z(x, y)
+            near = lambda q, r: any(math.hypot(q[0] - c[0], q[1] - c[1]) < r for c in cans)
             if k == "SD":
+                if near((x, y), 0.8):                        # never on a light: step off it
+                    for dx, dy in ((1.0, 0), (-1.0, 0), (0, 1.0), (0, -1.0), (1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)):
+                        q = (x + dx, y + dy)
+                        if C.inside(*q) and not C.is_wall(q[0], q[1], 0.3) and not near(q, 0.8): x, y = q; moved += 1; break
+                    zc = C.ceil_z(x, y)
                 B.lathe("whitesat", [(0, zc - 0.11), (0.2, zc - 0.11), (0.23, zc - 0.08), (0.23, zc)], x, y, 24)
-            elif k == "FAN":             # bath fan / light: a square grille with slots round a flat lens
+            elif k == "FAN":             # bath fan / light: a square grille with slots round a flat lens (round the can, where the tour has one there)
                 s = 0.48
-                B.rbox("whitesat", x - s, y - s, zc - 0.035, x + s, y + s, zc + 0.01, r=0.012, seg=2)
-                B.rbox("white", x - 0.26, y - 0.26, zc - 0.045, x + 0.26, y + 0.26, zc - 0.03, r=0.006)
-                for o in (-0.39, -0.33, 0.33, 0.39):
-                    B.rbox("black", x + o - 0.012, y - 0.4, zc - 0.037, x + o + 0.012, y + 0.4, zc - 0.03, r=0.002)
+                if near((x, y), 0.5):
+                    c = min(cans, key=lambda c: math.hypot(x - c[0], y - c[1])); x, y = c
+                    for (ax0, ay0, ax1, ay1) in ((-s, -s, s, -0.32), (-s, 0.32, s, s), (-s, -0.32, -0.32, 0.32), (0.32, -0.32, s, 0.32)):
+                        B.rbox("whitesat", x + ax0, y + ay0, zc - 0.03, x + ax1, y + ay1, zc + 0.01, r=0.008)
+                else:
+                    B.rbox("whitesat", x - s, y - s, zc - 0.035, x + s, y + s, zc + 0.01, r=0.012, seg=2)
+                    B.rbox("white", x - 0.26, y - 0.26, zc - 0.045, x + 0.26, y + 0.26, zc - 0.03, r=0.006)
+                for o in (-0.42, -0.37, 0.37, 0.42):
+                    B.rbox("black", x + o - 0.012, y - 0.4, zc - 0.037, x + o + 0.012, y + 0.4, zc - 0.028, r=0.002)
             else:                        # floor / ceiling register: long side along 'ax'
                 a, b = (d["hgt"] / 2, d["w"] / 2) if d.get("ax", "y") == "y" else (d["w"] / 2, d["hgt"] / 2)
                 z0, z1 = (0.0, 0.016) if k == "REGF" else (zc - 0.02, zc + 0.004)
+                if k == "REGF" and hits((x - a, y - b, 0.0), (x + a, y + b, 0.25)).any(): hidden.append(d); continue      # under a rug or a piece of furniture
                 mat = "steel" if k == "REGF" else "whitesat"
                 B.rbox(mat, x - a - 0.05, y - b - 0.05, z0, x + a + 0.05, y + b + 0.05, z1, r=0.006)
                 dz0, dz1 = (z1 - 0.004, z1 + 0.002) if k == "REGF" else (z0 - 0.002, z0 + 0.004)
@@ -109,13 +153,24 @@ def build_devices(B, lv, C, bid, li):
                     else: B.rbox("black", x + t - 0.012, y - b, dz0, x + t + 0.012, y + b, dz1, r=0.001)
             continue
         zc = C.ceil_z(p[0] + n[0] * 0.3, p[1] + n[1] * 0.3)
-        zd = {"R": 1.33, "DATA": 1.33, "NET": 1.33, "G": 3.67, "S": 3.8, "T": 5.0, "DB": 6.9, "RETL": 1.0}.get(k, zc - 0.7)
-        M = wall_frame(C, p, n, zd)
-        if M is None: skipped.append(d); continue
+        hw, z0, z1 = _extent(d, zc, bid)
+        zd = (z0 + z1) / 2
+        M = None
+        for sl in (0.0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5, 0.6, -0.6):      # slide along the wall off a door casing
+            q = (p[0] - n[1] * sl, p[1] + n[0] * sl)
+            Mq = wall_frame(C, q, n, zd)
+            if Mq is None: continue
+            # the frame's origin is the point on the wall face
+            fx, fy = float(Mq[0, 3]), float(Mq[1, 3])
+            hh = hits(*wall_box(fx, fy, n, hw, z0, z1))
+            if not hh.any(): M = Mq; moved += sl != 0.0; break
+            if not isdoor[hh].all(): break                   # behind furniture, a cabinet, an appliance or a mirror: leave it out
+        if M is None:
+            (hidden if wall_frame(C, p, n, zd) is not None else skipped).append(d); continue
         B.push(M)
         if k == "R": duplex(B, PLATE_Z["R"])
         elif k == "G": gfci(B, 3.67, out=0.03)
-        elif k == "S": switch(B, d.get("gang", 1))
+        elif k == "S": switch(B, d.get("gang", 1), 4.0 if str(bid) == "390" else 4.0 - 0.1875)      # 390: 48 in. to the centre; 441: 48 in. to the top
         elif k == "T":
             B.rbox("whitesat", -0.19, -0.07, 5.0 - 0.14, 0.19, 0.004, 5.0 + 0.14, r=0.02, seg=2)
             B.rbox("screen", -0.13, -0.074, 5.0 - 0.06, 0.13, -0.066, 5.0 + 0.09, r=0.006)
@@ -125,8 +180,10 @@ def build_devices(B, lv, C, bid, li):
         elif k == "DB":
             B.rbox("whitesat", -0.33, -0.12, 6.9 - 0.22, 0.33, 0.004, 6.9 + 0.22, r=0.03, seg=2)
         elif k == "REG": grille(B, d["w"], d["hgt"], zc - 0.5 - d["hgt"])
-        elif k == "RETH": grille(B, d["w"], d["hgt"], zc - 0.33 - d["hgt"], slat=0.06)
+        elif k == "RETH": grille(B, d["w"], d["hgt"], zc - 0.1 - d["hgt"], slat=0.06)
         elif k == "RETL": grille(B, d["w"], d["hgt"], 0.62, slat=0.06)
         B.pop()
-    if skipped: print("devices: %d placed, %d not on a wall face / floor: %s" % (len(devs) - len(skipped), len(skipped), [(s["k"], s["p"], s.get("room")) for s in skipped]), flush=True)
+    f = lambda L: [(s_["k"], s_["p"], s_.get("room")) for s_ in L]
+    print("devices %s L%d: %d placed (%d moved clear), %d hidden behind furniture / fixtures %s, %d with no wall face %s"
+          % (bid, li, len(devs) - len(skipped) - len(hidden), moved, len(hidden), sorted(set(s_["k"] for s_ in hidden)), len(skipped), f(skipped)), flush=True)
     return True

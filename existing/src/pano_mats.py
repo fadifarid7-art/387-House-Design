@@ -7,6 +7,7 @@ TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tour", "as
 
 def scan(name):
     """paths of a scanned texture set (diff, rough, disp), or None when it has not been fetched (see fetch_assets.py)"""
+    if name in os.environ.get("TOUR_NO_SCAN", "").split(","): return None      # timing tests: TOUR_NO_SCAN=plaster
     d = os.path.join(TEX, name)
     r = {k: os.path.join(d, k + ".jpg") for k in ("diff", "rough", "disp")}
     return r if all(os.path.exists(v) for v in r.values()) else None
