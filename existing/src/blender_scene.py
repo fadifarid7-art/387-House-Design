@@ -630,12 +630,12 @@ def shrubs(B, pts, gz, rs, s=1.0):
     for (x, y) in pts:
         r = (1.5 + rs.rand() * 0.7) * s; hh = (2.4 + rs.rand() * 1.4) * s
         B.lathe("hedge", [(0.001, gz), (r * 0.75, gz), (r * 0.85, gz + hh * 0.5), (r * 0.5, gz + hh * 0.85), (0.001, gz + hh * 0.9)], x, y, 10, smooth=True, rnd=0.0)
-        n = 420
+        n = 1100
         d = rs.randn(n, 3); d[:, 2] = np.abs(d[:, 2]); d /= np.linalg.norm(d, axis=1, keepdims=True)
         P = np.array([x, y, gz]) + d * np.array([r, r, hh]) * (0.92 + rs.rand(n, 1) * 0.16)
         t1 = np.cross(d, rs.randn(n, 3)); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(d, t1)
-        sz = 0.25 + rs.rand(n, 1) * 0.3
-        nr = d + rs.randn(n, 3) * 0.5; nr /= np.linalg.norm(nr, axis=1, keepdims=True)
+        sz = 0.10 + rs.rand(n, 1) * 0.13
+        nr = d + rs.randn(n, 3) * 0.35; nr /= np.linalg.norm(nr, axis=1, keepdims=True)
         V = np.stack([P - t1 * sz - t2 * sz, P + t1 * sz - t2 * sz, P + t1 * sz + t2 * sz, P - t1 * sz + t2 * sz], 1).reshape(-1, 3)
         B.add("hedge", V, np.repeat(nr, 4, 0), quads=np.arange(n * 4).reshape(n, 4), rnd=np.repeat(rs.rand(n), 4))
 
@@ -668,7 +668,7 @@ def house(B, x0, y0, x1, y1, gz, ht, mat, ridge_x=True, rs=None):
         B.rbox("extrim", dx - 0.35, yy + sg * 0.03 - 0.07, gz + 2.0, dx + 3.35, yy + sg * 0.03 + 0.07, gz + 9.2, r=0.02)
         ya, yb = (yy - 5.0, yy) if sg < 0 else (yy, yy + 5.0)
         B.rbox("conc", dx - 2.5, ya, gz, dx + 5.5, yb, gz + 1.9, r=0.04)
-        B.rbox("roof", dx - 3.0, ya - 0.5, gz + 9.6, dx + 6.0, yb + 0.5, gz + 10.0, r=0.03)
+        B.rbox("extrim", dx - 3.0, ya - 0.5, gz + 9.6, dx + 6.0, yb + 0.5, gz + 10.0, r=0.03)
         for px in (dx - 2.2, dx + 5.2): B.rbox("extrim", px - 0.2, (ya if sg < 0 else yb - 0.4), gz + 1.9, px + 0.2, (ya + 0.4 if sg < 0 else yb), gz + 9.6, r=0.03)
     # windows on all four sides, two storeys
     for zz in (gz + 4.5, gz + 13.5):

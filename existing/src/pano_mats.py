@@ -236,7 +236,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     t = m.t                             # daylit street keeps its colour instead of burning out (light still passes in full)
     lp = m.n("ShaderNodeLightPath")
     tr = m.n("ShaderNodeBsdfTransparent")
-    m.put(tr.inputs[0], m.mix(lp.outputs["Is Camera Ray"], (0.97, 0.985, 0.975, 1), (0.40, 0.41, 0.42, 1)))
+    m.put(tr.inputs[0], m.mix(lp.outputs["Is Camera Ray"], (0.97, 0.985, 0.975, 1), (0.30, 0.31, 0.32, 1)))
     gl = m.n("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
     geo = m.n("ShaderNodeNewGeometry")
     dt = m.n("ShaderNodeVectorMath", operation="DOT_PRODUCT")
@@ -342,12 +342,12 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     m = NT("grass")
     a = m.noise(m.pos(), 0.12, 4, 0.65); b = m.noise(m.pos(), 2.2, 4, 0.7); c = m.noise(m.pos(), 45, 3, 0.7)
     f = m.math("ADD", m.math("MULTIPLY", a, 0.40), m.math("ADD", m.math("MULTIPLY", b, 0.35), m.math("MULTIPLY", c, 0.25)))
-    col = m.ramp(f, [(0.30, (0.030, 0.050, 0.008)), (0.48, (0.062, 0.098, 0.014)), (0.62, (0.100, 0.135, 0.022)), (0.80, (0.150, 0.160, 0.045))])
-    m.P(Base_Color=col, Roughness=0.95, Sheen_Weight=0.3, Normal=m.bump(m.math("ADD", c, m.math("MULTIPLY", b, 0.6)), 1.0, 0.03))
+    col = m.ramp(f, [(0.30, (0.022, 0.045, 0.005)), (0.48, (0.045, 0.085, 0.008)), (0.62, (0.075, 0.120, 0.012)), (0.80, (0.115, 0.140, 0.028))])
+    m.P(Base_Color=col, Roughness=0.95, Normal=m.bump(m.math("ADD", c, m.math("MULTIPLY", b, 0.6)), 1.0, 0.03))
     M["grass"] = m
     m = NT("hedge")
     rnd = m.attr("rnd", "Fac")
-    m.P(Base_Color=m.ramp(rnd, [(0.0, (0.018, 0.050, 0.012)), (1.0, (0.060, 0.120, 0.028))]), Roughness=0.8)
+    m.P(Base_Color=m.ramp(rnd, [(0.0, (0.022, 0.060, 0.014)), (1.0, (0.045, 0.100, 0.022))]), Roughness=0.8)
     M["hedge"] = m
     m = NT("trunk")
     m.P(Base_Color=m.mix(m.noise(m.mapv(m.pos(), (20, 20, 2)), 4, 4, 0.7), (0.05, 0.038, 0.028, 1), (0.13, 0.10, 0.075, 1)), Roughness=0.95,
