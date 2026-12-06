@@ -219,3 +219,11 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
       (user: trades come after the tour). Check the same arrangement in the other bathrooms of both houses (toilet beside the vanity, never across from the mirror).
 - 390 ATTIC Bedroom 1 node 390_3_00 (user screenshot images/51.webp): REMOVE the single armchair [18.0,20.8,20.2,23.0] (data level 3 furn 'chair', arm true, face y+) near the NE corner, beside the dresser.
   Consistent with the earlier armchair removals (441 Bedroom 1, 390 lower and middle Living rooms). Rule: no single-person armchairs anywhere in the tour; audit every 'chair' with arm:true in both houses.
+- 390 ATTIC (user screenshot images/52.webp, a bedroom node looking at an open bath doorway, desk at the window, plant beside the bath door): TWO notes.
+  (a) BARN DOORS for the attic bathrooms: Bath A (door 'h' y 19.715, x 8.8-11.3, into Bedroom 1) and Bath B (door 'h' y 8.785, x 8.8-11.3, into Bedroom 2) get sliding barn doors (user: "those doors make the closet too small";
+      the user probably means the swing leaves eat the space of the closets/furniture beside them: CONFIRM which closet when we start, candidates: Closet [5.3,25.95,7.52,30.75] with door 'v' x 7.685 y 27.32-29.65 and
+      Closet [4.9,-0.15,7.0,4.0] with door 'v' x 7.165 y 0.8-3.3, and the dresser [14.33,17.6,15.83,20.1] / [10.1,-0.1,13.1,1.4] beside the bath doors). Barn door rules: slide along the BEDROOM-side wall, needs >= 2.5 ft + of clear wall beside
+      the 2.5 ft opening plus track and hanger (no furniture/plant/outlet/switch behind it), privacy latch so it can be locked (user asked earlier), floor guide, door open in the tour like every door; the bath-side swing area
+      is freed; check the new plan against the electrical (switch beside the door) and plumbing sheets later.
+  (b) PLANT [8.3,20.5,9.3,21.5] (level 3 furn 'plant') sits right in front of the Bath A doorway (opening x 8.8-11.3 at y 19.7): remove it or relocate it (e.g. the Bedroom 1 window corner or beside the desk), keep >= 3 ft clear
+      in front of every doorway. The other attic plant [17.6,6.6,18.6,7.6] (Bedroom 2) is not at a door; leave it unless it blocks the bed side (check 30 in.).
