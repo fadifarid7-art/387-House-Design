@@ -35,3 +35,9 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   bed at the head. Keep the desk and chair east of the bed foot, sliding them east if needed to keep walking room. Before moving it,
   check the mechanical sheets: supply registers must never be at a bed (task 40), so confirm no register is on that wall behind the bed;
   also check the window sill height vs the bed. Same on the second floor. Then re-render the Bedroom 2 views.
+- Desk relocation (user, screenshot of 441 first floor Bedroom 1, node 441_1_03, scratchpad images/11.webp): remove the desk (and its chair) from
+  Bedroom 2 and try to fit a desk in this Bedroom 1 corner by the south window, where the white armchair now sits next to the nightstand and
+  the closet door on the east wall. Interpretation to confirm in the QC pass: "the desk" = the Bedroom 2 desk; "here" = Bedroom 1 window corner.
+  Check: desk fits against the window wall with a 36 in. chair pull-out, the armchair is removed or moved (not left overlapping), the closet door
+  swing (all doors open) stays clear, nothing blocks the nightstand, and no supply register is under the desk. Do the same on the second floor
+  if the layout repeats. With the desk gone, the Bedroom 2 bed-against-window move has more room. Re-render Bedroom 1 and Bedroom 2 views.
