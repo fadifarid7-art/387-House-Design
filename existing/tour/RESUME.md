@@ -83,3 +83,15 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   what each room's sheet shows (bath combo = fan/light, no closet lights per the owner's rules). Then re-render every node (ceilings appear in all views);
   decide with the user whether to re-render all 52 or only rooms whose lights change. Also update the hood circuit (HD, RH-1/RH-2) when the hood becomes an
   OTR microwave (separate question, not yet approved).
+- FREE WALKING in the new version (user, after the Storage-room navigation problem; screenshot images/16.webp): the new photoreal tour must let the user
+  walk freely (keyboard/touch, like the old live walkthrough), not only hop between arrows. The path-traced panoramas are fixed viewpoints, so this
+  needs a design decision when the user says go. Candidate approaches (not decided):
+  A) Baked-lighting walk: bake the Cycles lighting (diffuse GI, soft shadows, AO, emissive cans/windows) into lightmaps per room surface in Blender, export
+     glTF with the PBR materials and lightmaps, and walk it in the three.js viewer with collision on the existing nav grid. Free walking and near the
+     panoramas' look (loses reflections/specular accuracy; furniture fine). Probably the best match for "walk freely and look real".
+  B) Hybrid: keep the panorama tour for photo quality and add the live viewer as a "walk freely" mode from any node (same coordinates and yaw), plus
+     the live viewer upgraded to use baked lighting (A).
+  C) Denser panorama grid (every 8-10 ft) with smooth transitions: smaller hops but still not free walking.
+  Whatever is chosen: every furnishing/layout fix in these notes (doors open, microwave, standard cabinets, bed/desk moves, round dining table, sofa facing,
+  lights from the electrical set) must go into the shared source data so the live walkthrough and the tour both pick them up; fix the arrow/link graph
+  (Storage links only to Living / kitchen a; arrows must sit in doorways, both ways) if the arrows stay.
