@@ -189,3 +189,13 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   swing -1 into the bath): it blocks about 0.8 ft of the 2.5 ft opening. DECISION (user: "remove or find a better spot"): move it out of the entry zone to the west wall beside the window,
   about [0.65,25.6,1.7,26.65] (window y 23.09-25.17, dresser [0.54,29.45,3.54,30.95], so >= 3 ft from the doorway and the dresser); if that clutters the window keep it removed. Also audit EVERY plant/furniture piece
   in both houses for a >= 3 ft clear zone in front of each doorway and door swing (new check in the QC list).
+- 390 UPPER FLAT (user screenshot images/46.webp, node 390_2_06 Hall looking at the stair): two notes.
+  (1) START POINT + STAIRS: clicking "Upper flat" must start at the MIDDLE flat's entrance (the stair entry, data level 1 entrance [7.8,-1.6] / Stair hall node 390_1_09) and the visitor must be able to WALK UP the stairs
+      to the upper flat (continuous, no jump): today it starts inside the flat at 390_2_00 Living room a (data order 390_0, 390_1, 390_2, 390_3). Same idea for the other flats: each flat's tab starts at its own entrance and the
+      stairs connect them. Needs the free-walking version (walkable stair collision/steps) or at minimum stair arrows with intermediate nodes (landing + each flight) that animate the climb.
+  (2) STAIRS ARE WRONG: the render shows a flight of treads on the right with a gap/no consistent run, a lone tread at the head of the down flight with a black seam, a handrail whose bracket and end post float in the air,
+      cracked floor-board seams beside the stair, and the walls/stringers do not match the flights. Data does not line up between levels: middle flat flights [24.7,6.5,27.39,11.1] rise 3.83 and [21.63,11.48,24.7,14.15] rise 3.03
+      (z0 3.83, landing [24.7,11.1,27.39,14.15] z 3.83) vs upper flat "Down to the entrance" [19.7,11.0,22.5,14.3] rise 2.76 (different position and rise; 3.83+3.03+2.76 = 9.62 ft floor-to-floor) and "Up to the attic"
+      [21.0,7.25,24.0,10.0] rise 3.58, then [18.8,10.4,24.0,13.65] rise 5.97 (3.58+5.97 = 9.55 ft). Rebuild every stair from ONE staircase definition per stairwell (same footprint on every floor): uniform riser <= 7.75 in.
+      (about 16 risers of ~7.2 in. for 9.6 ft), tread >= 10 in., clear width >= 36 in., landings >= stair width, headroom >= 6 ft 8 in., one continuous handrail (30-38 in.) anchored to walls with real brackets, guards at
+      open edges, stringers/skirt boards, no floating parts; floor-to-floor must equal the sum of risers; add stairs to the QC (all 4 levels + 441 basement stair).
