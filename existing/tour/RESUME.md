@@ -233,3 +233,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   clearance rule: ideas by pocket size/type: a slim bookcase or shelf unit, a console table with a lamp and art, a bench or storage ottoman, a floor lamp + basket, a tall plant ONLY where it is not near a doorway,
   a framed art group or wall mirror on the wall, a small desk/drop-zone with hooks and a shoe tray at entries, a rug runner in halls. NOT single-person armchairs. Procedure: list every room's free floor pockets
   (from the nav grid / room polygons minus furniture and 3 ft door zones), propose one piece per pocket sized to fit (>= 30 in. walkway left), draw them, then QC checks for empty corners and clutter.
+- USER QUESTION (attic ceilings): "are the attic ceilings modeled properly, with all their angles captured from the scans?" ANSWER GIVEN: walls/floor outline were drawn from the Polycam 3D scan (read above 5 ft, checked against the owner's
+  video), but the CEILING is a rule-based model, not a scan surface: export3d_390.py ceil_at(): flat 7'-9" in the middle, one 11-in-12 slope on each long side (east from y 8.0; west from y 19.0 / 18.67, the plan's 6'-8" lines),
+  three flat dormer bays (bedroom 1 bay, bedroom 2 bay, stair-hall wing) = 34 ceiling patches, heights 4.61-7.75 ft; no height data is stored in data/390_polycam_plan.json (2D plan only). Anything the scan shows beyond those
+  rules (collar ties, soffits, dormer cheeks, ridge/hip details, the low heights at the old knee walls) is NOT captured. To verify: re-slice the original scan mesh (needs the Polycam export or the owner's video frames)
+  at several heights per room, compare to ceil_at(), and refine the model per room. Open until the user shares the scan or says go.
