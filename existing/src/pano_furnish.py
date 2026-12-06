@@ -59,29 +59,63 @@ def bar(B, a, b, off=0.085, rad=0.017, mat="black"):
     for p in (a + d * 0.03, b - d * 0.03): B.tube(mat, [p, p + o], rad * 0.8, 6)
 
 
-def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab"):
-    """Base cabinets from x0 to x1: toe kick, carcass, shaker doors with a drawer over; 'skip' = x-intervals left open."""
-    B.rbox("cabd", x0, 0.27, 0, x1, d, 0.34, r=0.004)
-    B.rbox(mat, x0, 0.07, 0.33, x1, d, top, r=0.006)
-    spans = [(x0, x1)]
-    for a, b in skip:
+def cut_spans(spans, cuts, keep=0.05):
+    for a, b in cuts:
         nx = []
         for s in spans:
             if b <= s[0] or a >= s[1]: nx.append(s)
             else:
-                if a > s[0] + 0.05: nx.append((s[0], a))
-                if b < s[1] - 0.05: nx.append((b, s[1]))
+                if a > s[0] + keep: nx.append((s[0], a))
+                if b < s[1] - keep: nx.append((b, s[1]))
         spans = nx
+    return spans
+
+
+def blocked(M, w, y, test, step=0.05):
+    """x-intervals of a run (frame M) whose probe line at local y fails test(worldx, worldy) -> True = blocked."""
+    out = []; cur = None; n = max(2, int(w / step))
+    for i in range(n + 1):
+        x = w * i / n; p = M @ np.array([x, y, 0, 1.0]); bl = bool(test(p[0], p[1]))
+        if bl and cur is None: cur = x
+        if not bl and cur is not None: out.append((cur, x)); cur = None
+    if cur is not None: out.append((cur, w))
+    return out
+
+
+CABLOG = []
+
+
+def fronts(B, a, b, z0, z1, y, mat="cab", drawer=None, maxw=1.6, tag=""):
+    """Door fronts with pulls over [a, b]: pairs meet in the middle; a sliver under 0.55 ft is a plain filler panel."""
     g = 0.012
-    for a, b in spans:
-        n = max(1, round((b - a) / 1.45)); q = (b - a) / n
-        for i in range(n):
-            u0, u1 = a + i * q + g / 2, a + (i + 1) * q - g / 2
-            if drawers:
-                shaker(B, u0, u1, top - 0.6, top - 0.03, 0.07, pull="h", mat=mat)
-                shaker(B, u0, u1, 0.36, top - 0.6 - g, 0.07, pull="r" if i % 2 == 0 else "l", mat=mat)
-            else:
-                shaker(B, u0, u1, 0.36, top - 0.03, 0.07, pull="r" if i % 2 == 0 else "l", mat=mat)
+    if b - a < 0.12: return
+    if b - a < 0.55:
+        B.rbox(mat, a + g / 2, y - 0.065, z0, b - g / 2, y, z1, r=0.008); CABLOG.append((tag, "filler", round(b - a, 2))); return
+    n = max(1, int(math.ceil((b - a) / maxw - 1e-6))); q = (b - a) / n
+    for i in range(n):
+        u0, u1 = a + i * q + g / 2, a + (i + 1) * q - g / 2
+        side = ("r" if i % 2 == 0 else "l") if not (n % 2 == 1 and i == n - 1) else "l"
+        if drawer:
+            shaker(B, u0, u1, z1 - drawer, z1, y, pull="h", mat=mat)
+            shaker(B, u0, u1, z0, z1 - drawer - g, y, pull=side, mat=mat)
+        else:
+            shaker(B, u0, u1, z0, z1, y, pull=side, mat=mat)
+    CABLOG.append((tag, "%d door%s%s" % (n, "s" if n > 1 else "", " + drawers" if drawer else ""), round(b - a, 2)))
+
+
+def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=(), sinks=(), tag="base"):
+    """Base cabinets from x0 to x1: toe kick, carcass, shaker doors with a drawer over. 'skip' = x-intervals left open
+    (appliances); 'hidden' = intervals buried behind another run (blind corner: no fronts); 'sinks' = intervals that get a
+    full-height pair of doors (sink base)."""
+    B.rbox("cabd", x0, 0.27, 0, x1, d, 0.34, r=0.004)
+    B.rbox(mat, x0, 0.07, 0.33, x1, d, top, r=0.006)
+    vis = cut_spans([(x0, x1)], list(skip) + list(hidden))
+    for (sa, sb) in sinks:
+        for (a, b) in vis:
+            lo, hi = max(a, sa), min(b, sb)
+            if hi - lo > 0.9: fronts(B, lo, hi, 0.36, top - 0.03, 0.07, mat, None, 1.7, tag + " sink base")
+    for (a, b) in cut_spans(vis, [(sa, sb) for (sa, sb) in sinks], keep=0.12):
+        fronts(B, a, b, 0.36, top - 0.03, 0.07, mat, 0.57 if drawers else None, 1.6, tag)
 
 
 def counter_top(B, x0, x1, d, z, cuts=(), th=0.12, over=0.09, mat="counter"):
@@ -216,8 +250,12 @@ def kitchen_run(B, lv, C, f):
         else:
             skip.append((a, bb)); items.append((g["t"], a, bb))
     top = 2.88
+    others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van")]
+    def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
+    hidden = blocked(M, w, -0.25, hit)
+    sinkspans = [(max(0, i[1] - i[2] - 0.2), min(w, i[1] + i[2] + 0.2)) for i in items if i[0] == "sink"]
     B.push(M)
-    base_run(B, 0, w, d, top, skip)
+    base_run(B, 0, w, d, top, skip, hidden=hidden, sinks=sinkspans, tag="%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     counter_top(B, 0, w, d, top, cuts)
     busy = [(a, bb) for (_, a, bb) in [(i[0], i[1], i[2]) for i in items if i[0] != "sink"]]
     for it in items:
@@ -240,7 +278,20 @@ def kitchen_run(B, lv, C, f):
     wall_line = {"y-": b[1], "y+": b[3], "x-": b[0], "x+": b[2]}[back]
     if not _has_wall(C, b, back):
         B.pop(); decor_counter(B, M, w, d, top, busy, lv, None); return
-    spans = [(0.0, w)]
+    # uppers only where there is a wall to hang them on, and not inside a chase or return wall
+    def nowall(x, y): return not (C.is_wall(x, y, 0.08) or not C.inside(x, y))
+    def solid(x, y): return C.is_wall(x, y, 0.0)
+    spans = cut_spans([(0.0, w)], blocked(M, w, d + 0.17, nowall) + blocked(M, w, d - 0.5, solid), keep=0.3)
+    # the part of the upper run buried in a perpendicular run's uppers or a tall fridge gets no door fronts
+    tall = []
+    for g in lv["fx"]:
+        if g is f or g["t"] not in ("counter", "ref"): continue
+        if g["t"] == "ref": tall.append(g["box"]); continue
+        gfr = C.front(g["box"], g.get("back")); gb = g["box"]
+        if not _has_wall(C, gb, OPP[gfr]): continue
+        tall.append({"y-": (gb[0], gb[3] - 1.05, gb[2], gb[3]), "y+": (gb[0], gb[1], gb[2], gb[1] + 1.05), "x-": (gb[2] - 1.05, gb[1], gb[2], gb[3]), "x+": (gb[0], gb[1], gb[0] + 1.05, gb[3])}[gfr])
+    def uhit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in tall)
+    uhidden = blocked(M, w, d - 1.25, uhit)
     for o in lv["windows"]:
         if (o["axis"] == "h") != (back[0] == "y"): continue
         if abs(o["w"] - wall_line) > 0.6: continue
@@ -271,9 +322,8 @@ def kitchen_run(B, lv, C, f):
         for (ua, ub) in us:
             if ub - ua < 0.7 or utop - ubot < 1.0: continue
             B.rbox("cab", ua, d - 1.05, ubot, ub, d, utop, r=0.006)
-            n = max(1, round((ub - ua) / 1.3)); q = (ub - ua) / n
-            for i in range(n):
-                shaker(B, ua + i * q + 0.006, ua + (i + 1) * q - 0.006, ubot + 0.02, utop - 0.01, d - 1.05, pull="r" if i % 2 == 0 else "l")
+            for (va, vb) in cut_spans([(ua, ub)], uhidden):
+                fronts(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "cab", None, 1.5, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]))
             B.rbox("undercab", ua + 0.15, d - 0.55, ubot - 0.012, ub - 0.15, d - 0.45, ubot + 0.002, r=0.004)
             B.lamps.append(tuple((B.M @ np.array([(ua + ub) / 2, d - 0.5, ubot - 0.15, 1.0]))[:3]) + (4.0 * (ub - ua) / 3.0, 0.3))
     B.pop()
@@ -326,7 +376,7 @@ def fridge(B, lv, C, f):
     utop = min(h - 0.9, 7.05)
     if utop - 5.95 > 0.7 and zc >= h - 0.05:
         B.rbox("cab", 0, 0.25, 5.95, w, d, utop, r=0.006)
-        shaker(B, 0.006, w / 2 - 0.006, 5.97, utop - 0.01, 0.25, pull="r"); shaker(B, w / 2 + 0.006, w - 0.006, 5.97, utop - 0.01, 0.25, pull="l")
+        fronts(B, 0.0, w, 5.97, utop - 0.01, 0.25, "cab", None, 1.6, "%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     B.pop()
 
 
@@ -376,7 +426,9 @@ def vanity(B, lv, C, f):
         bx = (s, (b[1] + b[3]) / 2, s, (b[1] + b[3]) / 2) if (b[2] - b[0]) > (b[3] - b[1]) else ((b[0] + b[2]) / 2, s, (b[0] + b[2]) / 2, s)
         sinks.append(min(max(local_span(M, bx)[0], 0.8), w - 0.8) if w > 1.7 else w / 2)
     B.push(M)
-    base_run(B, 0, w, d, top, drawers=False)
+    others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van", "wc")]
+    def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
+    base_run(B, 0, w, d, top, drawers=False, hidden=blocked(M, w, -0.25, hit), tag="%s vanity @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     hx = min(0.72, w / 2 / len(sinks) - 0.25)
     cuts = [(sx - hx, sx + hx, 0.3, d - 0.42) for sx in sorted(sinks)]
     counter_top(B, 0, w, d, top, cuts, th=0.1, over=0.06)
