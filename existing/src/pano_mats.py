@@ -116,14 +116,14 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     # ---- painted surfaces
     m = NT("wall")
     big = m.noise(m.pos(), 0.7, 3, 0.5)
-    col = m.mix(big, (0.80, 0.792, 0.770, 1), (0.815, 0.805, 0.785, 1))
+    col = m.mix(big, (0.835, 0.828, 0.808, 1), (0.855, 0.848, 0.830, 1))
     peel = m.noise(m.pos(), 520, 2, 0.5)
     roll = m.noise(m.pos(), 60, 3, 0.6)
     hgt = m.math("ADD", m.math("MULTIPLY", peel, 0.6), m.math("MULTIPLY", roll, 0.4))
     m.P(Base_Color=col, Roughness=m.lin(roll, 0.50, 0.62), Normal=m.bump(hgt, 0.22, 0.0006))
     M["wall"] = m
     m = NT("ceil")
-    m.P(Base_Color=(0.83, 0.828, 0.815, 1), Roughness=0.9, Normal=m.bump(m.noise(m.pos(), 400, 2, 0.5), 0.15, 0.0005))
+    m.P(Base_Color=(0.875, 0.878, 0.880, 1), Roughness=0.9, Normal=m.bump(m.noise(m.pos(), 400, 2, 0.5), 0.15, 0.0005))
     M["ceil"] = m
     m = NT("trim")
     m.P(Base_Color=(0.84, 0.838, 0.825, 1), Roughness=m.lin(m.noise(m.pos(), 30, 3, 0.6), 0.24, 0.36),
@@ -132,7 +132,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     M["door"] = simple("door", (0.83, 0.828, 0.815), 0.30)
     m = NT("cab")
     g = srgb(0x7f858c)
-    m.P(Base_Color=(*g, 1), Roughness=m.lin(m.noise(m.pos(), 25, 3, 0.6), 0.32, 0.44))
+    m.P(Base_Color=(*g, 1), Roughness=m.lin(m.noise(m.pos(), 25, 3, 0.6), 0.32, 0.44), Normal=m.bump(m.noise(m.pos(), 900, 2, 0.5), 0.10, 0.0003))
     M["cab"] = m
     M["cabd"] = simple("cabd", srgb(0x3d4247), 0.5)
     M["plastic"] = simple("plastic", (0.80, 0.80, 0.79), 0.35)
@@ -141,19 +141,15 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     m = NT("oak")
     v = m.gcr()
     rnd = m.attr("rnd", "Fac")
-    warp = m.noise(m.mapv(v, (0.6, 5, 5)), 2.2, 3, 0.55)
-    gv = m.n("ShaderNodeVectorMath", operation="ADD")
-    wv = m.n("ShaderNodeCombineXYZ"); m.put(wv.inputs[1], m.math("MULTIPLY", warp, 0.14))
-    m.put(gv.inputs[0], v); m.put(gv.inputs[1], wv.outputs[0])
-    rings = m.wave(m.mapv(gv.outputs[0], (0.25, 9, 2.5)), 6.0, 2.4, 3.0, 1.2, bands="Y")
-    fine = m.noise(m.mapv(v, (2.5, 160, 160)), 3.0, 4, 0.6)
-    tone = m.noise(m.mapv(v, (0.35, 3, 3)), 1.2, 2, 0.5)
-    f = m.math("ADD", m.math("MULTIPLY", rings, 0.36), m.math("ADD", m.math("MULTIPLY", fine, 0.30), m.math("MULTIPLY", tone, 0.34)))
-    base = m.ramp(f, [(0.22, (0.200, 0.085, 0.020)), (0.50, (0.320, 0.150, 0.038)), (0.80, (0.420, 0.220, 0.065))])
-    hue = m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 7.31)), 0.494, 0.506)
-    base = m.hsv(base, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.92, 1.04), m.lin(rnd, 0.90, 1.08))
-    m.P(Base_Color=base, Roughness=m.lin(f, 0.42, 0.30), Coat_Weight=0.55, Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.10, 0.20),
-        Normal=m.bump(m.math("ADD", m.math("MULTIPLY", fine, 0.6), m.math("MULTIPLY", rings, 0.4)), 0.10, 0.0004))
+    streak = m.noise(m.mapv(v, (0.35, 26, 26)), 3.0, 3, 0.6, 0.4)      # long straight grain along the plank
+    fine = m.noise(m.mapv(v, (2.0, 190, 190)), 3.0, 4, 0.6)
+    tone = m.noise(m.mapv(v, (0.25, 2.5, 2.5)), 1.2, 2, 0.5)
+    f = m.math("ADD", m.math("MULTIPLY", streak, 0.40), m.math("ADD", m.math("MULTIPLY", fine, 0.30), m.math("MULTIPLY", tone, 0.30)))
+    base = m.ramp(f, [(0.25, (0.285, 0.150, 0.056)), (0.50, (0.385, 0.215, 0.085)), (0.78, (0.465, 0.280, 0.120))])
+    hue = m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 7.31)), 0.496, 0.504)
+    base = m.hsv(base, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.94, 1.02), m.lin(rnd, 0.93, 1.06))
+    m.P(Base_Color=base, Roughness=m.lin(f, 0.50, 0.40), Coat_Weight=0.35, Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.26, 0.36),
+        Normal=m.bump(m.math("ADD", m.math("MULTIPLY", fine, 0.6), m.math("MULTIPLY", streak, 0.4)), 0.08, 0.0003))
     M["oak"] = m
     M["oakgap"] = simple("oakgap", (0.05, 0.03, 0.015), 0.8)
 
@@ -264,12 +260,11 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
         v = m.attr("gc")
         pat = m.noise(m.mapv(v, (1, 1, 0.2)), 0.9, 4, 0.6, 1.2)
         col = m.ramp(pat, [(0.40, c1), (0.50, c2), (0.60, c3)])
-        st = m.wave(m.mapv(v, (1, 1, 0)), 9.0, 0.6, 2.0, 2.0)
-        col = m.mix(m.math("MULTIPLY", st, 0.35), col, (*c3, 1))
-        pile = m.noise(m.pos(), 1400, 2, 0.6)
-        rows = m.wave(m.mapv(m.pos(), (1, 1, 0)), 420, 1.0, 1.0, 2.0)
-        col = m.hsv(col, 0.5, 1.0, m.lin(pile, 0.80, 1.12))
-        m.P(Base_Color=col, Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6, Normal=m.bump(m.math("ADD", pile, m.math("MULTIPLY", rows, 0.4)), 0.8, 0.002))
+        mot = m.noise(m.mapv(v, (1, 1, 0.2)), 3.5, 4, 0.7, 0.6)
+        col = m.mix(m.math("MULTIPLY", mot, 0.30), col, (*c3, 1))
+        pile = m.noise(m.pos(), 260, 3, 0.7)
+        col = m.hsv(col, 0.5, 1.0, m.lin(pile, 0.90, 1.08))
+        m.P(Base_Color=col, Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6, Normal=m.bump(pile, 0.5, 0.002))
         M[name] = m
     rug("rug1", (0.40, 0.37, 0.32), (0.52, 0.49, 0.43), (0.27, 0.26, 0.245))
     rug("rug2", (0.20, 0.25, 0.29), (0.40, 0.43, 0.44), (0.52, 0.50, 0.45))
@@ -329,10 +324,15 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
 
     # ---- exterior
     m = NT("grass")
-    a = m.noise(m.pos(), 0.25, 4, 0.6); b = m.noise(m.pos(), 60, 3, 0.7)
-    col = m.ramp(m.math("ADD", m.math("MULTIPLY", a, 0.6), m.math("MULTIPLY", b, 0.4)), [(0.25, (0.030, 0.055, 0.007)), (0.55, (0.065, 0.105, 0.013)), (0.8, (0.115, 0.155, 0.028))])
-    m.P(Base_Color=col, Roughness=0.9, Normal=m.bump(b, 0.8, 0.02))
+    a = m.noise(m.pos(), 0.12, 4, 0.65); b = m.noise(m.pos(), 2.2, 4, 0.7); c = m.noise(m.pos(), 45, 3, 0.7)
+    f = m.math("ADD", m.math("MULTIPLY", a, 0.40), m.math("ADD", m.math("MULTIPLY", b, 0.35), m.math("MULTIPLY", c, 0.25)))
+    col = m.ramp(f, [(0.30, (0.030, 0.050, 0.008)), (0.48, (0.062, 0.098, 0.014)), (0.62, (0.100, 0.135, 0.022)), (0.80, (0.150, 0.160, 0.045))])
+    m.P(Base_Color=col, Roughness=0.95, Sheen_Weight=0.3, Normal=m.bump(m.math("ADD", c, m.math("MULTIPLY", b, 0.6)), 1.0, 0.03))
     M["grass"] = m
+    m = NT("hedge")
+    rnd = m.attr("rnd", "Fac")
+    m.P(Base_Color=m.ramp(rnd, [(0.0, (0.018, 0.050, 0.012)), (1.0, (0.060, 0.120, 0.028))]), Roughness=0.8)
+    M["hedge"] = m
     m = NT("trunk")
     m.P(Base_Color=m.mix(m.noise(m.mapv(m.pos(), (20, 20, 2)), 4, 4, 0.7), (0.05, 0.038, 0.028, 1), (0.13, 0.10, 0.075, 1)), Roughness=0.95,
         Normal=m.bump(m.noise(m.mapv(m.pos(), (30, 30, 3)), 4, 4, 0.7), 1.0, 0.01))
@@ -354,7 +354,9 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
         lap = m.math("FRACT", m.math("MULTIPLY", sx.outputs[2], 8.0))
         m.P(Base_Color=m.hsv((*col, 1), 0.5, 1.0, m.lin(lap, 0.82, 1.05)), Roughness=0.7, Normal=m.bump(lap, 0.6, 0.01))
         M[name] = m
-    siding("house", srgb(0xd8d2c6)); siding("house2", srgb(0x9fb0b8)); siding("house3", srgb(0xc9b48f)); siding("ownsiding", srgb(0xe4e1da))
+    siding("house", srgb(0xb7ab93)); siding("house2", srgb(0x73889a)); siding("house3", srgb(0xa58a62)); siding("house4", srgb(0x86927a)); siding("house5", srgb(0x8f5b4a)); siding("ownsiding", srgb(0xe4e1da))
+    M["extrim"] = simple("extrim", (0.70, 0.70, 0.68), 0.5)
+    M["exdoor"] = simple("exdoor", (0.10, 0.045, 0.03), 0.4)
     m = NT("roof")
     m.P(Base_Color=m.mix(m.noise(m.pos(), 12, 3, 0.7), (0.05, 0.048, 0.046, 1), (0.10, 0.095, 0.09, 1)), Roughness=0.9)
     M["roof"] = m
@@ -384,7 +386,19 @@ def make_world(scene, sun_elev=38.0, sun_az=205.0, sky_strength=0.25, sun_streng
         if hasattr(sky, k):
             try: setattr(sky, k, v)
             except Exception: pass
-    nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = sky_strength
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 1.0, 3.2)
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.3; nz.inputs["Detail"].default_value = 6; nz.inputs["Roughness"].default_value = 0.62
+    nz.inputs["Distortion"].default_value = 0.5; nt.links.new(mp.outputs[0], nz.inputs["Vector"])
+    cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = 0.50; cr.color_ramp.elements[1].position = 0.70
+    nt.links.new(nz.outputs[0], cr.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(sky.outputs[0], bw.inputs[0])
+    ml = nt.nodes.new("ShaderNodeMath"); ml.operation = "MULTIPLY"; ml.inputs[1].default_value = 1.9; nt.links.new(bw.outputs[0], ml.inputs[0])
+    cc = nt.nodes.new("ShaderNodeCombineColor"); [nt.links.new(ml.outputs[0], cc.inputs[i]) for i in range(3)]
+    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"; mk.inputs[1].default_value = 0.85; nt.links.new(cr.outputs[0], mk.inputs[0])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    nt.links.new(mk.outputs[0], mx.inputs[0]); nt.links.new(sky.outputs[0], mx.inputs[6]); nt.links.new(cc.outputs[0], mx.inputs[7])
+    nt.links.new(mx.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = sky_strength
     sun = bpy.data.lights.new("sun", "SUN"); sun.energy = sun_strength; sun.angle = math.radians(2.2); sun.color = (1.0, 0.93, 0.82)
     ob = bpy.data.objects.new("sun", sun); scene.collection.objects.link(ob)
     el = math.radians(sun_elev)

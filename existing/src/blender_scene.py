@@ -189,7 +189,7 @@ def build_floor(B, lv, C):
     for hr in lv["floor"][1:]: region = region.difference(Polygon(hr).buffer(0.02))
     x0, y0, x1, y1 = region.bounds
     rs = np.random.RandomState(11)
-    PW, GAP, TH = 5.0 / 12, 0.004, 0.058
+    PW, GAP, TH = 4.25 / 12, 0.004, 0.058
     from shapely.prepared import prep
     pr = prep(region)
     y = y0
@@ -252,12 +252,13 @@ def door_leaf(B, wd, H=6.57, t=0.115, hardware=True, pull=False):
     """Two-panel shaker door in its own frame: x from the hinge edge (0) to the latch edge (wd), y = thickness centred on 0."""
     st, tr, br, mr = min(0.38, wd * 0.24), 0.38, 0.72, 0.40
     zb = 0.04
-    B.rbox("door", 0, -t / 2, zb, st, t / 2, H, r=0.006); B.rbox("door", wd - st, -t / 2, zb, wd, t / 2, H, r=0.006)
-    B.rbox("door", st, -t / 2, zb, wd - st, t / 2, zb + br, r=0.006, flat="x- x+")
-    B.rbox("door", st, -t / 2, H - tr, wd - st, t / 2, H, r=0.006, flat="x- x+")
-    zm = 2.75
-    B.rbox("door", st, -t / 2, zm, wd - st, t / 2, zm + mr, r=0.006, flat="x- x+")
-    B.rbox("door", st - 0.02, -0.02, zb + br - 0.02, wd - st + 0.02, 0.02, H - tr + 0.02, r=0.003)
+    e = 0.012
+    B.rbox("door", 0, -t / 2, zb, st, t / 2, H, r=e, seg=2); B.rbox("door", wd - st, -t / 2, zb, wd, t / 2, H, r=e, seg=2)
+    B.rbox("door", st, -t / 2, zb, wd - st, t / 2, zb + br, r=e, seg=2, flat="x- x+")
+    B.rbox("door", st, -t / 2, H - tr, wd - st, t / 2, H, r=e, seg=2, flat="x- x+")
+    zm = 2.82
+    B.rbox("door", st, -t / 2, zm, wd - st, t / 2, zm + mr, r=e, seg=2, flat="x- x+")
+    B.rbox("door", st - 0.02, -0.012, zb + br - 0.02, wd - st + 0.02, 0.012, H - tr + 0.02, r=0.003)
     if not hardware: return
     x = wd - 0.23; z = 3.02
     for s in (-1, 1):
@@ -367,6 +368,10 @@ def build_doors(B, lv, C):
             B.push(Ms)
             B.rbox("plastic", -0.115, -0.018, 3.81, 0.115, 0.004, 4.19, r=0.012, seg=2)
             B.rbox("plastic", -0.045, -0.028, 3.9, 0.045, -0.01, 4.1, r=0.006)
+            B.rbox("plastic", -0.115, -0.018, 1.0, 0.115, 0.004, 1.38, r=0.012, seg=2)      # duplex outlet below
+            for zo in (1.11, 1.27):
+                B.rbox("whitesat", -0.055, -0.024, zo - 0.055, 0.055, -0.012, zo + 0.055, r=0.02, seg=2)
+                for xo in (-0.022, 0.022): B.rbox("black", xo - 0.006, -0.0255, zo - 0.025, xo + 0.006, -0.0235, zo + 0.02, r=0.001)
             B.pop()
         out.append(dict(o=o, closed=False))
     return out
@@ -401,6 +406,11 @@ def window_unit(B, W, D, z0, z1, curtains=None):
     # plain outside casing
     B.rbox("trim", -0.22, D, z0 - 0.1, 0.0, D + 0.07, z1 + 0.25, r=0.006); B.rbox("trim", W, D, z0 - 0.1, W + 0.22, D + 0.07, z1 + 0.25, r=0.006)
     B.rbox("trim", -0.22, D, z1, W + 0.22, D + 0.07, z1 + 0.25, r=0.006)
+    if not curtains and W > 1.6 and (z1 - z0) > 2.5:
+        drop = (0.16 + 0.14 * ((int(W * 37 + z0 * 11) % 5) / 4.0)) * (z1 - z0)
+        B.rbox("curtain", jl + 0.012, 0.022, z1 - jl - drop, W - jl - 0.012, 0.03, z1 - jl - 0.03, r=0.002)
+        B.tube("whitesat", [(jl + 0.01, 0.045, z1 - jl - 0.07), (W - jl - 0.01, 0.045, z1 - jl - 0.07)], 0.06, 12)
+        B.rbox("whitesat", jl + 0.012, 0.014, z1 - jl - drop - 0.07, W - jl - 0.012, 0.04, z1 - jl - drop, r=0.008)
     if curtains:
         zr = min(z1 + 0.62, curtains - 0.25)
         B.tube("black", [(-1.05, -0.3, zr), (W + 1.05, -0.3, zr)], 0.03, 10)
@@ -562,8 +572,8 @@ def build_cans(B, lv, C, scene, watts=9.0):
         if C.is_wall(c[0], c[1], 0.35): continue
         B.lathe("whitesat", [(0.2, z - 0.004), (0.215, z - 0.03), (0.31, z - 0.03), (0.325, z - 0.012), (0.325, z)], c[0], c[1], 28)
         B.lathe("can", [(0.0, z - 0.008), (0.212, z - 0.008)], c[0], c[1], 28)
-        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(125); li.spot_blend = 0.85
-        li.shadow_soft_size = 0.05; li.color = (1.0, 0.94, 0.86)
+        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(150); li.spot_blend = 1.0
+        li.shadow_soft_size = 0.09; li.color = (1.0, 0.965, 0.92)
         ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06) * F)
         scene.collection.objects.link(ob); n += 1
     return n
@@ -615,6 +625,20 @@ def tree(B, x, y, gz, s, rs):
         B.add(nm, V[sl.start * 4:sl.stop * 4], N[sl.start * 4:sl.stop * 4], quads=q, rnd=np.repeat(rs.rand(sl.stop - sl.start), 4))
 
 
+def shrubs(B, pts, gz, rs, s=1.0):
+    """Low leafy mounds: a dark core with a shell of small leaf cards."""
+    for (x, y) in pts:
+        r = (1.5 + rs.rand() * 0.7) * s; hh = (2.4 + rs.rand() * 1.4) * s
+        B.lathe("hedge", [(0.001, gz), (r * 0.8, gz), (r * 0.95, gz + hh * 0.5), (r * 0.6, gz + hh * 0.9), (0.001, gz + hh * 0.97)], x, y, 10, smooth=True)
+        n = 160
+        d = rs.randn(n, 3); d[:, 2] = np.abs(d[:, 2]); d /= np.linalg.norm(d, axis=1, keepdims=True)
+        P = np.array([x, y, gz]) + d * np.array([r, r, hh]) * (0.92 + rs.rand(n, 1) * 0.16)
+        t1 = np.cross(d, rs.randn(n, 3)); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(d, t1)
+        sz = 0.22 + rs.rand(n, 1) * 0.2
+        V = np.stack([P - t1 * sz - t2 * sz, P + t1 * sz - t2 * sz, P + t1 * sz + t2 * sz, P - t1 * sz + t2 * sz], 1).reshape(-1, 3)
+        B.add("hedge", V, np.repeat(d, 4, 0), quads=np.arange(n * 4).reshape(n, 4), rnd=np.repeat(rs.rand(n), 4))
+
+
 def house(B, x0, y0, x1, y1, gz, ht, mat, ridge_x=True, rs=None):
     B.rbox(mat, x0, y0, gz, x1, y1, gz + ht, r=0.03)
     B.rbox("conc", x0 - 0.1, y0 - 0.1, gz, x1 + 0.1, y1 + 0.1, gz + 1.6, r=0.03)
@@ -633,6 +657,18 @@ def house(B, x0, y0, x1, y1, gz, ht, mat, ridge_x=True, rs=None):
         B.quad("roof", *a); B.quad("roof", *b)
         for yy in (y0, y1):
             V = np.array([(x0, yy, z), (x1, yy, z), (xm, yy, z + rh)]); B.add(mat, V, np.tile([0, np.sign(yy - (y0 + y1) / 2), 0], (3, 1)), tris=[[0, 1, 2]])
+    # corner boards, frieze, chimney, a front door with a stoop on the two long sides
+    for (xx, yy) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)): B.rbox("extrim", xx - 0.28, yy - 0.28, gz + 1.6, xx + 0.28, yy + 0.28, gz + ht, r=0.02)
+    B.rbox("extrim", x0 - 0.12, y0 - 0.12, gz + ht - 0.8, x1 + 0.12, y1 + 0.12, gz + ht - 0.02, r=0.02)
+    B.rbox("house5", x0 + (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.45, gz + ht, x0 + (x1 - x0) * 0.3 + 2.2, y0 + (y1 - y0) * 0.45 + 2.2, gz + ht + rh + 3.0, r=0.03)
+    for yy, sg in ((y0, -1), (y1, 1)):
+        dx = x0 + (x1 - x0) * 0.62
+        B.rbox("exdoor", dx, yy + sg * 0.05 - 0.07, gz + 2.0, dx + 3.0, yy + sg * 0.05 + 0.07, gz + 8.8, r=0.02)
+        B.rbox("extrim", dx - 0.35, yy + sg * 0.03 - 0.07, gz + 2.0, dx + 3.35, yy + sg * 0.03 + 0.07, gz + 9.2, r=0.02)
+        ya, yb = (yy - 5.0, yy) if sg < 0 else (yy, yy + 5.0)
+        B.rbox("conc", dx - 2.5, ya, gz, dx + 5.5, yb, gz + 1.9, r=0.04)
+        B.rbox("roof", dx - 3.0, ya - 0.5, gz + 9.6, dx + 6.0, yb + 0.5, gz + 10.0, r=0.03)
+        for px in (dx - 2.2, dx + 5.2): B.rbox("extrim", px - 0.2, (ya if sg < 0 else yb - 0.4), gz + 1.9, px + 0.2, (ya + 0.4 if sg < 0 else yb), gz + 9.6, r=0.03)
     # windows on all four sides, two storeys
     for zz in (gz + 4.5, gz + 13.5):
         if zz + 5 > gz + ht: continue
@@ -666,11 +702,13 @@ def build_outdoors(B, lv, C):
     B.rbox("asphalt", cx - R, sy - 30, gz, cx + R, sy, gz + 0.05, r=0.01)
     B.rbox("conc", cx - R, sy, gz, cx + R, sy + 0.6, gz + 0.5, r=0.05); B.rbox("conc", cx - R, sy + 5, gz, cx + R, sy + 10, gz + 0.3, r=0.03)
     B.rbox("conc", cx - R, sy - 30.6, gz, cx + R, sy - 30, gz + 0.5, r=0.05); B.rbox("conc", cx - R, sy - 40, gz, cx + R, sy - 35, gz + 0.3, r=0.03)
-    mats = ["house", "house2", "house3"]
+    mats = ["house", "house2", "house3", "house4", "house5"]
     k = 0
     for hx in (-150, -100, -52, -4, 44, 92, 140):
         w = 26 + rs.rand() * 8
-        house(B, cx + hx, sy - 86 - rs.rand() * 4, cx + hx + w, sy - 48, gz, 19 + rs.rand() * 5, mats[k % 3], ridge_x=bool(k % 2), rs=rs); k += 1
+        house(B, cx + hx, sy - 86 - rs.rand() * 4, cx + hx + w, sy - 48, gz, 19 + rs.rand() * 5, mats[k % 5], ridge_x=bool(k % 2), rs=rs); k += 1
+        B.rbox("conc", cx + hx + w * 0.62, sy - 48, gz, cx + hx + w * 0.62 + 3.0, sy - 40, gz + 0.12, r=0.02)
+        shrubs(B, [(cx + hx + t, sy - 46.5) for t in np.arange(1.5, w * 0.55, 3.0)], gz, rs)
     for sgn in (-1, 1):
         for row, yy in enumerate((y0 - 6, y0 + 52, y0 - 150)):
             for col in range(3):
@@ -680,9 +718,11 @@ def build_outdoors(B, lv, C):
                 if yy == y0 - 150: yb = sy - 86
                 else: yb = yy
                 if yy == y0 - 150: continue
-                house(B, xa, yb, xa + 30, yb + 40, gz, 17 + rs.rand() * 4, mats[k % 3], ridge_x=bool(k % 2), rs=rs); k += 1
+                house(B, xa, yb, xa + 30, yb + 40, gz, 17 + rs.rand() * 4, mats[k % 5], ridge_x=bool(k % 2), rs=rs); k += 1
+                B.rbox("conc", xa - 11, sy + 0.6, gz, xa - 2, yb + 40, gz + 0.12, r=0.02)          # driveway beside it
+                shrubs(B, [(xa + t, yb - 1.6) for t in np.arange(2, 29, 3.2)], gz, rs)
     for hx in (-110, -60, -12, 40, 90):
-        house(B, cx + hx, y1 + 78, cx + hx + 30, y1 + 116, gz, 20 + rs.rand() * 4, mats[k % 3], ridge_x=True, rs=rs); k += 1
+        house(B, cx + hx, y1 + 78, cx + hx + 30, y1 + 116, gz, 20 + rs.rand() * 4, mats[k % 5], ridge_x=True, rs=rs); k += 1
     # trees: a row along the street, the back yard line and scattered farther out
     spots = [(cx + t + rs.rand() * 8, sy + 2.8) for t in range(-170, 180, 42)] + [(cx + t + rs.rand() * 8, sy - 33) for t in range(-150, 180, 48)]
     spots += [(cx + t + rs.rand() * 10, y1 + 46 + rs.rand() * 16) for t in range(-150, 170, 30)]
@@ -692,6 +732,11 @@ def build_outdoors(B, lv, C):
         spots.append((cx + math.cos(a) * dd, cy + math.sin(a) * dd))
     for (tx, ty) in spots:
         tree(B, tx, ty, gz, 0.8 + rs.rand() * 0.7, rs)
+    # own front walk, hedge along the side lot lines, shrubs by the fence
+    B.rbox("conc", cx - 2.0, sy + 10, gz, cx + 2.0, y0 - 0.3, gz + 0.12, r=0.02)
+    for sx in (x0 - 14, x1 + 14):
+        shrubs(B, [(sx + (rs.rand() - 0.5) * 0.6, t) for t in np.arange(y0 - 22, y1 + 34, 2.4)], gz, rs, 1.25)
+    shrubs(B, [(t, y1 + 33.5) for t in np.arange(x0 - 12, x1 + 12, 5.5)], gz, rs, 1.5)
     # back-yard fence
     fy = y1 + 36
     B.rbox("fence", x0 - 20, fy, gz + 0.4, x1 + 20, fy + 0.08, gz + 5.6, r=0.02)
@@ -732,6 +777,8 @@ def setup_render(scene, res=3072, samples=16, exposure=0.2, noise=0.06, threads=
         try: vs.look = "Medium High Contrast"
         except Exception: pass
     vs.exposure = exposure; vs.gamma = 1.0
+    try: vs.use_white_balance = True; vs.white_balance_temperature = 5900; vs.white_balance_tint = 10
+    except Exception: pass
     cam = bpy.data.cameras.new("pano"); cam.type = "PANO"
     try: cam.panorama_type = "EQUIRECTANGULAR"
     except Exception: cam.cycles.panorama_type = "EQUIRECTANGULAR"
