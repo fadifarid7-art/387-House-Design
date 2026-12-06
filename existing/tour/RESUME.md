@@ -63,3 +63,12 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   'x+' (screen into the room, check the render); the round dinette chair at [4.85,18.6,5.8,19.6] is ~0.9 ft from the sofa's north end, check clearance.
   Also audit EVERY sofa, armchair, TV, bed and desk facing in both houses (face vs the TV/window/wall it should face) and the sofa-to-coffee-table gap
   (14-18 in. target). Re-render the basement Living / kitchen a and b views.
+- Basement kitchen (user, screenshot of 441 basement Living / kitchen a, node 441_0_00, scratchpad images/14.webp): (a) remove the dinette table and
+  its 2 chairs from the basement living/kitchen (data level 0 furn: round table [2.9,18.2,4.7,20.0], chairs [1.8,18.6,2.75,19.6] and [4.85,18.6,5.8,19.6]);
+  this also frees the space north of the sofa; (b) the "weird small custom cabinet" next to the oven: the run is counter [0.6..9.6] with sink
+  [4.0,6.2] and range [6.6,9.0] and the fridge at [9.6,12.3], leaving odd slivers (0.4 ft between sink and range, 0.6 ft = ~7 in. between range and
+  fridge, 0.27 ft at the wall). Re-lay the run in standard widths: range 30 in. flush to the fridge side, 36 in. sink base, 36/24/18 in. base cabinets,
+  fillers <= 3 in. only (never a small odd cabinet), nothing but a plain filler/end panel beside the oven; same rule on every kitchen in both houses;
+  (c) replace the overhead hood with an over-the-range microwave (about 30 in. wide, bottom ~66 in. above the floor, cabinet above it kept to the
+  run's height). Same change for the first/second floor kitchens and 390. This affects other sheets: hood duct/make-up air on the mechanical sheets and
+  a dedicated microwave circuit on the electrical sheets; ask the user before touching those drawing sets. Re-render the basement Living / kitchen a and b views.
