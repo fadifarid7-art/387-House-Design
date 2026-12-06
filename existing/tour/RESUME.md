@@ -176,3 +176,5 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   [17.7,-0.06,18.64,2.02] is only 0.94 ft (11 in.) wide between the range [15.2..17.7] and the long-run corner box [18.64,-0.06..20.72,2.1]; the generator turns it into a front-less filler, and it also butts the corner
   box's west face so the corner box is unreachable (blind corner never resolved). Real kitchen (video): corner base + drawer bank + door cabinet between the sink and the range. Fix on go: standard run for the 11.2 ft wall
   (e.g. 36 in. lazy-Susan corner, 36 in. sink base, 24 in. dishwasher, 30 in. fridge, 12-15 in. drawer/pull-out base next to the range), range 30 in., fillers <= 3 in., every base with doors/drawers and pulls; check sum to 11.2 ft.
+- USER: "take note of the fix" (middle flat kitchen cabinet fix above) = APPROVED to apply on go: standard run with lazy-Susan corner, no front-less fillers, every base with doors/drawers + pulls, widths summing to the wall,
+  applied to the same kitchen pattern in every kitchen of both houses (390 lower flat and 441 floors 1-2 included). Not implemented yet; waiting for the user's go.
