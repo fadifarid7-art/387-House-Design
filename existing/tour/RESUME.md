@@ -13,3 +13,7 @@ appliances vs fixtures, door swings, floating items, arrows vs doorways, realism
 fix findings and re-render only affected nodes, test tour.html at phone width, then publish
 tour.html + tour.json + img/ as a separate artifact.
 Open question for the user: keep the under-counter washer/dryer in the kitchens (it is in the data) or replace with cabinets.
+
+## User notes to apply later (not yet done)
+- Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors
+  (currently the closet bifolds render closed). Re-render the affected views after changing door states.
