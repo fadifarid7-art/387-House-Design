@@ -252,3 +252,6 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   with Apt A as drawn today? Default until answered: keep the drawings as they are and the tour label "Basement". 390 sheets use "Lower/Middle/Upper flat" and panels A/B/C (already matching Apt A/B/C): add "(Apt A)" etc. to the
   titles A-101..A-104, E-101.., M-101.., P-101.., the section/riser labels (b390_g.py title lists, b390_e.py "LOWER FLAT/MIDDLE FLAT/UPPER FLAT" bands, b390_eq/b390_m/b390_p) and rebuild the sets. Trade-sheet edits: ask first (user said
   trades come after the tour); the tour labels go with the go list.
+- USER ANSWER (basement naming): "just name it Apt A and Apt A basement": 441 first floor = "Apt A", 441 basement = "Apt A basement" (stays with Apt A as the drawings already have it: two service disconnects MB-A1/MB-A2,
+  alarms interconnected), 441 second floor = "Apt B". NO change to the 441 electrical/alarm notes. Tour labels: "Apt A basement" (was "Basement"). Drawings: "Basement (Apt A)" -> "Apt A basement" where it is a label. 390: Apt A lower, Apt B middle, Apt C upper (+ attic).
+  Final label set: 441 Baird: "Apt A basement", "Apt A", "Apt B"; 390 Forest: "Apt A", "Apt B", "Apt C", "Apt C attic".
