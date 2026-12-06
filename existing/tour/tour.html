@@ -1,0 +1,242 @@
+<title>Baird & Forest Tour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Photo-style 360 tour of 441 Baird St and 390 Forest Ave as proposed after the gut: honey oak floors, white walls, grey cabinets, white counters.">
+<style>
+:root{--bg:#eef1f3;--fg:#1c2226;--mut:#5d6870;--panel:rgba(255,255,255,.9);--line:rgba(20,30,40,.16);--acc:#b8782c;--acc-fg:#fff;--map-room:#dfe5e8;--map-wall:#39424a;--shadow:0 6px 24px rgba(20,30,40,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--fg:#eef1f3;--mut:#a3adb4;--panel:rgba(28,33,37,.9);--line:rgba(255,255,255,.18);--acc:#d9954a;--acc-fg:#1a1208;--map-room:#3a444b;--map-wall:#cfd6db;--shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--fg:#eef1f3;--mut:#a3adb4;--panel:rgba(28,33,37,.9);--line:rgba(255,255,255,.18);--acc:#d9954a;--acc-fg:#1a1208;--map-room:#3a444b;--map-wall:#cfd6db;--shadow:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#app.drag{cursor:grabbing}
+canvas{display:block}
+#app canvas{width:100%;height:100%}
+.ui{position:fixed;left:0;right:0;pointer-events:none;box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#top{top:0;padding-top:max(10px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+#bot{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.seg{pointer-events:auto;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:0;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button,.chip,.fab{font:inherit;color:var(--fg);border:0;background:transparent;cursor:pointer;min-height:40px;padding:0 13px;border-radius:11px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);font-weight:600}
+.grow{flex:1}
+.fab{pointer-events:auto;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;min-width:44px}
+.fab[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);font-weight:600}
+#rooms{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
+#rooms::-webkit-scrollbar{display:none}
+.chip{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;min-height:38px}
+.chip.on{background:var(--acc);color:var(--acc-fg);font-weight:600}
+#mapbox{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;line-height:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#map{width:128px;height:128px;cursor:pointer}
+#where{align-self:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;box-shadow:var(--shadow);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+#hint{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--mut);font-size:13px;box-shadow:var(--shadow);transition:opacity .6s;text-align:center;max-width:100%;box-sizing:border-box}
+#spots{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.spot{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
+.spot i{position:absolute;inset:6px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.35);transition:transform .15s,background .15s}
+.spot:hover i,.spot:focus-visible i{transform:scale(1.12);background:#fff}
+.spot svg{position:absolute;inset:6px;width:52px;height:52px}
+.spot:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:50%}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:30;transition:opacity .4s;flex-direction:column;gap:10px;color:var(--mut);text-align:center;padding:0 16px}
+#load.off{opacity:0;pointer-events:none}
+#info{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(10,15,20,.45);z-index:20;padding:0 max(16px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+#info.on{display:flex}
+#info .card{background:var(--bg);color:var(--fg);border-radius:18px;padding:18px 18px 14px;max-width:520px;width:100%;max-height:78vh;overflow:auto;box-shadow:var(--shadow)}
+#info h2{margin:0 0 8px;font-size:17px}
+#info p,#info li{margin:6px 0}
+#info ul{padding-left:18px;margin:6px 0}
+#info .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+#info button{margin-top:10px;font:inherit;min-height:42px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-fg);font-weight:600;cursor:pointer}
+</style>
+<div id="app"></div>
+<div id="spots" aria-label="Places you can move to"></div>
+<div class="ui" id="top">
+  <div class="row"><div class="seg" id="bld" role="group" aria-label="House"></div><div class="grow"></div><button class="fab" id="bGyro" aria-pressed="false" aria-label="Look around by moving the phone">Tilt</button><button class="fab" id="bInfo" aria-label="About this tour">i</button></div>
+  <div class="row"><div class="seg" id="lvl" role="group" aria-label="Floor"></div><div class="grow"></div><div id="mapbox"><canvas id="map" width="256" height="256" role="img" aria-label="Floor plan with your position"></canvas></div></div>
+</div>
+<div class="ui" id="bot">
+  <div id="hint">Drag to look around &middot; tap a white circle to move</div>
+  <div id="where" aria-live="polite"></div>
+  <div id="rooms" aria-label="Rooms on this floor"></div>
+</div>
+<div id="info"><div class="card" role="dialog" aria-label="About this tour"><h2>About this tour</h2>
+<p>These are computer-made 360&deg; pictures of the layout <b>as proposed after the gut</b>: the walls, doors, windows, bathrooms and kitchens from the drawings, with new finishes. It is a visual aid, not a construction drawing.</p>
+<ul><li><span class="sw" style="background:#c08a48"></span>Honey oak plank floors (bathrooms and mechanical rooms are tile).</li>
+<li><span class="sw" style="background:#f4f2ec"></span>White walls, ceilings, doors and trim.</li>
+<li><span class="sw" style="background:#7f858c"></span>Grey cabinets with <span class="sw" style="background:#fafaf8"></span>white counters.</li></ul>
+<p><b>Drawn from the plans:</b> wall positions, door and window openings, door swings, fixtures, counters, appliances, beds, stairs.</p>
+<p><b>Assumed for looks:</b> furniture, rugs, art, lamps, the recessed light layout, window heights, trim and door styles, hardware, and everything outside the windows (neighbouring houses, trees, street).</p>
+<p>Inside doors are shown open, outside doors closed. Pick a house and a floor with the buttons at the top, a room with the row at the bottom, or tap the small plan. On the plan, the top of the picture is south, the same way round as the drawing sheets.</p>
+<button id="iClose">Close</button></div></div>
+<div id="load"><div style="font-weight:600;color:var(--fg)">Loading the tour&hellip;</div><div id="lmsg">Getting the first room</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function el(t,a,txt){var e=document.createElement(t);for(var k in (a||{}))e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+var TOUR=null,NODE={},S={node:null,yaw:0,pitch:0,fov:78,busy:false,gyro:false};
+var renderer,scene,camera,sphA,sphB,texCache={},EYE=5.4;
+var D2R=Math.PI/180;
+
+// ---- panorama convention (see tour.json "note"): image centre looks along drawn +y, columns run towards drawn +x.
+// viewer space: X = drawn x, Y = up, Z = -drawn y (a proper rotation). yaw = heading from +y towards +x, radians.
+function dirOf(yaw,pitch){var c=Math.cos(pitch);return new THREE.Vector3(Math.sin(yaw)*c,Math.sin(pitch),-Math.cos(yaw)*c)}
+function panoGeometry(){
+  var nu=96,nv=48,P=[],U=[],I=[],i,j;
+  for(j=0;j<=nv;j++){var ph=Math.PI/2-Math.PI*j/nv;for(i=0;i<=nu;i++){var u=i/nu,th=(u-.5)*2*Math.PI,d=dirOf(th,ph);P.push(d.x*50,d.y*50,d.z*50);U.push(u,1-j/nv)}}
+  for(j=0;j<nv;j++)for(i=0;i<nu;i++){var a=j*(nu+1)+i,b=a+1,c=a+nu+1,e=c+1;I.push(a,c,b,b,c,e)}
+  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
+function makeSphere(order){var m=new THREE.Mesh(panoGeometry(),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:1,depthTest:false,depthWrite:false}));m.renderOrder=order;scene.add(m);return m}
+
+function loadTex(url){ // promise of a texture; cached
+  if(texCache[url])return texCache[url];
+  texCache[url]=new Promise(function(res,rej){new THREE.TextureLoader().load(url,function(t){t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;res(t)},undefined,function(){delete texCache[url];rej(new Error("could not load "+url))})});
+  return texCache[url]}
+function preload(n){n.links.forEach(function(id){var m=NODE[id];if(m)loadTex(m.preview).catch(function(){})})}
+
+function init(){
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
+  $("#app").appendChild(renderer.domElement);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(S.fov,1,.1,200);
+  sphA=makeSphere(1);sphB=makeSphere(2);sphB.visible=false;
+  resize();window.addEventListener("resize",resize);bindInput();
+  renderer.domElement.addEventListener("webglcontextlost",function(e){e.preventDefault()});
+}
+function resize(){var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true}
+var dirty=true;
+
+// ---- moving between viewpoints
+var seq=0;
+function go(id,opt){
+  var n=NODE[id];if(!n)return;opt=opt||{};
+  var from=S.node,my=++seq;S.busy=true;
+  if(from&&opt.face!==false&&from.building===n.building&&from.level===n.level){ // keep walking direction: face the way we moved
+    var dx=n.pos[0]-from.pos[0],dy=n.pos[1]-from.pos[1];if(opt.turn)S.yawTarget=Math.atan2(dx,dy)}
+  loadTex(n.preview).then(function(t){
+    if(my!==seq)return;
+    sphB.material.map=t;sphB.material.opacity=0;sphB.material.needsUpdate=true;sphB.visible=true;
+    var t0=performance.now(),dur=from?420:1,f0=S.fov;
+    S.node=n;buildUI();
+    (function step(){
+      if(my!==seq)return;
+      var k=Math.min(1,(performance.now()-t0)/dur),e=k*k*(3-2*k);
+      sphB.material.opacity=e;if(from){S.fovFx=-9*Math.sin(Math.PI*k)}dirty=true;
+      if(k<1){requestAnimationFrame(step);return}
+      var tmp=sphA;sphA=sphB;sphB=tmp;sphA.renderOrder=1;sphB.renderOrder=2;sphB.visible=false;sphA.material.opacity=1;S.fovFx=0;S.busy=false;dirty=true;
+      $("#load").classList.add("off");
+      loadTex(n.img).then(function(full){if(S.node===n&&my===seq){sphA.material.map=full;sphA.material.needsUpdate=true;dirty=true}}).catch(function(){});
+      preload(n);
+    })();
+  }).catch(function(e){if(my!==seq)return;S.busy=false;$("#lmsg").textContent="This picture is not ready yet: "+n.name;setTimeout(function(){$("#load").classList.add("off")},1400);if(!S.node){S.node=n;buildUI()}});
+}
+function levelOf(n){return building(n.building).levels[n.level]}
+function building(id){return TOUR.buildings.filter(function(b){return b.id===id})[0]}
+
+// ---- UI
+function buildUI(){
+  var n=S.node,b=building(n.building),lv=levelOf(n);
+  var bl=$("#bld");bl.textContent="";TOUR.buildings.forEach(function(x){var q=el("button",{"aria-pressed":x.id===b.id?"true":"false"},x.short);q.onclick=function(){if(x.id!==S.node.building){var L=x.levels[x.start]||x.levels[0];S.yaw=0;go(L.start,{face:false})}};bl.appendChild(q)});
+  var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false"},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
+  var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id)};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
+  $("#where").textContent=b.short+" · "+lv.label+" · "+n.name;
+  buildSpots();drawMap();dirty=true}
+var spots=[];
+function buildSpots(){
+  var box=$("#spots");box.textContent="";spots=[];
+  S.node.links.forEach(function(id){var m=NODE[id];if(!m)return;
+    var dx=m.pos[0]-S.node.pos[0],dy=m.pos[1]-S.node.pos[1],dist=Math.hypot(dx,dy);if(dist<.1)return;
+    var r=Math.max(3.2,Math.min(dist*.55,7.5)),ux=dx/dist,uy=dy/dist;
+    var b=el("button",{"class":"spot","aria-label":"Go to "+m.name,title:m.name});
+    b.innerHTML='<i></i><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M16 30 L26 19 L36 30" fill="none" stroke="#2b3238" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.onclick=function(ev){ev.stopPropagation();go(id)};
+    box.appendChild(b);
+    spots.push({el:b,p:new THREE.Vector3(ux*r,-EYE,-uy*r),q:new THREE.Vector3(ux*(r+1.2),-EYE,-uy*(r+1.2)),id:id})});
+}
+var v1=new THREE.Vector3(),v2=new THREE.Vector3();
+function placeSpots(){
+  var w=window.innerWidth,h=window.innerHeight;
+  spots.forEach(function(s){
+    v1.copy(s.p).applyMatrix4(camera.matrixWorldInverse);
+    if(v1.z>-.3){s.el.style.display="none";return}
+    var depth=-v1.z;v1.applyMatrix4(camera.projectionMatrix);v2.copy(s.q).project(camera);
+    var x=(v1.x*.5+.5)*w,y=(-v1.y*.5+.5)*h;
+    if(x<-40||x>w+40||y<-40||y>h+40){s.el.style.display="none";return}
+    var ang=Math.atan2((v2.x-v1.x)*w,-(-(v2.y-v1.y))*h); // screen direction of "away from you"
+    var sc=Math.max(.5,Math.min(1.25,(h/Math.tan(camera.fov*D2R/2))/(depth*150)));
+    s.el.style.display="";
+    s.el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+sc.toFixed(3)+","+(sc*.62).toFixed(3)+") rotate("+ang.toFixed(3)+"rad)";
+  })}
+
+// ---- minimap: x to the right, y up (south at the top), the same way round as the sheets
+var MAP={s:1,ox:0,oy:0};
+function mapXY(x,y){return[MAP.ox+x*MAP.s,MAP.oy-y*MAP.s]}
+function drawMap(){
+  var cv=$("#map"),g=cv.getContext("2d"),W=cv.width,H=cv.height,n=S.node,lv=levelOf(n),cs=getComputedStyle(document.documentElement);
+  var xs=lv.outline.map(function(p){return p[0]}),ys=lv.outline.map(function(p){return p[1]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var s=Math.min((W-28)/(x1-x0),(H-28)/(y1-y0));MAP.s=s;MAP.ox=(W-(x1-x0)*s)/2-x0*s;MAP.oy=(H+(y1-y0)*s)/2+y0*s;
+  g.clearRect(0,0,W,H);
+  g.fillStyle=cs.getPropertyValue("--map-room");g.beginPath();lv.outline.forEach(function(p,i){var q=mapXY(p[0],p[1]);if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1])});g.closePath();g.fill();
+  g.strokeStyle=cs.getPropertyValue("--map-wall");g.lineWidth=3;g.stroke();
+  g.lineWidth=1.5;g.globalAlpha=.6;lv.rooms.forEach(function(r){var a=mapXY(r.rect[0],r.rect[3]),b=mapXY(r.rect[2],r.rect[1]);g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])});g.globalAlpha=1;
+  lv.nodes.forEach(function(id){var m=NODE[id],q=mapXY(m.pos[0],m.pos[1]);g.beginPath();g.arc(q[0],q[1],5,0,7);g.fillStyle=cs.getPropertyValue("--map-wall");g.globalAlpha=id===n.id?0:.55;g.fill();g.globalAlpha=1});
+  // view cone and position
+  var q=mapXY(n.pos[0],n.pos[1]),hf=camera.fov*D2R*camera.aspect/2;hf=Math.min(hf,1.2);
+  var a0=S.yaw-hf,a1=S.yaw+hf,R=46;
+  g.beginPath();g.moveTo(q[0],q[1]);for(var k=0;k<=12;k++){var a=a0+(a1-a0)*k/12;g.lineTo(q[0]+Math.sin(a)*R,q[1]-Math.cos(a)*R)}g.closePath();
+  g.fillStyle=cs.getPropertyValue("--acc");g.globalAlpha=.35;g.fill();g.globalAlpha=1;
+  g.beginPath();g.arc(q[0],q[1],7.5,0,7);g.fillStyle=cs.getPropertyValue("--acc");g.fill();g.lineWidth=2.5;g.strokeStyle="#fff";g.stroke();
+}
+$("#map").addEventListener("click",function(ev){var r=ev.currentTarget.getBoundingClientRect(),k=ev.currentTarget.width/r.width,px=(ev.clientX-r.left)*k,py=(ev.clientY-r.top)*k,best=null,bd=1e9;
+  levelOf(S.node).nodes.forEach(function(id){var m=NODE[id],q=mapXY(m.pos[0],m.pos[1]),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;best=id}});
+  if(best&&best!==S.node.id)go(best)});
+
+// ---- input: drag, pinch, wheel, keys, optional device orientation
+function bindInput(){
+  var app=$("#app"),pts={},moved=0,pinch=0;
+  function n(){return Object.keys(pts).length}
+  app.addEventListener("pointerdown",function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;app.classList.add("drag");try{app.setPointerCapture(e.pointerId)}catch(_){}
+    if(n()===2){var k=Object.keys(pts);pinch=Math.hypot(pts[k[0]].x-pts[k[1]].x,pts[k[0]].y-pts[k[1]].y)}hideHint()});
+  app.addEventListener("pointermove",function(e){var p=pts[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(n()===1){var k=camera.fov*D2R/window.innerHeight;S.yaw-=dx*k;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch+dy*k));S.yawTarget=null;moved+=Math.abs(dx)+Math.abs(dy);dirty=true}
+    else if(n()===2){var q=Object.keys(pts),d=Math.hypot(pts[q[0]].x-pts[q[1]].x,pts[q[0]].y-pts[q[1]].y);if(pinch>0){setFov(S.fov*pinch/d)}pinch=d}});
+  function up(e){delete pts[e.pointerId];pinch=0;if(!n())app.classList.remove("drag")}
+  app.addEventListener("pointerup",up);app.addEventListener("pointercancel",up);
+  app.addEventListener("wheel",function(e){e.preventDefault();setFov(S.fov*(1+Math.sign(e.deltaY)*.08))},{passive:false});
+  window.addEventListener("keydown",function(e){var st=.12;if(e.key==="ArrowLeft"){S.yaw-=st}else if(e.key==="ArrowRight"){S.yaw+=st}else if(e.key==="ArrowUp"){S.pitch=Math.min(1.45,S.pitch+st)}else if(e.key==="ArrowDown"){S.pitch=Math.max(-1.45,S.pitch-st)}else if(e.key==="+"||e.key==="="){setFov(S.fov*.9)}else if(e.key==="-"){setFov(S.fov*1.1)}else return;dirty=true});
+  $("#bInfo").onclick=function(){$("#info").classList.add("on")};$("#iClose").onclick=function(){$("#info").classList.remove("on")};
+  $("#info").addEventListener("click",function(e){if(e.target===e.currentTarget)e.currentTarget.classList.remove("on")});
+  $("#bGyro").onclick=toggleGyro;
+}
+function setFov(f){S.fov=Math.max(35,Math.min(100,f));dirty=true}
+function hideHint(){var h=$("#hint");if(h){h.style.opacity="0";setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},700)}}
+var gyro0=null;
+function onOri(e){if(!S.gyro||e.alpha==null)return;
+  var a=e.alpha*D2R,b=e.beta*D2R;if(gyro0==null)gyro0={a:a,yaw:S.yaw};
+  S.yaw=gyro0.yaw-(a-gyro0.a);S.pitch=Math.max(-1.45,Math.min(1.45,b-Math.PI/2));dirty=true}
+function toggleGyro(){var b=$("#bGyro");
+  if(S.gyro){S.gyro=false;b.setAttribute("aria-pressed","false");window.removeEventListener("deviceorientation",onOri);return}
+  function on(){S.gyro=true;gyro0=null;b.setAttribute("aria-pressed","true");window.addEventListener("deviceorientation",onOri)}
+  function no(){S.gyro=false;b.setAttribute("aria-pressed","false");b.textContent="Tilt off";setTimeout(function(){b.textContent="Tilt"},1800)}
+  try{var DO=window.DeviceOrientationEvent;
+    if(!DO){no();return}
+    if(typeof DO.requestPermission==="function"){DO.requestPermission().then(function(r){if(r==="granted")on();else no()}).catch(no)}else on();
+  }catch(e){no()}}
+
+function frame(){
+  requestAnimationFrame(frame);
+  if(S.yawTarget!=null){var d=Math.atan2(Math.sin(S.yawTarget-S.yaw),Math.cos(S.yawTarget-S.yaw));if(Math.abs(d)<.004){S.yawTarget=null}else{S.yaw+=d*.12;dirty=true}}
+  if(!dirty)return;dirty=false;
+  camera.fov=S.fov+(S.fovFx||0);camera.updateProjectionMatrix();
+  camera.up.set(0,1,0);camera.position.set(0,0,0);camera.lookAt(dirOf(S.yaw,S.pitch));camera.updateMatrixWorld(true);
+  renderer.render(scene,camera);
+  if(S.node){placeSpots();drawMap()}
+}
+function start(t){
+  TOUR=t;EYE=t.eye||5.4;t.nodes.forEach(function(n){NODE[n.id]=n});
+  t.nodes.forEach(function(n){n.links=n.links.filter(function(id){return NODE[id]})});
+  init();
+  var b=t.buildings[0],L=b.levels[b.start]||b.levels[0],first=NODE[L.start];
+  S.yaw=first.view!=null?first.view*D2R:0;
+  go(first.id,{face:false});frame();
+  window.TOURAPI={state:S,go:go,nodes:NODE,project:function(x,y,z){var v=new THREE.Vector3(x-S.node.pos[0],(z||0)-EYE,-(y-S.node.pos[1])).project(camera);return[(v.x*.5+.5)*window.innerWidth,(-v.y*.5+.5)*window.innerHeight,v.z]}};
+}
+fetch("tour.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(function(e){$("#lmsg").textContent="The tour data could not be loaded."});
+</script>

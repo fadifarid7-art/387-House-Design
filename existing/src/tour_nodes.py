@@ -1,0 +1,174 @@
+"""Pick the panorama viewpoints for every level from the walk grid and link them; writes existing/tour/tour.json.
+
+Viewpoints: the most open spot near the middle of every real room (closets, chases and mechanical closets are
+skipped), a second one in big rooms, all on free walk cells with at least 0.75 ft clearance. Two viewpoints are
+linked when the walking path between them is nearly straight (so an arrow never points through a wall); the
+graph of each level is then made connected by its shortest remaining walking links.
+"""
+import json, math, os, re, heapq
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "tour")
+EYE = 5.4
+SKIP = ("Closet", "CHASE", "Wardrobe", "Mech", "Laundry", "Pantry")
+ORDER = [("441", 1), ("390", 0), ("390", 1), ("441", 0), ("390", 2), ("390", 3), ("441", 2)]
+
+
+def clearance(free, cell):
+    """distance (ft) from each free cell to the nearest blocked cell (chamfer 3-4)."""
+    ny, nx = free.shape; INF = 10 ** 6
+    d = np.where(free, INF, 0).astype(np.int64)
+    d = np.pad(d, 1, constant_values=0)
+    for j in range(1, ny + 1):
+        for i in range(1, nx + 1):
+            if d[j, i]: d[j, i] = min(d[j, i], d[j, i - 1] + 3, d[j - 1, i] + 3, d[j - 1, i - 1] + 4, d[j - 1, i + 1] + 4)
+    for j in range(ny, 0, -1):
+        for i in range(nx, 0, -1):
+            if d[j, i]: d[j, i] = min(d[j, i], d[j, i + 1] + 3, d[j + 1, i] + 3, d[j + 1, i + 1] + 4, d[j + 1, i - 1] + 4)
+    return d[1:-1, 1:-1] / 3.0 * cell
+
+
+def geodesic(free, src):
+    ny, nx = free.shape; dist = np.full((ny, nx), np.inf); dist[src] = 0; pq = [(0.0, src)]
+    while pq:
+        dd, (j, i) = heapq.heappop(pq)
+        if dd > dist[j, i]: continue
+        for dj, di, c in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142)):
+            a, b = j + dj, i + di
+            if 0 <= a < ny and 0 <= b < nx and free[a, b] and dd + c < dist[a, b]:
+                dist[a, b] = dd + c; heapq.heappush(pq, (dd + c, (a, b)))
+    return dist
+
+
+def ceil_z(lv, x, y):
+    if "ceil_quads" not in lv: return lv["h"]
+    best = None
+    for q in lv["ceil_quads"]:
+        xs = [p[0] for p in q]; ys = [p[1] for p in q]
+        if min(xs) - 1e-6 <= x <= max(xs) + 1e-6 and min(ys) - 1e-6 <= y <= max(ys) + 1e-6:
+            A = np.array([[p[0], p[1], 1] for p in q]); co = np.linalg.lstsq(A, np.array([p[2] for p in q]), rcond=None)[0]
+            z = co[0] * x + co[1] * y + co[2]; best = z if best is None else min(best, z)
+    return best if best is not None else lv["h"]
+
+
+def level_nodes(bid, li, lv):
+    nv = lv["nav"]; cell = nv["cell"]
+    free = np.array([[c == "1" for c in row] for row in nv["rows"]], bool)
+    cl = clearance(free, cell)
+    X = nv["x0"] + (np.arange(free.shape[1]) + 0.5) * cell; Y = nv["y0"] + (np.arange(free.shape[0]) + 0.5) * cell
+    XX, YY = np.meshgrid(X, Y)
+    # keep clear of anything hanging at eye height
+    for f in lv["furn"]:
+        if f["t"] == "pendant":
+            b = f["box"]; cl = np.where(np.hypot(XX - b[0], YY - b[1]) < 2.0, 0, cl)
+    if "ceil_quads" in lv:
+        low = np.array([[ceil_z(lv, x, y) < 6.7 for x in X] for y in Y]); cl = np.where(low, 0, cl)
+    groups = {}
+    for r in lv["rooms"]:
+        nm = re.sub(r" \(\d+\)$", "", r["name"]).strip()
+        if nm.startswith(SKIP) and not (nm.startswith("Laundry /") ): continue
+        groups.setdefault(nm, []).append(r)
+    nodes = []
+    for nm, rs in groups.items():
+        if all(r.get("small") for r in rs) and not nm.startswith(("Hall", "Stair", "Storage")): continue
+        mask = np.zeros_like(free)
+        for r in rs:
+            a = r["rect"]; mask |= (XX >= a[0]) & (XX <= a[2]) & (YY >= a[1]) & (YY <= a[3])
+        big = max(rs, key=lambda r: (r["rect"][2] - r["rect"][0]) * (r["rect"][3] - r["rect"][1]))["rect"]
+        cx, cy = (big[0] + big[2]) / 2, (big[1] + big[3]) / 2
+        area = sum((r["rect"][2] - r["rect"][0]) * (r["rect"][3] - r["rect"][1]) for r in rs)
+        ok = mask & free & (cl >= 0.75)
+        if not ok.any(): continue
+        pen = np.zeros_like(cl)
+        for o in nodes: pen += np.where(np.hypot(XX - o["pos"][0], YY - o["pos"][1]) < 4.5, 3.0, 0.0)
+        sc = np.where(ok, np.minimum(cl, 2.0) - 0.2 * np.hypot(XX - cx, YY - cy) - pen, -1e9)
+        j, i = np.unravel_index(np.argmax(sc), sc.shape)
+        nodes.append(dict(name=nm, pos=[round(float(X[i]), 2), round(float(Y[j]), 2)], cell=(int(j), int(i))))
+        longd = max(big[2] - big[0], big[3] - big[1])
+        if area > 170 and longd > 13.5:
+            ok2 = mask & free & (cl >= 1.2)
+            d1 = np.hypot(XX - X[i], YY - Y[j])
+            pen = np.zeros_like(cl)
+            for o in nodes: pen += np.where(np.hypot(XX - o["pos"][0], YY - o["pos"][1]) < 5.0, 100.0, 0.0)
+            sc2 = np.where(ok2 & (d1 > 6.5), np.minimum(d1, 11) + np.minimum(cl, 2.5) - pen, -1e9)
+            if sc2.max() > 0:
+                j2, i2 = np.unravel_index(np.argmax(sc2), sc2.shape)
+                nodes.append(dict(name=nm, pos=[round(float(X[i2]), 2), round(float(Y[j2]), 2)], cell=(int(j2), int(i2))))
+    # links
+    n = len(nodes); G = [geodesic(free, nd["cell"]) for nd in nodes]
+    geo = np.array([[G[a][nodes[b]["cell"]] * cell for b in range(n)] for a in range(n)])
+    euc = np.array([[math.hypot(nodes[a]["pos"][0] - nodes[b]["pos"][0], nodes[a]["pos"][1] - nodes[b]["pos"][1]) for b in range(n)] for a in range(n)])
+    link = [set() for _ in range(n)]
+    def los(a, b):
+        pa, pb = nodes[a]["pos"], nodes[b]["pos"]; m = max(2, int(euc[a, b] / (cell * 0.5))); bad = 0
+        for t in np.linspace(0, 1, m):
+            i = int((pa[0] + (pb[0] - pa[0]) * t - nv["x0"]) / cell); j = int((pa[1] + (pb[1] - pa[1]) * t - nv["y0"]) / cell)
+            bad += not (0 <= j < free.shape[0] and 0 <= i < free.shape[1] and free[j, i])
+        return bad / m
+    for a in range(n):
+        for b in range(a + 1, n):
+            if euc[a, b] <= 21 and geo[a, b] <= 1.12 * euc[a, b] + 0.8 and los(a, b) <= 0.12: link[a].add(b); link[b].add(a)
+    for a in range(n):                      # at most four arrows per viewpoint: the nearest ones
+        keep = sorted(link[a], key=lambda v: euc[a, v])[:4]
+        for v in list(link[a]):
+            if v not in keep: link[a].discard(v); link[v].discard(a)
+    def comps():
+        seen = {}; k = 0
+        for s in range(n):
+            if s in seen: continue
+            st = [s]; seen[s] = k
+            while st:
+                u = st.pop()
+                for v in link[u]:
+                    if v not in seen: seen[v] = k; st.append(v)
+            k += 1
+        return seen, k
+    while True:
+        seen, k = comps()
+        if k <= 1: break
+        best = None
+        for a in range(n):
+            for b in range(n):
+                if seen[a] != seen[b] and np.isfinite(geo[a, b]) and (best is None or geo[a, b] < best[0]): best = (geo[a, b], a, b)
+        if best is None: break
+        link[best[1]].add(best[2]); link[best[2]].add(best[1])
+    # names: number the repeats
+    cnt = {}
+    for nd in nodes: cnt[nd["name"]] = cnt.get(nd["name"], 0) + 1
+    seen = {}
+    out = []
+    for k, nd in enumerate(nodes):
+        seen[nd["name"]] = seen.get(nd["name"], 0) + 1
+        nm = nd["name"] if cnt[nd["name"]] == 1 else "%s %s" % (nd["name"], "ab"[seen[nd["name"]] - 1] if cnt[nd["name"]] <= 2 else seen[nd["name"]])
+        nid = "%s_%d_%02d" % (bid, li, k)
+        out.append(dict(id=nid, building=bid, level=li, name=nm, room=nd["name"], pos=[nd["pos"][0], nd["pos"][1], EYE], yaw0=0,
+                        links=["%s_%d_%02d" % (bid, li, v) for v in sorted(link[k], key=lambda v: euc[k, v])], img="img/%s.jpg" % nid, preview="img/%s_s.jpg" % nid))
+    return out
+
+
+def main():
+    os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
+    tour = dict(note="pos = [x, y, eye height] in the drawn frame of the plans (feet; x runs west, y runs south). Every image is an "
+                     "equirectangular panorama whose centre column looks along +y (south) and whose columns run towards +x (west) to the right; yaw0 is an extra offset in degrees (0 here).",
+                eye=EYE, buildings=[], nodes=[])
+    for bid in ("441", "390"):
+        data = json.load(open(os.path.join(HERE, "..", "walk3d", "data_%s.json" % bid)))
+        bd = dict(id=bid, name=data["name"], short=data["short"], start=data["start"], levels=[])
+        for li, lv in enumerate(data["levels"]):
+            nodes = level_nodes(bid, li, lv)
+            ent = lv["entrance"]
+            start = min(nodes, key=lambda nd: math.hypot(nd["pos"][0] - ent[0], nd["pos"][1] - ent[1]))["id"]
+            rooms = [dict(name=re.sub(r" \(\d+\)$", "", r["name"]), rect=r["rect"], small=bool(r.get("small"))) for r in lv["rooms"] if not r["name"].startswith("CHASE")]
+            bd["levels"].append(dict(index=li, id=lv["id"], label=lv["label"], outline=lv["shell"][0], rooms=rooms, start=start, nodes=[nd["id"] for nd in nodes],
+                                     doors=[dict(axis=o["axis"], w=o["w"], a0=o["a0"], a1=o["a1"]) for o in lv["doors"]]))
+            tour["nodes"] += nodes
+            print(bid, li, lv["label"], len(nodes), [(nd["name"], nd["pos"][:2], len(nd["links"])) for nd in nodes])
+        tour["buildings"].append(bd)
+    tour["order"] = ["%s_%d" % o for o in ORDER]
+    json.dump(tour, open(os.path.join(OUT, "tour.json"), "w"), indent=1)
+    print("nodes", len(tour["nodes"]))
+
+
+if __name__ == "__main__":
+    main()

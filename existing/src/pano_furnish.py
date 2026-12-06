@@ -1,0 +1,728 @@
+"""Fixtures and staging furniture for the panorama tour (kitchens, baths, mechanical, beds, seating, decor).
+
+Every builder works in the item's own frame: local x = width, local y = depth measured from the FRONT (the side
+that faces the room), z up, feet. Footprints and facings come from the walk3d data; the forms are modelled here.
+"""
+import math
+import numpy as np
+from pano_geom import T, Rz, Rx, Ry
+from blender_scene import orient, OPP, frame
+
+
+def rrect(cx, cy, hx, hy, rad, z, n=6):
+    rad = max(min(rad, hx - 1e-3, hy - 1e-3), 1e-3)
+    pts = []
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(n + 1):
+            a = math.pi / 2 * (k + i / n)
+            pts.append((cx + sx * (hx - rad) + rad * math.cos(a), cy + sy * (hy - rad) + rad * math.sin(a), z))
+    return pts
+
+
+def local_span(M, b):
+    """x-interval and y-interval of a drawn box in the frame M."""
+    Mi = np.linalg.inv(M)
+    P = np.array([[b[0], b[1], 0, 1], [b[2], b[1], 0, 1], [b[2], b[3], 0, 1], [b[0], b[3], 0, 1.0]]) @ Mi.T
+    return P[:, 0].min(), P[:, 0].max(), P[:, 1].min(), P[:, 1].max()
+
+
+def inside(b, c):
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    return c[0] - 0.05 <= cx <= c[2] + 0.05 and c[1] - 0.05 <= cy <= c[3] + 0.05
+
+
+# ----------------------------------------------------------------------------------------------- cabinetry
+def shaker(B, x0, x1, z0, z1, y=0.0, t=0.065, pull=None, mat="cab"):
+    """A five-piece shaker front on the plane y (proud towards -y)."""
+    rw = min(0.19, (x1 - x0) * 0.28, (z1 - z0) * 0.3)
+    ya, yb = y - t, y
+    if (z1 - z0) < 0.62:             # slab drawer front
+        B.rbox(mat, x0, ya, z0, x1, yb, z1, r=0.008)
+    else:
+        B.rbox(mat, x0, ya, z0, x0 + rw, yb, z1, r=0.008); B.rbox(mat, x1 - rw, ya, z0, x1, yb, z1, r=0.008)
+        B.rbox(mat, x0 + rw, ya, z0, x1 - rw, yb, z0 + rw, r=0.008, flat="x- x+"); B.rbox(mat, x0 + rw, ya, z1 - rw, x1 - rw, yb, z1, r=0.008, flat="x- x+")
+        B.rbox(mat, x0 + rw - 0.02, ya + 0.028, z0 + rw - 0.02, x1 - rw + 0.02, yb, z1 - rw + 0.02, r=0.003)
+    if pull == "h":
+        xm = (x0 + x1) / 2; zm = (z0 + z1) / 2; L = min(0.25, (x1 - x0) * 0.3)
+        bar(B, (xm - L, ya, zm), (xm + L, ya, zm))
+    elif pull in ("l", "r"):
+        xx = x0 + 0.1 if pull == "l" else x1 - 0.1
+        zc = z1 - 0.38 if z0 < 3 else z0 + 0.38
+        bar(B, (xx, ya, zc - 0.2), (xx, ya, zc + 0.2))
+
+
+def bar(B, a, b, off=0.085, rad=0.017, mat="black"):
+    """Bar pull standing off the face (towards -y)."""
+    a = np.array(a, float); b = np.array(b, float); d = (b - a) / np.linalg.norm(b - a)
+    o = np.array([0, -off, 0])
+    B.tube(mat, [a - d * 0.05 + o, b + d * 0.05 + o], rad, 8)
+    for p in (a + d * 0.03, b - d * 0.03): B.tube(mat, [p, p + o], rad * 0.8, 6)
+
+
+def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab"):
+    """Base cabinets from x0 to x1: toe kick, carcass, shaker doors with a drawer over; 'skip' = x-intervals left open."""
+    B.rbox("cabd", x0, 0.27, 0, x1, d, 0.34, r=0.004)
+    B.rbox(mat, x0, 0.07, 0.33, x1, d, top, r=0.006)
+    spans = [(x0, x1)]
+    for a, b in skip:
+        nx = []
+        for s in spans:
+            if b <= s[0] or a >= s[1]: nx.append(s)
+            else:
+                if a > s[0] + 0.05: nx.append((s[0], a))
+                if b < s[1] - 0.05: nx.append((b, s[1]))
+        spans = nx
+    g = 0.012
+    for a, b in spans:
+        n = max(1, round((b - a) / 1.45)); q = (b - a) / n
+        for i in range(n):
+            u0, u1 = a + i * q + g / 2, a + (i + 1) * q - g / 2
+            if drawers:
+                shaker(B, u0, u1, top - 0.6, top - 0.03, 0.07, pull="h", mat=mat)
+                shaker(B, u0, u1, 0.36, top - 0.6 - g, 0.07, pull="r" if i % 2 == 0 else "l", mat=mat)
+            else:
+                shaker(B, u0, u1, 0.36, top - 0.03, 0.07, pull="r" if i % 2 == 0 else "l", mat=mat)
+
+
+def counter_top(B, x0, x1, d, z, cuts=(), th=0.12, over=0.09, mat="counter"):
+    """Stone top with an eased edge; cuts = [(xa, xb, ya, yb)] openings (ya/yb None = full depth)."""
+    cuts = sorted(cuts)
+    xs = [x0 - 0.0]
+    segs = []; cur = x0
+    for (a, b, ya, yb) in cuts:
+        if a > cur + 1e-3: segs.append((cur, a, None))
+        segs.append((a, b, (ya, yb))); cur = b
+    if cur < x1 - 1e-3: segs.append((cur, x1, None))
+    for i, (a, b, cut) in enumerate(segs):
+        fl = (" x-" if i > 0 else "") + (" x+" if i < len(segs) - 1 else "")
+        if cut is None:
+            B.rbox(mat, a, -over, z, b, d, z + th, r=0.014, seg=2, flat=fl)
+        elif cut[0] is not None:
+            B.rbox(mat, a, -over, z, b, cut[0], z + th, r=0.014, seg=2, flat=fl)
+            B.rbox(mat, a, cut[1], z, b, d, z + th, r=0.014, seg=2, flat=fl)
+
+
+def basin(B, cx, cy, hx, hy, ztop, depth, mat="steel", rad=0.12, drain="chrome"):
+    rings = [rrect(cx, cy, hx, hy, rad, ztop), rrect(cx, cy, hx - 0.01, hy - 0.01, rad, ztop - depth * 0.5),
+             rrect(cx, cy, hx - 0.03, hy - 0.03, rad, ztop - depth * 0.85), rrect(cx, cy, hx - 0.12, hy - 0.12, rad, ztop - depth),
+             rrect(cx, cy, hx * 0.3, hy * 0.3, rad * 0.5, ztop - depth - 0.01)]
+    B.loft(mat, rings, cap1=True, flip=True)
+    B.lathe(drain, [(0, ztop - depth - 0.005), (0.09, ztop - depth - 0.005), (0.1, ztop - depth + 0.004), (0.06, ztop - depth + 0.006), (0, ztop - depth)], cx, cy, 16)
+
+
+def faucet_kitchen(B, x, y, z, mat="steel"):
+    """Gooseneck with a side lever; the spout reaches towards -y (the front)."""
+    B.cyl(mat, x, y, z, z + 0.16, 0.09)
+    pts = [(x, y, z + 0.1), (x, y, z + 0.95)]
+    for k in range(1, 9):
+        a = math.pi * k / 8
+        pts.append((x, y - 0.3 + 0.3 * math.cos(a), z + 0.95 + 0.3 * math.sin(a)))
+    pts.append((x, y - 0.6, z + 0.72))
+    B.tube(mat, pts, 0.042, 12)
+    B.tube(mat, [(x, y - 0.6, z + 0.74), (x, y - 0.6, z + 0.62)], 0.055, 12)
+    B.tube(mat, [(x + 0.08, y, z + 0.22), (x + 0.2, y, z + 0.26), (x + 0.3, y - 0.02, z + 0.42)], 0.024, 8)
+
+
+def faucet_bath(B, x, y, z, mat="chrome"):
+    B.cyl(mat, x, y, z, z + 0.05, 0.085)
+    B.tube(mat, [(x, y, z + 0.03), (x, y, z + 0.38), (x, y - 0.06, z + 0.5), (x, y - 0.3, z + 0.52), (x, y - 0.42, z + 0.47)], 0.04, 12)
+    B.tube(mat, [(x, y + 0.02, z + 0.5), (x, y + 0.02, z + 0.6), (x, y + 0.2, z + 0.66)], 0.022, 8)
+
+
+def laundry_machine(B, w, d, top, door=True):
+    """Front-load washer / dryer body in the current frame (front at y = 0)."""
+    B.rbox("white", 0.02, 0.04, 0.02, w - 0.02, d, top, r=0.03, seg=2)
+    B.rbox("blackgloss", 0.12, 0.02, top - 0.42, w - 0.12, 0.05, top - 0.12, r=0.01)
+    B.tube("chrome", [(w - 0.35, 0.03, top - 0.27), (w - 0.35, -0.03, top - 0.27)], 0.09, 16)
+    if door:
+        zc = (top - 0.5) / 2 + 0.12; rr = min(w * 0.36, (top - 0.7) * 0.42)
+        B.push(T(w / 2, 0.04, zc) @ Rx(math.pi / 2))
+        B.lathe("chrome", [(rr * 0.72, 0.0), (rr * 0.76, 0.07), (rr, 0.07), (rr * 1.02, 0.0)], 0, 0, 32)
+        B.lathe("blackgloss", [(0, 0.03), (rr * 0.5, 0.05), (rr * 0.74, 0.03)], 0, 0, 32, smooth=True)
+        B.pop()
+
+
+def build_fixtures(B, lv, C):
+    h = lv["h"]; fx = lv["fx"]
+    for fi, f in enumerate(fx):
+        B.tag = "fx%d_%s" % (fi, f["t"])
+        b = f["box"]; t = f["t"]; bk = f.get("back")
+        x0, y0, x1, y1 = b
+        if t == "counter": kitchen_run(B, lv, C, f)
+        elif t == "ref": fridge(B, lv, C, f)
+        elif t == "van": vanity(B, lv, C, f)
+        elif t == "wc": toilet(B, lv, C, f)
+        elif t == "tub": tub(B, lv, C, f)
+        elif t == "bed": bed(B, lv, C, f)
+        elif t == "chase": B.rbox("wall", x0, y0, 0, x1, y1, min(h, C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)), r=0.006)
+        elif t == "wd":
+            fr = C.front(b, bk); M, w, d = orient(b, fr)
+            B.push(M)
+            B.push(T(0, 0, 0)); laundry_machine(B, w / 2 - 0.02, d, 3.2); B.pop()
+            B.push(T(w / 2 + 0.02, 0, 0)); laundry_machine(B, w / 2 - 0.02, d, 3.2); B.pop()
+            B.pop()
+        elif t == "furn":
+            fr = C.front(b, bk); M, w, d = orient(b, fr)
+            B.push(M)
+            B.rbox("panel", 0, 0, 0, w, d, 4.3, r=0.02)
+            B.rbox("whitesat", 0.05, -0.02, 0.2, w - 0.05, 0.02, 2.1, r=0.01); B.rbox("whitesat", 0.05, -0.02, 2.2, w - 0.05, 0.02, 4.1, r=0.01)
+            B.rbox("black", w / 2 - 0.3, -0.03, 3.2, w / 2 + 0.3, 0.0, 3.5, r=0.01)
+            zc = C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)
+            B.rbox("steel", w * 0.2, d * 0.2, 4.3, w * 0.8, d * 0.8, zc, r=0.02)
+            B.pop()
+        elif t == "wh":
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            B.lathe("whitesat", [(0, 0.35), (0.76, 0.35), (0.78, 0.45), (0.78, 4.85), (0.72, 5.0), (0, 5.05)], cx, cy, 32)
+            B.cyl("black", cx, cy, 0, 0.36, 0.7)
+            zc = C.ceil_z(cx, cy)
+            for dx in (-0.3, 0.3): B.tube("terra", [(cx + dx, cy, 5.0), (cx + dx, cy, zc)], 0.035, 8)
+            B.rbox("panel", cx - 0.2, cy - 0.83, 1.0, cx + 0.2, cy - 0.74, 1.5, r=0.01)
+        elif t == "panel":
+            vx = (x1 - x0) < (y1 - y0)
+            # a flush grey breaker panel on the wall it backs on
+            nrm = OPP.get(bk or ("x-" if vx else "y-"))
+            if vx:
+                s = 1 if nrm == "x+" else -1
+                B.rbox("panel", x0 - (0.02 if s > 0 else 0.11), y0, 3.2, x0 + (0.11 if s > 0 else 0.02), y1, 6.0, r=0.012)
+                B.rbox("whitesat", x0 + s * 0.11 - 0.008, y0 + 0.1, 3.3, x0 + s * 0.11 + 0.008, y1 - 0.1, 5.9, r=0.004)
+            else:
+                s = 1 if nrm == "y+" else -1
+                B.rbox("panel", x0, y0 - (0.02 if s > 0 else 0.11), 3.2, x1, y0 + (0.11 if s > 0 else 0.02), 6.0, r=0.012)
+                B.rbox("whitesat", x0 + 0.1, y0 + s * 0.11 - 0.008, 3.3, x1 - 0.1, y0 + s * 0.11 + 0.008, 5.9, r=0.004)
+    # smoke alarms
+    B.tag = "alarms"
+    for rm in lv["rooms"]:
+        if rm.get("small") or rm["floor"] == "tile": continue
+        r = rm["rect"]; cx, cy = r[0] + (r[2] - r[0]) * 0.5, r[1] + (r[3] - r[1]) * 0.36
+        z = C.ceil_z(cx, cy)
+        if z < h - 0.05 or C.is_wall(cx, cy, 0.4) or any(math.hypot(cx - c[0], cy - c[1]) < 0.8 for c in lv["cans"]): continue
+        B.lathe("whitesat", [(0, z - 0.11), (0.2, z - 0.11), (0.23, z - 0.08), (0.23, z)], cx, cy, 24)
+
+
+# ----------------------------------------------------------------------------------------------- kitchen
+def kitchen_run(B, lv, C, f):
+    h = lv["h"]; b = f["box"]
+    fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
+    inn = [g for g in lv["fx"] if g is not f and g["t"] in ("sink", "range", "dw", "uw") and inside(g["box"], b)]
+    skip = []; cuts = []; items = []
+    for g in inn:
+        a, bb, ya, yb = local_span(M, g["box"])
+        a = max(a, 0); bb = min(bb, w)
+        if g["t"] == "sink":
+            hx = min((bb - a) / 2 - 0.22, 1.25); cxs = (a + bb) / 2
+            cuts.append((cxs - hx, cxs + hx, 0.32, d - 0.42)); items.append(("sink", cxs, hx))
+        elif g["t"] == "range":
+            skip.append((a, bb)); cuts.append((a, bb, None, None)); items.append(("range", a, bb))
+        else:
+            skip.append((a, bb)); items.append((g["t"], a, bb))
+    top = 2.88
+    B.push(M)
+    base_run(B, 0, w, d, top, skip)
+    counter_top(B, 0, w, d, top, cuts)
+    busy = [(a, bb) for (_, a, bb) in [(i[0], i[1], i[2]) for i in items if i[0] != "sink"]]
+    for it in items:
+        if it[0] == "sink":
+            cxs, hx = it[1], it[2]
+            basin(B, cxs, (0.32 + d - 0.42) / 2, hx, (d - 0.74) / 2, top + 0.005, 0.72)
+            faucet_kitchen(B, cxs, d - 0.24, top + 0.12)
+            busy.append((cxs - hx - 0.3, cxs + hx + 0.3))
+        elif it[0] == "range": kitchen_range(B, it[1], it[2], d, top, h)
+        elif it[0] == "dw":
+            a, bb = it[1], it[2]
+            B.rbox("steel", a + 0.012, 0.0, 0.36, bb - 0.012, 0.08, top - 0.03, r=0.01)
+            B.rbox("blackgloss", a + 0.012, 0.006, top - 0.2, bb - 0.012, 0.085, top - 0.03, r=0.006)
+            bar(B, (a + 0.25, 0.0, top - 0.42), (bb - 0.25, 0.0, top - 0.42), 0.11, 0.026, "steel")
+        elif it[0] == "uw":
+            a, bb = it[1], it[2]
+            B.push(T(a + 0.01, 0, 0.0)); laundry_machine(B, bb - a - 0.02, d - 0.1, top - 0.02); B.pop()
+    # wall behind: tile to the underside of the uppers, upper cabinets, hood; windows interrupt both
+    back = OPP[fr]
+    wall_line = {"y-": b[1], "y+": b[3], "x-": b[0], "x+": b[2]}[back]
+    if not _has_wall(C, b, back):
+        B.pop(); decor_counter(B, M, w, d, top, busy, lv, None); return
+    spans = [(0.0, w)]
+    for o in lv["windows"]:
+        if (o["axis"] == "h") != (back[0] == "y"): continue
+        if abs(o["w"] - wall_line) > 0.6: continue
+        bx = (o["a0"], o["w"], o["a1"], o["w"]) if o["axis"] == "h" else (o["w"], o["a0"], o["w"], o["a1"])
+        a, bb, _, _ = local_span(M, bx)
+        a -= 0.42; bb += 0.42; nx = []
+        for s in spans:
+            if bb <= s[0] or a >= s[1]: nx.append(s)
+            else:
+                if a > s[0] + 0.3: nx.append((s[0], a))
+                if bb < s[1] - 0.3: nx.append((bb, s[1]))
+        spans = nx
+    zt = top + 0.12
+    utop = min(h - 0.9, 7.05); ubot = 4.55
+    ranges = [(i[1], i[2]) for i in items if i[0] == "range"]
+    # a return wall or tall unit at either end limits the uppers (ends that run into a side wall are fine)
+    for (a, bb) in spans:
+        B.rbox("subway", a, d - 0.03, zt, bb, d, ubot + 0.02, r=0.003)
+        us = [(a, bb)]
+        for (ra, rb) in ranges:
+            nx = []
+            for s in us:
+                if rb <= s[0] or ra >= s[1]: nx.append(s)
+                else:
+                    if ra > s[0] + 0.4: nx.append((s[0], ra))
+                    if rb < s[1] - 0.4: nx.append((rb, s[1]))
+            us = nx
+        for (ua, ub) in us:
+            if ub - ua < 0.7 or utop - ubot < 1.0: continue
+            B.rbox("cab", ua, d - 1.05, ubot, ub, d, utop, r=0.006)
+            n = max(1, round((ub - ua) / 1.3)); q = (ub - ua) / n
+            for i in range(n):
+                shaker(B, ua + i * q + 0.006, ua + (i + 1) * q - 0.006, ubot + 0.02, utop - 0.01, d - 1.05, pull="r" if i % 2 == 0 else "l")
+            B.rbox("undercab", ua + 0.15, d - 0.55, ubot - 0.012, ub - 0.15, d - 0.45, ubot + 0.002, r=0.004)
+            B.lamps.append(tuple((B.M @ np.array([(ua + ub) / 2, d - 0.5, ubot - 0.15, 1.0]))[:3]) + (4.0 * (ub - ua) / 3.0, 0.3))
+    B.pop()
+    decor_counter(B, M, w, d, top, busy, lv, spans)
+
+
+def _has_wall(C, b, side):
+    x0, y0, x1, y1 = b
+    p = {"x-": (x0 - 0.15, (y0 + y1) / 2), "x+": (x1 + 0.15, (y0 + y1) / 2), "y-": ((x0 + x1) / 2, y0 - 0.15), "y+": ((x0 + x1) / 2, y1 + 0.15)}[side]
+    return C.is_wall(p[0], p[1], 0.06) or not C.inside(*p)
+
+
+def kitchen_range(B, a, bb, d, top, h):
+    w = bb - a
+    B.rbox("steel", a + 0.01, 0.02, 0.3, bb - 0.01, d, top + 0.06, r=0.012)
+    B.rbox("black", a + 0.03, 0.28, 0, bb - 0.03, d, 0.31, r=0.004)
+    B.rbox("blackgloss", a + 0.012, 0.03, top + 0.06, bb - 0.012, d, top + 0.085, r=0.006)
+    B.rbox("steel", a + 0.01, -0.07, 0.75, bb - 0.01, 0.03, top - 0.36, r=0.012)        # oven door
+    B.rbox("blackgloss", a + 0.3, -0.078, 1.1, bb - 0.3, -0.06, top - 0.75, r=0.01)
+    bar(B, (a + 0.2, -0.07, top - 0.5), (bb - 0.2, -0.07, top - 0.5), 0.12, 0.03, "steel")
+    B.rbox("steel", a + 0.01, -0.07, 0.36, bb - 0.01, 0.03, 0.72, r=0.012)              # drawer
+    B.rbox("steel", a + 0.01, -0.05, top - 0.33, bb - 0.01, 0.03, top + 0.05, r=0.012)  # control fascia
+    for k in range(5):
+        xx = a + w * (k + 0.5) / 5
+        B.tube("steeld", [(xx, -0.05, top - 0.14), (xx, -0.13, top - 0.14)], 0.055, 14)
+    for (u, v, r) in ((0.27, 0.3, 0.3), (0.27, 0.72, 0.22), (0.73, 0.3, 0.22), (0.73, 0.72, 0.3)):
+        B.lathe("black", [(r - 0.04, top + 0.086), (r - 0.03, top + 0.089), (r, top + 0.089), (r + 0.01, top + 0.086)], a + w * u, d * v, 28)
+    # chimney hood
+    B.rbox("steel", a - 0.0, d - 1.65, 5.35, bb + 0.0, d, 5.62, r=0.012)
+    B.rbox("steel", a + w / 2 - 0.45, d - 0.95, 5.62, a + w / 2 + 0.45, d, h - 0.002, r=0.01)
+    B.rbox("undercab", a + 0.3, d - 1.3, 5.34, bb - 0.3, d - 1.0, 5.352, r=0.003)
+
+
+def fridge(B, lv, C, f):
+    h = lv["h"]; b = f["box"]
+    fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
+    B.push(M)
+    ht = 5.85
+    B.rbox("steeld", 0.03, 0.2, 0.03, w - 0.03, d, ht, r=0.02)
+    g = 0.012
+    zf = 2.25
+    B.rbox("steel", 0.03, 0.0, zf + g, w / 2 - g / 2, 0.22, ht, r=0.02, seg=2)
+    B.rbox("steel", w / 2 + g / 2, 0.0, zf + g, w - 0.03, 0.22, ht, r=0.02, seg=2)
+    B.rbox("steel", 0.03, 0.0, 0.22, w - 0.03, 0.22, zf, r=0.02, seg=2)
+    bar(B, (w / 2 - 0.13, 0.0, zf + 0.5), (w / 2 - 0.13, 0.0, ht - 0.6), 0.14, 0.03, "steel")
+    bar(B, (w / 2 + 0.13, 0.0, zf + 0.5), (w / 2 + 0.13, 0.0, ht - 0.6), 0.14, 0.03, "steel")
+    bar(B, (0.35, 0.0, zf - 0.25), (w - 0.35, 0.0, zf - 0.25), 0.14, 0.03, "steel")
+    B.rbox("black", 0.08, 0.1, 0, w - 0.08, d - 0.1, 0.2, r=0.01)
+    zc = C.ceil_z((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+    utop = min(h - 0.9, 7.05)
+    if utop - 5.95 > 0.7 and zc >= h - 0.05:
+        B.rbox("cab", 0, 0.25, 5.95, w, d, utop, r=0.006)
+        shaker(B, 0.006, w / 2 - 0.006, 5.97, utop - 0.01, 0.25, pull="r"); shaker(B, w / 2 + 0.006, w - 0.006, 5.97, utop - 0.01, 0.25, pull="l")
+    B.pop()
+
+
+def decor_counter(B, M, w, d, top, busy, lv, spans):
+    """A few staged things on the longest clear stretch of counter."""
+    free = [(0.3, w - 0.3)]
+    for a, bb in busy:
+        nx = []
+        for s in free:
+            if bb <= s[0] or a >= s[1]: nx.append(s)
+            else:
+                if a > s[0] + 0.2: nx.append((s[0], a))
+                if bb < s[1] - 0.2: nx.append((bb, s[1]))
+        free = nx
+    free = [s for s in free if s[1] - s[0] > 1.6]
+    if not free: return
+    s = max(free, key=lambda q: q[1] - q[0]); z = top + 0.12
+    B.push(M)
+    xm = (s[0] + s[1]) / 2
+    # fruit bowl
+    bx, by = xm - 0.1, d * 0.5
+    B.lathe("pot", [(0.0, z), (0.22, z), (0.3, z + 0.05), (0.5, z + 0.26), (0.52, z + 0.28), (0.47, z + 0.27), (0.27, z + 0.08), (0, z + 0.05)], bx, by, 32, smooth=True)
+    rs = np.random.RandomState(int(w * 37))
+    for k in range(5):
+        a = k * 1.3; r = 0.16 if k else 0.0
+        B.ball("lemon" if k % 2 == 0 else "apple", bx + r * math.cos(a), by + r * math.sin(a), z + 0.17 + (0.1 if k == 0 else 0), 0.105, 0.105, 0.115 if k % 2 == 0 else 0.1, 14)
+    if spans is not None and s[1] - s[0] > 3.2:
+        # a cutting board leaning on the backsplash and a small herb pot
+        cxb = min(s[1] - 0.8, xm + 1.5)
+        B.push(T(cxb, d - 0.045, z) @ Rx(0.16))
+        B.rbox("woodl", -0.42, -0.07, 0.0, 0.42, 0.0, 1.15, r=0.02, seg=2)
+        B.pop()
+        px = max(s[0] + 0.5, xm - 1.5)
+        B.lathe("pot", [(0, z), (0.14, z), (0.19, z + 0.3), (0.17, z + 0.3), (0, z + 0.27)], px, d - 0.5, 20)
+        leaves(B, px, d - 0.5, z + 0.27, 0.32, 0.5, 26, rs, small=True)
+    B.pop()
+
+
+# ----------------------------------------------------------------------------------------------- bath
+def vanity(B, lv, C, f):
+    h = lv["h"]; b = f["box"]
+    fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
+    top = 2.72
+    sinks = []
+    for s in f.get("sinks") or [None]:
+        if s is None: sinks.append(w / 2); continue
+        bx = (s, (b[1] + b[3]) / 2, s, (b[1] + b[3]) / 2) if (b[2] - b[0]) > (b[3] - b[1]) else ((b[0] + b[2]) / 2, s, (b[0] + b[2]) / 2, s)
+        sinks.append(min(max(local_span(M, bx)[0], 0.8), w - 0.8) if w > 1.7 else w / 2)
+    B.push(M)
+    base_run(B, 0, w, d, top, drawers=False)
+    hx = min(0.72, w / 2 / len(sinks) - 0.25)
+    cuts = [(sx - hx, sx + hx, 0.3, d - 0.42) for sx in sorted(sinks)]
+    counter_top(B, 0, w, d, top, cuts, th=0.1, over=0.06)
+    zt = top + 0.1
+    B.rbox("counter", 0, d - 0.06, zt, w, d, zt + 0.33, r=0.008)
+    zc = C.ceil_z((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+    wall = _has_wall(C, b, OPP[fr])
+    for sx in sinks:
+        basin(B, sx, (0.3 + d - 0.42) / 2, hx, (d - 0.72) / 2, zt + 0.004, 0.42, "white", 0.14)
+        faucet_bath(B, sx, d - 0.24, zt)
+        if not wall: continue
+        mw = min(1.0, w / 2 / len(sinks) - 0.08); mz0 = zt + 0.75; mz1 = min(6.3, zc - 1.0)
+        if mz1 - mz0 > 1.2:
+            B.rbox("black", sx - mw - 0.045, d - 0.07, mz0 - 0.045, sx + mw + 0.045, d, mz1 + 0.045, r=0.012)
+            B.rbox("mirror", sx - mw, d - 0.085, mz0, sx + mw, d - 0.06, mz1, r=0.002)
+            zl = mz1 + 0.42
+            if zl + 0.3 < zc:
+                B.rbox("black", sx - 0.75, d - 0.06, zl - 0.09, sx + 0.75, d, zl + 0.09, r=0.02)
+                B.tube("black", [(sx - 0.62, d - 0.16, zl), (sx + 0.62, d - 0.16, zl)], 0.02, 8)
+                for dx in (-0.45, 0.0, 0.45):
+                    B.tube("black", [(sx + dx, d - 0.05, zl), (sx + dx, d - 0.26, zl)], 0.035, 8)
+                    B.ball("lamp", sx + dx, d - 0.32, zl, 0.15, 0.15, 0.15, 18)
+                    B.lamps.append(tuple((B.M @ np.array([sx + dx, d - 0.32, zl, 1.0]))[:3]) + (3.5, 0.14))
+    # staged: folded towels and a soap bottle
+    tx = 0.42 if sinks[0] > w / 2 - 0.05 and w > 2.4 else None
+    if tx is None and w - max(sinks) > 1.0: tx = w - 0.42
+    if tx is not None and w > 2.4:
+        for k in range(3): B.rbox("towel", tx - 0.3, 0.25, zt + k * 0.11, tx + 0.3, d - 0.35, zt + (k + 1) * 0.11 + 0.01, r=0.05, seg=3, puff=0.01)
+    sx = sinks[0]
+    B.lathe("potd", [(0, zt), (0.075, zt), (0.08, zt + 0.3), (0.03, zt + 0.36), (0.03, zt + 0.43), (0, zt + 0.43)], sx + hx + 0.14 if sx + hx + 0.25 < w else sx - hx - 0.14, d - 0.24, 16)
+    B.pop()
+
+
+def toilet(B, lv, C, f):
+    b = f["box"]
+    face = f.get("face") or (OPP[f["back"]] if f.get("back") else C.front(b))
+    M, w, d = orient(b, face)
+    B.push(M)
+    cx = w / 2
+    B.rbox("white", cx - 0.62, d - 0.66, 1.22, cx + 0.62, d - 0.04, 2.5, r=0.07, seg=3)
+    B.rbox("white", cx - 0.65, d - 0.69, 2.5, cx + 0.65, d - 0.02, 2.59, r=0.03, seg=2)
+    B.cyl("chrome", cx, d - 0.36, 2.59, 2.61, 0.07)
+    B.rbox("white", cx - 0.3, d - 1.2, 0.0, cx + 0.3, d - 0.3, 1.24, r=0.12, seg=3)
+    cy = d - 1.42
+    B.lathe("white", [(0.001, 0), (0.6, 0), (0.62, 0.06), (0.52, 0.5), (0.6, 0.9), (0.95, 1.2), (1.0, 1.3), (0.001, 1.3)], cx, cy, 36, 0.6, 0.86, smooth=True)
+    B.lathe("white", [(0.001, 1.3), (1.02, 1.3), (1.035, 1.34), (1.0, 1.39), (0.85, 1.41), (0.001, 1.415)], cx, cy, 36, 0.6, 0.86, smooth=True)
+    B.rbox("white", cx - 0.45, d - 0.8, 1.3, cx + 0.45, d - 0.62, 1.4, r=0.03)
+    B.pop()
+
+
+def tub(B, lv, C, f):
+    h = lv["h"]; b = f["box"]; x0, y0, x1, y1 = b
+    longx = (x1 - x0) > (y1 - y0)
+    cands = ("y-", "y+") if longx else ("x-", "x+")
+    sc = {k: (0 if _has_wall(C, b, k) else 1) for k in cands}
+    fr = max(cands, key=lambda k: (sc[k], 1 if f.get("back") and OPP.get(f["back"]) == k else 0))
+    if sc[fr] == 0: fr = C.front(b, f.get("back")) if C.front(b, f.get("back")) in cands else cands[0]
+    M, w, d = orient(b, fr)
+    zc = min(h, C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2))
+    B.push(M)
+    rim = 1.62
+    B.rbox("white", 0, 0, 0, w, d, rim - 0.12, r=0.03, seg=2)
+    hx, hy = w / 2 - 0.26, d / 2 - 0.24
+    cx, cy = w / 2, d / 2 + 0.03
+    hole = [(p[0], p[1]) for p in rrect(cx, cy, hx, hy, 0.45, 0, 8)]
+    B.poly("white", [[(0, 0), (w, 0), (w, d), (0, d)], hole[::-1]], rim - 0.12, rim, bottom=False)
+    rings = [rrect(cx, cy, hx, hy, 0.45, rim, 8), rrect(cx, cy, hx - 0.03, hy - 0.03, 0.43, rim - 0.35, 8), rrect(cx, cy, hx - 0.1, hy - 0.08, 0.4, 0.75, 8),
+             rrect(cx, cy, hx - 0.2, hy - 0.14, 0.36, 0.5, 8), rrect(cx, cy, hx - 0.42, hy - 0.3, 0.3, 0.42, 8), rrect(cx, cy, hx * 0.3, hy * 0.3, 0.1, 0.41, 8)]
+    B.loft("white", rings, cap1=True, flip=True)
+    # which ends are walls: the valve wall is the first one that is
+    Mw = B.M
+    def wall_at(lx, ly):
+        p = Mw @ np.array([lx, ly, 0, 1.0]); return C.is_wall(p[0], p[1], 0.08) or not C.inside(p[0], p[1])
+    e0, e1, bw = wall_at(-0.15, d / 2), wall_at(w + 0.15, d / 2), wall_at(w / 2, d + 0.15)
+    zt = min(zc, 7.0) if zc < 7.4 else zc
+    if bw: B.rbox("showertile", 0, d - 0.035, rim - 0.02, w, d, zt, r=0.003)
+    if e0: B.rbox("showertile", 0, -0.0, rim - 0.02, 0.035, d - 0.03, zt, r=0.003)
+    if e1: B.rbox("showertile", w - 0.035, 0.0, rim - 0.02, w, d - 0.03, zt, r=0.003)
+    end = 0 if e0 else (1 if e1 else None)
+    if end is not None:
+        xe = 0.035 if end == 0 else w - 0.035; s = 1 if end == 0 else -1
+        ym = d / 2 + 0.03
+        B.tube("chrome", [(xe, ym, 3.7), (xe + s * 0.03, ym, 3.7)], 0.25, 28)
+        B.tube("chrome", [(xe + s * 0.03, ym, 3.7), (xe + s * 0.13, ym, 3.7)], 0.08, 16)
+        B.tube("chrome", [(xe + s * 0.11, ym, 3.7), (xe + s * 0.13, ym, 3.48)], 0.025, 8)
+        B.tube("chrome", [(xe, ym, 2.15), (xe + s * 0.42, ym, 2.15)], 0.065, 14)
+        zs = min(6.45, zc - 0.5)
+        B.tube("chrome", [(xe, ym, zs), (xe + s * 0.25, ym, zs + 0.06), (xe + s * 0.5, ym, zs - 0.1)], 0.03, 10)
+        B.tube("chrome", [(xe + s * 0.48, ym, zs - 0.07), (xe + s * 0.56, ym, zs - 0.2)], [0.06, 0.3], 24)
+        B.tube("chrome", [(xe + s * 0.56, ym, zs - 0.2), (xe + s * 0.575, ym, zs - 0.225)], 0.3, 24)
+        # fixed glass screen on the open side, from the valve end
+        gl = w * 0.5; gz1 = min(6.4, zc - 0.35)
+        ga, gb = (0.035, gl) if end == 0 else (w - gl, w - 0.035)
+        B.rbox("glass", ga, 0.1, rim + 0.03, gb, 0.132, gz1, r=0.004)
+        B.rbox("chrome", ga, 0.07, rim, gb, 0.16, rim + 0.045, r=0.006)
+        B.rbox("chrome", (0.035 if end == 0 else w - 0.08), 0.07, rim, (0.08 if end == 0 else w - 0.035), 0.16, gz1, r=0.006)
+    # a folded towel on the rim and a bath mat in front
+    B.rbox("towel", w * 0.62, 0.02, rim, w * 0.62 + 0.85, 0.24, rim + 0.09, r=0.04, seg=2) if end != 1 else B.rbox("towel", w * 0.2, 0.02, rim, w * 0.2 + 0.85, 0.24, rim + 0.09, r=0.04, seg=2)
+    pm = Mw @ np.array([w / 2, -1.0, 0, 1.0])
+    if C.free(pm[0], pm[1]):
+        B.rbox("towel", w / 2 - 1.0, -1.75, 0.02, w / 2 + 1.0, -0.2, 0.07, r=0.03, seg=2)
+    B.pop()
+
+
+# ----------------------------------------------------------------------------------------------- bed
+def pillow(B, mat, w, d, th, puff=0.1):
+    B.rbox(mat, -w / 2, -d / 2, 0, w / 2, d / 2, th * 0.55, r=min(th * 0.26, 0.11), seg=3, sub=8, puff=puff + th * 0.45)
+
+
+def bed(B, lv, C, f):
+    b = f["box"]; hd = f.get("head") or f.get("back") or "y+"
+    M, w, d = orient(b, OPP[hd])
+    B.push(M)
+    for (u, v) in ((0.25, 0.3), (w - 0.25, 0.3), (0.25, d - 0.5), (w - 0.25, d - 0.5)):
+        B.tube("wood", [(u, v, 0), (u, v, 0.42)], [0.07, 0.1], 12)
+    B.rbox("fab", 0.0, 0.03, 0.4, w, d - 0.2, 1.02, r=0.06, seg=3)
+    B.rbox("fab", -0.12, d - 0.3, 0.25, w + 0.12, d, 3.95, r=0.12, seg=4)
+    for k in range(3):
+        xa = -0.06 + (w + 0.12) * k / 3; xb = -0.06 + (w + 0.12) * (k + 1) / 3
+        B.push(T(0, d - 0.3, 0) @ Rx(math.pi / 2))
+        B.rbox("fab", xa + 0.03, 1.15, 0.0, xb - 0.03, 3.85, 0.06, r=0.05, seg=3, sub=4, puff=0.05)
+        B.pop()
+    B.rbox("linen", 0.06, 0.08, 1.0, w - 0.06, d - 0.32, 1.82, r=0.14, seg=3)
+    B.rbox("duvet", -0.05, 0.0, 1.2, w + 0.05, d - 2.15, 1.98, r=0.17, seg=4, sub=10, puff=0.09)
+    B.rbox("duvet", -0.05, d - 2.75, 1.88, w + 0.05, d - 2.05, 2.1, r=0.1, seg=3, sub=8, puff=0.05)
+    B.rbox("linen", 0.02, d - 2.2, 1.6, w - 0.02, d - 0.34, 1.86, r=0.12, seg=3)
+    pw = w / 2 - 0.3
+    for k in (0, 1):
+        xc = w / 4 + 0.05 + k * (w / 2 - 0.1)
+        B.push(T(xc, d - 1.15, 1.84)); pillow(B, "linen", pw, 1.45, 0.42, 0.12); B.pop()
+        B.push(T(xc, d - 0.42, 2.02) @ Rx(-1.05)); pillow(B, "duvet", pw, 1.5, 0.4, 0.12); B.pop()
+    B.push(T(w / 2, d - 1.0, 2.23) @ Rx(-0.9)); pillow(B, "fab3" if (int(b[0] * 3) % 2) else "fab4", 1.7, 0.85, 0.34, 0.1); B.pop()
+    B.rbox("throw", -0.08, 0.5, 1.9, w + 0.08, 1.95, 2.1, r=0.07, seg=3, sub=10, puff=0.07)
+    B.pop()
+
+
+# ----------------------------------------------------------------------------------------------- plants
+def leaves(B, x, y, z, rad, ht, n, rs, small=False):
+    """A spray of real leaves around a stem at (x, y, z)."""
+    for k in range(n):
+        a = rs.rand() * 6.28; el = 0.25 + rs.rand() * 1.0; t = rs.rand()
+        L = (0.22 if small else 0.75) * (0.7 + 0.5 * rs.rand()); Wd = L * (0.3 if small else 0.42)
+        base = np.array([x + math.cos(a) * rad * 0.25 * t, y + math.sin(a) * rad * 0.25 * t, z + ht * t])
+        dr = np.array([math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)])
+        side = np.cross(dr, [0, 0, 1.0]); side /= np.linalg.norm(side); up = np.cross(side, dr)
+        st = base + dr * rad * 0.5
+        B.tube("stem", [np.array([x, y, z - 0.02]), base, st] if small else [base, st], 0.006 if small else 0.012, 5)
+        nu, nv = 7, 5; G = np.zeros((nu, nv, 3))
+        droop = 0.25 + rs.rand() * 0.5
+        for i in range(nu):
+            u = i / (nu - 1); wv = math.sin(math.pi * u ** 0.75) ** 0.8
+            for j in range(nv):
+                v = j / (nv - 1) * 2 - 1
+                G[i, j] = st + dr * u * L + side * v * Wd * wv + up * (0.12 * L * abs(v) * wv - droop * L * u * u * 0.6)
+        B.sheet("green", G, rnd=rs.rand())
+
+
+def plant(B, f, lv, C):
+    b = f["box"]; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    r = min(b[2] - b[0], b[3] - b[1]) / 2; ht = min(f.get("h", 4.0) + 0.6, C.ceil_z(cx, cy) - 0.8)
+    rs = np.random.RandomState(int(cx * 13 + cy * 7))
+    pr = r * 0.78
+    B.lathe("pot", [(0.001, 0), (pr * 0.72, 0), (pr * 0.8, 0.04), (pr, 1.15), (pr * 0.98, 1.2), (pr * 0.9, 1.2), (pr * 0.88, 1.08), (0.001, 1.08)], cx, cy, 36)
+    B.lathe("soil", [(0.001, 1.09), (pr * 0.89, 1.09)], cx, cy, 24)
+    top = np.array([cx + (rs.rand() - 0.5) * 0.3, cy + (rs.rand() - 0.5) * 0.3, ht - 0.5])
+    pts = [(cx, cy, 1.05), (cx + (rs.rand() - 0.5) * 0.15, cy + (rs.rand() - 0.5) * 0.15, (1.05 + top[2]) / 2), tuple(top)]
+    B.tube("stem", pts, [0.07, 0.05, 0.03], 8)
+    for (t0, n) in ((0.35, 7), (0.6, 9), (0.85, 12)):
+        p = np.array(pts[0]) + (top - np.array(pts[0])) * t0
+        leaves(B, p[0], p[1], p[2], 0.5, (top[2] - 1.05) * 0.25, n, rs)
+
+
+def small_plant(B, x, y, z, rs, s=1.0):
+    B.lathe("pot", [(0.001, z), (0.16 * s, z), (0.22 * s, z + 0.36 * s), (0.2 * s, z + 0.36 * s), (0.001, z + 0.32 * s)], x, y, 20)
+    leaves(B, x, y, z + 0.3 * s, 0.3 * s, 0.35 * s, 18, rs, small=True)
+
+
+def books(B, x0, y0, x1, y1, z, n, rs):
+    zz = z
+    for k in range(n):
+        th = 0.07 + rs.rand() * 0.07; ins = rs.rand() * 0.06
+        B.rbox("book", x0 + ins, y0 + ins, zz, x1 - rs.rand() * 0.08, y1 - rs.rand() * 0.06, zz + th, r=0.008, rnd=rs.rand())
+        zz += th
+    return zz
+
+
+def table_lamp(B, x, y, z, s=1.0, watts=7.0):
+    B.lathe("pot", [(0.001, z), (0.2 * s, z), (0.21 * s, z + 0.03), (0.12 * s, z + 0.1), (0.2 * s, z + 0.45 * s), (0.17 * s, z + 0.8 * s), (0.05 * s, z + 0.95 * s), (0.001, z + 0.95 * s)], x, y, 28, smooth=True)
+    B.cyl("nickel", x, y, z + 0.9 * s, z + 1.25 * s, 0.025)
+    B.lathe("lamp", [(0.42 * s, z + 1.1 * s), (0.32 * s, z + 1.85 * s)], x, y, 32)
+    p = B.M @ np.array([x, y, z + 1.45 * s, 1.0])
+    B.lamps.append((p[0], p[1], p[2], watts, 0.1))
+
+
+# ----------------------------------------------------------------------------------------------- furniture
+def tleg(B, mat, x, y, z0, z1, r0=0.05, r1=0.085, splay=(0, 0)):
+    B.tube(mat, [(x + splay[0], y + splay[1], z0), (x, y, z1)], [r0, r1], 12)
+
+
+def sofa(B, w, d, arm=0.52, seat_n=None, mat="fab", accent=("fab3", "fab4")):
+    for (u, v) in ((0.3, 0.3), (w - 0.3, 0.3), (0.3, d - 0.3), (w - 0.3, d - 0.3)): tleg(B, "wood", u, v, 0, 0.36, 0.05, 0.09)
+    B.rbox(mat, 0, 0.06, 0.3, w, d, 1.08, r=0.09, seg=3)
+    B.rbox(mat, 0, 0.04, 0.3, arm, d, 2.02, r=0.2, seg=4); B.rbox(mat, w - arm, 0.04, 0.3, w, d, 2.02, r=0.2, seg=4)
+    B.rbox(mat, arm - 0.15, d - 0.72, 0.9, w - arm + 0.15, d, 2.7, r=0.2, seg=4)
+    n = seat_n or (3 if w > 6.2 else (2 if w > 4 else 1)); q = (w - 2 * arm) / n
+    for i in range(n):
+        B.rbox(mat, arm + i * q + 0.012, 0.0, 1.02, arm + (i + 1) * q - 0.012, d - 0.62, 1.6, r=0.14, seg=4, sub=8, puff=0.07)
+        B.push(T(arm + (i + 0.5) * q, d - 0.6, 1.5) @ Rx(-0.2))
+        B.rbox(mat, -q / 2 + 0.02, -0.42, 0.0, q / 2 - 0.02, 0.0, 1.25, r=0.17, seg=4, sub=8)
+        B.pop()
+    if n >= 2:
+        B.push(T(arm + 0.48, d - 1.05, 1.62) @ Rz(0.25) @ Rx(-0.5)); pillow(B, accent[0], 1.3, 1.3, 0.36, 0.14); B.pop()
+        B.push(T(w - arm - 0.48, d - 1.05, 1.62) @ Rz(-0.2) @ Rx(-0.5)); pillow(B, accent[1], 1.25, 1.25, 0.36, 0.14); B.pop()
+    else:
+        B.push(T(w / 2, d - 1.0, 1.62) @ Rx(-0.5)); pillow(B, accent[0], 1.25, 1.0, 0.32, 0.12); B.pop()
+
+
+def dining_chair(B, w, d, mat="fab2"):
+    for (u, v, sx, sy) in ((0.1, 0.1, -0.03, -0.03), (w - 0.1, 0.1, 0.03, -0.03), (0.1, d - 0.12, -0.03, 0.04), (w - 0.1, d - 0.12, 0.03, 0.04)):
+        tleg(B, "woodl", u, v, 0, 1.42, 0.04, 0.062, (sx, sy))
+    B.rbox(mat, 0.02, 0.02, 1.38, w - 0.02, d - 0.06, 1.62, r=0.08, seg=3, sub=6, puff=0.035)
+    B.push(T(0, d - 0.06, 1.5) @ Rx(-0.16))
+    B.rbox(mat, 0.05, -0.13, 0.25, w - 0.05, 0.0, 1.55, r=0.06, seg=3)
+    for u in (0.12, w - 0.12): B.tube("woodl", [(u, -0.05, -0.1), (u, -0.05, 0.4)], 0.045, 10)
+    B.pop()
+
+
+def furn_item(B, lv, C, f):
+    b = f["box"]; t = f["t"]; h = lv["h"]
+    x0, y0, x1, y1 = b; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rs = np.random.RandomState(int(abs(x0 * 31 + y0 * 17 + x1 * 7)) % 100000)
+    if t == "rug":
+        B.rbox(f.get("c") or "rug1", x0, y0, 0.0, x1, y1, 0.04, r=0.02, seg=2); return
+    if t == "plant": plant(B, f, lv, C); return
+    if t == "pendant":
+        z = C.ceil_z(cx, cy); zb = z - 2.7
+        B.cyl("black", cx, cy, z - 0.07, z, 0.2)
+        B.tube("black", [(cx, cy, z - 0.05), (cx, cy, zb + 0.7)], 0.008, 6)
+        B.lathe("black", [(0.06, zb + 0.72), (0.1, zb + 0.66), (0.42, zb + 0.3), (0.62, zb + 0.0), (0.6, zb - 0.0), (0.4, zb + 0.28), (0.08, zb + 0.62)], cx, cy, 36, smooth=True)
+        B.ball("bulb", cx, cy, zb + 0.22, 0.11, 0.11, 0.13, 14)
+        B.lamps.append((cx, cy, zb + 0.05, 14.0, 0.12)); return
+    if t == "table" and f.get("round"):
+        hh = f.get("h", 2.45); r = min(x1 - x0, y1 - y0) / 2
+        B.lathe("wood", [(0.001, hh - 0.11), (r - 0.03, hh - 0.11), (r, hh - 0.08), (r, hh - 0.02), (r - 0.02, hh), (0.001, hh)], cx, cy, 48)
+        B.lathe("wood", [(0.001, 0), (r * 0.62, 0), (r * 0.6, 0.07), (0.14, 0.2), (0.11, 1.2), (0.16, hh - 0.11), (0.001, hh - 0.11)], cx, cy, 32, smooth=True)
+        small_plant(B, cx, cy, hh, rs, 0.9); return
+    if t == "table":
+        hh = f.get("h", 2.45); wood = "wood"
+        long_x = (x1 - x0) >= (y1 - y0)
+        if hh < 2:        # coffee table: top, lower shelf, staged books and a plant
+            B.rbox(wood, x0, y0, hh - 0.11, x1, y1, hh, r=0.03, seg=2)
+            B.rbox(wood, x0 + 0.15, y0 + 0.15, 0.42, x1 - 0.15, y1 - 0.15, 0.5, r=0.02)
+            for (u, v) in ((x0 + 0.13, y0 + 0.13), (x1 - 0.13, y0 + 0.13), (x0 + 0.13, y1 - 0.13), (x1 - 0.13, y1 - 0.13)): tleg(B, wood, u, v, 0, hh - 0.1, 0.045, 0.06)
+            if long_x:
+                zz = books(B, cx - 0.9, cy - 0.3, cx - 0.2, cy + 0.25, hh, 3, rs); small_plant(B, cx + 0.55, cy, hh, rs, 0.8)
+            else:
+                zz = books(B, cx - 0.3, cy - 0.9, cx + 0.25, cy - 0.2, hh, 3, rs); small_plant(B, cx, cy + 0.55, hh, rs, 0.8)
+            return
+        B.rbox(wood, x0, y0, hh - 0.13, x1, y1, hh, r=0.03, seg=2)
+        B.rbox(wood, x0 + 0.3, y0 + 0.3, hh - 0.42, x1 - 0.3, y1 - 0.3, hh - 0.12, r=0.01)
+        for (u, v, sx, sy) in ((x0 + 0.28, y0 + 0.28, -0.05, -0.05), (x1 - 0.28, y0 + 0.28, 0.05, -0.05), (x0 + 0.28, y1 - 0.28, -0.05, 0.05), (x1 - 0.28, y1 - 0.28, 0.05, 0.05)):
+            tleg(B, wood, u, v, 0, hh - 0.13, 0.06, 0.1, (sx, sy))
+        if f.get("dining"):   # a vase with branches
+            B.lathe("pot", [(0.001, hh), (0.16, hh), (0.24, hh + 0.3), (0.2, hh + 0.62), (0.1, hh + 0.75), (0.12, hh + 0.82), (0.08, hh + 0.82), (0.06, hh + 0.74), (0.001, hh + 0.1)], cx, cy, 28, smooth=True)
+            for k in range(5):
+                a = rs.rand() * 6.28; e = np.array([cx + math.cos(a) * 0.55, cy + math.sin(a) * 0.55, hh + 1.9 + rs.rand() * 0.5])
+                B.tube("stem", [(cx, cy, hh + 0.6), ((cx + e[0]) / 2, (cy + e[1]) / 2, hh + 1.4), tuple(e)], 0.012, 5)
+                leaves(B, e[0], e[1], e[2] - 0.5, 0.12, 0.5, 9, rs, small=True)
+        return
+    if t == "art":
+        M, w, d = orient(b, f.get("face") or "y-")
+        z0, z1 = f["z0"], f["z1"]
+        B.push(M)
+        fw = 0.07
+        B.rbox("black", 0, -0.07, z0, fw, 0.05, z1, r=0.006); B.rbox("black", w - fw, -0.07, z0, w, 0.05, z1, r=0.006)
+        B.rbox("black", fw, -0.07, z0, w - fw, 0.05, z0 + fw, r=0.006, flat="x- x+"); B.rbox("black", fw, -0.07, z1 - fw, w - fw, 0.05, z1, r=0.006, flat="x- x+")
+        B.rbox("whitesat", fw - 0.01, -0.04, z0 + fw - 0.01, w - fw + 0.01, 0.05, z1 - fw + 0.01, r=0.002)
+        m = 0.26
+        B.rbox("art%d" % (int(f.get("c", 0)) % 3), fw + m, -0.047, z0 + fw + m, w - fw - m, 0.05, z1 - fw - m, r=0.002, grain=(0, 2, 1))
+        B.pop(); return
+    M, w, d = orient(b, f.get("face") or "y-")
+    B.push(M)
+    if t == "sofa": sofa(B, w, d)
+    elif t == "chair":
+        if f.get("arm"): sofa(B, w, d, arm=0.42, seat_n=1, mat="fab2", accent=("fab3", "fab3"))
+        else: dining_chair(B, w, d)
+    elif t == "tv":
+        for (u, v) in ((0.2, 0.15), (w - 0.2, 0.15), (0.2, d - 0.15), (w - 0.2, d - 0.15)): tleg(B, "wood", u, v, 0, 0.4, 0.04, 0.06)
+        B.rbox("wood", 0, 0.03, 0.38, w, d, 1.7, r=0.02, seg=2)
+        n = 4 if w > 4 else 3
+        for i in range(n): B.rbox("wood", w * i / n + 0.02, 0.0, 0.44, w * (i + 1) / n - 0.02, 0.04, 1.64, r=0.008)
+        tw = min(2.05, w / 2 - 0.1)
+        B.rbox("screen", w / 2 - tw, d - 0.4, 2.1, w / 2 + tw, d - 0.32, 2.1 + tw * 1.14, r=0.012)
+        B.rbox("black", w / 2 - tw, d - 0.33, 2.1, w / 2 + tw, d - 0.27, 2.1 + tw * 1.14, r=0.02)
+        B.rbox("black", w / 2 - 0.06, d - 0.33, 1.7, w / 2 + 0.06, d - 0.27, 2.12, r=0.01)
+        B.rbox("black", w / 2 - 0.6, d - 0.6, 1.7, w / 2 + 0.6, d - 0.08, 1.73, r=0.01)
+        books(B, 0.25, 0.2, 0.9, d - 0.2, 1.7, 2, rs)
+        B.lathe("pot", [(0.001, 1.7), (0.1, 1.7), (0.17, 2.0), (0.13, 2.35), (0.06, 2.45), (0.08, 2.5), (0.05, 2.5), (0.001, 1.75)], w - 0.45, d / 2, 24, smooth=True)
+    elif t in ("dresser", "night"):
+        ht = 3.0 if t == "dresser" else 2.0
+        for (u, v) in ((0.15, 0.15), (w - 0.15, 0.15), (0.15, d - 0.15), (w - 0.15, d - 0.15)): tleg(B, "woodl", u, v, 0, 0.5, 0.04, 0.065)
+        B.rbox("woodl", 0, 0.04, 0.45, w, d, ht, r=0.025, seg=2)
+        cols = max(1, round(w / 2.0)) if t == "dresser" else 1; rows = 3 if t == "dresser" else 2
+        for i in range(cols):
+            for j in range(rows):
+                u0, u1 = 0.05 + (w - 0.1) * i / cols + 0.012, 0.05 + (w - 0.1) * (i + 1) / cols - 0.012
+                v0, v1 = 0.5 + (ht - 0.58) * j / rows + 0.012, 0.5 + (ht - 0.58) * (j + 1) / rows - 0.012
+                B.rbox("woodl", u0, 0.0, v0, u1, 0.05, v1, r=0.01, grain=(0, 2, 1))
+                um = (u0 + u1) / 2; zm = (v0 + v1) / 2
+                if u1 - u0 > 1.6:
+                    for uu in (um - 0.45, um + 0.45): B.tube("black", [(uu, 0.0, zm), (uu, -0.07, zm)], [0.03, 0.045], 10)
+                else: B.tube("black", [(um, 0.0, zm), (um, -0.07, zm)], [0.03, 0.045], 10)
+        if t == "dresser":
+            table_lamp(B, w * 0.2, d / 2, ht, 1.0)
+            zz = books(B, w * 0.62, d * 0.25, w * 0.62 + 0.75, d * 0.8, ht, 3, rs)
+            small_plant(B, w * 0.62 + 0.36, d * 0.52, zz, rs, 0.7)
+        else:
+            table_lamp(B, w * 0.5, d * 0.55, ht, 0.85, 6.0)
+    elif t == "desk":
+        B.rbox("woodl", 0, 0, 2.32, w, d, 2.42, r=0.02, seg=2)
+        for (u, v, sx, sy) in ((0.15, 0.15, -0.05, -0.04), (w - 0.15, 0.15, 0.05, -0.04), (0.15, d - 0.15, -0.05, 0.04), (w - 0.15, d - 0.15, 0.05, 0.04)): tleg(B, "woodl", u, v, 0, 2.32, 0.04, 0.075, (sx, sy))
+        B.rbox("woodl", 0.2, d - 0.2, 1.95, w - 0.2, d - 0.14, 2.32, r=0.008)
+        B.rbox("nickel", w / 2 - 0.52, 0.35, 2.42, w / 2 + 0.52, 1.08, 2.445, r=0.01)      # laptop
+        B.push(T(w / 2, 1.08, 2.44) @ Rx(-0.3))
+        B.rbox("nickel", -0.52, 0.0, 0.0, 0.52, 0.02, 0.72, r=0.01); B.rbox("screen", -0.49, -0.004, 0.03, 0.49, 0.0, 0.69, r=0.002)
+        B.pop()
+        table_lamp(B, w - 0.45, d - 0.4, 2.42, 0.8, 5.0)
+        books(B, 0.2, d - 0.75, 0.95, d - 0.2, 2.42, 3, rs)
+    elif t == "shelf":
+        for s in range(5): B.rbox("metal", 0, 0, 0.4 + s * 1.5, w, d, 0.46 + s * 1.5, r=0.006)
+        for (u, v) in ((0, 0), (w - 0.09, 0), (0, d - 0.09), (w - 0.09, d - 0.09)): B.rbox("metal", u, v, 0, u + 0.09, v + 0.09, 6.5, r=0.008)
+        for s in range(5):
+            xx = 0.2
+            while xx < w - 0.9:
+                bw = 0.8 + rs.rand() * 0.9; bh = 0.6 + rs.rand() * 0.6
+                if xx + bw > w - 0.15: break
+                B.rbox("cardboard" if rs.rand() > 0.35 else "whitesat", xx, 0.08, 0.46 + s * 1.5, xx + bw, d - 0.08, 0.46 + s * 1.5 + bh, r=0.015, rnd=rs.rand())
+                xx += bw + 0.15 + rs.rand() * 0.6
+    elif t == "crate":
+        hh = f.get("h", 1.5)
+        B.rbox("cardboard", 0, 0, 0, w, d, hh, r=0.02)
+        B.rbox("cardboard", 0.15, 0.1, hh, w - 0.2, d - 0.15, hh + 0.9, r=0.02)
+    B.pop()
+
+
+def build_furniture(B, lv, C):
+    for i, f in enumerate(lv["furn"]):
+        B.tag = "furn%d_%s" % (i, f["t"])
+        furn_item(B, lv, C, f)

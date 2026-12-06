@@ -1,0 +1,774 @@
+"""Blender (Cycles) scene builder for the panorama tour: one level of one house at a time.
+
+Reads the same walk3d/data_*.json the live viewer uses (walls with openings cut, doors, windows, rooms,
+fixtures, furniture, stairs, lights) and builds a detailed, bevelled, procedurally textured model of it.
+Run through render_panos.py; needs the 'bpy' wheel (Blender as a python module) and shapely.
+"""
+import json, math, os
+import numpy as np
+import bpy
+from shapely.geometry import Polygon, Point, LineString, box as sbox
+from shapely.ops import unary_union
+from pano_geom import Builder, F, Rz, Rx, Ry, T
+import pano_mats
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "walk3d")
+EYE = 5.4
+DOOR_H = 6.67
+
+
+def load(bid):
+    return json.load(open(os.path.join(DATA, "data_%s.json" % bid)))
+
+
+def frame(ox, oy, ang, oz=0.0):
+    """local x along 'ang' (radians, drawn frame), local y = z cross x, origin at (ox, oy, oz)."""
+    return T(ox, oy, oz) @ Rz(ang)
+
+
+def orient(b, face):
+    """Furniture frame: local x = width, local y = depth measured from the FRONT, z up. Returns (matrix, w, d)."""
+    x0, y0, x1, y1 = b
+    if face == "y+": return frame(x1, y1, math.pi), x1 - x0, y1 - y0
+    if face == "x+": return frame(x1, y0, math.pi / 2), y1 - y0, x1 - x0
+    if face == "x-": return frame(x0, y1, -math.pi / 2), y1 - y0, x1 - x0
+    return frame(x0, y0, 0.0), x1 - x0, y1 - y0
+
+
+OPP = {"x+": "x-", "x-": "x+", "y+": "y-", "y-": "y+"}
+
+
+class Ctx:
+    def __init__(self, lv):
+        self.lv = lv; self.h = lv["h"]
+        P = lambda r: Polygon(r[0], r[1:]).buffer(0)
+        self.walls = unary_union([P(p["r"]) for p in lv["pieces"] if p["z0"] == 0 and p["z1"] > 3.5])
+        self.walls = unary_union([self.walls] + [sbox(*f["box"]) for f in lv["fx"] if f["t"] == "chase"])
+        self.floorp = P(lv["floor"])
+        self.shellp = Polygon(lv["shell"][0]).buffer(0)
+        nv = lv["nav"]; self.nav = nv
+        self.grid = np.array([[c == "1" for c in row] for row in nv["rows"]], bool)
+        self.fxboxes = [f["box"] for f in lv["fx"]]
+        self.attic = "ceil_quads" in lv
+
+    def free(self, x, y):
+        nv = self.nav
+        i = int((x - nv["x0"]) / nv["cell"]); j = int((y - nv["y0"]) / nv["cell"])
+        return 0 <= j < self.grid.shape[0] and 0 <= i < self.grid.shape[1] and bool(self.grid[j, i])
+
+    def is_wall(self, x, y, tol=0.02):
+        return self.walls.buffer(tol).contains(Point(x, y))
+
+    def inside(self, x, y):
+        return self.floorp.contains(Point(x, y))
+
+    def span(self, axis, w, a, half=0.2):
+        """faces of the wall on the line (axis, w), measured across it at position a."""
+        ln = LineString([(a, w - 1.2), (a, w + 1.2)]) if axis == "h" else LineString([(w - 1.2, a), (w + 1.2, a)])
+        g = ln.intersection(self.walls)
+        segs = [g] if g.geom_type == "LineString" else [s for s in getattr(g, "geoms", []) if s.geom_type == "LineString"]
+        k = 1 if axis == "h" else 0
+        best = None
+        for s in segs:
+            c = [p[k] for p in s.coords]
+            if not c: continue
+            lo, hi = min(c), max(c)
+            if lo - 0.05 <= w <= hi + 0.05: best = (lo, hi)
+        return best
+
+    def faces(self, o):
+        a = self.span(o["axis"], o["w"], o["a0"] - 0.06); b = self.span(o["axis"], o["w"], o["a1"] + 0.06)
+        c = [s for s in (a, b) if s]
+        if not c: return o["w"] - 0.19, o["w"] + 0.19
+        lo = max(s[0] for s in c); hi = min(s[1] for s in c)
+        if hi - lo < 0.2 or hi - lo > 1.3: return o["w"] - 0.19, o["w"] + 0.19
+        return lo, hi
+
+    def front(self, b, back=None):
+        """Which side of a fixture faces the open room (the most free floor right in front of it)."""
+        x0, y0, x1, y1 = b; sc = {}
+        for k in ("x-", "x+", "y-", "y+"):
+            n = 0; tot = 0
+            for t in np.linspace(0.12, 0.88, 7):
+                for dd in (0.35, 0.8):
+                    if k == "x-": p = (x0 - dd, y0 + (y1 - y0) * t)
+                    elif k == "x+": p = (x1 + dd, y0 + (y1 - y0) * t)
+                    elif k == "y-": p = (x0 + (x1 - x0) * t, y0 - dd)
+                    else: p = (x0 + (x1 - x0) * t, y1 + dd)
+                    tot += 1; n += self.free(*p)
+            ln = (y1 - y0) if k[0] == "x" else (x1 - x0)
+            other = (x1 - x0) if k[0] == "x" else (y1 - y0)
+            sc[k] = n / tot + (0.2 if ln >= other - 0.05 else 0) + (0.35 if self.wallside(b, OPP[k]) else 0) + (0.1 if back and OPP[back] == k else 0)
+        return max(sc, key=sc.get)
+
+    def wallside(self, b, side):
+        x0, y0, x1, y1 = b; n = 0
+        for t in (0.25, 0.5, 0.75):
+            p = {"x-": (x0 - 0.15, y0 + (y1 - y0) * t), "x+": (x1 + 0.15, y0 + (y1 - y0) * t), "y-": (x0 + (x1 - x0) * t, y0 - 0.15), "y+": (x0 + (x1 - x0) * t, y1 + 0.15)}[side]
+            n += self.is_wall(p[0], p[1], 0.06) or not self.inside(*p)
+        return n >= 2
+
+    def ceil_z(self, x, y):
+        if not self.attic: return self.h
+        best = None
+        for q in self.lv["ceil_quads"]:
+            xs = [p[0] for p in q]; ys = [p[1] for p in q]
+            if min(xs) - 1e-6 <= x <= max(xs) + 1e-6 and min(ys) - 1e-6 <= y <= max(ys) + 1e-6:
+                A = np.array([[p[0], p[1], 1] for p in q]); zz = np.array([p[2] for p in q])
+                co = np.linalg.lstsq(A, zz, rcond=None)[0]
+                z = co[0] * x + co[1] * y + co[2]
+                best = z if best is None else min(best, z)
+        return best if best is not None else self.h
+
+
+# =============================================================================================== shell
+def rect_rings(g):
+    out = []
+    geoms = [g] if g.geom_type == "Polygon" else [q for q in getattr(g, "geoms", []) if q.geom_type == "Polygon"]
+    for p in geoms:
+        if p.area < 1e-4: continue
+        out.append([list(p.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in p.interiors])
+    return out
+
+
+def build_shell(B, lv, C):
+    h = lv["h"]
+    B.tag = "shell"
+    for p in lv["pieces"]:
+        B.poly("wall", p["r"], p["z0"], p["z1"], bottom=p["z0"] > 0, top=p["z1"] < h - 0.01 or C.attic)
+    # structural floor (dark, shows only in the plank joints) and the ceiling slab; both overlap the walls so no light leaks
+    holes_f = lv["floor"][1:]
+    slab = C.shellp
+    for hr in holes_f: slab = slab.difference(Polygon(hr))
+    for r in rect_rings(slab): B.poly("oakgap", r, -1.0, -0.052)
+    if C.attic:
+        for q in lv["ceil_quads"]:
+            B.quad("ceil", *q)
+            B.quad("ceil", *[(p[0], p[1], p[2] + 0.4) for p in q])
+        ring = C.shellp.buffer(0.3, join_style=2).difference(C.shellp.buffer(0.02, join_style=2))
+        for o in lv["windows"]:
+            cut = sbox(o["a0"], o["w"] - 1, o["a1"], o["w"] + 1) if o["axis"] == "h" else sbox(o["w"] - 1, o["a0"], o["w"] + 1, o["a1"])
+            lo = ring.intersection(cut)
+            ring = ring.difference(cut)
+            for r in rect_rings(lo): B.poly("ownsiding", r, 0, o["z0"]); B.poly("ownsiding", r, o["z1"], h + 0.5)
+        for r in rect_rings(ring): B.poly("ownsiding", r, -1.0, h + 0.5)
+    else:
+        cp = Polygon(lv["ceil"][0], lv["ceil"][1:]) if lv.get("ceil") else C.shellp
+        for r in rect_rings(cp): B.poly("ceil", r, h, h + 0.8)
+        for hr in (lv.get("ceil") or [])[1:]:            # stair shaft above the opening
+            hp = Polygon(hr)
+            for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h + 0.8, h + 8.0, bottom=False)
+            for r in rect_rings(hp.buffer(0.25, join_style=2)): B.poly("ceil", r, h + 8.0, h + 8.4)
+    for hr in holes_f:                                       # stair well below a floor opening
+        hp = Polygon(hr)
+        deep = max([s["rise"] for s in lv.get("stairs", []) if s.get("up") is False] or [3.0])
+        for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp)): B.poly("wall", r, -deep - 1.0, -1.0, top=False)
+        for r in rect_rings(hp.buffer(0.02, join_style=2).difference(hp.buffer(-0.045, join_style=2))): B.poly("trim", r, -1.02, 0.0)
+        for r in rect_rings(hp.buffer(0.3, join_style=2)): B.poly("woodl", r, -deep - 1.4, -deep - 0.12)
+    # baseboards: tall, with a stepped top
+    for r in lv["base"]:
+        bp = Polygon(r[0], r[1:]).buffer(0)
+        for rr in rect_rings(bp): B.poly("trim", rr, 0.0, 0.40, bottom=False)
+        for rr in rect_rings(bp.buffer(-0.012, join_style=2)): B.poly("trim", rr, 0.40, 0.47, bottom=False)
+        for rr in rect_rings(bp.buffer(-0.022, join_style=2)): B.poly("trim", rr, 0.47, 0.50, bottom=False)
+    build_floor(B, lv, C)
+
+
+def build_floor(B, lv, C):
+    """Individual oak planks (5 in. wide, random lengths, staggered), and real tiles with grout in the wet rooms."""
+    B.tag = "floor"
+    region = C.shellp.buffer(-0.08, join_style=2)
+    for hr in lv["floor"][1:]: region = region.difference(Polygon(hr).buffer(0.02))
+    x0, y0, x1, y1 = region.bounds
+    rs = np.random.RandomState(11)
+    PW, GAP, TH = 5.0 / 12, 0.004, 0.058
+    from shapely.prepared import prep
+    pr = prep(region)
+    y = y0
+    while y < y1:
+        x = x0 - rs.rand() * 5
+        while x < x1:
+            ln = 2.0 + rs.rand() * 4.5
+            r = sbox(x + GAP / 2, y + GAP / 2, x + ln - GAP / 2, y + PW - GAP / 2)
+            x += ln
+            if not pr.intersects(r): continue
+            rn = rs.rand()
+            if pr.contains(r): g = r
+            else: g = r.intersection(region)
+            for part in ([g] if g.geom_type == "Polygon" else [q for q in getattr(g, "geoms", []) if q.geom_type == "Polygon"]):
+                if part.area < 0.01: continue
+                b = part.bounds
+                if abs((b[2] - b[0]) * (b[3] - b[1]) - part.area) < 1e-3:
+                    B.rbox("oak", b[0], b[1], -TH, b[2], b[3], 0.0, r=0.004, rnd=rn, grain=(0, 1, 2))
+                else:
+                    for rr in rect_rings(part):
+                        V0 = len(B.b.get("oak", {}).get("V", []))
+                        B.poly("oak", rr, -TH, 0.0, rnd=rn, bottom=False)
+        y += PW
+    # tile rooms
+    for rm in lv["rooms"]:
+        if rm["floor"] != "tile": continue
+        a0, b0, a1, b1 = rm["rect"]
+        B.rbox("grout", a0, b0, 0.0, a1, b1, 0.014, r=0.002)
+        tw, tl, g = 1.0, 2.0, 0.012
+        lng = (a1 - a0) >= (b1 - b0)
+        sx, sy = (tl, tw) if lng else (tw, tl)
+        j = 0; yy = b0
+        while yy < b1 - 0.02:
+            xx = a0 - (sx / 2 if (j % 2 and lng) else 0)
+            if not lng: xx = a0
+            i = 0
+            while xx < a1 - 0.02:
+                off = (sy / 2 if (i % 2 and not lng) else 0)
+                ty0 = yy - off
+                cx0, cx1 = max(xx + g / 2, a0 + 0.004), min(xx + sx - g / 2, a1 - 0.004)
+                cy0, cy1 = max(ty0 + g / 2, b0 + 0.004), min(ty0 + sy - g / 2, b1 - 0.004)
+                if cx1 - cx0 > 0.03 and cy1 - cy0 > 0.03: B.rbox("tile", cx0, cy0, 0.0, cx1, cy1, 0.022, r=0.004)
+                if not lng and off and ty0 + sy < b1:        # fill the last half tile of an offset column
+                    pass
+                xx += sx; i += 1
+            yy += sy; j += 1
+        if not lng:                                          # offset columns leave a strip at the far end: add one more row
+            i = 0; xx = a0
+            while xx < a1 - 0.02:
+                if i % 2:
+                    ty0 = yy - sy / 2
+                    cx0, cx1 = max(xx + g / 2, a0 + 0.004), min(xx + sx - g / 2, a1 - 0.004)
+                    cy0, cy1 = max(ty0 + g / 2, b0 + 0.004), min(ty0 + sy - g / 2, b1 - 0.004)
+                    if cx1 - cx0 > 0.03 and cy1 - cy0 > 0.03: B.rbox("tile", cx0, cy0, 0.0, cx1, cy1, 0.022, r=0.004)
+                xx += sx; i += 1
+
+
+# =============================================================================================== doors
+def door_leaf(B, wd, H=6.57, t=0.115, hardware=True, pull=False):
+    """Two-panel shaker door in its own frame: x from the hinge edge (0) to the latch edge (wd), y = thickness centred on 0."""
+    st, tr, br, mr = 0.38, 0.38, 0.72, 0.40
+    zb = 0.04
+    B.rbox("door", 0, -t / 2, zb, st, t / 2, H, r=0.006); B.rbox("door", wd - st, -t / 2, zb, wd, t / 2, H, r=0.006)
+    B.rbox("door", st, -t / 2, zb, wd - st, t / 2, zb + br, r=0.006, flat="x- x+")
+    B.rbox("door", st, -t / 2, H - tr, wd - st, t / 2, H, r=0.006, flat="x- x+")
+    zm = 2.75
+    B.rbox("door", st, -t / 2, zm, wd - st, t / 2, zm + mr, r=0.006, flat="x- x+")
+    B.rbox("door", st - 0.02, -0.02, zb + br - 0.02, wd - st + 0.02, 0.02, H - tr + 0.02, r=0.003)
+    if not hardware: return
+    x = wd - 0.23; z = 3.02
+    for s in (-1, 1):
+        if pull:
+            B.tube("black", [(x, s * t / 2, z - 0.25), (x, s * (t / 2 + 0.07), z - 0.25), (x, s * (t / 2 + 0.07), z + 0.25), (x, s * t / 2, z + 0.25)], 0.018, 8)
+            continue
+        B.tube("black", [(x, s * (t / 2 - 0.005), z), (x, s * (t / 2 + 0.028), z)], 0.095, 20)
+        B.tube("black", [(x, s * (t / 2 + 0.02), z), (x, s * (t / 2 + 0.16), z)], 0.03, 10)
+        B.tube("black", [(x + 0.02, s * (t / 2 + 0.15), z), (x - 0.2, s * (t / 2 + 0.15), z), (x - 0.38, s * (t / 2 + 0.14), z)], 0.027, 10)
+
+
+def casing(B, W, H, z0=0.0, stool=False):
+    """Craftsman casing on one wall face: local x along the opening (0..W), local y INTO the wall (the room is at y<0)."""
+    cw, ct = 0.29, 0.058
+    zb = z0 + (0.075 if stool else 0.0)
+    B.rbox("trim", -cw + 0.02, -ct, zb, 0.02, 0.01, H + 0.005, r=0.006)
+    B.rbox("trim", W - 0.02, -ct, zb, W + cw - 0.02, 0.01, H + 0.005, r=0.006)
+    B.rbox("trim", -cw - 0.02, -ct - 0.012, H, W + cw + 0.02, 0.01, H + 0.36, r=0.006)
+    B.rbox("trim", -cw - 0.065, -ct - 0.06, H + 0.36, W + cw + 0.065, 0.01, H + 0.42, r=0.012, seg=2)
+    B.rbox("trim", -cw - 0.035, -ct - 0.03, H - 0.035, W + cw + 0.035, 0.01, H + 0.005, r=0.008)
+    if stool:
+        B.rbox("trim", -cw - 0.06, -0.15, z0, W + cw + 0.06, 0.02, z0 + 0.075, r=0.014, seg=2)
+        B.rbox("trim", -cw + 0.03, -ct + 0.008, z0 - 0.30, W + cw - 0.03, 0.01, z0, r=0.006)
+
+
+def build_doors(B, lv, C):
+    out = []
+    pair = {}
+    ds = lv["doors"]
+    for i, p in enumerate(ds):
+        for j, q in enumerate(ds):
+            if i != j and p["kind"] != "bifold" and q["kind"] != "bifold" and p["axis"] == q["axis"] and abs(p["w"] - q["w"]) < 0.05 and abs(p["a1"] - q["a0"]) < 0.05:
+                pair[i] = ("first", j); pair[j] = ("second", i)
+    for di, o in enumerate(lv["doors"]):
+        B.tag = "door%d" % di
+        a0, a1, w = o["a0"], o["a1"], o["w"]
+        own0, own1 = a0, a1
+        if di in pair:
+            if pair[di][0] == "first": a1 = ds[pair[di][1]]["a1"]
+            else: a0 = ds[pair[di][1]]["a0"]
+        W = a1 - a0
+        f0, f1 = C.faces(dict(o, a0=a0, a1=a1)); H = DOOR_H; J = 0.0625
+        hz = o["axis"] == "h"
+        frame_it = not (di in pair and pair[di][0] == "second")
+        # casings on both faces (skip a face that looks outdoors)
+        for fc, sg in ((f0, -1), (f1, 1)):
+            mid = ((a0 + a1) / 2, fc + sg * 0.5) if hz else (fc + sg * 0.5, (a0 + a1) / 2)
+            if not C.shellp.contains(Point(*mid)) or not frame_it: continue
+            if hz: M = frame(a0, fc, 0.0) if sg < 0 else frame(a1, fc, math.pi)
+            else: M = frame(fc, a1, -math.pi / 2) if sg < 0 else frame(fc, a0, math.pi / 2)
+            B.push(M); casing(B, W, H); B.pop()
+        # jamb lining and stops (in a frame along the opening, y across the wall from f0 to f1)
+        M = frame(a0, f0, 0.0) if hz else frame(f1, a0, math.pi / 2)
+        D = f1 - f0
+        if frame_it:
+            B.push(M)
+            B.rbox("trim", 0, -0.004, 0, J, D + 0.004, H - J, r=0.004, flat="z+"); B.rbox("trim", W - J, -0.004, 0, W, D + 0.004, H - J, r=0.004, flat="z+")
+            B.rbox("trim", 0, -0.004, H - J, W, D + 0.004, H, r=0.004)
+            B.pop()
+        wd = W - 2 * J - 0.02
+        if di in pair:
+            wd = (own1 - own0) - J - 0.014
+            a0, a1 = (own0, own1 + J) if pair[di][0] == "first" else (own0 - J, own1)
+        kind = o["kind"]
+        if kind == "bifold":
+            n = 4; q = (W - 2 * J) / n
+            for i in range(n):
+                u0 = a0 + J + i * q + 0.008
+                Mi = frame(u0, w, 0.0) if hz else frame(w, u0, math.pi / 2)
+                B.push(Mi); door_leaf(B, q - 0.016, H - J - 0.03, 0.09, hardware=False)
+                if i in (1, 2):
+                    px = q - 0.016 - 0.12 if i == 1 else 0.12
+                    for s in (-1, 1): B.tube("black", [(px, s * 0.045, 3.0), (px, s * 0.085, 3.0)], 0.045, 14)
+                B.pop()
+            continue
+        hs = 1 if o["swing"] > 0 else -1
+        lo = o["hinge"] == "lo"
+        # an entry door on the outside wall is shown closed; every inside door stands open at 90 degrees
+        mids = [(((a0 + a1) / 2, w + s * 0.9) if hz else (w + s * 0.9, (a0 + a1) / 2)) for s in (-1, 1)]
+        exterior = kind == "entry" and not all(C.shellp.buffer(-0.05).contains(Point(*m)) for m in mids)
+        t = 0.146 if kind == "entry" else 0.115
+        if exterior:
+            ins = 1 if C.shellp.contains(Point(*mids[1])) else -1
+            yc = (f1 - 0.11) if ins > 0 else (f0 + 0.11)
+            if hz: M = frame(a0 + J + 0.01, yc, 0.0) if lo else frame(a1 - J - 0.01, yc, math.pi)
+            else: M = frame(yc, a0 + J + 0.01, math.pi / 2) if lo else frame(yc, a1 - J - 0.01, -math.pi / 2)
+            B.push(M); door_leaf(B, wd, H - J - 0.03, t)
+            for s in (-1, 1): B.tube("black", [(wd - 0.23, s * (t / 2 - 0.005), 3.55), (wd - 0.23, s * (t / 2 + 0.03), 3.55)], 0.09, 18)
+            B.pop()
+            out.append(dict(o=o, closed=True)); continue
+        fs = f1 if hs > 0 else f0
+        hx = (a0 + J + t / 2 + 0.006) if lo else (a1 - J - t / 2 - 0.006)
+        ang = (math.pi / 2 if hs > 0 else -math.pi / 2) if hz else (0.0 if hs > 0 else math.pi)
+        M = frame(hx, fs - hs * 0.02, ang) if hz else frame(fs - hs * 0.02, hx, ang)
+        B.push(M); door_leaf(B, wd, H - J - 0.03, t)
+        for zh in (0.75, 3.3, 5.85):                     # hinges
+            B.rbox("nickel", -0.03, -t / 2 - 0.012, zh - 0.15, 0.035, t / 2 + 0.012, zh + 0.15, r=0.004)
+        B.pop()
+        # light switch on the latch side of the approach face (never behind the open leaf)
+        ap = f0 if hs > 0 else f1; sg = -1 if hs > 0 else 1
+        la = (a1 + 0.62) if lo else (a0 - 0.62)
+        p = (la, ap + sg * 0.3) if hz else (ap + sg * 0.3, la)
+        pw = (la, ap - sg * 0.1) if hz else (ap - sg * 0.1, la)
+        if C.free(*p) and C.is_wall(*pw) and not any(b[0] - 0.1 < p[0] < b[2] + 0.1 and b[1] - 0.1 < p[1] < b[3] + 0.1 for b in C.fxboxes):
+            if hz: Ms = frame(la, ap, 0.0 if sg < 0 else math.pi)
+            else: Ms = frame(ap, la, -math.pi / 2 if sg < 0 else math.pi / 2)
+            B.push(Ms)
+            B.rbox("plastic", -0.115, -0.018, 3.81, 0.115, 0.004, 4.19, r=0.012, seg=2)
+            B.rbox("plastic", -0.045, -0.028, 3.9, 0.045, -0.01, 4.1, r=0.006)
+            B.pop()
+        out.append(dict(o=o, closed=False))
+    return out
+
+
+# =============================================================================================== windows
+def sash(B, x0, x1, za, zb, y0, y1, bot=0.19):
+    s = 0.13
+    B.rbox("trim", x0, y0, za, x0 + s, y1, zb, r=0.006); B.rbox("trim", x1 - s, y0, za, x1, y1, zb, r=0.006)
+    B.rbox("trim", x0 + s, y0, za, x1 - s, y1, za + bot, r=0.006, flat="x- x+")
+    B.rbox("trim", x0 + s, y0, zb - s, x1 - s, y1, zb, r=0.006, flat="x- x+")
+    ym = (y0 + y1) / 2
+    B.quad("glass", (x0 + s - 0.01, ym, za + bot - 0.01), (x1 - s + 0.01, ym, za + bot - 0.01), (x1 - s + 0.01, ym, zb - s + 0.01), (x0 + s - 0.01, ym, zb - s + 0.01))
+
+
+def window_unit(B, W, D, z0, z1, curtains=None):
+    """local x along the wall (0..W), local y from the inside face (0) to the outside face (D)."""
+    casing(B, W, z1, z0, stool=True)
+    n = 1 if W <= 4.0 else (2 if W <= 6.4 else 3)
+    jl = 0.055
+    B.rbox("trim", 0, -0.004, z0 + 0.075, jl, D + 0.01, z1 - jl, r=0.004, flat="z- z+"); B.rbox("trim", W - jl, -0.004, z0 + 0.075, W, D + 0.01, z1 - jl, r=0.004, flat="z- z+")
+    B.rbox("trim", 0, -0.004, z1 - jl, W, D + 0.01, z1, r=0.004); B.rbox("trim", 0, 0.0, z0 - 0.01, W, D + 0.09, z0 + 0.075, r=0.006)
+    uw = (W - 2 * jl - (n - 1) * 0.22) / n
+    ya = min(0.11, D * 0.3); th = min(0.11, (D - ya) * 0.4)
+    zb0 = z0 + 0.075; zt = z1 - jl; zm = (zb0 + zt) / 2
+    for i in range(n):
+        xa = jl + i * (uw + 0.22)
+        if i: B.rbox("trim", xa - 0.22, 0.004, z0 + 0.075, xa, D, z1 - jl, r=0.006, flat="z- z+")
+        sash(B, xa, xa + uw, zb0, zm + 0.065, ya, ya + th, 0.2)
+        sash(B, xa, xa + uw, zm - 0.065, zt, ya + th, ya + 2 * th, 0.13)
+        B.rbox("nickel", xa + uw / 2 - 0.07, ya - 0.012, zm + 0.065, xa + uw / 2 + 0.07, ya + th * 0.6, zm + 0.095, r=0.006)
+    # plain outside casing
+    B.rbox("trim", -0.22, D, z0 - 0.1, 0.0, D + 0.07, z1 + 0.25, r=0.006); B.rbox("trim", W, D, z0 - 0.1, W + 0.22, D + 0.07, z1 + 0.25, r=0.006)
+    B.rbox("trim", -0.22, D, z1, W + 0.22, D + 0.07, z1 + 0.25, r=0.006)
+    if curtains:
+        zr = min(z1 + 0.62, curtains - 0.25)
+        B.tube("black", [(-1.05, -0.3, zr), (W + 1.05, -0.3, zr)], 0.03, 10)
+        for xx in (-1.05, W + 1.05): B.ball("black", xx, -0.3, zr, 0.055)
+        for xx in (-0.75, W + 0.75): B.tube("black", [(xx, -0.3, zr), (xx, 0.0, zr)], 0.018, 8)
+        rs = np.random.RandomState(int(W * 100))
+        for side in (0, 1):
+            xa, xb = (-0.95, 0.12) if side == 0 else (W - 0.12, W + 0.95)
+            nu, nv = 60, 8
+            G = np.zeros((nu, nv, 3))
+            ph = rs.rand() * 6
+            for i in range(nu):
+                u = i / (nu - 1)
+                for j in range(nv):
+                    v = j / (nv - 1)
+                    amp = 0.085 * (0.6 + 0.4 * v)
+                    G[i, j] = (xa + (xb - xa) * u + 0.02 * math.sin(v * 3 + u * 9 + ph), -0.3 + amp * math.sin(u * 2 * math.pi * 5.5 + ph) + 0.02 * math.sin(u * 37 + v * 2), zr - 0.02 - (zr - 0.07) * v)
+            B.sheet("curtain", G)
+
+
+def build_windows(B, lv, C):
+    res = []
+    busy = [f["box"] for f in lv["fx"]] + [f["box"] for f in lv["furn"] if f["t"] not in ("rug", "art", "pendant")]
+
+    def want_curtain(pts_world):
+        pg = Polygon(pts_world)
+        if pg.intersects(C.walls.buffer(-0.02)) or not C.floorp.contains(pg): return False
+        if any(pg.intersects(sbox(*b)) for b in busy if b[2] > b[0] and b[3] > b[1]): return False
+        c = pg.centroid
+        for rm in lv["rooms"]:
+            r = rm["rect"]
+            if r[0] <= c.x <= r[2] and r[1] <= c.y <= r[3] and (rm["floor"] == "tile" or rm["name"].startswith(("Kitchen", "Stair", "Hall", "Closet", "Passage"))): return False
+        return True
+    for wi, o in enumerate(lv["windows"]):
+        B.tag = "win%d" % wi
+        a0, a1, w = o["a0"], o["a1"], o["w"]; hz = o["axis"] == "h"
+        f0, f1 = C.faces(o)
+        mid = ((a0 + a1) / 2, f1 + 0.5) if hz else (f1 + 0.5, (a0 + a1) / 2)
+        ins = 1 if C.shellp.contains(Point(*mid)) else -1
+        fi = f1 if ins > 0 else f0; D = f1 - f0
+        if hz: M = frame(a1, fi, math.pi) if ins > 0 else frame(a0, fi, 0.0)
+        else: M = frame(fi, a0, math.pi / 2) if ins > 0 else frame(fi, a1, -math.pi / 2)
+        W = a1 - a0
+        fp = [(M @ np.array([x, y, 0, 1.0]))[:2] for x, y in ((-1.1, -0.06), (W + 1.1, -0.06), (W + 1.1, -0.5), (-1.1, -0.5))]
+        cur = C.ceil_z(*(M @ np.array([W / 2, -0.3, 0, 1.0]))[:2]) if (o["z0"] < 3 and want_curtain(fp)) else None
+        B.push(M); window_unit(B, W, D, o["z0"], o["z1"], cur); B.pop()
+        res.append(dict(M=M, W=W, D=D, z0=o["z0"], z1=o["z1"]))
+    for wi, o in enumerate(lv.get("windows_diag", [])):
+        B.tag = "wind%d" % wi
+        p0, p1 = np.array(o["p"][0]), np.array(o["p"][1])
+        d = p1 - p0; W = float(np.linalg.norm(d)); d /= W
+        n = np.array([-d[1], d[0]])                    # z cross d
+        mid = (p0 + p1) / 2
+        D = 0.34
+        if C.shellp.contains(Point(*(mid + n * 0.8))):   # inside is on the +n side: flip so local y points outdoors
+            p0, p1 = p1, p0; d = -d; n = -n
+        org = p0 - n * D / 2
+        M = frame(org[0], org[1], math.atan2(d[1], d[0]))
+        B.push(M); window_unit(B, W, D, o["z0"], o["z1"], None); B.pop()
+        res.append(dict(M=M, W=W, D=D, z0=o["z0"], z1=o["z1"]))
+    return res
+
+
+# =============================================================================================== stairs
+def build_stairs(B, lv, C):
+    h = lv["h"]
+    for si, st in enumerate(lv.get("stairs", [])):
+        B.tag = "stair%d" % si
+        x0, y0, x1, y1 = st["box"]; d = st["dir"]; ax = d[0] == "x"
+        ln = (x1 - x0) if ax else (y1 - y0); wid = (y1 - y0) if ax else (x1 - x0)
+        rise = st.get("rise") or 9; zs = st.get("z0") or 0; up = st.get("up") is not False
+        n = max(3, round(rise / 0.62))
+        # frame: local x = ascent, local y across (0..wid), z up
+        if d == "x+": M = frame(x0, y0, 0.0)
+        elif d == "x-": M = frame(x1, y1, math.pi)
+        elif d == "y+": M = frame(x1, y0, math.pi / 2)
+        else: M = frame(x0, y1, -math.pi / 2)
+        zbase = zs if up else -rise
+        B.push(M)
+        go = ln / n; rr = rise / n
+        for i in range(n):
+            zt = zbase + (i + 1) * rr
+            B.rbox("oak", i * go - 0.09, 0.1, zt - 0.09, (i + 1) * go + 0.02, wid - 0.1, zt, r=0.02, seg=2, grain=(1, 0, 2))
+            B.rbox("trim", i * go, 0.1, zt - rr - 0.02, i * go + 0.06, wid - 0.1, zt - 0.08, r=0.004)
+        # closed strings / spandrel on both sides, skirt 0.5 ft above the nosing line
+        zf = 0.0 if up else -rise - 1.0
+        hang = up and zs > 0.5          # an upper flight: sloped soffit, open below
+        for ya, yb in ((0.0, 0.11), (wid - 0.11, wid)):
+            B.push(T(0, yb, 0) @ Rx(math.pi / 2))
+            if hang: B.poly("trim", [[(0, zbase - 0.95), (ln, zbase + rise - 0.95), (ln, zbase + rise + 0.55), (0, zbase + 0.55 + rr)]], 0.0, yb - ya)
+            else: B.poly("trim", [[(0, zf), (ln, zf), (ln, zbase + rise + 0.55), (0, zbase + 0.55 + rr)]], 0.0, yb - ya)
+            B.pop()
+        if up:   # closed underside
+            B.push(T(0, wid - 0.11, 0) @ Rx(math.pi / 2))
+            if hang: B.poly("wall", [[(0, zbase - 0.9), (ln, zbase + rise - 0.9), (ln, zbase + rise - 0.1), (0, zbase)]], 0.0, wid - 0.22)
+            else: B.poly("wall", [[(0, 0), (ln, 0), (ln, zbase + rise - 0.1), (0, zbase)]], 0.0, wid - 0.22)
+            B.pop()
+        # handrails: on a wall where there is one, else a guard with balusters
+        for side, yy in ((0, 0.0), (1, wid)):
+            pm = M @ np.array([ln / 2, yy + (-0.3 if side == 0 else 0.3), 0, 1.0])
+            wall = C.is_wall(pm[0], pm[1], 0.05) or not C.inside(pm[0], pm[1])
+            yr = 0.28 if side == 0 else wid - 0.28
+            za, zb = zbase + rr + 3.0, zbase + rise + 3.0
+            if wall:
+                B.tube("oak", [(-0.2, yr, za - 0.25), (go * 0.5, yr, za), (ln - go * 0.5, yr, zb), (ln + 0.3, yr, zb + 0.02)], 0.062, 12)
+                for k in range(3):
+                    u = 0.15 + 0.35 * k; xx = go * 0.5 + (ln - go) * u; zz = za + (zb - za) * u
+                    B.tube("black", [(xx, yr, zz - 0.06), (xx, yr, zz - 0.2), (xx, yy + (0.01 if side == 0 else -0.01), zz - 0.22)], 0.02, 8)
+            elif up:
+                yg = 0.055 if side == 0 else wid - 0.055
+                B.tube("oak", [(-0.05, yg, za - 0.03), (ln + 0.05, yg, zb + 0.05)], 0.075, 12)
+                for px, pz in ((-0.05, zbase), (ln + 0.05, zbase + rise)):
+                    B.rbox("trim", px - 0.16, yg - 0.16, 0 if px < 0 else pz, px + 0.16, yg + 0.16, pz + 3.45 + (rr if px < 0 else 0), r=0.012)
+                for i in range(n):
+                    for k in (0.3, 0.75):
+                        xx = (i + k) * go; zz = zbase + (i + 1) * rr
+                        B.rbox("trim", xx - 0.045, yg - 0.045, zz + 0.5, xx + 0.045, yg + 0.045, za + (zb - za) * (xx - go * 0.5) / max(ln - go, 1e-3) - 0.02, r=0.004)
+        B.pop()
+        if not up:    # guard around the floor opening (open sides only; the top of the flight stays clear)
+            sides = {"x-": ((x0, y0), (x0, y1)), "x+": ((x1, y0), (x1, y1)), "y-": ((x0, y0), (x1, y0)), "y+": ((x0, y1), (x1, y1))}
+            for k, (pa, pb) in sides.items():
+                if k == d: continue
+                nrm = {"x-": (-1, 0), "x+": (1, 0), "y-": (0, -1), "y+": (0, 1)}[k]
+                pm = ((pa[0] + pb[0]) / 2 + nrm[0] * 0.5, (pa[1] + pb[1]) / 2 + nrm[1] * 0.5)
+                if C.is_wall(pm[0], pm[1], 0.1) or not C.free(*pm): continue
+                guard(B, pa, pb)
+    for q in lv.get("landings", []):
+        b = q["box"]
+        B.rbox("oak", b[0], b[1], q["z"] - 0.1, b[2], b[3], q["z"], r=0.012)
+        B.rbox("wall", b[0] + 0.02, b[1] + 0.02, 0, b[2] - 0.02, b[3] - 0.02, q["z"] - 0.09, r=0.004)
+
+
+def guard(B, pa, pb, ht=3.0):
+    pa = np.array(pa, float); pb = np.array(pb, float); L = float(np.linalg.norm(pb - pa))
+    M = frame(pa[0], pa[1], math.atan2(pb[1] - pa[1], pb[0] - pa[0]))
+    B.push(M)
+    B.rbox("oak", -0.1, -0.09, ht - 0.12, L + 0.1, 0.09, ht, r=0.03, seg=2)
+    B.rbox("trim", -0.05, -0.05, 0.0, L + 0.05, 0.05, 0.12, r=0.006)
+    for px in (0.0, L): B.rbox("trim", px - 0.15, -0.15, 0, px + 0.15, 0.15, ht + 0.25, r=0.012)
+    k = max(2, int(L / 0.38))
+    for i in range(1, k):
+        xx = L * i / k
+        B.rbox("trim", xx - 0.045, -0.045, 0.1, xx + 0.045, 0.045, ht - 0.1, r=0.004)
+    B.pop()
+
+
+# =============================================================================================== lights
+def build_cans(B, lv, C, scene, watts=9.0):
+    h = lv["h"]; n = 0
+    B.tag = "cans"
+    seen = set()
+    for c in lv["cans"]:
+        key = (round(c[0], 1), round(c[1], 1))
+        if key in seen: continue
+        seen.add(key)
+        z = C.ceil_z(c[0], c[1])
+        if z < h - 0.05: continue
+        if any(Polygon(hr).buffer(0.4).contains(Point(c[0], c[1])) for hr in (lv.get("ceil") or [])[1:]): continue
+        if C.is_wall(c[0], c[1], 0.35): continue
+        B.lathe("whitesat", [(0.2, z - 0.004), (0.215, z - 0.03), (0.31, z - 0.03), (0.325, z - 0.012), (0.325, z)], c[0], c[1], 28)
+        B.lathe("can", [(0.0, z - 0.008), (0.212, z - 0.008)], c[0], c[1], 28)
+        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(125); li.spot_blend = 0.85
+        li.shadow_soft_size = 0.05; li.color = (1.0, 0.94, 0.86)
+        ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06) * F)
+        scene.collection.objects.link(ob); n += 1
+    return n
+
+
+def add_portals(scene, wins):
+    for wd in wins:
+        M = wd["M"]; W = wd["W"]; z0, z1 = wd["z0"], wd["z1"]
+        c = M @ np.array([W / 2, wd["D"] + 0.05, (z0 + z1) / 2, 1.0])
+        li = bpy.data.lights.new("portal", "AREA"); li.shape = "RECTANGLE"; li.size = W * F; li.size_y = (z1 - z0) * F
+        li.cycles.is_portal = True
+        ob = bpy.data.objects.new("portal", li)
+        ex = M[:3, 0]; ey = M[:3, 1]
+        # area lights shine along their local -z: point it into the room (local -y of the window frame)
+        from mathutils import Matrix, Vector
+        zax = Vector(ey); xax = Vector(ex); yax = zax.cross(xax)
+        R = Matrix((xax, yax, zax)).transposed()
+        ob.matrix_world = Matrix.Translation(Vector(c[:3] * F)) @ R.to_4x4()
+        scene.collection.objects.link(ob)
+
+
+# =============================================================================================== outdoors
+def tree(B, x, y, gz, s, rs):
+    ht = 26 * s
+    bend = (rs.rand(2) - 0.5) * 2
+    pts = [(x + bend[0] * t * t, y + bend[1] * t * t, gz + ht * 0.55 * t) for t in np.linspace(0, 1, 6)]
+    B.tube("trunk", pts, np.linspace(0.9 * s, 0.4 * s, 6), 10)
+    top = np.array(pts[-1]); cl = []
+    for k in range(7):
+        a = rs.rand() * 6.28; el = 0.3 + rs.rand() * 0.9; ln = (7 + rs.rand() * 6) * s
+        e = top + np.array([math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)]) * ln
+        st = top - np.array([0, 0, rs.rand() * ht * 0.2])
+        B.tube("trunk", [st, (st + e) / 2 + np.array([0, 0, 1.0 * s]), e], [0.3 * s, 0.2 * s, 0.07 * s], 6)
+        cl.append(e)
+    cl.append(top + np.array([0, 0, 6 * s]))
+    cl = np.array(cl)
+    n = 2600
+    cc = cl[rs.randint(0, len(cl), n)]
+    off = rs.randn(n, 3) * np.array([4.2, 4.2, 3.2]) * s
+    P = cc + off
+    nr = rs.randn(n, 3); nr[:, 2] = np.abs(nr[:, 2]) + 0.4; nr /= np.linalg.norm(nr, axis=1, keepdims=True)
+    t1 = np.cross(nr, rs.randn(n, 3)); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(nr, t1)
+    sz = (0.55 + rs.rand(n, 1) * 0.5) * s ** 0.5
+    V = np.stack([P - t1 * sz - t2 * sz * 0.6, P + t1 * sz - t2 * sz * 0.6, P + t1 * sz + t2 * sz * 0.6, P - t1 * sz + t2 * sz * 0.6], 1).reshape(-1, 3)
+    N = np.repeat(nr, 4, 0); Q = np.arange(n * 4).reshape(n, 4)
+    half = n // 2
+    for nm, sl in (("leaf", slice(0, half)), ("leaf2", slice(half, n))):
+        q = Q[sl] - Q[sl][0, 0]
+        B.add(nm, V[sl.start * 4:sl.stop * 4], N[sl.start * 4:sl.stop * 4], quads=q, rnd=np.repeat(rs.rand(sl.stop - sl.start), 4))
+
+
+def house(B, x0, y0, x1, y1, gz, ht, mat, ridge_x=True, rs=None):
+    B.rbox(mat, x0, y0, gz, x1, y1, gz + ht, r=0.03)
+    B.rbox("conc", x0 - 0.1, y0 - 0.1, gz, x1 + 0.1, y1 + 0.1, gz + 1.6, r=0.03)
+    rh = (y1 - y0 if ridge_x else x1 - x0) * 0.32; ov = 1.2; z = gz + ht
+    if ridge_x:
+        ym = (y0 + y1) / 2
+        a = [(x0 - ov, y0 - ov, z - 0.3), (x1 + ov, y0 - ov, z - 0.3), (x1 + ov, ym, z + rh), (x0 - ov, ym, z + rh)]
+        b = [(x0 - ov, ym, z + rh), (x1 + ov, ym, z + rh), (x1 + ov, y1 + ov, z - 0.3), (x0 - ov, y1 + ov, z - 0.3)]
+        B.quad("roof", *a); B.quad("roof", *b)
+        for xx in (x0, x1):
+            V = np.array([(xx, y0, z), (xx, y1, z), (xx, ym, z + rh)]); B.add(mat, V, np.tile([np.sign(xx - (x0 + x1) / 2), 0, 0], (3, 1)), tris=[[0, 1, 2]])
+    else:
+        xm = (x0 + x1) / 2
+        a = [(x0 - ov, y0 - ov, z - 0.3), (xm, y0 - ov, z + rh), (xm, y1 + ov, z + rh), (x0 - ov, y1 + ov, z - 0.3)]
+        b = [(xm, y0 - ov, z + rh), (x1 + ov, y0 - ov, z - 0.3), (x1 + ov, y1 + ov, z - 0.3), (xm, y1 + ov, z + rh)]
+        B.quad("roof", *a); B.quad("roof", *b)
+        for yy in (y0, y1):
+            V = np.array([(x0, yy, z), (x1, yy, z), (xm, yy, z + rh)]); B.add(mat, V, np.tile([0, np.sign(yy - (y0 + y1) / 2), 0], (3, 1)), tris=[[0, 1, 2]])
+    # windows on all four sides, two storeys
+    for zz in (gz + 4.5, gz + 13.5):
+        if zz + 5 > gz + ht: continue
+        for t in np.arange(x0 + 4, x1 - 5, 8.5):
+            for yy, s in ((y0, -1), (y1, 1)):
+                B.rbox("trim", t - 0.3, yy + s * 0.02 - 0.08, zz - 0.3, t + 3.3, yy + s * 0.02 + 0.08, zz + 5.3, r=0.02)
+                B.rbox("winglass", t, yy + s * 0.06 - 0.06, zz, t + 3.0, yy + s * 0.06 + 0.06, zz + 5.0, r=0.01)
+        for t in np.arange(y0 + 4, y1 - 5, 8.5):
+            for xx, s in ((x0, -1), (x1, 1)):
+                B.rbox("trim", xx + s * 0.02 - 0.08, t - 0.3, zz - 0.3, xx + s * 0.02 + 0.08, t + 3.3, zz + 5.3, r=0.02)
+                B.rbox("winglass", xx + s * 0.06 - 0.06, t, zz, xx + s * 0.06 + 0.06, t + 3.0, zz + 5.0, r=0.01)
+
+
+def build_outdoors(B, lv, C):
+    gz = lv.get("ground")
+    if gz is None: return
+    B.tag = "outdoors"
+    x0, y0, x1, y1 = C.shellp.bounds; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    R = 700
+    B.quad("grass", (cx - R, cy - R, gz), (cx + R, cy - R, gz), (cx + R, cy + R, gz), (cx - R, cy + R, gz))
+    if not C.attic:
+        for r in rect_rings(C.shellp.buffer(0.02).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, gz, -0.9)
+        for r in rect_rings(C.shellp): B.poly("ownsiding", r, -1.2, -0.95)
+        for r in rect_rings(C.shellp.buffer(0.03).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, lv["h"] + 0.75, lv["h"] + 4.0)
+    rs = np.random.RandomState(5 + int(abs(gz)))
+    # the block is laid out with the street to the north, then turned half a turn so the street is on the south
+    # side (+y), where the entrances face it
+    B.push(T(cx, cy, 0) @ Rz(math.pi) @ T(-cx, -cy, 0))
+    # street, pavement, the houses across and next door
+    sy = y0 - 34
+    B.rbox("asphalt", cx - R, sy - 30, gz, cx + R, sy, gz + 0.05, r=0.01)
+    B.rbox("conc", cx - R, sy, gz, cx + R, sy + 0.6, gz + 0.5, r=0.05); B.rbox("conc", cx - R, sy + 5, gz, cx + R, sy + 10, gz + 0.3, r=0.03)
+    B.rbox("conc", cx - R, sy - 30.6, gz, cx + R, sy - 30, gz + 0.5, r=0.05); B.rbox("conc", cx - R, sy - 40, gz, cx + R, sy - 35, gz + 0.3, r=0.03)
+    mats = ["house", "house2", "house3"]
+    k = 0
+    for hx in (-150, -100, -52, -4, 44, 92, 140):
+        w = 26 + rs.rand() * 8
+        house(B, cx + hx, sy - 86 - rs.rand() * 4, cx + hx + w, sy - 48, gz, 19 + rs.rand() * 5, mats[k % 3], ridge_x=bool(k % 2), rs=rs); k += 1
+    for sgn in (-1, 1):
+        for row, yy in enumerate((y0 - 6, y0 + 52, y0 - 150)):
+            for col in range(3):
+                gap = 46 + col * 50
+                xa = (x1 + gap) if sgn > 0 else (x0 - gap - 30)
+                if yy < sy - 20 and col == 0: continue
+                if yy == y0 - 150: yb = sy - 86
+                else: yb = yy
+                if yy == y0 - 150: continue
+                house(B, xa, yb, xa + 30, yb + 40, gz, 17 + rs.rand() * 4, mats[k % 3], ridge_x=bool(k % 2), rs=rs); k += 1
+    for hx in (-110, -60, -12, 40, 90):
+        house(B, cx + hx, y1 + 78, cx + hx + 30, y1 + 116, gz, 20 + rs.rand() * 4, mats[k % 3], ridge_x=True, rs=rs); k += 1
+    # trees: a row along the street, the back yard line and scattered farther out
+    spots = [(cx + t + rs.rand() * 8, sy + 2.8) for t in range(-170, 180, 42)] + [(cx + t + rs.rand() * 8, sy - 33) for t in range(-150, 180, 48)]
+    spots += [(cx + t + rs.rand() * 10, y1 + 46 + rs.rand() * 16) for t in range(-150, 170, 30)]
+    spots += [(x0 - 17 - rs.rand() * 3, cy + t) for t in (-70, 46, 100)] + [(x1 + 17 + rs.rand() * 3, cy + t) for t in (-60, 50, 110)]
+    for i in range(16):
+        a = rs.rand() * 6.28; dd = 170 + rs.rand() * 140
+        spots.append((cx + math.cos(a) * dd, cy + math.sin(a) * dd))
+    for (tx, ty) in spots:
+        tree(B, tx, ty, gz, 0.8 + rs.rand() * 0.7, rs)
+    # back-yard fence
+    fy = y1 + 36
+    B.rbox("fence", x0 - 20, fy, gz + 0.4, x1 + 20, fy + 0.08, gz + 5.6, r=0.02)
+    for t in np.arange(x0 - 20, x1 + 20.1, 8): B.rbox("fence", t - 0.17, fy - 0.1, gz, t + 0.17, fy + 0.24, gz + 6.0, r=0.03)
+    B.pop()
+
+
+# =============================================================================================== scene
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    return bpy.context.scene
+
+
+def setup_render(scene, res=3072, samples=16, exposure=0.2, noise=0.06, threads=0):
+    scene.render.engine = "CYCLES"
+    cy = scene.cycles
+    cy.device = "CPU"; cy.samples = samples
+    cy.use_adaptive_sampling = True; cy.adaptive_threshold = noise; cy.adaptive_min_samples = max(16, samples // 4)
+    cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"
+    try: cy.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    except Exception: pass
+    try: cy.denoising_prefilter = "ACCURATE"
+    except Exception: pass
+    cy.max_bounces = 7; cy.diffuse_bounces = 5; cy.glossy_bounces = 4; cy.transmission_bounces = 6; cy.transparent_max_bounces = 10
+    cy.sample_clamp_indirect = 8.0; cy.sample_clamp_direct = 0.0
+    cy.caustics_reflective = False; cy.caustics_refractive = False
+    cy.blur_glossy = 0.6
+    try: cy.use_light_tree = True
+    except Exception: pass
+    scene.render.use_persistent_data = True
+    if threads: scene.render.threads_mode = "FIXED"; scene.render.threads = threads
+    scene.render.resolution_x = res; scene.render.resolution_y = res // 2; scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"; scene.render.image_settings.color_mode = "RGB"; scene.render.image_settings.color_depth = "8"
+    vs = scene.view_settings
+    vs.view_transform = "AgX"
+    try: vs.look = "AgX - Medium High Contrast"
+    except Exception:
+        try: vs.look = "Medium High Contrast"
+        except Exception: pass
+    vs.exposure = exposure; vs.gamma = 1.0
+    cam = bpy.data.cameras.new("pano"); cam.type = "PANO"
+    try: cam.panorama_type = "EQUIRECTANGULAR"
+    except Exception: cam.cycles.panorama_type = "EQUIRECTANGULAR"
+    cam.clip_start = 0.02; cam.clip_end = 2000
+    ob = bpy.data.objects.new("pano", cam); scene.collection.objects.link(ob); scene.camera = ob
+    # looking along +y (drawn south) with z up: the image centre is south, see tour.json 'yaw0'
+    ob.rotation_euler = (math.pi / 2, 0, 0)
+    return ob
+
+
+def build_level(bid, li, opts=None):
+    """Build one level. Returns (scene, level dict, context, builder)."""
+    import pano_furnish
+    opts = opts or {}
+    data = load(bid); lv = data["levels"][li]
+    scene = reset()
+    C = Ctx(lv)
+    dark = lv.get("ground") is None or not lv["windows"]
+    mats = pano_mats.make_materials(can_strength=opts.get("can_emit", 60.0 if dark else 40.0), lamp_strength=opts.get("lamp_emit", 12.0))
+    B = Builder(seed=int(bid) * 10 + li)
+    build_shell(B, lv, C)
+    build_doors(B, lv, C)
+    wins = build_windows(B, lv, C)
+    build_stairs(B, lv, C)
+    if not opts.get("bare"):
+        pano_furnish.build_fixtures(B, lv, C)
+        pano_furnish.build_furniture(B, lv, C)
+    build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
+    build_outdoors(B, lv, C)
+    B.build(mats)
+    for (lx, ly, lz, wt, rad) in B.lamps:
+        la = bpy.data.lights.new("lamp", "POINT"); la.energy = wt * opts.get("lamp_gain", 3.0); la.shadow_soft_size = rad * F; la.color = (1.0, 0.82, 0.62)
+        ob = bpy.data.objects.new("lamp", la); ob.location = (lx * F, ly * F, lz * F); scene.collection.objects.link(ob)
+    pano_mats.make_world(scene, sun_elev=opts.get("sun_elev", 38.0), sun_az=opts.get("sun_az", 125.0 if str(bid) == "441" else 235.0),
+                         sky_strength=opts.get("sky", 1.3), sun_strength=opts.get("sun", 60.0))
+    if wins and not opts.get("no_portals"): add_portals(scene, wins)
+    for hr in (lv.get("ceil") or [])[1:]:       # a soft light at the top of the stair shaft
+        c = Polygon(hr).centroid
+        la = bpy.data.lights.new("shaft", "AREA"); la.size = 0.9; la.energy = 60; la.color = (1.0, 0.9, 0.78)
+        ob = bpy.data.objects.new("shaft", la); ob.location = (c.x * F, c.y * F, (lv["h"] + 7.8) * F); scene.collection.objects.link(ob)
+    return scene, lv, C, B
+
+
+def render_at(scene, cam, pos, path, z=EYE):
+    cam.location = (pos[0] * F, pos[1] * F, z * F)
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
