@@ -185,3 +185,7 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   furnaces/air handlers (width x depth x height, cased coil, supply/return trunks, filter rack, condensate trap, vent/combustion air pipes), condensers/heat pumps and line sets, ERV/exhaust fans, dehumidifier DH-1, electrical
   panels (with 36 in. working clearance), meters, W/D (stacked 27 in. W or side by side), range 30 in., fridge, dishwasher 24 in., OTR microwave. Missing items on the schedules but drawn in the tour (or the reverse) are findings.
   Build a single table (equipment id, schedule model, W x D x H, tour piece) and generate the tour pieces from it; QC compares screenshot sizes to the table. Not implemented yet; waiting for the user's go.
+- 390 MIDDLE FLAT Bedroom 2 node 390_1_04 (user screenshot images/45.webp): the plant [0.65,21.55,1.7,22.6] (data level 1 furn 'plant', h 3.8) stands in the Bath 2 doorway (door 'h' y 21.05, x 0.9-3.4, hinge lo,
+  swing -1 into the bath): it blocks about 0.8 ft of the 2.5 ft opening. DECISION (user: "remove or find a better spot"): move it out of the entry zone to the west wall beside the window,
+  about [0.65,25.6,1.7,26.65] (window y 23.09-25.17, dresser [0.54,29.45,3.54,30.95], so >= 3 ft from the doorway and the dresser); if that clutters the window keep it removed. Also audit EVERY plant/furniture piece
+  in both houses for a >= 3 ft clear zone in front of each doorway and door swing (new check in the QC list).
