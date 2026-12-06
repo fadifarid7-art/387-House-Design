@@ -578,9 +578,9 @@ def tleg(B, mat, x, y, z0, z1, r0=0.05, r1=0.085, splay=(0, 0)):
 
 def sofa(B, w, d, arm=0.52, seat_n=None, mat="fab", accent=("fab3", "fab4")):
     for (u, v) in ((0.3, 0.3), (w - 0.3, 0.3), (0.3, d - 0.3), (w - 0.3, d - 0.3)): tleg(B, "wood", u, v, 0, 0.36, 0.05, 0.09)
-    B.rbox(mat, 0, 0.06, 0.3, w, d, 1.08, r=0.09, seg=3)
+    B.rbox(mat, 0.03, 0.07, 0.3, w - 0.03, d - 0.03, 1.08, r=0.09, seg=3)
     B.rbox(mat, 0, 0.04, 0.3, arm, d, 2.02, r=0.2, seg=4); B.rbox(mat, w - arm, 0.04, 0.3, w, d, 2.02, r=0.2, seg=4)
-    B.rbox(mat, arm - 0.15, d - 0.72, 0.9, w - arm + 0.15, d, 2.7, r=0.2, seg=4)
+    B.rbox(mat, arm - 0.15, d - 0.72, 0.9, w - arm + 0.15, d - 0.015, 2.7, r=0.2, seg=4)
     n = seat_n or (3 if w > 6.2 else (2 if w > 4 else 1)); q = (w - 2 * arm) / n
     for i in range(n):
         B.rbox(mat, arm + i * q + 0.012, 0.0, 1.02, arm + (i + 1) * q - 0.012, d - 0.62, 1.6, r=0.14, seg=4, sub=8, puff=0.07)

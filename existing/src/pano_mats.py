@@ -143,12 +143,12 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     rnd = m.attr("rnd", "Fac")
     warp = m.noise(m.mapv(v, (0.6, 5, 5)), 2.2, 3, 0.55)
     gv = m.n("ShaderNodeVectorMath", operation="ADD")
-    wv = m.n("ShaderNodeCombineXYZ"); m.put(wv.inputs[1], m.math("MULTIPLY", warp, 0.35))
+    wv = m.n("ShaderNodeCombineXYZ"); m.put(wv.inputs[1], m.math("MULTIPLY", warp, 0.14))
     m.put(gv.inputs[0], v); m.put(gv.inputs[1], wv.outputs[0])
-    rings = m.wave(m.mapv(gv.outputs[0], (0.25, 9, 2.5)), 6.0, 5.0, 3.0, 1.4, bands="Y")
+    rings = m.wave(m.mapv(gv.outputs[0], (0.25, 9, 2.5)), 6.0, 2.4, 3.0, 1.2, bands="Y")
     fine = m.noise(m.mapv(v, (2.5, 160, 160)), 3.0, 4, 0.6)
     tone = m.noise(m.mapv(v, (0.35, 3, 3)), 1.2, 2, 0.5)
-    f = m.math("ADD", m.math("MULTIPLY", rings, 0.50), m.math("ADD", m.math("MULTIPLY", fine, 0.28), m.math("MULTIPLY", tone, 0.22)))
+    f = m.math("ADD", m.math("MULTIPLY", rings, 0.36), m.math("ADD", m.math("MULTIPLY", fine, 0.30), m.math("MULTIPLY", tone, 0.34)))
     base = m.ramp(f, [(0.22, (0.200, 0.085, 0.020)), (0.50, (0.320, 0.150, 0.038)), (0.80, (0.420, 0.220, 0.065))])
     hue = m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 7.31)), 0.494, 0.506)
     base = m.hsv(base, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.92, 1.04), m.lin(rnd, 0.90, 1.08))
@@ -207,7 +207,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     # ---- metals, glass, ceramics
     m = NT("steel")                     # brushed stainless
     br = m.noise(m.mapv(m.pos(), (2, 2, 600)), 4, 2, 0.5)
-    m.P(Base_Color=(0.62, 0.63, 0.64, 1), Metallic=1.0, Roughness=m.lin(br, 0.30, 0.44), Normal=m.bump(br, 0.04, 0.0002))
+    m.P(Base_Color=(0.62, 0.63, 0.64, 1), Metallic=0.8, Roughness=m.lin(br, 0.34, 0.50), Normal=m.bump(br, 0.04, 0.0002))
     M["steel"] = m
     M["steeld"] = simple("steeld", (0.33, 0.34, 0.35), 0.38, 1.0)
     M["chrome"] = simple("chrome", (0.86, 0.87, 0.88), 0.07, 1.0)
@@ -330,7 +330,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     # ---- exterior
     m = NT("grass")
     a = m.noise(m.pos(), 0.25, 4, 0.6); b = m.noise(m.pos(), 60, 3, 0.7)
-    col = m.ramp(m.math("ADD", m.math("MULTIPLY", a, 0.6), m.math("MULTIPLY", b, 0.4)), [(0.25, (0.018, 0.050, 0.008)), (0.55, (0.040, 0.095, 0.014)), (0.8, (0.075, 0.140, 0.025))])
+    col = m.ramp(m.math("ADD", m.math("MULTIPLY", a, 0.6), m.math("MULTIPLY", b, 0.4)), [(0.25, (0.030, 0.055, 0.007)), (0.55, (0.065, 0.105, 0.013)), (0.8, (0.115, 0.155, 0.028))])
     m.P(Base_Color=col, Roughness=0.9, Normal=m.bump(b, 0.8, 0.02))
     M["grass"] = m
     m = NT("trunk")
