@@ -238,3 +238,9 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   three flat dormer bays (bedroom 1 bay, bedroom 2 bay, stair-hall wing) = 34 ceiling patches, heights 4.61-7.75 ft; no height data is stored in data/390_polycam_plan.json (2D plan only). Anything the scan shows beyond those
   rules (collar ties, soffits, dormer cheeks, ridge/hip details, the low heights at the old knee walls) is NOT captured. To verify: re-slice the original scan mesh (needs the Polycam export or the owner's video frames)
   at several heights per room, compare to ceil_at(), and refine the model per room. Open until the user shares the scan or says go.
+- USER DECISION (attic ceilings): model the attic ceilings ACTUALLY FROM THE SCANS (not the rule-based flat + 11:12 slopes + dormers), because the tour is the best way to judge how the attic rooms will feel.
+  APPROVED for the go list. Plan: get the original Polycam 3D scan (export .obj/.glb/.ply; the repo only has the 2D plan data/390_polycam_plan.json and slice images) or, failing that, the owner's attic video frames;
+  slice the mesh at several heights/sections per room, extract the real ceiling surface (slope planes, knee-wall heights, collar ties/beams, dormer cheeks, soffits, chimney/chase), build ceiling + roof-side wall pieces from it
+  (replace ceil_at()/attic_quads() in export3d_390.py, keep the 3D viewer and Blender scene in sync), verify the new ceiling heights against 5+ spot measurements per room, then re-render all 390_3 nodes (Bedroom 1, Bedroom 2,
+  Bath A, Bath B, Stair hall) and re-check the barn-door, closet and furniture clearances under the real slopes (headroom >= 5 ft usable floor rules, bed/desk/dresser heights vs knee walls, recessed cans only where ceiling is flat).
+  BLOCKED on: the scan file from the user (ask when we start). Same treatment should be considered for the other flats' ceilings (390 middle/upper, 441) if the scan shows beams/soffits.
