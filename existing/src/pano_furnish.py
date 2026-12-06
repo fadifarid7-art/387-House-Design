@@ -83,39 +83,108 @@ def blocked(M, w, y, test, step=0.05):
 
 
 CABLOG = []
+STD = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]          # 12 ... 36 in. cabinet boxes
+DRW = 0.5                                                   # drawer-front height, the same along every run
+GAP = 0.012                                                 # 1/8 in. reveal between fronts
 
 
-def fronts(B, a, b, z0, z1, y, mat="cab", drawer=None, maxw=1.6, tag=""):
-    """Door fronts with pulls over [a, b]: pairs meet in the middle; a sliver under 0.55 ft is a plain filler panel."""
-    g = 0.012
-    if b - a < 0.12: return
-    if b - a < 0.55:
-        B.rbox(mat, a + g / 2, y - 0.065, z0, b - g / 2, y, z1, r=0.008); CABLOG.append((tag, "filler", round(b - a, 2))); return
-    n = max(1, int(math.ceil((b - a) / maxw - 1e-6))); q = (b - a) / n
-    for i in range(n):
-        u0, u1 = a + i * q + g / 2, a + (i + 1) * q - g / 2
-        side = ("r" if i % 2 == 0 else "l") if not (n % 2 == 1 and i == n - 1) else "l"
-        if drawer:
-            shaker(B, u0, u1, z1 - drawer, z1, y, pull="h", mat=mat)
-            shaker(B, u0, u1, z0, z1 - drawer - g, y, pull=side, mat=mat)
+def std_fill(L):
+    """Standard cabinet widths that fill a length L (ft) with the least filler: (widths, filler)."""
+    import itertools
+    if L < 0.5: return [], max(L, 0.0)
+    if L < STD[0] + 0.26: return [L], 0.0
+    best = None
+    for k in range(1, 5):
+        for c in itertools.combinations_with_replacement(STD, k):
+            t = sum(c)
+            if t > L + 0.012: continue
+            key = (round(L - t, 3) > 0.26, k, round(L - t, 3), max(c) - min(c))
+            if best is None or key < best[0]: best = (key, c)
+    c = sorted(best[1], reverse=True)
+    return list(c), max(L - sum(c), 0.0)
+
+
+def cab_front(B, a, b, z0, z1, y, kind, side="r", mat="cab"):
+    """One cabinet's fronts between a and b. kind: door (drawer over one door), pair (drawer(s) over two doors),
+    drawers (three-drawer stack), sink (false front over two doors), full / fullpair (doors only), filler."""
+    g = GAP; a += g / 2; b -= g / 2
+    if kind == "filler":
+        B.rbox(mat, a, y - 0.065, z0, b, y, z1, r=0.006); return
+    if kind == "drawers":
+        hs = [(z1 - DRW, z1), (z1 - DRW - g - 0.92, z1 - DRW - g), (z0, z1 - DRW - 2 * g - 0.92)]
+        for (u, v) in hs: shaker(B, a, b, u, v, y, pull="h", mat=mat)
+        return
+    zd = z1
+    if kind in ("door", "pair", "sink"):
+        zd = z1 - DRW - g
+        if kind == "pair" and b - a > 2.45:
+            m = (a + b) / 2
+            shaker(B, a, m - g / 2, z1 - DRW, z1, y, pull="h", mat=mat); shaker(B, m + g / 2, b, z1 - DRW, z1, y, pull="h", mat=mat)
         else:
-            shaker(B, u0, u1, z0, z1, y, pull=side, mat=mat)
-    CABLOG.append((tag, "%d door%s%s" % (n, "s" if n > 1 else "", " + drawers" if drawer else ""), round(b - a, 2)))
+            shaker(B, a, b, z1 - DRW, z1, y, pull=None if kind == "sink" else "h", mat=mat)
+    if kind in ("door", "full"):
+        shaker(B, a, b, z0, zd, y, pull=side, mat=mat)
+    else:
+        m = (a + b) / 2
+        shaker(B, a, m - g / 2, z0, zd, y, pull="r", mat=mat); shaker(B, m + g / 2, b, z0, zd, y, pull="l", mat=mat)
+
+
+def lay_cabs(B, a, b, z0, z1, y, mat, drawers, tag, edge=("end", "end"), stack=False):
+    """Fill [a, b] with standard cabinets; a filler strip closes the remainder against a corner or wall.
+    edge = what lies beyond each end ('corner', 'appl', 'end'): single doors hinge on the corner / end side."""
+    L = b - a
+    if L < 0.1: return
+    ws, fil = std_fill(L)
+    if not ws:
+        cab_front(B, a, b, z0, z1, y, "filler", mat=mat); CABLOG.append((tag, "filler %.0f in." % (L * 12))); return
+    # filler goes against a corner if there is one, else it is shared by the two ends of the run of boxes
+    f0 = fil if edge[0] == "corner" else (0.0 if edge[1] == "corner" else fil / 2); f1 = fil - f0
+    if fil < 0.06: f0 = f1 = 0.0; ws = [w_ + fil / len(ws) for w_ in ws]
+    if f0 > 0.05: cab_front(B, a, a + f0, z0, z1, y, "filler", mat=mat)
+    if f1 > 0.05: cab_front(B, b - f1, b, z0, z1, y, "filler", mat=mat)
+    x = a + f0; desc = []
+    for i, w_ in enumerate(ws):
+        if w_ >= 2.0 - 1e-6: kind = "pair" if drawers else "fullpair"
+        elif stack and drawers and w_ <= 1.76 and i == len(ws) - 1 and len(ws) > 1: kind = "drawers"
+        else: kind = "door" if drawers else "full"
+        side = "r" if (i == 0 and len(ws) > 1) or (len(ws) == 1 and edge[0] == "corner") or (len(ws) == 1 and edge[1] != "corner") else "l"
+        cab_front(B, x, x + w_, z0, z1, y, kind, side, mat)
+        B.rbox("cabd", x + w_ - 0.004, y - 0.004, z0, x + w_ + 0.004, y + 0.002, z1, r=0.001) if i < len(ws) - 1 else None
+        desc.append("%.0f %s" % (w_ * 12, kind)); x += w_
+    CABLOG.append((tag, " | ".join(desc) + (" + filler %.1f in." % (fil * 12) if fil >= 0.06 else "")))
 
 
 def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=(), sinks=(), tag="base"):
-    """Base cabinets from x0 to x1: toe kick, carcass, shaker doors with a drawer over. 'skip' = x-intervals left open
-    (appliances); 'hidden' = intervals buried behind another run (blind corner: no fronts); 'sinks' = intervals that get a
-    full-height pair of doors (sink base)."""
+    """A run of base cabinets from x0 to x1 made of standard boxes: continuous recessed toe kick, carcass, fronts.
+    'skip' = appliance slots; 'hidden' = stretches buried behind another run (blind corner, no fronts);
+    'sinks' = (centre, half bowl width): a sink base (false front over a pair of doors) centred on each bowl."""
     B.rbox("cabd", x0, 0.27, 0, x1, d, 0.34, r=0.004)
     B.rbox(mat, x0, 0.07, 0.33, x1, d, top, r=0.006)
-    vis = cut_spans([(x0, x1)], list(skip) + list(hidden))
-    for (sa, sb) in sinks:
-        for (a, b) in vis:
-            lo, hi = max(a, sa), min(b, sb)
-            if hi - lo > 0.9: fronts(B, lo, hi, 0.36, top - 0.03, 0.07, mat, None, 1.7, tag + " sink base")
-    for (a, b) in cut_spans(vis, [(sa, sb) for (sa, sb) in sinks], keep=0.12):
-        fronts(B, a, b, 0.36, top - 0.03, 0.07, mat, 0.57 if drawers else None, 1.6, tag)
+    z0, z1 = 0.36, top - 0.03
+    fixed = sorted([(a, b, "appl") for a, b in skip] + [(a, b, "corner") for a, b in hidden])
+    free = []; cur = x0; prev = "end"
+    for (a, b, k) in fixed:
+        if a > cur + 0.02: free.append((cur, a, prev, k))
+        cur = max(cur, b); prev = k
+    if cur < x1 - 0.02: free.append((cur, x1, prev, "end"))
+    for (a, b, e0, e1) in free:
+        sk = [s_ for s_ in sinks if a < s_[0] < b]
+        if not sk:
+            lay_cabs(B, a, b, z0, z1, 0.07, mat, drawers, tag, (e0, e1), stack=True); continue
+        cx, hx = sk[0]
+        ws = next((v for v in (2.5, 2.75, 3.0) if v >= 2 * hx + 0.3), 3.0) if drawers else min(max(2.0, 2 * hx + 0.5), 3.0)
+        ws = min(ws, b - a)
+        sa = min(max(cx - ws / 2, a), b - ws); sb = sa + ws
+        if sa - a < 0.5: sa = a                      # too little left for a cabinet: the sink base grows to the end
+        if b - sb < 0.5: sb = b
+        cab_front(B, sa, sb, z0, z1, 0.07, "sink" if drawers else "fullpair", mat=mat)
+        CABLOG.append((tag, "%.0f in. sink base (%s)" % ((sb - sa) * 12, "false front over two doors" if drawers else "two doors")))
+        lay_cabs(B, a, sa, z0, z1, 0.07, mat, drawers, tag, (e0, "appl"), stack=True)
+        lay_cabs(B, sb, b, z0, z1, 0.07, mat, drawers, tag, ("appl", e1), stack=False)
+
+
+def upper_run(B, a, b, z0, z1, y, tag, edge=("end", "end")):
+    lay_cabs(B, a, b, z0, z1, y, "cab", False, tag, edge)
 
 
 def counter_top(B, x0, x1, d, z, cuts=(), th=0.12, over=0.09, mat="counter", noover=(), sq0=False, sq1=False):
@@ -281,7 +350,7 @@ def kitchen_run(B, lv, C, f):
     others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van")]
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
     hidden = blocked(M, w, -0.25, hit)
-    sinkspans = [(max(0, i[1] - i[2] - 0.2), min(w, i[1] + i[2] + 0.2)) for i in items if i[0] == "sink"]
+    sinkspans = [(i[1], i[2]) for i in items if i[0] == "sink"]
     e0, e1, j0, j1 = run_ext(C, lv, f, M, w, d)
     B.push(M)
     base_run(B, 0, w, d, top, skip, hidden=hidden, sinks=sinkspans, tag="%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]))
@@ -296,12 +365,14 @@ def kitchen_run(B, lv, C, f):
         elif it[0] == "range": kitchen_range(B, it[1], it[2], d, top, h)
         elif it[0] == "dw":
             a, bb = it[1], it[2]
-            B.rbox("steel", a + 0.012, 0.0, 0.36, bb - 0.012, 0.08, top - 0.03, r=0.01)
-            B.rbox("blackgloss", a + 0.012, 0.006, top - 0.2, bb - 0.012, 0.085, top - 0.03, r=0.006)
-            bar(B, (a + 0.25, 0.0, top - 0.42), (bb - 0.25, 0.0, top - 0.42), 0.11, 0.026, "steel")
+            B.rbox("steel", a + 0.012, 0.0, 0.36, bb - 0.012, 0.08, top - 0.25, r=0.01)
+            B.rbox("steeld", a + 0.012, 0.0, top - 0.24, bb - 0.012, 0.08, top - 0.03, r=0.01)
+            bar(B, (a + 0.22, 0.0, top - 0.42), (bb - 0.22, 0.0, top - 0.42), 0.11, 0.026, "steel")
+            CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "24 in. stainless dishwasher, bar handle at the top"))
         elif it[0] == "uw":
             a, bb = it[1], it[2]
             B.push(T(a + 0.01, 0, 0.0)); laundry_machine(B, bb - a - 0.02, d - 0.1, top - 0.02); B.pop()
+            CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load machine (data fixture 'uw')" % ((bb - a) * 12)))
     # wall behind: tile to the underside of the uppers, upper cabinets, hood; windows interrupt both
     back = OPP[fr]
     wall_line = {"y-": b[1], "y+": b[3], "x-": b[0], "x+": b[2]}[back]
@@ -364,7 +435,8 @@ def kitchen_run(B, lv, C, f):
             if ub - ua < 0.7 or utop - ubot < 1.0: continue
             B.rbox("cab", ua, d - 1.05, ubot, ub, d, utop, r=0.006)
             for (va, vb) in cut_spans([(ua, ub)], uhidden):
-                fronts(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "cab", None, 1.5, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]))
+                upper_run(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]),
+                          ("corner" if va > ua + 0.05 or (va <= 0.02 and e0 < -0.05) else "end", "corner" if vb < ub - 0.05 or (vb >= w - 0.02 and e1 > 0.05) else "end"))
             B.rbox("undercab", ua + 0.15, d - 0.55, ubot - 0.012, ub - 0.15, d - 0.45, ubot + 0.002, r=0.004)
             B.lamps.append(tuple((B.M @ np.array([(ua + ub) / 2, d - 0.5, ubot - 0.15, 1.0]))[:3]) + (4.0 * (ub - ua) / 3.0, 0.3))
     B.pop()
@@ -417,7 +489,7 @@ def fridge(B, lv, C, f):
     utop = min(h - 0.9, 7.05)
     if utop - 5.95 > 0.7 and zc >= h - 0.05:
         B.rbox("cab", 0, 0.25, 5.95, w, d, utop, r=0.006)
-        fronts(B, 0.0, w, 5.97, utop - 0.01, 0.25, "cab", None, 1.6, "%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]))
+        cab_front(B, 0.0, w, 5.97, utop - 0.01, 0.25, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
     B.pop()
 
 
@@ -469,8 +541,8 @@ def vanity(B, lv, C, f):
     B.push(M)
     others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van", "wc")]
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
-    base_run(B, 0, w, d, top, drawers=False, hidden=blocked(M, w, -0.25, hit), tag="%s vanity @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     hx = min(0.72, w / 2 / len(sinks) - 0.25)
+    base_run(B, 0, w, d, top, drawers=False, hidden=blocked(M, w, -0.25, hit), sinks=[(sx, hx) for sx in sinks], tag="%s vanity @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     cuts = [(sx - hx, sx + hx, 0.3, d - 0.42) for sx in sorted(sinks)]
     counter_top(B, 0, w, d, top, cuts, th=0.1, over=0.06)
     zt = top + 0.1

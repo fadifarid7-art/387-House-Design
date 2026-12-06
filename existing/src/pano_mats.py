@@ -205,7 +205,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     # ---- metals, glass, ceramics
     m = NT("steel")                     # brushed stainless
     br = m.noise(m.mapv(m.pos(), (2, 2, 600)), 4, 2, 0.5)
-    m.P(Base_Color=(0.62, 0.63, 0.64, 1), Metallic=0.8, Roughness=m.lin(br, 0.34, 0.50), Normal=m.bump(br, 0.04, 0.0002))
+    m.P(Base_Color=(0.50, 0.51, 0.52, 1), Metallic=0.85, Roughness=m.lin(br, 0.34, 0.50), Normal=m.bump(br, 0.04, 0.0002))
     M["steel"] = m
     M["steeld"] = simple("steeld", (0.33, 0.34, 0.35), 0.38, 1.0)
     M["chrome"] = simple("chrome", (0.86, 0.87, 0.88), 0.07, 1.0)

@@ -751,7 +751,7 @@ def reset():
     return bpy.context.scene
 
 
-def setup_render(scene, res=3072, samples=16, exposure=0.2, noise=0.06, threads=0):
+def setup_render(scene, res=4096, samples=10, exposure=0.38, noise=0.06, threads=0):
     scene.render.engine = "CYCLES"
     cy = scene.cycles
     cy.device = "CPU"; cy.samples = samples

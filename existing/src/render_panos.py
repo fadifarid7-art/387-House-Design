@@ -4,7 +4,7 @@
     python render_panos.py                     # every level, in the order listed in tour.json; finished images are skipped
     python render_panos.py --level 441_1       # one level (building_levelindex)
     python render_panos.py --only 441_1_02     # single viewpoints
-    options: --res 3072 --samples 16 --noise 0.06 --force --out DIR
+    options: --res 4096 --samples 10 --noise 0.06 --force --out DIR
 
 Each level is built once (blender_scene.build_level) and all of its viewpoints are rendered from that scene.
 Output: ../tour/img/<id>.jpg (quality 85) and <id>_s.jpg (512 x 256 preview).
@@ -51,8 +51,8 @@ def render_level(key, args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--level"); ap.add_argument("--only", nargs="*"); ap.add_argument("--res", type=int, default=3072)
-    ap.add_argument("--samples", type=int, default=16); ap.add_argument("--noise", type=float, default=0.06)
+    ap.add_argument("--level"); ap.add_argument("--only", nargs="*"); ap.add_argument("--res", type=int, default=4096)
+    ap.add_argument("--samples", type=int, default=10); ap.add_argument("--noise", type=float, default=0.06)
     ap.add_argument("--force", action="store_true"); ap.add_argument("--out"); ap.add_argument("--maxkb", type=int, default=900)
     args = ap.parse_args()
     if args.level:
