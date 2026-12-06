@@ -95,3 +95,23 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   Whatever is chosen: every furnishing/layout fix in these notes (doors open, microwave, standard cabinets, bed/desk moves, round dining table, sofa facing,
   lights from the electrical set) must go into the shared source data so the live walkthrough and the tour both pick them up; fix the arrow/link graph
   (Storage links only to Living / kitchen a; arrows must sit in doorways, both ways) if the arrows stay.
+- APPROVED BASEMENT LAYOUT FOR THE NEW RENDERS (user: "yes this is perfect"): ref/basement_proposed_furnished.png (drawn like sheet D-101, north down; the
+  script that draws it is ref/basement_plan_sketch.py, every coordinate in feet in the building frame). Use these positions in the shared source data and
+  the renders (not the older basement layout): 
+  * Washer/dryer: ventless all-in-one, 24 in., under the counter at the wall end of the kitchen run; the old W/D closet goes away and the bath absorbs it.
+  * Kitchen run (north wall, west end at the wall, from the fridge): fridge 30 in. top-freezer (NOT a French door) x 9.898-12.398, range 30 in. x 7.398-9.898
+    with an over-the-range microwave (no hood), 3-drawer base 24 in. x 5.398-7.398 (the utensil drawer), sink base 36 in. x 2.398-5.398, W/D 24 in. x 0.4-2.398;
+    counter depth 2 ft (y 14.793-16.78). Dinette table and chairs removed.
+  * Living: TV stand x 0.34-1.2, y 21.5-25.0 (screen into the room); coffee table [3.0,22.4,4.5,25.1]; sofa [5.9,20.5,8.9,26.4] FACING THE TV (face x-), back at x 8.9; rug [2.2,20.5,9.4,26.5];
+    plant [10.4,28.2,11.8,29.5]; SP-B panel clearance [4.35,26.6,6.85,29.617] kept clear.
+  * Bath shifted east by 2.868 ft: interior x 23.1-30.607 (7'-6" x 5'-0"); vanity x 23.1-25.6, WC x 26.1-27.6, tub x 28.107-30.607 (east wall); the old W/D
+    closet wall (x 28.07) removed. Bath door opening x 23.2-25.6 in the bath's south wall (y 19.778-20.112), hinge on the WEST end (x 23.2), door OPEN 90 deg into the bath so the
+    leaf lies flat on the bath's west wall.
+  * Storage is ONE RECTANGLE: interior x 12.732-22.767, y 14.793-23.998 (10'-0" x 9'-2", ~92 sf, was 66); east wall x 22.767-23.1 from y 14.793 to 24.332; south wall
+    y 23.998-24.332 from x 12.732 to 23.1. Shelving [13.0,14.9,17.6,15.8], [17.9,14.9,22.3,15.8], [13.0,23.0,22.3,23.9]; crate [13.4,21.1,15.0,22.8];
+    DH-1 dehumidifier moved with the east wall to ~[21.2,17.2,22.5,19.6], FD-B at ~(22.47,16.4).
+  * Bedroom (an L) is ~126 sf (was 138): bed [25.61,22.95,30.61,29.62] head south, nightstand [23.9,28.1,25.4,29.55], dresser [14.0,28.2,18.2,29.55], rug [22.5,22.3,29.0,29.0]; keep 2.5 ft west of the bed.
+  * Doors: storage and bedroom doors on the x 12.565 wall are drawn open; the main entrance (x 0.4-3.3, south wall) stays closed.
+  LATER (the user said it comes after the tour): the trade sheets must be adjusted for this layout: layout D-101 and the 441 plumbing (bath + W/D drains, FD-B, DH-1 and its
+  duct, the first-floor F-1/WH-1 closet at x 20.2-23.2 now above Storage), electrical (W/D circuit in the kitchen, microwave circuit replacing the hood circuit, switch for the
+  bath door on the west side, storage lights), mechanical (no dryer vent, bath exhaust path, hood duct removed) and construction (moved walls, structure). Ask before editing those sets.
