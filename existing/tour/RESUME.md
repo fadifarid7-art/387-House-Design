@@ -17,3 +17,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors
   (currently the closet bifolds render closed). Re-render the affected views after changing door states.
+- Range: above EVERY range/oven in both houses, replace the overhead range hood with an over-the-range microwave
+  (30 in. wide, mounted under the upper cabinet, stainless, with its door and control panel). Re-render the affected
+  kitchen views. The drawing sets (mechanical hood exhaust, electrical microwave circuit) may need to be reconciled; ask the user.
+- Kitchen corners / cabinet sizes: standard widths, lazy Susan at inside corners where the run allows (needs the under-counter
+  washer/dryer decision first; see the open question).
