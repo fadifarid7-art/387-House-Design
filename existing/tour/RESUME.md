@@ -159,3 +159,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   OTR microwave over the range, standard fridge, lazy Susan at inside corners. The user thinks the kitchen is drawn too SMALL compared with the real one: the model kitchen is x 13.64-20.72, y -0.06-11.14
   (about 7.1 x 11.2 ft); verify against the photos and the scan. The user's Google Drive photo folders (two links) could NOT be opened from this session (they redirect to a Google sign-in); need the
   folders shared as "anyone with the link" (viewer), or the photos uploaded to the chat, or the Drive connector. Photos are inspection photos: keep them in the scratchpad, never commit them.
+- 390 MIDDLE FLAT PHOTO CHECK (user sent 12 inspection photos, scratchpad images/30-41; keep out of the repo): the existing kitchen has the same layout as the model: L run on the stair-hall (east) wall
+  with fridge, dishwasher, base, sink; return run on the north wall with the window over the corner counter and the range west of the window; wide open pass-through (header/soffit and a pier beside the
+  TV) from the living room; W/D side by side (top-load) in the recess beside the kitchen under a sloped (stair) ceiling, matching the Laundry rect. The photos are ultra-wide, so rooms read larger than
+  they are; scale cannot be confirmed from them. Kitchen size stays as surveyed (x 13.64-20.72, y -0.06-11.14) until the user gives a tape measurement (sink-wall length and room depth) or a straight-on photo.
+  The tour kitchen reads small mainly because of the round table + 3 chairs, 3 ft fridge and the odd 11 in. counter between range and corner counter (x 17.7-18.64): remove table/chairs, standard run.
