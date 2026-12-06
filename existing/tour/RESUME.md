@@ -208,3 +208,12 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   neighbouring kitchen counters (not one continuous top at the same height/thickness, no cabinet/toe-kick support, odd overhang). Fix on go: orient both machines so the doors face the room (check the generator's 'back'/'face'
   mapping for 'uw' on a 'y-' back), draw real front-loaders (27 in. W x ~30-32 in. D x 34-36 in. H) with the controls on the front-top, make the counter over them part of the continuous kitchen top (same height and
   thickness, flush, supported by the adjacent cabinets), or move them to a proper laundry closet; match the M/P/E schedules (real-size equipment rule). Check every 'uw' pair in both houses (441 floors 1-2 too).
+- 390 UPPER FLAT (user, 2 screenshots images/49-50.webp):
+  (a) Kitchen 390_2_02: REMOVE the round table [19.4,25.1,21.6,27.3] and its 2 chairs [18.3,25.7,19.3,26.7], [21.7,25.7,22.7,26.7]; its pendant [20.5,26.2] goes too (nothing under it; check the electrical set
+      for what light the kitchen should have instead). Same as the lower and middle flats: no tables/chairs in the kitchens.
+  (b) Bath 1 node 390_2_05: the toilet should sit NEXT TO the vanity on the same wall. Today the vanity [20.3,18.85,22.3,20.6] (back y+, south wall) and the toilet [22.5,15.0,24.0,17.3] (back y-, north wall, face y+)
+      are on opposite walls, so the mirror above the vanity shows the toilet's reflection, and a wall/partition stands in the middle of the view. Room x 17.8-27.1, y 15.0-20.6; tub [24.6,15.6,27.1,20.6] on the east wall;
+      door 'v' x 17.45, y 15.0-17.67 (hinge lo, swing into the bath). User instruction: MOVE THE WALL and SHIFT the vanity and mirror over so the toilet sits next to the vanity. Plan to check on go: vanity (24 in.) at about
+      x 19.9-21.9 on the south wall with the mirror centred over it, toilet on the same south wall at about x 22.4-23.9 (centreline >= 15 in. from the vanity and from the tub at x 24.6, >= 24 in. clear in front), identify the
+      partition in the screenshot and move it only as far as needed (user asked to move the wall), keep the door swing and a 30 in. clear path, then update the electrical (GFCI, vanity light, fan) and plumbing sheets later
+      (user: trades come after the tour). Check the same arrangement in the other bathrooms of both houses (toilet beside the vanity, never across from the mirror).
