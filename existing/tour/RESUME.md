@@ -41,3 +41,15 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   Check: desk fits against the window wall with a 36 in. chair pull-out, the armchair is removed or moved (not left overlapping), the closet door
   swing (all doors open) stays clear, nothing blocks the nightstand, and no supply register is under the desk. Do the same on the second floor
   if the layout repeats. With the desk gone, the Bedroom 2 bed-against-window move has more room. Re-render Bedroom 1 and Bedroom 2 views.
+- Dining table (user, after screenshot of 441 first floor Living / dining b): the rectangular table + 4 chairs pinch the path to the sofa (south
+  end of the table y 11.2 is 0.5 ft off the sofa front line; near chair ~1.3 ft from the sofa end). Fix: replace with a 4 ft (48 in.) ROUND table,
+  4 chairs at N/S/E/W, centred under the pendant (data furn: table box [14.3,5.6,17.3,11.2] -> round, centre ~[15.8, 8.4]; chairs x 13.2-14.15 and
+  17.45-18.4 re-placed around the circle; pendant [15.8,8.4] stays centred). Leave sofa/TV/rug/coffee table/north window (x 3.9-6.0) alone. Re-render
+  Living/dining a and b and any Kitchen view showing the table.
+  REQUIRED CHECK (user): people must be able to walk from the living room to the kitchen. Facts from the data: the fridge is at x 19.85-22.75,
+  y 5.42-8.0, so the east side of the table (~1 ft to the fridge) is NOT a route; the real route runs SOUTH of the table, between the south chair
+  and the south wall (y ~14.45) and then into the kitchen floor (x >= ~19.3, y >= 8.3, south counter at x 23.08-28.61, y 12.46-14.46). With the table
+  centre at y 8.4 the south chair ends y ~11.4 (3.0 ft to the wall; only ~2.0 ft when that chair is pulled out). Need >= 36 in. clear
+  (42 in. preferred) with chairs pulled out. If short, shift the table (and pendant) north ~0.5-1 ft (north chair/wall has room, wall y 0.33) or
+  drop the south chair. Verify with the nav grid: a 36 in. wide route from the living-room centre to the kitchen centre, chairs in pulled-out
+  positions, doors/swings included, and also a route sofa-to-kitchen that does not squeeze between the table and the fridge.
