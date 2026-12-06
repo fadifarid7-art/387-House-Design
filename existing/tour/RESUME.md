@@ -72,3 +72,14 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   (c) replace the overhead hood with an over-the-range microwave (about 30 in. wide, bottom ~66 in. above the floor, cabinet above it kept to the
   run's height). Same change for the first/second floor kitchens and 390. This affects other sheets: hood duct/make-up air on the mechanical sheets and
   a dedicated microwave circuit on the electrical sheets; ask the user before touching those drawing sets. Re-render the basement Living / kitchen a and b views.
+- Clashing lights / light counts (user, screenshot of 441 basement Storage, node 441_0_02, scratchpad images/15.webp): two recessed cans overlap
+  on the Storage ceiling, and "the numbers don't seem to match the layouts". Cause found: the tour's cans are NOT the electrical set's lights. They come from
+  export3d_441.lights(), an illustrative even grid per room rect (its own docstring says "the real layout is the electrical set's"). Storage rect
+  [12.73,14.78,19.9,24.0] overlaps Bedroom [12.73,20.11,...], so both rooms put a can at y ~22.46/22.49: pairs [14.52,22.46]+[14.96,22.49] and
+  [18.11,22.46]+[19.44,22.49] (level 0 cans, 26 total). Fix: replace the grid with the real device lights from src/b441_ed.py (light_room(): per room, point-by-point
+  lighting calc; fixture kinds R6/R4 downlights, FL bath fan/light combo, EX entrance, mirror, service/closet lights, kitchen cans over the counters)
+  for every level of 441, and the matching 390 data (b390_e.py); positions, counts and types must equal the E-sheet light plans and calc sheets (room by
+  room count check), no overlapping cans, no light inside a room it does not serve, and no can over the fridge/range or in front of a beam. Render only
+  what each room's sheet shows (bath combo = fan/light, no closet lights per the owner's rules). Then re-render every node (ceilings appear in all views);
+  decide with the user whether to re-render all 52 or only rooms whose lights change. Also update the hood circuit (HD, RH-1/RH-2) when the hood becomes an
+  OTR microwave (separate question, not yet approved).
