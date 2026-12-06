@@ -22,3 +22,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   kitchen views. The drawing sets (mechanical hood exhaust, electrical microwave circuit) may need to be reconciled; ask the user.
 - Kitchen corners / cabinet sizes: standard widths, lazy Susan at inside corners where the run allows (needs the under-counter
   washer/dryer decision first; see the open question).
+- Door swing wrong (user screenshot, 441 first floor, Hall node 441_1_07, looking at the doorway to the right of the minimap dot):
+  the open leaf swings the wrong way. Identify the door in data_441.json (level 1 doors, axis/w/a0/a1/swing/hinge), decide the sensible
+  swing (into the room it serves, hinged on the wall side, clear of fixtures, not across the hall), fix it in the data/exporter and re-render
+  every view that shows it. Screenshot: scratchpad images/9.webp. Same view also shows a blank grey framed rectangle on the wall
+  (looks like an empty picture frame/panel): give it real art or remove it.
