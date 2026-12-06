@@ -151,3 +151,6 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
     head on the east wall, where the room's only window is: east wall y 2.2-4.5, sill 4.6 ft). User question: can the bed be rotated and put against the window to free room for a
     desk? Options for the redraw: (A) keep the bed, slide the desk about 1.5 ft west (x ~14.0-18.0), remove the corner plant [13.6,0.8,14.5,1.7]; (B) rotate the bed so its long side lies along
     the east (window) wall (x 21.07-26.07, y ~0.75-7.4) which frees ~1.7 ft more; trade-off: that side of the bed is against the wall. Decide with the user, then re-render.
+- DECISION for 390_0_03 Bedroom 2 (user: "I just need enough to put a desk, whichever is better"): use option A. Keep the bed as is (head on the east wall, both sides open); desk 4 x 2 ft slid west to
+  [14.0,0.75,18.0,2.75] on the north wall, chair [15.0,2.9,16.6,4.1] facing it, corner plant [13.6,0.8,14.5,1.7] removed. Check: chair pulled out about 3 ft (to y ~5.75) stays >= 2 ft from the bed foot (x 19.4), clear of the west
+  door leaf (hinge y 6.9, leaf along y 6.9) and the dresser [16.5,8.39,19.5,9.89]. Rotating the bed (option B) is not needed.
