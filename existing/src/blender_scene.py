@@ -362,7 +362,7 @@ def build_doors(B, lv, C):
         la = (a1 + 0.62) if lo else (a0 - 0.62)
         p = (la, ap + sg * 0.3) if hz else (ap + sg * 0.3, la)
         pw = (la, ap - sg * 0.1) if hz else (ap - sg * 0.1, la)
-        if C.free(*p) and C.is_wall(*pw) and not any(b[0] - 0.1 < p[0] < b[2] + 0.1 and b[1] - 0.1 < p[1] < b[3] + 0.1 for b in C.fxboxes):
+        if not getattr(C, "devs", False) and C.free(*p) and C.is_wall(*pw) and not any(b[0] - 0.1 < p[0] < b[2] + 0.1 and b[1] - 0.1 < p[1] < b[3] + 0.1 for b in C.fxboxes):
             if hz: Ms = frame(la, ap, 0.0 if sg < 0 else math.pi)
             else: Ms = frame(ap, la, -math.pi / 2 if sg < 0 else math.pi / 2)
             B.push(Ms)
@@ -800,6 +800,8 @@ def build_level(bid, li, opts=None):
     dark = lv.get("ground") is None or not lv["windows"]
     mats = pano_mats.make_materials(can_strength=opts.get("can_emit", 60.0 if dark else 40.0), lamp_strength=opts.get("lamp_emit", 12.0))
     B = Builder(seed=int(bid) * 10 + li)
+    import pano_devices
+    C.devs = pano_devices.load(bid, li) is not None      # devices from the E / M sets replace the door-side switch and the generic alarms
     build_shell(B, lv, C)
     build_doors(B, lv, C)
     wins = build_windows(B, lv, C)
@@ -807,6 +809,7 @@ def build_level(bid, li, opts=None):
     if not opts.get("bare"):
         pano_furnish.build_fixtures(B, lv, C)
         pano_furnish.build_furniture(B, lv, C)
+    if C.devs and not opts.get("bare"): pano_devices.build_devices(B, lv, C, bid, li)
     build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
     build_outdoors(B, lv, C)
     B.build(mats)

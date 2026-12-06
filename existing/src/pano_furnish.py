@@ -329,6 +329,7 @@ def build_fixtures(B, lv, C):
     # smoke alarms
     B.tag = "alarms"
     for rm in lv["rooms"]:
+        if getattr(C, "devs", False): break                  # smoke detectors come from the electrical set (pano_devices)
         if rm.get("small") or rm["floor"] == "tile": continue
         r = rm["rect"]; cx, cy = r[0] + (r[2] - r[0]) * 0.5, r[1] + (r[3] - r[1]) * 0.36
         z = C.ceil_z(cx, cy)
