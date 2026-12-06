@@ -5,3 +5,6 @@ __pycache__/
 # scratch test PDFs written by the sheet modules
 existing/drawings/_test_*.pdf
 existing/drawings/_a_test.pdf
+
+# downloaded scanned textures (CC0, re-fetch with existing/src/fetch_assets.py)
+existing/tour/assets/tex/

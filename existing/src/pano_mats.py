@@ -1,5 +1,15 @@
 """Procedural Cycles materials for the panorama tour (no image textures: everything is built from shader nodes)."""
+import os
 import bpy
+
+TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tour", "assets", "tex")
+
+
+def scan(name):
+    """paths of a scanned texture set (diff, rough, disp), or None when it has not been fetched (see fetch_assets.py)"""
+    d = os.path.join(TEX, name)
+    r = {k: os.path.join(d, k + ".jpg") for k in ("diff", "rough", "disp")}
+    return r if all(os.path.exists(v) for v in r.values()) else None
 
 
 class NT:
@@ -27,6 +37,23 @@ class NT:
     def P(self, **kw):
         for k, v in kw.items(): self.put(self.p.inputs[k.replace("_", " ")], v)
         return self
+
+    def image(self, path, color=True, vec=None):
+        nd = self.n("ShaderNodeTexImage")
+        im = bpy.data.images.load(path, check_existing=True)
+        im.colorspace_settings.name = "sRGB" if color else "Non-Color"
+        nd.image = im; nd.interpolation = "Cubic"; nd.extension = "REPEAT"
+        if vec is not None: self.put(nd.inputs["Vector"], vec)
+        return nd.outputs["Color"]
+
+    def sep(self, vec):
+        s = self.n("ShaderNodeSeparateXYZ"); self.put(s.inputs[0], vec)
+        return s.outputs[0], s.outputs[1], s.outputs[2]
+
+    def comb(self, x, y, z=0.0):
+        c = self.n("ShaderNodeCombineXYZ")
+        self.put(c.inputs[0], x); self.put(c.inputs[1], y); self.put(c.inputs[2], z)
+        return c.outputs[0]
 
     # coordinates
     def pos(self): return self.n("ShaderNodeNewGeometry").outputs["Position"]
@@ -120,10 +147,23 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     peel = m.noise(m.pos(), 520, 2, 0.5)
     roll = m.noise(m.pos(), 60, 3, 0.6)
     hgt = m.math("ADD", m.math("MULTIPLY", peel, 0.6), m.math("MULTIPLY", roll, 0.4))
-    m.P(Base_Color=col, Roughness=m.lin(roll, 0.50, 0.62), Normal=m.bump(hgt, 0.22, 0.0006))
+    sp = scan("plaster")
+    if sp:
+        uvm = m.mapv(m.uv(), (1.0, 1.0, 1.0))
+        dsp = m.image(sp["disp"], False, uvm); rgh = m.image(sp["rough"], False, uvm)
+        hgt = m.math("ADD", m.math("MULTIPLY", hgt, 0.5), m.math("MULTIPLY", dsp, 0.5))
+        m.P(Base_Color=col, Roughness=m.math("ADD", m.math("MULTIPLY", rgh, 0.22), 0.40), Normal=m.bump(hgt, 0.30, 0.0007))
+    else:
+        m.P(Base_Color=col, Roughness=m.lin(roll, 0.50, 0.62), Normal=m.bump(hgt, 0.22, 0.0006))
     M["wall"] = m
     m = NT("ceil")
-    m.P(Base_Color=(0.875, 0.878, 0.880, 1), Roughness=0.9, Normal=m.bump(m.noise(m.pos(), 400, 2, 0.5), 0.15, 0.0005))
+    if sp:
+        uvm = m.mapv(m.uv(), (0.8, 0.8, 0.8))
+        dsp = m.image(sp["disp"], False, uvm); rgh = m.image(sp["rough"], False, uvm)
+        m.P(Base_Color=(0.875, 0.878, 0.880, 1), Roughness=m.math("ADD", m.math("MULTIPLY", rgh, 0.1), 0.80),
+            Normal=m.bump(m.math("ADD", m.math("MULTIPLY", dsp, 0.6), m.math("MULTIPLY", m.noise(m.pos(), 400, 2, 0.5), 0.4)), 0.22, 0.0006))
+    else:
+        m.P(Base_Color=(0.875, 0.878, 0.880, 1), Roughness=0.9, Normal=m.bump(m.noise(m.pos(), 400, 2, 0.5), 0.15, 0.0005))
     M["ceil"] = m
     m = NT("trim")
     m.P(Base_Color=(0.84, 0.838, 0.825, 1), Roughness=m.lin(m.noise(m.pos(), 30, 3, 0.6), 0.24, 0.36),
@@ -150,8 +190,20 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     base = m.hsv(base, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.94, 1.02), m.lin(rnd, 0.93, 1.06))
     lp = m.n("ShaderNodeLightPath")
     base = m.mix(lp.outputs["Is Camera Ray"], m.hsv(base, 0.5, 0.42, 1.05), base)
-    m.P(Base_Color=base, Roughness=m.lin(f, 0.50, 0.40), Coat_Weight=0.35, Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.26, 0.36),
-        Normal=m.bump(m.math("ADD", m.math("MULTIPLY", fine, 0.6), m.math("MULTIPLY", streak, 0.4)), 0.08, 0.0003))
+    so = scan("oak")
+    if so:        # scanned oak veneer: every plank shows its own random slice of the sheet, grain along the plank
+        gx, gy, _ = m.sep(v)
+        uvv = m.comb(m.math("DIVIDE", gy, 1.83), m.math("DIVIDE", gx, 1.83))
+        sd = m.image(so["diff"], True, uvv); rg = m.image(so["rough"], False, uvv); dp = m.image(so["disp"], False, uvv)
+        sd = m.hsv(sd, 0.5, 1.12, 0.84)                                       # honey, as the standing finish
+        sd = m.hsv(sd, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.94, 1.02), m.lin(rnd, 0.94, 1.06))
+        sd = m.mix(lp.outputs["Is Camera Ray"], m.hsv(sd, 0.5, 0.42, 1.05), sd)
+        m.P(Base_Color=sd, Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.45), 0.18), Coat_Weight=0.35,
+            Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.26, 0.36),
+            Normal=m.bump(m.math("ADD", m.math("MULTIPLY", dp, 0.6), m.math("MULTIPLY", fine, 0.4)), 0.12, 0.0003))
+    else:
+        m.P(Base_Color=base, Roughness=m.lin(f, 0.50, 0.40), Coat_Weight=0.35, Coat_Roughness=m.lin(m.noise(m.pos(), 3, 2, 0.5), 0.26, 0.36),
+            Normal=m.bump(m.math("ADD", m.math("MULTIPLY", fine, 0.6), m.math("MULTIPLY", streak, 0.4)), 0.08, 0.0003))
     M["oak"] = m
     M["oakgap"] = simple("oakgap", (0.05, 0.03, 0.015), 0.8)
 
@@ -199,7 +251,14 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     speck = m.ramp(m.noise(v, 260, 2, 0.5), [(0.60, (0, 0, 0)), (0.72, (1, 1, 1))])
     col = m.mix(m.math("MULTIPLY", vf, 0.55), (0.80, 0.80, 0.79, 1), (0.52, 0.53, 0.54, 1))
     col = m.mix(m.math("MULTIPLY", speck, 0.10), col, (0.60, 0.60, 0.60, 1))
-    m.P(Base_Color=col, Roughness=0.14, Coat_Weight=0.2, Coat_Roughness=0.05)
+    sm = scan("marble")
+    if sm:        # scanned white marble, one continuous slab (box-projected in metres)
+        uvm = m.mapv(m.uv(), (1 / 1.4, 1 / 1.4, 1.0))
+        cd = m.image(sm["diff"], True, uvm); rg = m.image(sm["rough"], False, uvm); dp = m.image(sm["disp"], False, uvm)
+        m.P(Base_Color=cd, Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.5), 0.07), Coat_Weight=0.2, Coat_Roughness=0.05,
+            Normal=m.bump(dp, 0.05, 0.0002))
+    else:
+        m.P(Base_Color=col, Roughness=0.14, Coat_Weight=0.2, Coat_Roughness=0.05)
     M["counter"] = m
 
     # ---- metals, glass, ceramics
