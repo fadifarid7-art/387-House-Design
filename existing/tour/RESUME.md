@@ -255,3 +255,24 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
 - USER ANSWER (basement naming): "just name it Apt A and Apt A basement": 441 first floor = "Apt A", 441 basement = "Apt A basement" (stays with Apt A as the drawings already have it: two service disconnects MB-A1/MB-A2,
   alarms interconnected), 441 second floor = "Apt B". NO change to the 441 electrical/alarm notes. Tour labels: "Apt A basement" (was "Basement"). Drawings: "Basement (Apt A)" -> "Apt A basement" where it is a label. 390: Apt A lower, Apt B middle, Apt C upper (+ attic).
   Final label set: 441 Baird: "Apt A basement", "Apt A", "Apt B"; 390 Forest: "Apt A", "Apt B", "Apt C", "Apt C attic".
+- REALISM, USER DECISIONS (6 Dec 2026): user wants maximum realism, render time is not a concern; furniture/cabinets/appliances are to be BUILT BY US in one consistent style (free model libraries are thin and mismatched),
+  with scanned CC0 textures on everything; only plants (and maybe lamps) may come from Poly Haven. Agreed build order (tiers): 1 surfaces/finishing, 2 simple furniture, 3 bathrooms, 4 kitchens, 5 doors/windows/trim carpentry,
+  6 beds/sofas/dressers, 7 mechanical/stairs/attic ceilings, 8 assembly/re-render/QC. User said "build tier 1 first": ONLY tier 1 is released; the review notes above are still on hold until "go".
+- TIER 1 STATUS (built, pushed; tour NOT re-rendered or republished):
+  * Scanned materials (pano_mats.py): oak floor = Poly Haven oak_veneer_01 on the existing per-plank geometry (each plank its own slice, hsv 1.12 / 0.84 for the standing honey tone); counters and vanity tops = ambientCG Marble019
+    (white, fine grey veining, one continuous slab); walls and ceilings = Poly Haven white_plaster_02 roughness + bump only, over the old paint colour (new drywall: it reads smooth, by design). Textures are NOT committed:
+    run `python3 fetch_assets.py` (2K JPGs into tour/assets/tex/, gitignored); without them pano_mats falls back to the old procedural materials. Network hosts needed are on the environment allowlist
+    (api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com). long_white_tiles / grey tiles / marble_01 were rejected (aged, chipped, or with tile joints).
+  * Wall hardware (export_devices.py -> walk3d/devices_441.json, devices_390.json; pano_devices.py builds them): receptacles 16 in., GFCIs 44 in., switches 48 in. to the top (gangs as drawn), thermostats 60 in. (441 only),
+    smoke detectors, data plates, door chime, bath fan grilles, supply registers (top 6 in. below the ceiling), floor/ceiling registers, return grilles; all from b441_ed/b441_mr and b390_e/b390_mr. Where a device file exists the
+    old generic door-side switch+outlet and smoke alarms are off. Skipped at build time (printed): registers on the 441 second-floor soffit and basement plenum (the tour does not model those), 441 kitchen R at (29.4, 9.15),
+    a few 390 plates on window/exterior spots. 390 thermostats are not in its E set (its "T" is a data/TV outlet): take them from b390_m (T1 main-floor hall, T2 attic stair hall) in a later pass. export_devices.py needs the
+    system python (matplotlib), not the bpy venv; rerun it whenever the E or M sets change.
+  * Trim: NOT changed. Finding for the user: the 441 finish schedule TR-1 says 3-1/4 in. base and 2-1/4 in. casing, no crown; the tour draws a 6 in. stepped base and a 3-1/2 in. craftsman casing with a built-up head.
+    Ask which is wanted (match the schedule, or change the schedule to the tour's look); crown is not in the set, so none was added.
+  * Render settings: tested 32 samples / noise 0.03 against the default 10 / 0.06 on 441_1_02: no visible gain at 4096 px (resolution is the limit, not noise), 21 min against 9 min. Keep the defaults; if more sharpness is
+    wanted, raise the panorama resolution instead (6144 px is about 2.3x the time and file size). Dust and edge wear deliberately left out (fresh gut renovation).
+  * Timing: about 8 to 10 min per node at the defaults with the scanned materials (was about 4 to 5): the full 52-node pass is 7 to 9 hours of machine time. The container only makes progress while a tool call is
+    running (a detached render stalls between turns), so drive a full pass with foreground waits (`timeout 570 bash -c 'until [ -f ... ]; do sleep 5; done'`), one level at a time.
+  * Test renders (scratchpad t1/a, b, c; not committed): 441_1_02 Kitchen, 441_1_04 Bath 1, 441_1_07 Hall. ALL 52 published nodes are now stale against the generators (materials + devices); do the full re-render once,
+    after the review notes are applied, not before.

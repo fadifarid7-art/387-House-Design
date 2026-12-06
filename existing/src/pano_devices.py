@@ -123,7 +123,7 @@ def build_devices(B, lv, C, bid, li):
             plate(B, 1.33)
             for xo in ((-0.03, 0.03) if k == "NET" else (0.0,)): B.rbox("black", xo - 0.022, -0.021, 1.33 - 0.02, xo + 0.022, -0.016, 1.33 + 0.02, r=0.002)
         elif k == "DB":
-            B.rbox("whitesat", -0.33, -0.16, 6.9 - 0.22, 0.33, 0.004, 6.9 + 0.22, r=0.03, seg=2)
+            B.rbox("whitesat", -0.33, -0.12, 6.9 - 0.22, 0.33, 0.004, 6.9 + 0.22, r=0.03, seg=2)
         elif k == "REG": grille(B, d["w"], d["hgt"], zc - 0.5 - d["hgt"])
         elif k == "RETH": grille(B, d["w"], d["hgt"], zc - 0.33 - d["hgt"], slat=0.06)
         elif k == "RETL": grille(B, d["w"], d["hgt"], 0.62, slat=0.06)
