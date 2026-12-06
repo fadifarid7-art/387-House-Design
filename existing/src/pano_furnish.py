@@ -172,7 +172,7 @@ def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=()
         if not sk:
             lay_cabs(B, a, b, z0, z1, 0.07, mat, drawers, tag, (e0, e1), stack=True); continue
         cx, hx = sk[0]
-        ws = next((v for v in (2.5, 2.75, 3.0) if v >= 2 * hx + 0.3), 3.0) if drawers else min(max(2.0, 2 * hx + 0.5), 3.0)
+        ws = next((v for v in (2.5, 2.75, 3.0) if v >= 2 * hx + 0.3), 3.0) if drawers else (b - a if b - a <= 4.0 else 3.0)
         ws = min(ws, b - a)
         sa = min(max(cx - ws / 2, a), b - ws); sb = sa + ws
         if sa - a < 0.5: sa = a                      # too little left for a cabinet: the sink base grows to the end
@@ -275,6 +275,12 @@ def laundry_machine(B, w, d, top, door=True):
 
 def build_fixtures(B, lv, C):
     h = lv["h"]; fx = lv["fx"]
+    # a range, dishwasher, sink or under-counter machine drawn on its own (not inside a counter box) gets a counter
+    # run of its own footprint, so it is built and finished exactly like the ones inside a run
+    cs = [g["box"] for g in fx if g["t"] == "counter"]
+    for g in list(fx):
+        if g["t"] in ("sink", "range", "dw", "uw") and not any(inside(g["box"], c) for c in cs):
+            fx.append(dict(t="counter", box=list(g["box"]), back=g.get("back"), tag="", own=True))
     for fi, f in enumerate(fx):
         B.tag = "fx%d_%s" % (fi, f["t"])
         b = f["box"]; t = f["t"]; bk = f.get("back")
