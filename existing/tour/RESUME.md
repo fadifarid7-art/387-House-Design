@@ -30,3 +30,8 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
 - Bedroom 2, 441 first floor (and the same layout on the second floor): bed foot (x 21.69) to desk end (x 22.4) is only ~8 in., ~19 in. to the
   desk chair. Plan: keep the bed head on the west wall, slide the desk and chair east along the south wall (~1.3 ft) to give ~2 ft+ at the bed foot
   (check the east bifold closet clearance), re-render Bedroom 2 views. Check every bedroom in both houses for 30 in. min. walkway around beds and desks.
+- CORRECTION to the Bedroom 2 note above (user): do NOT rotate the bed. Move the bed (same orientation, head still on the west wall) south
+  so its long side is flush against the window wall (south wall, y ~29.6): bed y ~24.6-29.6. Move the nightstand to the north side of the
+  bed at the head. Keep the desk and chair east of the bed foot, sliding them east if needed to keep walking room. Before moving it,
+  check the mechanical sheets: supply registers must never be at a bed (task 40), so confirm no register is on that wall behind the bed;
+  also check the window sill height vs the bed. Same on the second floor. Then re-render the Bedroom 2 views.
