@@ -88,9 +88,14 @@ def round_table(B, x0, y0, x1, y1, hh, dining=True):
 
 
 def slab_table(B, x0, y0, x1, y1, hh):
-    """Dining table: a white-oak slab with eased edges on two black steel trestle ends."""
-    long_x = (x1 - x0) >= (y1 - y0)
+    """Dining table: a white-oak slab with eased edges, on four slim black steel legs (small tables) or two black steel trestle ends (long ones)."""
+    w, d = x1 - x0, y1 - y0
+    long_x = w >= d
     B.rbox("woodl", x0, y0, hh - 0.15, x1, y1, hh, r=0.04, seg=2)
+    if min(w, d) < 3.2 or max(w, d) < 4.2:
+        for (u, v) in ((x0 + 0.25, y0 + 0.25), (x1 - 0.25, y0 + 0.25), (x0 + 0.25, y1 - 0.25), (x1 - 0.25, y1 - 0.25)):
+            B.rbox("black", u - 0.035, v - 0.035, 0.0, u + 0.035, v + 0.035, hh - 0.15, r=0.01)
+        return
     th = 0.09
     if long_x:
         for xa in (x0 + 0.45, x1 - 0.45 - th):
