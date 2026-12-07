@@ -51,7 +51,9 @@ def level(fl, h, label, entrance):
     L = d.basement() if fl == "B" else d.flat(fl)
     shell = Polygon(d.SHELL[fl])
     interior = shell.buffer(-T, join_style=2)                        # the clear floor: inside the shell walls
-    walls = unary_union(cg.layout_walls(fl))
+    wl = cg.layout_walls(fl)
+    if fl == "B": L, wl = basement_approved(L, wl)
+    walls = unary_union(wl)
     door_ops = []
     for dr in L["doors"]:
         axis, w, a0, a1 = dr[0], dr[1], dr[2], dr[3]
@@ -63,7 +65,9 @@ def level(fl, h, label, entrance):
         if fl in ("1", "2") and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 16.8) < .01:   # passage's dead corner instead of standing across the way into the room
             o["hinge"] = "lo"
     for b in L["bifolds"]:
-        door_ops.append(dict(axis=b[0], w=rnd(b[1]), a0=rnd(b[2]), a1=rnd(b[3]), hinge="lo", swing=0, kind="bifold"))
+        a1 = b[3]
+        if fl in ("1", "2") and b[0] == "v" and abs(b[1] - 12.565) < .01 and abs(b[2] - 21.0) < .01: a1 = 26.0   # wardrobe: 5 ft opening, so the desk fits the corner
+        door_ops.append(dict(axis=b[0], w=rnd(b[1]), a0=rnd(b[2]), a1=rnd(a1), hinge="lo", swing=0, kind="bifold"))
     win_ops = [dict(axis=w[1], w=rnd(w[2]), a0=rnd(w[3]), a1=rnd(w[4]), z0=SILL, z1=HEAD) for w in L["windows"]]
     cuts = [opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops + win_ops]
     full = walls.difference(unary_union(cuts))
@@ -95,7 +99,10 @@ def level(fl, h, label, entrance):
             fx.append(dict(t="wh", box=[rnd(f[1] - .8), rnd(f[2] - .8), rnd(f[1] + .8), rnd(f[2] + .8)]))
         elif t == "bed":
             head = "x-" if (fl != "B" and f[1] > 10) else "y+"           # bed 2: head to its x-min wall; bed 1 and the basement bed: head to the south wall
-            fx.append(dict(t="bed", box=[rnd(v) for v in f[1:5]], head=head))
+            bx = [rnd(v) for v in f[1:5]]
+            if fl != "B" and head == "y+": bx = [.333, bx[1], rnd(.333 + bx[2] - bx[0]), bx[3]]                 # owner's review: bed 1 flush on the west wall (30 in. on its free side)
+            if fl != "B" and head == "x-": bx = [bx[0], rnd(29.617 - (bx[3] - bx[1])), bx[2], 29.617]          # bed 2: long side flush on the south (window) wall
+            fx.append(dict(t="bed", box=bx, head=head))
         else:
             fx.append(dict(t=t, box=[rnd(v) for v in f[1:5]], tag=f[5] if len(f) > 5 and isinstance(f[5], str) else ""))
     for f_ in fx:                                                   # which side of a fixture is against a wall (its back)
@@ -109,6 +116,31 @@ def level(fl, h, label, entrance):
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
                 doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans,
                 ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
+
+
+def basement_approved(L, wl):
+    """The basement layout the owner approved for the tour ("yes this is perfect"): tour/ref/basement_plan_sketch.py, the same coordinates.
+    Tour only: the construction model (b441_draft / b441_cg) and the trade sets still draw the old basement until task #60 adjusts them.
+    Storage becomes one 10'-0" x 9'-2" rectangle (its east wall moves to x 22.767-23.1), the bath shifts east to x 23.1-30.607 and absorbs
+    the old washer/dryer closet, the kitchen run is re-laid in standard widths with a 24 in. ventless washer/dryer at its wall end."""
+    old = [(19.898, 14.78, 20.232, 24.33), (27.733, 14.78, 28.067, 19.78), (19.9, 19.778, 30.61, 20.112), (12.73, 23.998, 20.23, 24.332)]
+    keep = [g for g in wl if not any(all(abs(u - v) < .01 for u, v in zip(g.bounds, o)) for o in old)]
+    assert len(keep) == len(wl) - len(old), "basement walls changed in b441_cg: re-check the approved-layout override"
+    keep += [box(22.767, 14.793, 23.1, 24.332), box(12.73, 23.998, 23.1, 24.332), box(23.1, 19.778, 30.61, 20.112)]
+    L = dict(L)
+    L["rooms"] = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None, {}),
+                  ("Storage", (12.73, 14.78, 22.767, 24.0), "small", {}),
+                  ("Bath", (23.1, 14.78, 30.61, 19.78), None, {}),
+                  ("Bedroom", (12.73, 24.332, 30.61, 29.62), None, {}),
+                  ("Bedroom (2)", (23.1, 20.112, 30.61, 24.332), "small", {})]
+    L["doors"] = [("h", 29.785, 0.4, 3.3, "lo", -1), ("v", 12.565, 25.3, 27.7, "lo", 1), ("v", 12.565, 18.0, 20.8, "lo", 1),
+                  ("h", 19.945, 23.2, 25.6, "lo", -1)]           # bath door: hinged on its west jamb, open flat on the bath's west wall
+    L["bifolds"] = []
+    L["fx"] = [("counter", 0.4, 14.793, 9.898, 16.78), ("uw", 0.4, 14.793, 2.398, 16.78, "W"), ("sink", 2.798, 14.793, 4.998, 16.78),
+               ("range", 7.398, 14.793, 9.898, 16.78), ("ref", 9.898, 14.793, 12.398, 17.4, "topfreezer"),
+               ("tub", 28.107, 14.793, 30.607, 19.778), ("wc", 26.85, 14.793, "y+"), ("van", 23.1, 14.793, 25.6, 16.53, [24.35])]
+    L["fx"] += [f for f in d.basement()["fx"] if f[0] in ("panel", "bed")]
+    return L, keep
 
 
 def lights(rooms, interior):
@@ -133,43 +165,39 @@ def F(t, x0, y0, x1, y1, face=None, **kw):
 
 def furniture(fl):
     f = []
-    if fl in ("1", "2"):
+    if fl in ("1", "2"):                                            # owner's tour review: no armchairs; round 4 ft dining table; beds 30 in. clear; desk moved to bedroom 1
         one = fl == "1"
         sx = (6.2, 12.2) if one else (1.0, 7.0)                      # sofa, back to the bath wall
         tx = (7.0, 11.5) if one else (2.0, 6.5)                      # the television, on the north wall
         cx = (sx[0] + sx[1]) / 2
         tl = cx - 1.3 if one else 3.6                                # floor 2: panel P-2's working space is on the east wall
-        arm = F("chair", .7, 7.3, 3.2, 9.8, "x+", arm=True) if one else F("chair", 8.2, 6.2, 10.7, 8.7, "x-", arm=True)
+        dy = 7.4                                                     # dining centre: 1 ft north of the old one, so the way south of it to the kitchen stays 36 in. with the chairs out
         f += [F("rug", sx[0] - .5, 5.8, sx[1] + .5, 11.4, None, c="rug1") if one else F("rug", 3.5, 5.8, sx[1] + .5, 11.4, None, c="rug1"),
               F("sofa", sx[0], 11.7, sx[1], 14.35, "y-"),
-              F("table", tl, 8.3, tl + 2.6, 9.8, None, h=1.4, c="wood"),
-              F("tv", tx[0], .34, tx[1], 1.2, "y+"), arm,
+              F("table", tl, 8.9, tl + 2.6, 10.4, None, h=1.4, c="wood"),   # coffee table 16 in. off the sofa front
+              F("tv", tx[0], .34, tx[1], 1.2, "y+"),
               F("plant", .6, .6, 1.7, 1.7, None, h=4.2),
-              F("table", 14.3, 5.6, 17.3, 11.2, None, h=2.45, c="wood", dining=True),
-              F("chair", 13.2, 6.4, 14.15, 7.5, "x+"), F("chair", 13.2, 9.3, 14.15, 10.4, "x+"),
-              F("chair", 17.45, 6.4, 18.4, 7.5, "x-"), F("chair", 17.45, 9.3, 18.4, 10.4, "x-"),
-              F("pendant", 15.8, 8.4, 15.8, 8.4, None),
-              F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0),
-              F("art", 24.4, 29.5, 26.4, 29.6, "y-", z0=3.8, z1=5.6, c=2) if False else None]
-        f += [F("rug", .8, 20.9, 7.6, 29.6, None, c="rug2"),                                      # bedroom 1
-              F("night", 6.3, 28.1, 7.8, 29.55, "y-"), F("art", 2.2, 29.5, 5.2, 29.6, "y-", z0=4.1, z1=6.1, c=1),
-              F("dresser", 1.0, 20.2, 5.0, 21.6, "y+"),
-              F("chair", 9.2, 26.5, 11.4, 28.7, "y-", arm=True)]
-        f += [F("rug", 15.2, 22.5, 24.5, 29.2, None, c="rug2"),                                   # bedroom 2
-              F("night", 15.15, 28.45, 16.6, 29.55, "y-"), F("art", 15.03, 24.4, 15.13, 27.2, "x+", z0=4.1, z1=6.0, c=2),
-              F("dresser", 20.4, 20.2, 23.2, 21.5, "y+"),
-              F("desk", 22.4, 28.0, 26.0, 29.55, "y-"), F("chair", 23.3, 26.7, 24.7, 27.9, "y+")]
-    else:
-        f += [F("rug", 2.2, 20.5, 8.8, 26.5, None, c="rug1"),
-              F("sofa", 5.0, 20.5, 8.0, 26.4, "x+", long="y"),
+              F("table", 13.8, dy - 2.0, 17.8, dy + 2.0, None, h=2.45, c="wood", dining=True, round=True),
+              F("chair", 12.75, dy - .55, 13.7, dy + .55, "x+"), F("chair", 17.9, dy - .55, 18.85, dy + .55, "x-"),
+              F("chair", 15.25, dy - 3.1, 16.35, dy - 2.15, "y+"), F("chair", 15.25, dy + 2.15, 16.35, dy + 3.1, "y-"),
+              F("pendant", 15.8, dy, 15.8, dy, None),
+              F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0)]
+        f += [F("rug", .5, 21.0, 7.4, 29.4, None, c="rug2"),                                       # bedroom 1: bed on the west wall; no dresser (no 30 in. at the bed foot or room
+                                                                                            # beside Bath 1's door: the 5 ft wardrobe takes its place)
+              F("night", 5.45, 28.1, 6.95, 29.55, "y-"), F("art", 1.33, 29.5, 4.33, 29.6, "y-", z0=4.1, z1=6.1, c=1),
+              F("desk", 8.0, 27.6, 12.0, 29.55, "y-"), F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]   # the desk from bedroom 2, under the south window
+        f += [F("rug", 15.2, 22.5, 24.5, 29.2, None, c="rug2"),                                   # bedroom 2: bed's long side on the window wall
+              F("night", 15.12, 23.0, 16.57, 24.5, "x+"), F("art", 15.03, 25.7, 15.13, 28.5, "x+", z0=4.1, z1=6.0, c=2),
+              F("dresser", 20.4, 20.2, 23.2, 21.5, "y+")]
+    else:                                                           # the approved basement (tour/ref/basement_plan_sketch.py); no dinette (owner)
+        f += [F("rug", 2.2, 20.5, 9.4, 26.5, None, c="rug1"),
+              F("sofa", 5.9, 20.5, 8.9, 26.4, "x-", long="y"),     # faces the TV (owner: it was flipped)
               F("table", 3.0, 22.4, 4.5, 25.1, None, h=1.4, c="wood"),
-              F("tv", .34, 21.5, 1.2, 25.0, "x-"),
-              F("table", 2.9, 18.2, 4.7, 20.0, None, h=2.45, c="wood", round=True),
-              F("chair", 1.8, 18.6, 2.75, 19.6, "x+"), F("chair", 4.85, 18.6, 5.8, 19.6, "x-"),
+              F("tv", .34, 21.5, 1.2, 25.0, "x+"),                  # screen into the room
               F("plant", 10.4, 28.2, 11.8, 29.5, None, h=3.8),
               F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
               F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
-              F("shelf", 13.0, 14.9, 19.7, 15.8, "y+"), F("shelf", 13.0, 23.0, 19.7, 23.9, "y-"), F("shelf", 18.9, 16.0, 19.8, 22.5, "x+"),
+              F("shelf", 13.0, 14.9, 17.6, 15.8, "y+"), F("shelf", 17.9, 14.9, 22.3, 15.8, "y+"), F("shelf", 13.0, 23.0, 22.3, 23.9, "y-"),
               F("crate", 13.4, 21.1, 15.0, 22.8, None, h=1.6)]
     return [x for x in f if x]
 

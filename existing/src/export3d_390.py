@@ -457,6 +457,7 @@ def level(fl):
     sp = SPEC[fl]; L = b.LV[fl]; h = sp["h"]; attic = fl == 6
     wold = final_walls_old(fl)
     walls = tg(wold)
+    for r in WALL_CUT.get(fl, []): walls = walls.difference(box(*r))
     env_old = envelope_old(wold)                                   # the outside face of the outer walls, filled
     floor_old = env_old
     shell = tg(env_old)
@@ -494,6 +495,7 @@ def level(fl):
     rooms = rooms_of(fl)
     fx = fixtures(fl, walls)
     furn = furniture(fl, wold)
+    review_edits(fl, fx, furn, walls)
     cans = lights(rooms, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs
@@ -538,6 +540,95 @@ def emit_range(g, z0, h, attic):
     if g.is_empty: return []
     if attic: return attic_pieces(g, z0, h)
     return [dict(z0=z0, z1=h, r=r) for r in rings(g)]
+
+
+# ------------------------------------------------------------------------------------------------ owner's tour review (drawn frame; tour only, not the trade sets)
+WALL_CUT = {5: [(19.2, 18.6, 19.7, 20.58)]}                      # upper flat Bath 1: the stub partition in the middle of the room goes (owner: "move the wall")
+
+
+def _same(b1, b2, tol=.02): return all(abs(u - v) < tol for u, v in zip(b1, b2))
+
+
+def _find(items, bx):
+    for it in items:
+        if _same(it["box"], bx): return it
+    raise ValueError(f"review edit: no piece at {bx}")
+
+
+def flush(bx, side, walls, reach=3.0):
+    """Slide box bx toward `side` until it touches a wall (within reach ft); returns the new box."""
+    d = {"x-": (-1, 0), "x+": (1, 0), "y-": (0, -1), "y+": (0, 1)}[side]
+    for k in range(int(reach / .01)):
+        t = k * .01
+        q = [bx[0] + d[0] * t, bx[1] + d[1] * t, bx[2] + d[0] * t, bx[3] + d[1] * t]
+        lead = {"x-": (q[0] - .01, q[1] + .02, q[0], q[3] - .02), "x+": (q[2], q[1] + .02, q[2] + .01, q[3] - .02),   # only the leading face counts,
+                "y-": (q[0] + .02, q[1] - .01, q[2] - .02, q[1]), "y+": (q[0] + .02, q[3], q[2] - .02, q[3] + .01)}[side]   # so a piece already touching a side wall still slides
+        if box(*lead).intersection(walls).area > 1e-6: return [rnd(v) for v in q]
+    return list(bx)
+
+
+def snap_back(f, walls):
+    """A piece with a back (desk, dresser, nightstand, TV, shelf) slides back until its back touches the wall behind it (up to 6 in.)."""
+    if f["t"] not in ("desk", "dresser", "night", "tv", "shelf") or not f.get("face"): return
+    nb = flush(f["box"], OPP[f["face"]], walls, .5)
+    if nb != list(f["box"]): f["box"] = nb
+
+
+def review_edits(fl, fx, furn, walls):
+    drop = lambda bx: furn.remove(_find(furn, bx))
+    def move(bx, nb, **kw): it = _find(furn, bx); it["box"] = [rnd(v) for v in nb]; it.update(kw)
+    if fl == 3:                                                    # lower flat (Apt A)
+        for bx in ([16.0, 27.4, 18.2, 29.6],                       # armchair (no armchairs anywhere)
+                   [21.0, 14.6, 23.4, 17.0], [22.2, 15.8, 22.2, 15.8], [21.7, 17.2, 22.7, 18.1], [21.7, 13.5, 22.7, 14.4],
+                   [20.0, 15.3, 20.9, 16.3], [23.5, 15.3, 24.4, 16.3],   # kitchen dinette (no tables in kitchens)
+                   [7.9, 28.3, 8.8, 29.3], [13.6, 0.8, 14.5, 1.7]):     # plants at a bed foot / a doorway
+            drop(bx)
+        move([22.3, 24.0, 25.7, 26.0], [22.3, 22.9, 25.7, 24.9])  # coffee table 16 in. off the sofa
+        bed = _find(fx, [0.95, 23.9, 7.62, 28.9]); bed["box"] = flush(bed["box"], "y+", walls)   # bedroom 1: long side on the south wall
+        y0, y1 = bed["box"][1], bed["box"][3]
+        move([0.95, 22.3, 2.45, 23.8], [0.95, y0 - 1.55, 2.45, y0 - .05])
+        move([0.96, 24.9, 1.06, 27.9], [0.96, (y0 + y1) / 2 - 1.5, 1.06, (y0 + y1) / 2 + 1.5])
+        move([2.95, 18.97, 6.45, 20.97], [2.45, 18.97, 5.95, 20.47])   # desk off the bath door's casing, 18 in. deep so its chair stays out of the bed's 30 in.
+        move([3.9, 21.2, 5.2, 22.4], [3.55, 20.6, 4.85, 21.8])
+        drop([11.28, 20.6, 12.78, 23.0])                           # bedroom 1 dresser: in front of the wall register and the bedroom door; the room has a closet
+        # bedroom 2, owner's option A (bed kept, both sides open), adjusted: the 2 ft move west would block Bath 2's only door (x 12.95), so the desk is
+        # 41 in. wide on the north wall, 3 ft clear of that door, with its chair at its west end 2.5 ft off the bed foot
+        move([16.0, 0.75, 20.0, 2.75], [15.95, 0.75, 19.35, 2.75])
+        move([17.2, 2.9, 18.8, 4.1], [15.95, 2.9, 16.85, 4.1])
+        _find(fx, [19.4, 3.1, 26.07, 8.1])["ok"] = ["BED"]
+    if fl == 4:                                                    # middle flat (Apt B)
+        for bx in ([8.2, 1.3, 10.4, 3.5], [21.5, 19.4, 23.7, 21.6],
+                   [15.2, 4.0, 17.4, 6.2], [16.3, 5.1, 16.3, 5.1], [15.75, 6.4, 16.85, 7.4], [15.75, 2.8, 16.85, 3.8], [14.1, 4.55, 15.1, 5.65],
+                   [0.65, 21.55, 1.7, 22.6]):                      # bedroom 2 plant: in the bath doorway, and no room beside the window once the bed has 30 in.
+            drop(bx)
+        move([3.5, 4.5, 7.5, 6.5], [3.5, 5.5, 7.5, 7.5])
+        bed = _find(fx, [4.7, 24.28, 9.7, 30.95]); bed["box"] = [3.06, 24.28, 8.06, 30.95]   # 30 in. on both sides, desk chair clear
+        move([9.8, 29.45, 11.3, 30.95], [8.16, 29.45, 9.66, 30.95])
+        move([0.54, 29.45, 3.54, 30.95], [0.54, 29.45, 2.98, 30.95])   # a 29 in. chest beside the bed head
+        move([10.3, 27.5, 11.7, 28.8], [10.6, 27.5, 11.75, 28.8])
+        # bedroom 1: the bed has 30 in. past its foot except the 16 in. beside the closet's corner, a dead corner off the walkway
+        _find(fx, [22.39, 24.28, 27.39, 30.95])["ok"] = ["BED"]
+    if fl == 5:                                                    # upper flat (Apt C)
+        for bx in ([19.4, 25.1, 21.6, 27.3], [20.5, 26.2, 20.5, 26.2], [18.3, 25.7, 19.3, 26.7], [21.7, 25.7, 22.7, 26.7],
+                   [19.0, 5.4, 22.0, 6.9], [23.2, 5.8, 24.2, 6.8], [16.2, -0.2, 20.2, 1.8], [17.3, 2.1, 18.7, 3.3]):   # bedroom 4: dresser, plant, desk at the bed foot
+            drop(bx)
+        move([3.3, 23.0, 6.7, 25.0], [3.3, 24.45, 6.7, 26.45])
+        bed = _find(fx, [20.43, -0.2, 27.1, 4.8]); bed["box"] = [20.85, -0.2, 27.1, 4.3]   # bedroom 4: a full-size bed (54 x 75 in.) leaves 30 in. on its free side
+        move([25.5, 4.8, 27.1, 6.3], [25.6, 4.4, 27.1, 5.9])
+        move([27.0, 0.9, 27.09, 3.7], [27.0, .65, 27.09, 3.45])
+        it = _find(furn, [0.2, 2.5, 1.7, 5.5]); it.update(face="y-", box=flush([5.9, 10.5, 8.3, 11.95], "y+", walls))   # bedroom 3: dresser off the bed's side, onto the south wall
+        move([0.2, 7.1, 2.2, 11.1], [0.2, 8.9, 2.2, 10.9])
+        move([2.4, 8.6, 3.6, 10.0], [2.3, 9.3, 3.4, 10.5])
+        van = _find(fx, [20.3, 18.85, 22.3, 20.6]); van["box"] = [19.9, 18.85, 21.9, 20.6]; van["sinks"] = [20.9]   # Bath 1: toilet beside the vanity
+        wc = _find(fx, [22.5, 15.0, 24.0, 17.3]); wc.update(box=[22.4, 18.3, 23.9, 20.6], face="y-", back="y+")
+    if fl == 6:                                                    # attic (Apt C attic)
+        for bx in ([18.0, 20.8, 20.2, 23.0], [8.3, 20.5, 9.3, 21.5], [17.6, 6.6, 18.6, 7.6]): drop(bx)
+        bed = _find(fx, [14.18, 0.4, 20.85, 5.4]); bed["box"] = flush(bed["box"], "y-", walls)   # bedroom 2: long side on the knee wall, 30 in. on the other
+        dy = bed["box"][1] - 0.4
+        move([19.35, 5.5, 20.85, 7.0], [19.35, 5.5 + dy, 20.85, 7.0 + dy])
+        move([20.75, 1.5, 20.85, 4.7], [20.75, 1.5 + dy, 20.85, 4.7 + dy])
+        it = _find(furn, [10.1, -0.1, 13.1, 1.4]); it.update(face="y-", box=flush([18.3, 8.5, 20.7, 9.9], "y+", walls))   # dresser off the bed foot, onto the south wall clear of the switch and the bath wall's register
+    for f in furn: snap_back(f, walls)
 
 
 DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="lo"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override

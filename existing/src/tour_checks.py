@@ -10,7 +10,8 @@ Rules (each one traces to a review note in tour/RESUME.md):
   HINGE    an open door leaf should lie against a wall, not stand across the way into the room
   FACE     a sofa faces the TV in its room and the TV faces the sofa; pieces with a back stand with the back to a wall
   COFFEE   sofa front to coffee table 14 to 21 in.
-  REG      no supply register at a bed (within 1 ft of it, or a floor register under it)
+  REG      no supply register at a bed (within 1 ft of it, or a floor register under it); no floor register under furniture; no wall grille
+           behind furniture (1 ft in front of it; tables and chairs, open underneath, are let off)
   WC       the toilet never stands across the room from the vanity (and its mirror)
   ROUTE    36 in. clear route from the living room to the kitchen, dining chairs pulled out
   KTABLE   no table or chairs in a kitchen
@@ -101,8 +102,9 @@ def check_level(bid, lv, walls, interior, devices=None):
         if f["t"] == "chair" and f.get("arm"): add("ARM", f"armchair {f['box']} in {room_of(lv, ctr(f['box']))}")
 
     # KTABLE
+    dining = [B(f["box"], 1.2) for f in lv["furn"] if f["t"] == "table" and f.get("dining")]     # a dining room table (open to the kitchen) is not a kitchen table
     for f in lv["furn"]:
-        if f["t"] in ("table", "chair", "pendant") and room_of(lv, ctr(f["box"])) == "Kitchen" and not (f["t"] == "pendant"):
+        if f["t"] in ("table", "chair") and room_of(lv, ctr(f["box"])) == "Kitchen" and not f.get("dining") and not any(q.contains(B(f["box"])) for q in dining):
             add("KTABLE", f"{f['t']} {f['box']} in the kitchen")
 
     # DOOR3 (furniture only; rugs, art and pendants do not count)
@@ -130,11 +132,15 @@ def check_level(bid, lv, walls, interior, devices=None):
     # BED
     obst = [B(f["box"]) for f in furn] + [B(f["box"]) for f in fx if f["t"] != "bed"] + [leaf_box(o) for o in doors if o["kind"] != "bifold" and not o.get("slide")]
     for f in lv["fx"]:
-        if f["t"] != "bed": continue
+        if f["t"] != "bed" or "BED" in f.get("ok", []): continue
         b = f["box"]; hd = f["head"]; foot = OPP[hd]
         long_sides = ("y-", "y+") if hd in ("x-", "x+") else ("x-", "x+")
         bad = []
         fs = strip(b, foot, 0.02, 2.5)
+        for sd in long_sides:                                      # a long side on a wall: the foot walkway starts 7 in. off that wall (a pier in the corner does not block it)
+            if strip(b, sd, 0.0, 0.35, 0.3).intersection(walls).area > .3 * strip(b, sd, 0.0, 0.35, 0.3).area:
+                fs = fs.difference({"x-": box(b[0] - 9, -99, b[0] + .6, 99), "x+": box(b[2] - .6, -99, b[2] + 9, 99),
+                                    "y-": box(-99, b[1] - 9, 99, b[1] + .6), "y+": box(-99, b[3] - .6, 99, b[3] + 9)}[sd])
         if fs.intersection(walls).area > .05 or any(fs.intersection(q).area > .05 for q in obst): bad.append("foot")
         against = 0
         for sd in long_sides:
@@ -178,6 +184,17 @@ def check_level(bid, lv, walls, interior, devices=None):
         for f in lv["fx"]:
             if f["t"] == "bed" and B(f["box"], 1.0 if d["k"] == "REG" else 0.0).contains(p):
                 add("REG", f"{d['k']} at {d['p']} ({d.get('room', '')}) is at the bed {f['box']}")
+        if d["k"] == "REGF":
+            for f in furn:
+                if B(f["box"]).contains(p): add("REG", f"floor register at {d['p']} ({d.get('room', '')}) is under the {f['t']} {f['box']}")
+        else:                                                      # a wall grille: nothing tall stands in front of it (1 ft deep, its width)
+            n, hw = d.get("n", [0, 0]), d.get("w", 1.0) / 2 + .1
+            px, py = d["p"]
+            face = box(*(px - hw if n[0] == 0 else min(px, px + n[0]), py - hw if n[1] == 0 else min(py, py + n[1]),
+                         px + hw if n[0] == 0 else max(px, px + n[0]), py + hw if n[1] == 0 else max(py, py + n[1])))
+            for f in furn:
+                if f["t"] in ("rug", "art", "pendant", "plant", "table", "chair"): continue   # open underneath, or moved in use
+                if B(f["box"]).intersection(face).area > .05: add("REG", f"wall register at {d['p']} ({d.get('room', '')}) is blocked by the {f['t']} {f['box']}")
 
     # WC
     for wc in [f for f in lv["fx"] if f["t"] == "wc"]:

@@ -14,6 +14,20 @@ fix findings and re-render only affected nodes, test tour.html at phone width, t
 tour.html + tour.json + img/ as a separate artifact.
 Open question for the user: keep the under-counter washer/dryer in the kitchens (it is in the data) or replace with cabinets.
 
+## Review notes: progress (code only; nothing re-rendered yet)
+- Batch 1 (24e3735): rule checks in `src/tour_checks.py` (run by both exporters), door hinges, open bifolds.
+- Batch 2: 441 basement approved layout; 441 floor furniture (no armchairs, round dining table, beds flush);
+  390 furniture moves/removals per level, upper-flat Bath 1 stub wall removed, toilet beside the vanity.
+  Exporters: PROBLEMS 0. Remaining FINDINGS are questions for the owner (registers vs furniture):
+  441 first floor, two living-room wall registers behind the sofa; 441 Bedroom 1 floor register under the desk;
+  390 middle flat, living-room wall register behind the sofa. Fix = move the register (M set, ask first) or the furniture.
+- Owner calls made along the way (tell the owner): 390 lower Bedroom 1 dresser removed (blocked a register and the door);
+  390 lower Bedroom 2 desk 41 in. wide on the north wall (the 2 ft move west would block Bath 2's door);
+  390 middle Bedroom 1 bed foot is short of 30 in. only beside the closet corner (accepted);
+  390 upper Bedroom 4 bed is full size; 390 middle Bedroom 2 plant removed; 390 attic Bedroom 2 bed against the knee wall,
+  dresser on the south wall.
+- Still to do: attic barn doors, kitchens (R3), lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
+
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors
   (currently the closet bifolds render closed). Re-render the affected views after changing door states.
