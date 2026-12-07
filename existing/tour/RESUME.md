@@ -37,7 +37,20 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   question above) or drop them, which frees the south run for the dishwasher and lets a lazy Susan go in the NE corner.
   Trade-set impacts (task #60, ask first): hood ducts and hood circuits become OTR microwave circuits/recirculating or ducted vents; 390 middle
   sink 1 ft south, upper sink 8 in. north and range 10 in. east; 441 floors range 3 in. east, sink 30 in. base centred on the window.
-- Still to do:, lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
+- Batch 4a (5e31aa8): level buttons read Apt A / Apt B / Apt C with a floor subtitle (441: Apt A basement + first floor, Apt B second
+  floor; 390: Apt A lower, Apt B middle, Apt C upper + attic).
+- Batch 4b/4c: lights come from the electrical sets (export3d_441.lights from b441_ed.DEV, export3d_390.lights from b390_e level devices):
+  R6, R4 and the bath fan / light combos (FL; their light in `cans`, their grille the FAN device with a glowing lens). Previews: kitchen
+  cans along the counter fronts; baths a little dimmer than the old grid (mean 156 vs 180) but lit by the combo as drawn. LIGHT rule
+  in tour_checks (walls, over ref/range/tall, over tub, in closets, every room lit).
+  Trade impacts (ask before editing the sets):
+  * 441 E set basement lighting is still the old basement: the tour drops the W/D-closet R4 (now over the tub), the two old bedroom
+    lights now in the enlarged storage, and spreads storage's four lights over 12.73-22.77 x 14.78-24.0 (B_LIGHTS_DROP / B_LIGHTS_MOVE
+    in export3d_441). Fold into #60.
+  * 390 E set, upper flat stair 312: its R6 at drawn (21.5, 12.6) sits over the open well of the attic stair (no ceiling there). Left out
+    of the tour; the E set should move it to the stair's wall or the attic stair hall ceiling.
+  * No LED mirror light in the tour yet (E sets: LED mirror, 1600 lm); the tour shows a sconce over a framed mirror.
+- Still to do: equipment/stairs/start points/pockets (R4). Full re-render must use `--force`.
 
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors

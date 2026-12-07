@@ -101,7 +101,8 @@ def build_devices(B, lv, C, bid, li):
     solid = [(m, t, lo, hi) for (m, t, lo, hi) in B.log if t not in ("shell", "floor") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
     LO = np.array([e[2] for e in solid]); HI = np.array([e[3] for e in solid])
     isdoor = np.array([e[1].startswith("door") for e in solid])
-    cans = [(c[0], c[1]) for c in lv.get("cans", [])]
+    cans = [(c[0], c[1]) for c in lv.get("cans", []) if not (len(c) > 2 and c[2] == "FL")]   # round downlights; a fan / light combo's light sits in the FAN grille itself
+    lamps = [(c[0], c[1]) for c in lv.get("cans", [])]
 
     def hits(lo, hi):
         if not len(solid): return np.zeros(0, bool)
@@ -120,12 +121,12 @@ def build_devices(B, lv, C, bid, li):
             x, y = p
             if not C.inside(x, y) or C.is_wall(x, y, 0.05): skipped.append(d); continue
             zc = C.ceil_z(x, y)
-            near = lambda q, r: any(math.hypot(q[0] - c[0], q[1] - c[1]) < r for c in cans)
+            near = lambda q, r, L=cans: any(math.hypot(q[0] - c[0], q[1] - c[1]) < r for c in L)
             if k == "SD":
-                if near((x, y), 0.8):                        # never on a light: step off it
+                if near((x, y), 0.8, lamps):                 # never on a light: step off it
                     for dx, dy in ((1.0, 0), (-1.0, 0), (0, 1.0), (0, -1.0), (1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)):
                         q = (x + dx, y + dy)
-                        if C.inside(*q) and not C.is_wall(q[0], q[1], 0.3) and not near(q, 0.8): x, y = q; moved += 1; break
+                        if C.inside(*q) and not C.is_wall(q[0], q[1], 0.3) and not near(q, 0.8, lamps): x, y = q; moved += 1; break
                     zc = C.ceil_z(x, y)
                 B.lathe("whitesat", [(0, zc - 0.11), (0.2, zc - 0.11), (0.23, zc - 0.08), (0.23, zc)], x, y, 24)
             elif k == "FAN":             # bath fan / light: a square grille with slots round a flat lens (round the can, where the tour has one there)
@@ -136,7 +137,8 @@ def build_devices(B, lv, C, bid, li):
                         B.rbox("whitesat", x + ax0, y + ay0, zc - 0.03, x + ax1, y + ay1, zc + 0.01, r=0.008)
                 else:
                     B.rbox("whitesat", x - s, y - s, zc - 0.035, x + s, y + s, zc + 0.01, r=0.012, seg=2)
-                    B.rbox("white", x - 0.26, y - 0.26, zc - 0.045, x + 0.26, y + 0.26, zc - 0.03, r=0.006)
+                    lit = any(math.hypot(x - c[0], y - c[1]) < 0.5 for c in lamps)          # the combo's own light (FL in the cans): its lens glows
+                    B.rbox("can" if lit else "white", x - 0.26, y - 0.26, zc - 0.045, x + 0.26, y + 0.26, zc - 0.03, r=0.006)
                 for o in (-0.42, -0.37, 0.37, 0.42):
                     B.rbox("black", x + o - 0.012, y - 0.4, zc - 0.037, x + o + 0.012, y + 0.4, zc - 0.028, r=0.002)
             else:                        # floor / ceiling register: long side along 'ax'

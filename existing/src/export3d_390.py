@@ -286,17 +286,17 @@ def rooms_of(fl):
 
 def lights(fl, interior, attic):
     """The recessed downlights of the electrical set (b390_e / b390_eq lumen-method layout, E-101 to E-104), turned into the
-    drawn frame: [x, y, "R6"]. Bath fan / light combos (F) are the FAN devices, mirrors and entrance lights fixtures of their
-    own. A light off the interior, or on a slope of the attic, is reported, never moved."""
+    drawn frame: [x, y, kind]: R6, or FL for a bath fan / light combo (F on the E sheets: its light here, its grille the FAN
+    device). Mirrors and entrance lights are fixtures of their own. A light off the interior, or on a slope of the attic, is reported, never moved."""
     import b390_e as E
     D = E.level_devices(fl); D = D if isinstance(D, list) else D[0]
     out = []
     for x in D:
-        if x["k"] not in ("R6", "R4"): continue
+        if x["k"] not in ("R6", "R4", "F"): continue
         u, v = P(x["x"], x["y"])
         if not interior.contains(Point(u, v)): FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is outside the interior"); continue
         if attic and ceil_new(u, v) < FLAT - .05: FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is on a slope"); continue
-        out.append([rnd(u, 2), rnd(v, 2), x["k"]])
+        out.append([rnd(u, 2), rnd(v, 2), "FL" if x["k"] == "F" else x["k"]])
     return out
 
 

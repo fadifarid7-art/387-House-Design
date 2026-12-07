@@ -636,7 +636,14 @@ def build_cans(B, lv, C, scene, watts=9.0):
         if z < h - 0.05: continue
         if any(Polygon(hr).buffer(0.4).contains(Point(c[0], c[1])) for hr in (lv.get("ceil") or [])[1:]): continue
         if C.is_wall(c[0], c[1], 0.35): continue
-        k = 0.72 if (len(c) > 2 and c[2] == "R4") else 1.0          # R4: 4 in. downlight (trim ~5.6 in.); R6: 6 in. (trim ~7.8 in.), per the electrical set
+        kind = c[2] if len(c) > 2 else "R6"
+        k = 0.72 if kind == "R4" else 1.0                          # R4: 4 in. downlight (trim ~5.6 in.); R6: 6 in. (trim ~7.8 in.), per the electrical set
+        if kind == "FL":                                           # bath fan / light combo: the light only; its grille and lens are the FAN device (pano_devices)
+            li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(150); li.spot_blend = 1.0
+            li.shadow_soft_size = 0.2; li.color = (1.0, 0.965, 0.92)
+            ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.07) * F)
+            scene.collection.objects.link(ob); n += 1
+            continue
         B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
         B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
         li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0

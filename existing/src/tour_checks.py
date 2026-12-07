@@ -259,6 +259,17 @@ def check_level(bid, lv, walls, interior, devices=None):
         p = Point(c[0], c[1])
         if walls.distance(p) < .33: add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is within 4 in. of a wall ({room_of(lv, c[:2])})")
         if any(q.contains(p) for q in tall): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over a refrigerator, range or tall cabinet ({room_of(lv, c[:2])})")
+        if (len(c) < 3 or c[2] != "FL") and any(B(f["box"], -.05).contains(p) for f in lv["fx"] if f["t"] in ("tub", "shower")):
+            add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over the tub / shower: a wet-listed trim, or move it ({room_of(lv, c[:2])})")
+        rn = room_of(lv, c[:2]) or ""
+        if any(w in rn for w in ("Closet", "closet", "Pantry", "CHASE", "Chase")): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is in {rn} (no closet lights)")
+    for r in lv["rooms"]:                                           # every room you stand in has a light of the set (closets and chases: none, owner)
+        nm = r["name"]
+        if any(w in nm for w in ("Closet", "closet", "Pantry", "Wardrobe", "CHASE", "Chase", "Stair")): continue
+        x0, y0, x1, y1 = r["rect"]
+        if (x1 - x0) * (y1 - y0) < 12: continue
+        if not any(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 for c in lv.get("cans", [])) and not any(room_of(lv, c[:2]) == nm.split(" (")[0] for c in lv.get("cans", [])):
+            add("LIGHT", f"no light of the electrical set in {nm} {[round(v, 2) for v in r['rect']]}")
     return out
 
 

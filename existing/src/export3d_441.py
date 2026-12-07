@@ -172,16 +172,25 @@ def basement_approved(L, wl):
     return L, keep
 
 
+# The basement in b441_ed is still the old plan (W/D closet east of the bath, bedroom from y 20.1): until the trade sets are adjusted to the approved basement
+# (task #60, tour/RESUME.md), the tour drops the W/D closet's R4 (now over the bath's tub) and the two old bedroom lights that fall in the enlarged storage,
+# and spreads the storage's four lights evenly over its new outline (12.73-22.77 x 14.78-24.0).
+B_LIGHTS_DROP = [(29.3, 18.54), (15.71, 22.49), (21.67, 22.49)]
+B_LIGHTS_MOVE = {(14.52, 17.09): (15.24, 17.08), (18.11, 17.09): (20.26, 17.08), (14.52, 21.7): (15.24, 21.7), (18.11, 21.7): (20.26, 21.7)}
+
+
 def lights(fl, interior):
     """The recessed downlights of the electrical set (b441_ed: lumen-method layout, E-1xx lighting plans), as drawn: [x, y, kind]
-    with kind R6 (6 in.) or R4 (4 in.). The bath fan / light combos (FL) are the FAN devices (export_devices.py), the mirrors and
-    the entrance light are fixtures of their own. A light outside the tour's interior is reported, never moved."""
+    with kind R6 (6 in.), R4 (4 in.) or FL (bath fan / light combo: its light here, its grille drawn as the FAN device by
+    export_devices.py / pano_devices.py). The mirrors and the entrance light are fixtures of their own. A light outside the tour's interior is reported, never moved."""
     import b441_ed as ed
     if not any(ed.DEV.values()): ed.build()
     out = []
     for x in ed.DEV[fl]:
-        if x["k"] not in ("R6", "R4"): continue
+        if x["k"] not in ("R6", "R4", "FL"): continue
         p = (float(x["p"][0]), float(x["p"][1]))
+        if fl == "B" and any(abs(p[0] - q[0]) < .05 and abs(p[1] - q[1]) < .05 for q in B_LIGHTS_DROP): continue
+        if fl == "B" and (round(p[0], 2), round(p[1], 2)) in B_LIGHTS_MOVE: p = B_LIGHTS_MOVE[(round(p[0], 2), round(p[1], 2))]
         if not interior.contains(Point(p)): FINDINGS.append(f"441 {fl} LIGHT: {x['k']} at {[rnd(v, 2) for v in p]} is outside the interior"); continue
         out.append([rnd(p[0], 2), rnd(p[1], 2), x["k"]])
     return out
