@@ -711,19 +711,35 @@ def tub(B, lv, C, f):
 
 
 # ----------------------------------------------------------------------------------------------- bed
+def pillow_grid(w, d, th, puff):
+    """The stuffed-pillow surface in its own frame (centred on x = y = 0, back face at the bottom): (X, Y, ztop, zbot) grids."""
+    T_ = th * 1.05 + puff * 1.4; n = 23
+    u = np.linspace(-1, 1, n)
+    U, V = np.meshgrid(u, u, indexing="ij")
+    h = (T_ / 2) * np.clip(1 - np.abs(U) ** 3.2, 0, 1) ** 0.5 * np.clip(1 - np.abs(V) ** 3.2, 0, 1) ** 0.5
+    h *= 1 + 0.06 * np.sin(U * 5.1 + V * 3.3) * np.clip(1 - np.abs(U * V), 0, 1)
+    bulge = 1 + 0.06 * h / (T_ / 2)
+    e = 0.025                                                                    # a seam's worth of thickness so the two skins never coincide
+    return U * (w / 2) * bulge, V * (d / 2) * bulge, T_ / 2 + h + e, T_ / 2 - h - e
+
+
 def pillow(B, mat, w, d, th, puff=0.1):
     """A stuffed pillow: pinched at the seam all round, crowned in the middle, pointed corners, a little give in the fabric.
     Centred on x = y = 0, resting on z = 0; about th + puff thick at the crown."""
-    T_ = th * 0.9 + puff; n = 19
-    u = np.linspace(-1, 1, n)
-    U, V = np.meshgrid(u, u, indexing="ij")
-    h = (T_ / 2) * np.clip(1 - np.abs(U) ** 4.5, 0, 1) ** 0.5 * np.clip(1 - np.abs(V) ** 4.5, 0, 1) ** 0.5
-    h *= 1 + 0.06 * np.sin(U * 5.1 + V * 3.3) * np.clip(1 - np.abs(U * V), 0, 1)
-    bulge = 1 + 0.06 * h / (T_ / 2)
-    X = U * (w / 2) * bulge; Y = V * (d / 2) * bulge
-    top = np.stack([X, Y, T_ / 2 + h], -1)
-    bot = np.stack([X, Y, T_ / 2 - h], -1).transpose(1, 0, 2)
-    B.sheet(mat, top); B.sheet(mat, bot)
+    X, Y, zt, zb = pillow_grid(w, d, th, puff)
+    B.sheet(mat, np.stack([X, Y, zt], -1)); B.sheet(mat, np.stack([X, Y, zb], -1).transpose(1, 0, 2))
+
+
+def lean_pillow(B, mat, w, d, th, puff, x, z_seat, face_y, face_slope, tilt=1.2, yaw=0.0):
+    """A throw pillow standing on a seat (top at z_seat) and leaning on a back whose front face is at y = face_y(z) = face_y + face_slope * (z - z_seat)
+    (sofa frame, the room in -y). The pillow is tilted `tilt` rad from flat, so its back face rests against the cushion; the position is solved from
+    the surface itself: it sinks 0.01 ft into the seat and touches the back at its nearest point."""
+    X, Y, zt, zb = pillow_grid(w, d, th, puff)
+    R = Rz(yaw) @ Rx(tilt)
+    P = np.stack([X.ravel(), Y.ravel(), zb.ravel()], 1) @ R[:3, :3].T            # the back (bottom) face, rotated about its own origin
+    tz = z_seat - 0.01 - P[:, 2].min()
+    ty = (face_y + face_slope * (P[:, 2] + tz - z_seat) - P[:, 1]).min()
+    B.push(T(x, ty, tz) @ R); pillow(B, mat, w, d, th, puff); B.pop()
 
 
 def bed(B, lv, C, f):

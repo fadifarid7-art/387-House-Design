@@ -46,12 +46,14 @@ def sofa(B, w, d, mat="fabsand", accent=("fab3", "fab4")):
         B.push(T((x0 + x1) / 2, d - 0.52, lh + 0.98) @ Rx(-0.2))
         B.rbox(mat, -(x1 - x0) / 2 + 0.01, -0.38, 0.0, (x1 - x0) / 2 - 0.01, 0.0, 1.12, r=0.1, seg=3, sub=8, puff=0.04)   # the back cushion
         B.pop()
+    # throw pillows stand on the seat cushions and lean on the back cushions (whose front face is known from the pivot and the lean above)
+    z_seat = lh + 1.02; fy = d - 0.52 - 0.372; fs = 0.2
     if n >= 2:
-        B.push(T(aw + 0.46, d - 0.95, lh + 1.3) @ Rz(0.22) @ Rx(-0.45)); pf.pillow(B, accent[0], 1.35, 1.35, 0.36, 0.14); B.pop()
-        B.push(T(w - aw - 0.5, d - 0.95, lh + 1.28) @ Rz(-0.18) @ Rx(-0.45)); pf.pillow(B, accent[1], 1.2, 1.2, 0.34, 0.12); B.pop()
-        B.push(T(w - aw - 1.35, d - 0.9, lh + 1.2) @ Rz(0.1) @ Rx(-0.5)); pf.pillow(B, "boucle", 1.1, 1.1, 0.34, 0.12); B.pop()
+        pf.lean_pillow(B, accent[0], 1.3, 1.3, 0.36, 0.14, aw + 0.62, z_seat, fy, fs, 1.22, 0.14)
+        pf.lean_pillow(B, accent[1], 1.2, 1.2, 0.34, 0.12, w - aw - 0.6, z_seat, fy, fs, 1.2, -0.12)
+        pf.lean_pillow(B, "boucle", 1.0, 1.0, 0.3, 0.1, w - aw - 1.7, z_seat, fy, fs, 1.28, 0.08)
     else:
-        B.push(T(w / 2, d - 0.95, lh + 1.3) @ Rx(-0.45)); pf.pillow(B, accent[0], 1.25, 1.0, 0.32, 0.12); B.pop()
+        pf.lean_pillow(B, accent[0], 1.25, 1.0, 0.32, 0.12, w / 2, z_seat, fy, fs, 1.22, 0.0)
 
 
 def chair(B, w, d, mat="fabsand"):
