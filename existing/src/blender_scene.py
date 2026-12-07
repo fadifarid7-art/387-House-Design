@@ -173,12 +173,11 @@ def build_shell(B, lv, C):
         for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp)): B.poly("wall", r, -deep - 1.0, -1.0, top=False)
         for r in rect_rings(hp.buffer(0.02, join_style=2).difference(hp.buffer(-0.045, join_style=2))): B.poly("trim", r, -1.02, 0.0)
         for r in rect_rings(hp.buffer(0.3, join_style=2)): B.poly("woodl", r, -deep - 1.4, -deep - 0.12)
-    # baseboards: tall, with a stepped top
+    # baseboards: TR-1 (finish sets): 3-1/4 in. primed MDF base, plain face with an eased top edge - stock, cut and nailed, no cap or shoe
     for r in lv["base"]:
         bp = Polygon(r[0], r[1:]).buffer(0)
-        for rr in rect_rings(bp): B.poly("trim", rr, 0.0, 0.40, bottom=False)
-        for rr in rect_rings(bp.buffer(-0.012, join_style=2)): B.poly("trim", rr, 0.40, 0.47, bottom=False)
-        for rr in rect_rings(bp.buffer(-0.022, join_style=2)): B.poly("trim", rr, 0.47, 0.50, bottom=False)
+        for rr in rect_rings(bp): B.poly("trim", rr, 0.0, BASE_H - 0.02, bottom=False)
+        for rr in rect_rings(bp.buffer(-0.01, join_style=2)): B.poly("trim", rr, BASE_H - 0.02, BASE_H, bottom=False)   # the eased top edge
     build_floor(B, lv, C)
 
 
@@ -270,18 +269,21 @@ def door_leaf(B, wd, H=6.57, t=0.115, hardware=True, pull=False):
         B.tube("black", [(x + 0.02, s * (t / 2 + 0.15), z), (x - 0.2, s * (t / 2 + 0.15), z), (x - 0.38, s * (t / 2 + 0.14), z)], 0.027, 10)
 
 
+BASE_H = 3.25 / 12                                    # TR-1 base height
+CAS_W, CAS_T = 2.25 / 12, 0.6875 / 12                 # TR-1 casing: 2-1/4 in. x 11/16 in.
+
+
 def casing(B, W, H, z0=0.0, stool=False):
-    """Craftsman casing on one wall face: local x along the opening (0..W), local y INTO the wall (the room is at y<0)."""
-    cw, ct = 0.29, 0.058
-    zb = z0 + (0.075 if stool else 0.0)
-    B.rbox("trim", -cw + 0.02, -ct, zb, 0.02, 0.01, H + 0.005, r=0.006)
-    B.rbox("trim", W - 0.02, -ct, zb, W + cw - 0.02, 0.01, H + 0.005, r=0.006)
-    B.rbox("trim", -cw - 0.02, -ct - 0.012, H, W + cw + 0.02, 0.01, H + 0.36, r=0.006)
-    B.rbox("trim", -cw - 0.065, -ct - 0.06, H + 0.36, W + cw + 0.065, 0.01, H + 0.42, r=0.012, seg=2)
-    B.rbox("trim", -cw - 0.035, -ct - 0.03, H - 0.035, W + cw + 0.035, 0.01, H + 0.005, r=0.008)
+    """TR-1 casing on one wall face (finish sets): 2-1/4 in. primed MDF, eased edges, mitred at the head corners; at a window a 3/4 in. stool with
+    an apron of the same casing below. Local x along the opening (0..W), local y INTO the wall (the room is at y<0)."""
+    cw, ct = CAS_W, CAS_T
+    zb = z0 + (0.06 if stool else 0.0)
+    B.rbox("trim", -cw, -ct, zb, 0.0, 0.01, H + cw, r=0.008)                 # legs: run past the head so the mitre reads as one frame
+    B.rbox("trim", W, -ct, zb, W + cw, 0.01, H + cw, r=0.008)
+    B.rbox("trim", 0.0, -ct, H, W, 0.01, H + cw, r=0.008)                    # head
     if stool:
-        B.rbox("trim", -cw - 0.06, -0.15, z0, W + cw + 0.06, 0.02, z0 + 0.075, r=0.014, seg=2)
-        B.rbox("trim", -cw + 0.03, -ct + 0.008, z0 - 0.30, W + cw - 0.03, 0.01, z0, r=0.006)
+        B.rbox("trim", -cw - 0.08, -0.13, z0, W + cw + 0.08, 0.02, z0 + 0.06, r=0.01, seg=2)   # stool: 3/4 in., eased nose, 1 in. past the casing
+        B.rbox("trim", -cw, -ct + 0.004, z0 - cw, W + cw, 0.01, z0, r=0.008)                   # apron: the same 2-1/4 in. casing
 
 
 def bifold_room_side(lv, o):

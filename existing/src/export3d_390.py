@@ -21,6 +21,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attic_scan  # noqa: E402
 import build390 as b  # noqa: E402
 import equipment  # noqa: E402
 import export3d_441 as e  # noqa: E402
@@ -43,19 +44,16 @@ def polys(g): return [p for p in (g.geoms if hasattr(g, "geoms") else [g]) if p.
 
 
 # ------------------------------------------------------------------------------------------------ attic roof / ceiling (building frame)
-FLAT, K = 7.75, 11 / 12                                       # flat ceiling 7'-9"; slopes 11 in 12 (build390.attic_section: sl(y) = 7.75 - max(0, 8 - y) * 0.917)
-EAST_Y0 = 8.0                                                 # east slope starts here (y smaller = east)
-WEST_Y0 = lambda x: 19.0 if x < 17.0 else 18.67              # west slope starts here (bedroom 1 side 19.0, bedroom 2 side 18.67: the 6'-8" lines of the plan)
-DORMERS = [(5.05, 2.02, 11.45, 7.85), (19.57, 1.57, 26.03, 7.33), (16.72, 14.0, 23.98, 27.78)]   # flat ceilings: bedroom 1 bay, bedroom 2 bay, the stair hall wing
+# Measured: the scan's headroom cells fitted to planes by attic_scan.py (flat about 7'-10" in the middle, 12 in 12 down to the knee walls, the dormers and the
+# stair-hall wing flat at their own heights). This replaced a rule-of-thumb ceiling (flat 7'-9", 11 in 12 from fixed lines) that sat up to 5 in. off the scan.
+DORMERS = attic_scan.DORMERS
+FLAT = attic_scan.top()                                       # walls on the attic run up to the highest flat
 
 
-def ceil_at(x, y):
-    for d in DORMERS:
-        if d[0] <= x <= d[2] and d[1] <= y <= d[3]: return FLAT
-    if y < EAST_Y0: return FLAT - (EAST_Y0 - y) * K
-    y0 = WEST_Y0(x)
-    if y > y0: return FLAT - (y - y0) * K
-    return FLAT
+def ceil_at(x, y): return attic_scan.ceil_at(x, y)
+
+
+def flat_at(x, y): return attic_scan.flat_at(x, y)
 
 
 def ceil_new(u, v): return ceil_at(OFF - v, u)
@@ -85,13 +83,13 @@ def attic_pieces(g, z0, h, cell=.5):
 
 def attic_quads(floor_old):
     """Ceiling quads over the whole attic floor (drawn frame, z up): flat 7'-9" zones, 11-in-12 slopes, flat dormers."""
-    xs, ys = set(), {EAST_Y0, 19.0, 18.67, 14.0}
+    bx, by = attic_scan.breaks()
+    xs, ys = set(bx), set(by)
     for p in polys(floor_old):
         for x, y in p.exterior.coords: xs.add(round(x, 3)); ys.add(round(y, 3))
         for r in p.interiors:
             for x, y in r.coords: xs.add(round(x, 3)); ys.add(round(y, 3))
-    for d in DORMERS: xs |= {d[0], d[2]}; ys |= {d[1], d[3]}
-    xs.add(17.0); xs = sorted(xs); ys = sorted(ys)
+    xs = sorted(xs); ys = sorted(ys)
     quads = []
     for ya, yb in zip(ys[:-1], ys[1:]):
         run = None
@@ -116,12 +114,7 @@ def attic_quads(floor_old):
 
 def _cz(xm, ym, x, y):
     """Ceiling height at corner (x, y) of the cell whose centre is (xm, ym): the cell's own zone (flat dormer or slope), evaluated at the corner."""
-    for d in DORMERS:
-        if d[0] <= xm <= d[2] and d[1] <= ym <= d[3]: return FLAT
-    if ym < EAST_Y0: return FLAT - (EAST_Y0 - y) * K
-    y0 = WEST_Y0(xm)
-    if ym > y0: return FLAT - (y - y0) * K
-    return FLAT
+    return attic_scan.ceil_at(x, y, xm, ym)
 
 
 # ------------------------------------------------------------------------------------------------ per-level facts (building frame unless noted)
@@ -296,7 +289,7 @@ def lights(fl, interior, attic):
         if x["k"] not in ("R6", "R4", "F"): continue
         u, v = P(x["x"], x["y"])
         if not interior.contains(Point(u, v)): FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is outside the interior"); continue
-        if attic and ceil_new(u, v) < FLAT - .05: FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is on a slope"); continue
+        if attic and ceil_new(u, v) < flat_at(OFF - v, u) - .05: FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is on a slope"); continue
         out.append([rnd(u, 2), rnd(v, 2), "FL" if x["k"] == "F" else x["k"]])
     return out
 
