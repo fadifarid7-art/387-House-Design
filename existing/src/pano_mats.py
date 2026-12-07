@@ -197,7 +197,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
         gx, gy, _ = m.sep(v)
         uvv = m.comb(m.math("DIVIDE", gy, 1.83), m.math("DIVIDE", gx, 1.83))
         sd = m.image(so["diff"], True, uvv); rg = m.image(so["rough"], False, uvv); dp = m.image(so["disp"], False, uvv)
-        sd = m.hsv(sd, 0.5, 1.12, 0.84)                                       # honey, as the standing finish
+        sd = m.hsv(sd, 0.5, 1.08, 0.95)                                       # honey, matched to the floor tone of the published tour
         sd = m.hsv(sd, hue, m.lin(m.math("FRACT", m.math("MULTIPLY", rnd, 3.17)), 0.94, 1.02), m.lin(rnd, 0.94, 1.06))
         sd = m.mix(lp.outputs["Is Camera Ray"], m.hsv(sd, 0.5, 0.42, 1.05), sd)
         m.P(Base_Color=sd, Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.45), 0.18), Coat_Weight=0.35,

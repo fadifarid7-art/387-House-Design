@@ -259,7 +259,7 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   with scanned CC0 textures on everything; only plants (and maybe lamps) may come from Poly Haven. Agreed build order (tiers): 1 surfaces/finishing, 2 simple furniture, 3 bathrooms, 4 kitchens, 5 doors/windows/trim carpentry,
   6 beds/sofas/dressers, 7 mechanical/stairs/attic ceilings, 8 assembly/re-render/QC. User said "build tier 1 first": ONLY tier 1 is released; the review notes above are still on hold until "go".
 - TIER 1 STATUS (built, pushed; tour NOT re-rendered or republished):
-  * Scanned materials (pano_mats.py): oak floor = Poly Haven oak_veneer_01 on the existing per-plank geometry (each plank its own slice, hsv 1.12 / 0.84 for the standing honey tone); counters and vanity tops = ambientCG Marble019
+  * Scanned materials (pano_mats.py): oak floor = Poly Haven oak_veneer_01 on the existing per-plank geometry (each plank its own slice; hsv 1.08 / 0.95, tuned so the floor band of 441_1_02 matches the published honey tone within 3%: the first try at 1.12 / 0.84 came out 7% darker and browner); counters and vanity tops = ambientCG Marble019
     (white, fine grey veining, one continuous slab); walls and ceilings = the old procedural paint (Poly Haven white_plaster_02 roughness + bump was tried and dropped: invisible on new drywall, see Timing). Textures are NOT committed:
     run `python3 fetch_assets.py` (2K JPGs into tour/assets/tex/, gitignored); without them pano_mats falls back to the old procedural materials. Network hosts needed are on the environment allowlist
     (api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com). long_white_tiles / grey tiles / marble_01 were rejected (aged, chipped, or with tile joints).
@@ -277,8 +277,12 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
     Ask which is wanted (match the schedule, or change the schedule to the tour's look); crown is not in the set, so none was added.
   * Render settings: tested 32 samples / noise 0.03 against the default 10 / 0.06 on 441_1_02: no visible gain at 4096 px (resolution is the limit, not noise), 21 min against 9 min. Keep the defaults; if more sharpness is
     wanted, raise the panorama resolution instead (6144 px is about 2.3x the time and file size). Dust and edge wear deliberately left out (fresh gut renovation).
-  * Timing (441_1_04, defaults): 523 s with the scanned plaster layer, 399 s without it, and no visible difference on the walls, so the plaster layer is OFF by default (TOUR_PLASTER=1 turns it back on). Expect about
-    6 to 8 min per node (was 4 to 5 before tier 1): the full 52-node pass is roughly 6 to 7 hours of machine time. Run it detached (nohup setsid ... &), one level at a time, and wait on the output files; an earlier note
+  * Timing (441_1_04, defaults): 523 s with the scanned plaster layer, 399 s without it, and no visible difference on the walls, so the plaster layer is OFF by default (TOUR_PLASTER=1 turns it back on). Measured in the final
+    configuration: 342 to 399 s on three 441 first-floor nodes (was 4 to 5 min before tier 1), so about 6 to 6.5 min per node and an estimated 5.5 to 6 hours for all 52 (no 390 node timed with plaster off yet). Run it detached (nohup setsid ... &), one level at a time, and wait on the output files; an earlier note
     here that a detached render stalls between turns was wrong (process time matched the wall clock).
+  * Tier 1 list against what was built: oak floor DONE; marble counters/vanity tops DONE; wall hardware DONE (390 thermostats missing); plaster TRIED AND DROPPED (walls/ceilings unchanged); bath floor tile and
+    backsplash NOT DONE (still procedural: the scanned tile sets tried were aged or chipped; redo with tier 3/4); fabric NOT DONE (goes with the furniture tiers 2 and 6); trim NOT CHANGED (user decision pending; note 7
+    plates on 441 L1 slid off their drawn spots because the tour's casings are wider than TR-1, so if the schedule wins they go back); render settings TESTED, defaults kept; dust/edge wear left out on purpose.
+    The 441 kitchen receptacle at (29.4, 9.15) has no wall in the tour model: check it with task #60, not now.
   * Test renders (scratchpad t1/a..f; not committed): 441_1_02 Kitchen, 441_1_04 Bath 1, 441_1_07 Hall, 390_3_00 attic Bedroom 1. ALL 52 published nodes are now stale against the generators (materials + devices); do the full re-render once,
     after the review notes are applied, not before.
