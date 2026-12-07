@@ -7,6 +7,7 @@ import math
 import numpy as np
 from pano_geom import T, Rz, Rx, Ry
 from blender_scene import orient, OPP, frame
+import pano_equipment
 
 
 def rrect(cx, cy, hx, hy, rad, z, n=6):
@@ -307,6 +308,7 @@ def build_fixtures(B, lv, C):
         B.tag = "fx%d_%s" % (fi, f["t"])
         b = f["box"]; t = f["t"]; bk = f.get("back")
         x0, y0, x1, y1 = b
+        if f.get("eq") and pano_equipment.build(B, lv, C, f, laundry_machine, OPP): continue        # real-size equipment (equipment.py)
         if t == "counter": kitchen_run(B, lv, C, f)
         elif t == "ref": fridge(B, lv, C, f)
         elif t == "tfill":                                          # a tall filler panel (3 in. or less) beside a refrigerator, floor to the uppers' top

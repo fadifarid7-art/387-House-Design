@@ -17,6 +17,8 @@ Rules (each one traces to a review note in tour/RESUME.md):
   ROUTE    36 in. clear route from the living room to the kitchen, dining chairs pulled out
   KTABLE   no table or chairs in a kitchen
   LIGHT    the recessed lights are the electrical set's: none within 4 in. of a wall face, none over a refrigerator, range or tall cabinet
+  EQUIP    equipment drawn at its table size (equipment.py): clear of walls and other fixtures, under the ceiling, 30 x 30 in. of service
+           floor in front of every furnace and water heater (doors open), the panel's 30 in. x 36 in. working space clear
 """
 import json
 import math
@@ -263,6 +265,41 @@ def check_level(bid, lv, walls, interior, devices=None):
             add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over the tub / shower: a wet-listed trim, or move it ({room_of(lv, c[:2])})")
         rn = room_of(lv, c[:2]) or ""
         if any(w in rn for w in ("Closet", "closet", "Pantry", "CHASE", "Chase")): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is in {rn} (no closet lights)")
+    # EQUIP
+    opens = unary_union([opening_strip(o, .5) for o in doors]) if doors else None
+    wl = walls.difference(opens) if opens is not None else walls
+    for f in lv["fx"]:
+        e = f.get("eq")
+        if not e: continue
+        g = B(f["box"]); tag = e["tag"]
+        if e["kind"] in ("panel", "fd"): pass
+        else:
+            if g.buffer(-.02).intersection(walls).area > .005: add("EQUIP", f"{tag} {f['box']} runs into a wall")
+            for o in lv["fx"]:
+                if o is f or o["t"] in ("panel", "fd") or (o["box"][2] - o["box"][0]) < .05 or (o["box"][3] - o["box"][1]) < .05: continue
+                if g.buffer(-.02).intersection(B(o["box"])).area > .005: add("EQUIP", f"{tag} {f['box']} overlaps {o['t']} {o['box']}")
+            top = e["H"] + (e.get("plat") or 0) + (e.get("coil") or 0) if e["kind"] == "furnace" else e["H"] + (e.get("stand") or 0) * (e["kind"] == "dh")
+            if top > lv["h"] - .25: add("EQUIP", f"{tag} is {top:.2f} ft tall: less than 3 in. under the {lv['h']} ft ceiling")
+        if e["kind"] in ("furnace", "wh") and e.get("front"):
+            x0, y0, x1, y1 = f["box"]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; k = e["front"]
+            blk = unary_union([wl] + [B(o["box"]) for o in lv["fx"] if o is not f and o["t"] not in ("panel", "fd")] + [B(o["box"]) for o in furn])
+            best = 9.0
+            for sh in np.arange(-1.25, 1.26, .125):                  # the 30 in. square may sit anywhere along the front, as long as it still faces the unit
+                c2 = (cx + sh, cy) if k[0] == "y" else (cx, cy + sh)
+                sv = {"x-": box(x0 - 2.5, c2[1] - 1.25, x0 - .02, c2[1] + 1.25), "x+": box(x1 + .02, c2[1] - 1.25, x1 + 2.5, c2[1] + 1.25),
+                      "y-": box(c2[0] - 1.25, y0 - 2.5, c2[0] + 1.25, y0 - .02), "y+": box(c2[0] - 1.25, y1 + .02, c2[0] + 1.25, y1 + 2.5)}[k]
+                face = (y1 - y0) if k[0] == "x" else (x1 - x0)
+                if abs(sh) > max(.0, 1.25 - face / 2 + .5): continue
+                best = min(best, sv.intersection(blk).area)
+            if best > .1: add("EQUIP", f"{tag}: no clear 30 x 30 in. service space in front ({k}); least blocked {best:.2f} sq ft")
+        if e["kind"] == "panel":
+            x0, y0, x1, y1 = f["box"]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            ws = [box(cx - 1.25, y0 + .05, cx + 1.25, y0 + 3.0), box(cx - 1.25, y0 - 3.0, cx + 1.25, y0 - .05)] if (x1 - x0) > (y1 - y0) else \
+                 [box(x0 + .05, cy - 1.25, x0 + 3.0, cy + 1.25), box(x0 - 3.0, cy - 1.25, x0 - .05, cy + 1.25)]
+            room_side = max(ws, key=lambda q: q.intersection(interior).area)
+            blk = unary_union([B(o["box"]) for o in lv["fx"] if o is not f and o["t"] not in ("fd",)] + [B(o["box"]) for o in furn])
+            if room_side.intersection(blk).area > .05: add("EQUIP", f"{tag}: its 30 in. x 36 in. working space is blocked")
+
     for r in lv["rooms"]:                                           # every room you stand in has a light of the set (closets and chases: none, owner)
         nm = r["name"]
         if any(w in nm for w in ("Closet", "closet", "Pantry", "Wardrobe", "CHASE", "Chase", "Stair")): continue

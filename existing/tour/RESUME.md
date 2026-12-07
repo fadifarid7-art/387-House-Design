@@ -50,7 +50,27 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   * 390 E set, upper flat stair 312: its R6 at drawn (21.5, 12.6) sits over the open well of the attic stair (no ceiling there). Left out
     of the tour; the E set should move it to the stair's wall or the attic stair hall ceiling.
   * No LED mirror light in the tour yet (E sets: LED mirror, 1600 lm); the tour shows a sconce over a framed mirror.
-- Still to do: equipment/stairs/start points/pockets (R4). Full re-render must use `--force`.
+- Batch 4d: real-size equipment. One table, `src/equipment.py` (tag, schedule wording, W x D x H in., source, verify flag); the exporters
+  attach it to every furnace, water heater, stacked W/D and panel (`eq` on the fixture) and add 441's DH-1 and FD-B to the basement;
+  `src/pano_equipment.py` draws them: furnaces with doors / louvres / label, cased coil with condensate trap and float switch, supply or
+  return plenum to the ceiling, return platform (441 F-2 with B-RET; 390 furnaces 12 in., height assumed), 2 in. PVC vents, gas drop with
+  drip leg and shutoff, service switch; 441 F-1 downflow (coil below, return on top). Water heaters: 24 in. pan, 6 in. stand, 22 in. tank to
+  5 ft, power-vent blower, 3 in. PVC exhaust and intake, copper hot / cold with shutoff, leak valve, 2 gal expansion tank, T&P with its
+  discharge to 6 in. over the pan, gas with drip leg. 390 lower: one stacked 27 in. W/D. Panels: trim and door sized from the spaces.
+  EQUIP rule in tour_checks (walls, overlaps, height, 30 x 30 in. service space sliding along the front, panel working space).
+  Previews checked: 390_0_04, 441_1_07, 390_1_07, 441_0_02.
+  Owner questions / trade notes from this batch:
+  * Water heaters: the review note said 40 gal ~19 in.; M-001, P-001 and MB-001 all say 50 gal (22 in. tank, 24 in. pan): the tour follows
+    the schedules. Confirm 50 gal.
+  * 390 middle flat WH-B: its 30 x 30 in. service space clips the closet door jamb by about 0.26 sq ft (the 29 in. furnace beside it stands
+    deeper than the pan). Check on site or shift the pan ~2 in.
+  * Sizes not printed on the sets (furnace heights 34.5 in., coils 24 in., 390 return platforms 12 in., panel boxes, stacked W/D
+    27 x 31 x 76.75 in.) are the usual catalogue sizes for the named classes, marked verify in equipment.py.
+  * 441 basement (#60): DH-1 and FD-B drawn at the approved-layout spots (DH-1 [21.2,17.2,22.5,19.6], FD-B (22.2,16.4)); the M / P sets still
+    show the old spots. SP-B carries a 30 A dryer circuit, but the approved basement has a ventless all-in-one W/D: check its rating.
+  * 441 P-2 was a 2 ft box in the layout data; now drawn as the 40-space panel (16 in. trim) like P-1.
+  * 390 middle-flat hall (390_1_07): one leaf of the closet's double door still stands across the view of the equipment.
+- Still to do: stairs/start points/pockets (R4). Full re-render must use `--force`.
 
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors

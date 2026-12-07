@@ -277,6 +277,15 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     M["whitesat"] = simple("whitesat", (0.80, 0.80, 0.79), 0.35)
     M["metal"] = simple("metal", (0.32, 0.33, 0.34), 0.45, 0.8)
     M["panel"] = simple("panel", (0.42, 0.43, 0.44), 0.45, 0.3)
+    # ---- mechanical equipment (equipment.py / pano_equipment.py)
+    M["galv"] = simple("galv", (0.50, 0.51, 0.52), 0.32, 0.9)                  # galvanized sheet metal (plenums, ducts)
+    M["pvc"] = simple("pvc", (0.86, 0.86, 0.84), 0.28)                         # white PVC vent / drain pipe
+    M["copper"] = simple("copper", srgb(0xb87333), 0.32, 1.0)                  # copper water pipe
+    M["brass"] = simple("brass", srgb(0xb5a165), 0.3, 1.0)                     # valve bodies
+    M["yellow"] = simple("yellow", srgb(0xe8c21e), 0.45)                       # gas valve handles
+    M["redh"] = simple("redh", srgb(0xb3261e), 0.45)                           # water valve handles
+    M["furncab"] = simple("furncab", (0.52, 0.54, 0.55), 0.42, 0.25)           # furnace / coil cabinet (painted steel)
+    M["expblue"] = simple("expblue", srgb(0x3d6fb6), 0.35, 0.2)                # expansion tank
     M["mirror"] = simple("mirror", (0.92, 0.92, 0.92), 0.0, 1.0)
     m = NT("glass")                     # architectural glass: clear to light and shadows, a faint reflection to the eye
     t = m.t

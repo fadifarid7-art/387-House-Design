@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build390 as b  # noqa: E402
+import equipment  # noqa: E402
 import export3d_441 as e  # noqa: E402
 import tour_checks  # noqa: E402
 
@@ -508,6 +509,7 @@ def level(fl):
     furn = furniture(fl, wold)
     review_edits(fl, fx, furn, walls)
     kitchen_std(fl, fx)
+    fx[:], eqn = equipment.attach("390", fl, fx, walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops])), interior); FINDINGS.extend(f"390 {fl} EQUIP: {n}" for n in eqn)   # real sizes from the M / P / E schedules
     cans = lights(fl, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs

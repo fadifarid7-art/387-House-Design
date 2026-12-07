@@ -20,6 +20,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b441_cg as cg  # noqa: E402
 import b441_draft as d  # noqa: E402
+import equipment  # noqa: E402
 import tour_checks  # noqa: E402
 
 T = d.T
@@ -111,6 +112,7 @@ def level(fl, h, label, entrance):
         sc = {k: v.intersection(walls).area / v.area for k, v in strips.items()}; k = max(sc, key=sc.get)
         f_["back"] = k if sc[k] > .5 else None
     fx = kitchen_std(fl, fx)
+    fx, eqn = equipment.attach("441", fl, fx, walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops])), interior); FINDINGS.extend(f"441 {fl} EQUIP: {n}" for n in eqn)   # real sizes from the M / P / E schedules
     furn = furniture(fl)
     cans = lights(fl, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
