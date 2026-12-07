@@ -178,7 +178,7 @@ def main():
             main = [nd for nd in nodes if nd["room"].startswith(("Living", "Kitchen", "Hall", "Stair", "Rec", "Family"))] or nodes
             start = min(main, key=lambda nd: math.hypot(nd["pos"][0] - ent[0], nd["pos"][1] - ent[1]))["id"]
             rooms = [dict(name=re.sub(r" \(\d+\)$", "", r["name"]), rect=r["rect"], small=bool(r.get("small"))) for r in lv["rooms"] if not r["name"].startswith("CHASE")]
-            bd["levels"].append(dict(index=li, id=lv["id"], label=lv["label"], outline=lv["shell"][0], rooms=rooms, start=start, nodes=[nd["id"] for nd in nodes],
+            bd["levels"].append(dict(index=li, id=lv["id"], label=lv["label"], sub=lv.get("sub", ""), outline=lv["shell"][0], rooms=rooms, start=start, nodes=[nd["id"] for nd in nodes],
                                      doors=[dict(axis=o["axis"], w=o["w"], a0=o["a0"], a1=o["a1"]) for o in lv["doors"]]))
             tour["nodes"] += nodes
             print(bid, li, lv["label"], len(nodes), [(nd["name"], nd["pos"][:2], len(nd["links"])) for nd in nodes])

@@ -316,9 +316,10 @@ def nav_and_checks(lv, walls, interior):
 
 def build():
     out = dict(id="441", name="441 Baird St", short="441 Baird", start=1, levels=[]); problems = []
-    specs = [("B", 7.58, "Basement", (1.9, 28.2)), ("1", 8.0, "First floor", (2.0, 12.6)), ("2", 8.0, "Second floor", (10.5, 2.0))]
-    for fl, h, lab, ent in specs:
+    specs = [("B", 7.58, "Apt A basement", (1.9, 28.2), "Basement"), ("1", 8.0, "Apt A", (2.0, 12.6), "First floor"), ("2", 8.0, "Apt B", (10.5, 2.0), "Second floor")]   # owner's unit names
+    for fl, h, lab, ent, sub in specs:
         lv, walls, interior = level(fl, h, lab, ent)
+        lv["sub"] = sub
         lv["nav"], pr = nav_and_checks(lv, walls, interior)
         problems += pr
         out["levels"].append(lv)

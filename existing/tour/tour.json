@@ -11,7 +11,7 @@
     {
      "index": 0,
      "id": "B",
-     "label": "Basement",
+     "label": "Apt A basement",
      "outline": [
       [
        0.0,
@@ -122,12 +122,13 @@
        "a0": 28.2,
        "a1": 30.5
       }
-     ]
+     ],
+     "sub": "Basement"
     },
     {
      "index": 1,
      "id": "1",
-     "label": "First floor",
+     "label": "Apt A",
      "outline": [
       [
        0.0,
@@ -316,12 +317,13 @@
        "a0": 15.15,
        "a1": 19.62
       }
-     ]
+     ],
+     "sub": "First floor"
     },
     {
      "index": 2,
      "id": "2",
-     "label": "Second floor",
+     "label": "Apt B",
      "outline": [
       [
        0.0,
@@ -510,7 +512,8 @@
        "a0": 15.15,
        "a1": 19.62
       }
-     ]
+     ],
+     "sub": "Second floor"
     }
    ]
   },
@@ -523,7 +526,7 @@
     {
      "index": 0,
      "id": "3",
-     "label": "Lower flat",
+     "label": "Apt A",
      "outline": [
       [
        12.455,
@@ -810,12 +813,13 @@
        "a0": 13.45,
        "a1": 15.75
       }
-     ]
+     ],
+     "sub": "Lower flat"
     },
     {
      "index": 1,
      "id": "4",
-     "label": "Middle flat",
+     "label": "Apt B",
      "outline": [
       [
        0.2,
@@ -1146,12 +1150,13 @@
        "a0": 18.6,
        "a1": 21.1
       }
-     ]
+     ],
+     "sub": "Middle flat"
     },
     {
      "index": 2,
      "id": "5",
-     "label": "Upper flat",
+     "label": "Apt C",
      "outline": [
       [
        27.43,
@@ -1375,12 +1380,13 @@
        "a0": 0.85,
        "a1": 5.85
       }
-     ]
+     ],
+     "sub": "Upper flat"
     },
     {
      "index": 3,
      "id": "6",
-     "label": "Attic",
+     "label": "Apt C attic",
      "outline": [
       [
        5.63,
@@ -1642,7 +1648,8 @@
        "a0": 0.8,
        "a1": 3.3
       }
-     ]
+     ],
+     "sub": "Attic"
     }
    ]
   }

@@ -135,7 +135,7 @@ function building(id){return TOUR.buildings.filter(function(b){return b.id===id}
 function buildUI(){
   var n=S.node,b=building(n.building),lv=levelOf(n);
   var bl=$("#bld");bl.textContent="";TOUR.buildings.forEach(function(x){var q=el("button",{"aria-pressed":x.id===b.id?"true":"false"},x.short);q.onclick=function(){if(x.id!==S.node.building){var L=x.levels[x.start]||x.levels[0];S.yaw=0;go(L.start,{face:false})}};bl.appendChild(q)});
-  var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false"},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
+  var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false","title":L.sub||""},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
   var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id,{face:false})};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
   $("#where").textContent=n.name;
   buildSpots();drawMap();dirty=true}

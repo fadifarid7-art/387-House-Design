@@ -125,14 +125,14 @@ def _cz(xm, ym, x, y):
 
 # ------------------------------------------------------------------------------------------------ per-level facts (building frame unless noted)
 SPEC = {
-    3: dict(id="3", label="Lower flat", h=7.0, ground=-3.0, entrance=(2.9, 20.0), seeds=[],
+    3: dict(id="3", label="Apt A", sub="Lower flat", h=7.0, ground=-3.0, entrance=(2.9, 20.0), seeds=[],
             fill=[(30.23, 21.57, 30.6, 23.75)],                                   # an old door on bedroom 2's outside wall (note 14: "closet or outside door? Verify"): drawn closed
             entry_doors={"100"}),
-    4: dict(id="4", label="Middle flat", h=8.0, ground=-12.0, entrance=(32.6, 7.8), seeds=[(29.8, 25.7)],
+    4: dict(id="4", label="Apt B", sub="Middle flat", h=8.0, ground=-12.0, entrance=(32.6, 7.8), seeds=[(29.8, 25.7)],
             fill=[(31.06, 17.92, 31.39, 20.65)],                                  # the opening over the counter becomes a window (note 17)
             entry_doors={"200", "208"}),
-    5: dict(id="5", label="Upper flat", h=8.0, ground=-21.0, entrance=(18.3, 18.4), seeds=[], fill=[], entry_doors=set()),
-    6: dict(id="6", label="Attic", h=FLAT, ground=-30.0, entrance=(18.7, 17.2), seeds=[], fill=[], entry_doors=set()),
+    5: dict(id="5", label="Apt C", sub="Upper flat", h=8.0, ground=-21.0, entrance=(18.3, 18.4), seeds=[], fill=[], entry_doors=set()),
+    6: dict(id="6", label="Apt C attic", sub="Attic", h=FLAT, ground=-30.0, entrance=(18.7, 17.2), seeds=[], fill=[], entry_doors=set()),
 }
 FLOOR_TO_FLOOR = {3: 9.35, 4: 8.76, 5: 9.55}                                      # scan floor heights (390_fixed.json floor_z, m * 3.281): lower->middle->upper->attic
 # stairs: (building-frame box, ascent direction, up?, z0 of its first tread, rise in this box, label); landings: (box, height, label)
@@ -512,7 +512,7 @@ def level(fl):
         lowW = unary_union([box(-5, 22.2, 16.72, 40), box(23.98, 21.87, 40, 40)])
         low = tg(unary_union([lowE, lowW]))
     assert interior.geom_type == "Polygon", (fl, interior.geom_type)
-    lv = dict(id=sp["id"], label=sp["label"], h=h, shell=rings(shell)[0][:1], floor=rings(interior)[0] if interior.geom_type == "Polygon" else rings(interior)[0],
+    lv = dict(id=sp["id"], label=sp["label"], sub=sp["sub"], h=h, shell=rings(shell)[0][:1], floor=rings(interior)[0] if interior.geom_type == "Polygon" else rings(interior)[0],
               pieces=pieces, windows=win_ops, doors=[{k: v for k, v in o.items() if k != "half"} for o in door_ops], rooms=rooms, fx=fx, furn=furn,
               entrance=[rnd(v) for v in P(*sp["entrance"])], base=base, cans=cans, ground=sp["ground"])
     if angled: lv["windows_diag"] = [dict(p=w["p"], z0=w["z0"], z1=w["z1"]) for w in angled]
