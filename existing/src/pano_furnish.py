@@ -8,6 +8,7 @@ import numpy as np
 from pano_geom import T, Rz, Rx, Ry
 from blender_scene import orient, OPP, frame
 import pano_equipment
+import pano_modern as PM
 
 
 def rrect(cx, cy, hx, hy, rad, z, n=6):
@@ -718,15 +719,7 @@ def bed(B, lv, C, f):
     b = f["box"]; hd = f.get("head") or f.get("back") or "y+"
     M, w, d = orient(b, OPP[hd])
     B.push(M)
-    for (u, v) in ((0.25, 0.3), (w - 0.25, 0.3), (0.25, d - 0.5), (w - 0.25, d - 0.5)):
-        B.tube("wood", [(u, v, 0), (u, v, 0.42)], [0.07, 0.1], 12)
-    B.rbox("fab", 0.0, 0.03, 0.4, w, d - 0.2, 1.02, r=0.06, seg=3)
-    B.rbox("fab", -0.12, d - 0.3, 0.25, w + 0.12, d, 3.95, r=0.12, seg=4)
-    for k in range(3):
-        xa = -0.06 + (w + 0.12) * k / 3; xb = -0.06 + (w + 0.12) * (k + 1) / 3
-        B.push(T(0, d - 0.3, 0) @ Rx(math.pi / 2))
-        B.rbox("fab", xa + 0.03, 1.15, 0.0, xb - 0.03, 3.85, 0.06, r=0.05, seg=3, sub=4, puff=0.05)
-        B.pop()
+    PM.bed_base(B, w, d)
     B.rbox("linen", 0.06, 0.08, 1.0, w - 0.06, d - 0.32, 1.82, r=0.14, seg=3)
     B.rbox("duvet", -0.05, 0.0, 1.2, w + 0.05, d - 2.15, 1.98, r=0.17, seg=4, sub=10, puff=0.09)
     B.rbox("duvet", -0.05, d - 2.75, 1.88, w + 0.05, d - 2.05, 2.1, r=0.1, seg=3, sub=8, puff=0.05)
@@ -736,7 +729,7 @@ def bed(B, lv, C, f):
         xc = w / 4 + 0.05 + k * (w / 2 - 0.1)
         B.push(T(xc, d - 1.15, 1.84)); pillow(B, "linen", pw, 1.45, 0.42, 0.12); B.pop()
         B.push(T(xc, d - 0.42, 2.02) @ Rx(-1.05)); pillow(B, "duvet", pw, 1.5, 0.4, 0.12); B.pop()
-    B.push(T(w / 2, d - 1.0, 2.23) @ Rx(-0.9)); pillow(B, "fab3" if (int(b[0] * 3) % 2) else "fab4", 1.7, 0.85, 0.34, 0.1); B.pop()
+    B.push(T(w / 2, d - 1.0, 2.23) @ Rx(-0.9)); pillow(B, "fabchar" if (int(b[0] * 3) % 2) else "boucle", 1.7, 0.85, 0.34, 0.1); B.pop()
     B.rbox("throw", -0.08, 0.5, 1.9, w + 0.08, 1.95, 2.1, r=0.07, seg=3, sub=10, puff=0.07)
     B.pop()
 
@@ -792,14 +785,9 @@ def books(B, x0, y0, x1, y1, z, n, rs):
 
 
 def table_lamp(B, x, y, z, s=1.0, watts=7.0):
-    B.lathe("pot", [(0.001, z), (0.2 * s, z), (0.21 * s, z + 0.03), (0.12 * s, z + 0.1), (0.2 * s, z + 0.45 * s), (0.17 * s, z + 0.8 * s), (0.05 * s, z + 0.95 * s), (0.001, z + 0.95 * s)], x, y, 28, smooth=True)
-    B.cyl("nickel", x, y, z + 0.9 * s, z + 1.25 * s, 0.025)
-    B.lathe("lamp", [(0.42 * s, z + 1.1 * s), (0.32 * s, z + 1.85 * s)], x, y, 32)
-    p = B.M @ np.array([x, y, z + 1.45 * s, 1.0])
-    B.lamps.append((p[0], p[1], p[2], watts, 0.1))
+    PM.table_lamp(B, x, y, z, s, watts)
 
 
-# ----------------------------------------------------------------------------------------------- furniture
 def tleg(B, mat, x, y, z0, z1, r0=0.05, r1=0.085, splay=(0, 0)):
     B.tube(mat, [(x + splay[0], y + splay[1], z0), (x, y, z1)], [r0, r1], 12)
 
@@ -847,26 +835,14 @@ def furn_item(B, lv, C, f):
         B.ball("bulb", cx, cy, zb + 0.22, 0.11, 0.11, 0.13, 14)
         B.lamps.append((cx, cy, zb + 0.05, 14.0, 0.12)); return
     if t == "table" and f.get("round"):
-        hh = f.get("h", 2.45); r = min(x1 - x0, y1 - y0) / 2
-        B.lathe("wood", [(0.001, hh - 0.11), (r - 0.03, hh - 0.11), (r, hh - 0.08), (r, hh - 0.02), (r - 0.02, hh), (0.001, hh)], cx, cy, 48)
-        B.lathe("wood", [(0.001, 0), (r * 0.62, 0), (r * 0.6, 0.07), (0.14, 0.2), (0.11, 1.2), (0.16, hh - 0.11), (0.001, hh - 0.11)], cx, cy, 32, smooth=True)
+        hh = f.get("h", 2.45)
+        cx, cy = PM.round_table(B, x0, y0, x1, y1, hh)
         small_plant(B, cx, cy, hh, rs, 0.9); return
     if t == "table":
-        hh = f.get("h", 2.45); wood = "wood"
-        long_x = (x1 - x0) >= (y1 - y0)
-        if hh < 2:        # coffee table: top, lower shelf, staged books and a plant
-            B.rbox(wood, x0, y0, hh - 0.11, x1, y1, hh, r=0.03, seg=2)
-            B.rbox(wood, x0 + 0.15, y0 + 0.15, 0.42, x1 - 0.15, y1 - 0.15, 0.5, r=0.02)
-            for (u, v) in ((x0 + 0.13, y0 + 0.13), (x1 - 0.13, y0 + 0.13), (x0 + 0.13, y1 - 0.13), (x1 - 0.13, y1 - 0.13)): tleg(B, wood, u, v, 0, hh - 0.1, 0.045, 0.06)
-            if long_x:
-                zz = books(B, cx - 0.9, cy - 0.3, cx - 0.2, cy + 0.25, hh, 3, rs); small_plant(B, cx + 0.55, cy, hh, rs, 0.8)
-            else:
-                zz = books(B, cx - 0.3, cy - 0.9, cx + 0.25, cy - 0.2, hh, 3, rs); small_plant(B, cx, cy + 0.55, hh, rs, 0.8)
-            return
-        B.rbox(wood, x0, y0, hh - 0.13, x1, y1, hh, r=0.03, seg=2)
-        B.rbox(wood, x0 + 0.3, y0 + 0.3, hh - 0.42, x1 - 0.3, y1 - 0.3, hh - 0.12, r=0.01)
-        for (u, v, sx, sy) in ((x0 + 0.28, y0 + 0.28, -0.05, -0.05), (x1 - 0.28, y0 + 0.28, 0.05, -0.05), (x0 + 0.28, y1 - 0.28, -0.05, 0.05), (x1 - 0.28, y1 - 0.28, 0.05, 0.05)):
-            tleg(B, wood, u, v, 0, hh - 0.13, 0.06, 0.1, (sx, sy))
+        hh = f.get("h", 2.45)
+        if hh < 2:        # coffee table
+            PM.coffee_table(B, x0, y0, x1, y1, hh, rs); return
+        PM.slab_table(B, x0, y0, x1, y1, hh)
         if f.get("dining"):   # a vase with branches
             B.lathe("pot", [(0.001, hh), (0.16, hh), (0.24, hh + 0.3), (0.2, hh + 0.62), (0.1, hh + 0.75), (0.12, hh + 0.82), (0.08, hh + 0.82), (0.06, hh + 0.74), (0.001, hh + 0.1)], cx, cy, 28, smooth=True)
             for k in range(5):
@@ -887,15 +863,12 @@ def furn_item(B, lv, C, f):
         B.pop(); return
     M, w, d = orient(b, f.get("face") or "y-")
     B.push(M)
-    if t == "sofa": sofa(B, w, d)
+    if t == "sofa": PM.sofa(B, w, d)
     elif t == "chair":
-        if f.get("arm"): sofa(B, w, d, arm=0.42, seat_n=1, mat="fab2", accent=("fab3", "fab3"))
-        else: dining_chair(B, w, d)
+        if f.get("arm"): PM.lounge(B, w, d)
+        else: PM.chair(B, w, d)
     elif t == "tv":
-        for (u, v) in ((0.2, 0.15), (w - 0.2, 0.15), (0.2, d - 0.15), (w - 0.2, d - 0.15)): tleg(B, "wood", u, v, 0, 0.4, 0.04, 0.06)
-        B.rbox("wood", 0, 0.03, 0.38, w, d, 1.7, r=0.02, seg=2)
-        n = 4 if w > 4 else 3
-        for i in range(n): B.rbox("wood", w * i / n + 0.02, 0.0, 0.44, w * (i + 1) / n - 0.02, 0.04, 1.64, r=0.008)
+        PM.console(B, w, d)
         tw = min(2.05, w / 2 - 0.1)
         B.rbox("screen", w / 2 - tw, d - 0.4, 2.1, w / 2 + tw, d - 0.32, 2.1 + tw * 1.14, r=0.012)
         B.rbox("black", w / 2 - tw, d - 0.33, 2.1, w / 2 + tw, d - 0.27, 2.1 + tw * 1.14, r=0.02)
@@ -904,35 +877,9 @@ def furn_item(B, lv, C, f):
         books(B, 0.25, 0.2, 0.9, d - 0.2, 1.7, 2, rs)
         B.lathe("pot", [(0.001, 1.7), (0.1, 1.7), (0.17, 2.0), (0.13, 2.35), (0.06, 2.45), (0.08, 2.5), (0.05, 2.5), (0.001, 1.75)], w - 0.45, d / 2, 24, smooth=True)
     elif t in ("dresser", "night"):
-        ht = 3.0 if t == "dresser" else 2.0
-        for (u, v) in ((0.15, 0.15), (w - 0.15, 0.15), (0.15, d - 0.15), (w - 0.15, d - 0.15)): tleg(B, "woodl", u, v, 0, 0.5, 0.04, 0.065)
-        B.rbox("woodl", 0, 0.04, 0.45, w, d, ht, r=0.025, seg=2)
-        cols = max(1, round(w / 2.0)) if t == "dresser" else 1; rows = 3 if t == "dresser" else 2
-        for i in range(cols):
-            for j in range(rows):
-                u0, u1 = 0.05 + (w - 0.1) * i / cols + 0.012, 0.05 + (w - 0.1) * (i + 1) / cols - 0.012
-                v0, v1 = 0.5 + (ht - 0.58) * j / rows + 0.012, 0.5 + (ht - 0.58) * (j + 1) / rows - 0.012
-                B.rbox("woodl", u0, 0.0, v0, u1, 0.05, v1, r=0.01, grain=(0, 2, 1))
-                um = (u0 + u1) / 2; zm = (v0 + v1) / 2
-                if u1 - u0 > 1.6:
-                    for uu in (um - 0.45, um + 0.45): B.tube("black", [(uu, 0.0, zm), (uu, -0.07, zm)], [0.03, 0.045], 10)
-                else: B.tube("black", [(um, 0.0, zm), (um, -0.07, zm)], [0.03, 0.045], 10)
-        if t == "dresser":
-            table_lamp(B, w * 0.2, d / 2, ht, 1.0)
-            zz = books(B, w * 0.62, d * 0.25, w * 0.62 + 0.75, d * 0.8, ht, 3, rs)
-            small_plant(B, w * 0.62 + 0.36, d * 0.52, zz, rs, 0.7)
-        else:
-            table_lamp(B, w * 0.5, d * 0.55, ht, 0.85, 6.0)
+        PM.chest(B, w, d, t, rs)
     elif t == "desk":
-        B.rbox("woodl", 0, 0, 2.32, w, d, 2.42, r=0.02, seg=2)
-        for (u, v, sx, sy) in ((0.15, 0.15, -0.05, -0.04), (w - 0.15, 0.15, 0.05, -0.04), (0.15, d - 0.15, -0.05, 0.04), (w - 0.15, d - 0.15, 0.05, 0.04)): tleg(B, "woodl", u, v, 0, 2.32, 0.04, 0.075, (sx, sy))
-        B.rbox("woodl", 0.2, d - 0.2, 1.95, w - 0.2, d - 0.14, 2.32, r=0.008)
-        B.rbox("nickel", w / 2 - 0.52, 0.35, 2.42, w / 2 + 0.52, 1.08, 2.445, r=0.01)      # laptop
-        B.push(T(w / 2, 1.08, 2.44) @ Rx(-0.3))
-        B.rbox("nickel", -0.52, 0.0, 0.0, 0.52, 0.02, 0.72, r=0.01); B.rbox("screen", -0.49, -0.004, 0.03, 0.49, 0.0, 0.69, r=0.002)
-        B.pop()
-        table_lamp(B, w - 0.45, d - 0.4, 2.42, 0.8, 5.0)
-        books(B, 0.2, d - 0.75, 0.95, d - 0.2, 2.42, 3, rs)
+        PM.desk(B, w, d, rs)
     elif t == "shelf":
         for s in range(5): B.rbox("metal", 0, 0, 0.4 + s * 1.5, w, d, 0.46 + s * 1.5, r=0.006)
         for (u, v) in ((0, 0), (w - 0.09, 0), (0, d - 0.09), (w - 0.09, d - 0.09)): B.rbox("metal", u, v, 0, u + 0.09, v + 0.09, 6.5, r=0.008)

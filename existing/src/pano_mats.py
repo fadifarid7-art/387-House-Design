@@ -389,6 +389,10 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
         else:
             m.P(Base_Color=c, Roughness=0.92, Sheen_Weight=sheen, Sheen_Roughness=0.5, Normal=m.bump(w, bump, 0.0006))
         M[name] = m
+    fabric("fabsand", srgb(0xc8bfb1), 0.4)    # contemporary sofa: warm light greige
+    fabric("fabstone", srgb(0xa9a398), 0.35)  # bed frame and headboard: stone greige
+    fabric("fabchar", srgb(0x3e4043))          # charcoal accent
+    fabric("boucle", srgb(0xe8e2d5), 0.7, 300, 0.6, 0.08, "wool", 0.22)   # cream bouclé: pillows and accent chairs
     fabric("fab", srgb(0x8a8d8c))             # sofa: warm mid grey
     fabric("fab2", srgb(0xd9d0c0))            # oatmeal
     fabric("fab3", srgb(0x7f9189))            # sage accent
