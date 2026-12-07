@@ -284,6 +284,21 @@ def casing(B, W, H, z0=0.0, stool=False):
         B.rbox("trim", -cw + 0.03, -ct + 0.008, z0 - 0.30, W + cw - 0.03, 0.01, z0, r=0.006)
 
 
+def bifold_room_side(lv, o):
+    """+1 if the room a closet bifold opens into lies on the +w side of its wall, else -1 (the closet is the smaller room)."""
+    m = (o["a0"] + o["a1"]) / 2; sc = {}
+    for s in (-1, 1):
+        p = (m, o["w"] + s * 1.0) if o["axis"] == "h" else (o["w"] + s * 1.0, m)
+        best = None
+        for r in lv["rooms"]:
+            x0, y0, x1, y1 = r["rect"]
+            if x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
+                a = (x1 - x0) * (y1 - y0) + (0 if not r["small"] else -1000)
+                best = a if best is None else max(best, a)
+        sc[s] = -1e9 if best is None else best
+    return 1 if sc[1] >= sc[-1] else -1
+
+
 def build_doors(B, lv, C):
     out = []
     pair = {}
@@ -323,6 +338,21 @@ def build_doors(B, lv, C):
             wd = (own1 - own0) - J - 0.014
             a0, a1 = (own0, own1 + J) if pair[di][0] == "first" else (own0 - J, own1)
         kind = o["kind"]
+        if kind == "bifold" and not o.get("closed"):
+            # open (owner's review: every door open but the entrance): the panels fold in pairs and stand square to the wall at the jambs, on the room side
+            n = 4 if W > 3.4 else 2; q = (W - 2 * J) / n; tp = 0.09
+            hs = bifold_room_side(lv, o)
+            fs = f1 if hs > 0 else f0
+            ang = (math.pi / 2 if hs > 0 else -math.pi / 2) if hz else (0.0 if hs > 0 else math.pi)
+            ends = [("lo", 0), ("lo", 1)] if n == 2 else [("lo", 0), ("lo", 1), ("hi", 0), ("hi", 1)]
+            for end, k in ends:
+                hx = (a0 + J + tp / 2 + 0.008 + k * (tp + 0.006)) if end == "lo" else (a1 - J - tp / 2 - 0.008 - k * (tp + 0.006))
+                Mi = frame(hx, fs - hs * 0.02, ang) if hz else frame(fs - hs * 0.02, hx, ang)
+                B.push(Mi); door_leaf(B, q - 0.016, H - J - 0.03, tp, hardware=False)
+                if k == 1:
+                    for s_ in (-1, 1): B.tube("black", [(q - 0.14, s_ * 0.045, 3.0), (q - 0.14, s_ * 0.085, 3.0)], 0.045, 14)
+                B.pop()
+            out.append(dict(o=o, closed=False)); continue
         if kind == "bifold":
             n = 4 if W > 3.4 else 2; q = (W - 2 * J) / n
             for i in range(n):

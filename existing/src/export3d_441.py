@@ -20,6 +20,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b441_cg as cg  # noqa: E402
 import b441_draft as d  # noqa: E402
+import tour_checks  # noqa: E402
 
 T = d.T
 DOOR_H = 6.67           # 6'-8" door head
@@ -58,6 +59,9 @@ def level(fl, h, label, entrance):
     for o in door_ops:                                              # the storage door: the drawings swing it OUT into the kitchen, beside the fridge; the model swings it INTO the storage room (owner to confirm)
         if fl == "B" and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 18.0) < .01:
             o["swing"], o["hinge"] = 1, "lo"
+    for o in door_ops:                                              # owner's tour review: Bedroom 1's hall door hinged on the north jamb, so the open leaf folds into the
+        if fl in ("1", "2") and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 16.8) < .01:   # passage's dead corner instead of standing across the way into the room
+            o["hinge"] = "lo"
     for b in L["bifolds"]:
         door_ops.append(dict(axis=b[0], w=rnd(b[1]), a0=rnd(b[2]), a1=rnd(b[3]), hinge="lo", swing=0, kind="bifold"))
     win_ops = [dict(axis=w[1], w=rnd(w[2]), a0=rnd(w[3]), a1=rnd(w[4]), z0=SILL, z1=HEAD) for w in L["windows"]]
@@ -257,7 +261,13 @@ def build():
         lv["nav"], pr = nav_and_checks(lv, walls, interior)
         problems += pr
         out["levels"].append(lv)
+        FINDINGS.extend(tour_checks.check_level("441", lv, walls, interior, DEVICES[len(out["levels"]) - 1] if len(DEVICES) >= len(out["levels"]) else None))
     return out, problems
+
+
+FINDINGS = []
+try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_441.json")))["levels"]
+except OSError: DEVICES = []
 
 
 if __name__ == "__main__":
@@ -269,3 +279,5 @@ if __name__ == "__main__":
               "rooms", [(r["name"], r.get("cells")) for r in lv["rooms"] if not r["small"]])
     print("PROBLEMS:", len(problems))
     for p in problems: print("  ", p)
+    print("FINDINGS (owner's review rules, tour_checks.py):", len(FINDINGS))
+    for p in FINDINGS: print("  ", p)

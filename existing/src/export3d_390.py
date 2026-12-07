@@ -23,6 +23,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build390 as b  # noqa: E402
 import export3d_441 as e  # noqa: E402
+import tour_checks  # noqa: E402
 
 rnd, rings, opening_box, shape_of = e.rnd, e.rings, e.opening_box, e.shape_of
 DOOR_H, SILL, HEAD, CELL, RAD = e.DOOR_H, e.SILL, e.HEAD, e.CELL, e.RAD
@@ -466,6 +467,9 @@ def level(fl):
     door_ops = []
     for d in L["doors"]:
         o = tdoor(d[1], d[2], d[3], d[4], d[5], d[6]); o["kind"] = "entry" if d[0] in sp["entry_doors"] else "door"; door_ops.append(o)
+    for o in door_ops:                                             # owner's tour review: hinge each leaf so it opens into the corner, not across the way in (tour_checks HINGE)
+        for (lf, ax, w, a0), hg in DOOR_HINGE.items():
+            if lf == fl and o["axis"] == ax and abs(o["w"] - w) < .01 and abs(o["a0"] - a0) < .01: o.update(hg)
     for bf in L["bifolds"]:
         o = tdoor(bf[1], bf[2], bf[3], bf[4], "lo", 1); o.update(hinge="lo", swing=0, kind="bifold"); door_ops.append(o)
     for o in door_ops: o["half"] = half_for(walls, o["axis"], o["w"], o["a0"], o["a1"])
@@ -516,6 +520,7 @@ def level(fl):
     seeds = [P(*sp["entrance"])] + [P(*s) for s in sp["seeds"]]
     if sp["seeds"]: lv["entrance_extra"] = [[rnd(v) for v in P(*s)] for s in sp["seeds"]]
     lv["nav"], pr = nav_and_checks(lv, walls_nav, interior, extra_solid, seeds, low)
+    LAST.update(walls=walls_nav, interior=interior)
     return lv, pr
 
 
@@ -535,12 +540,23 @@ def emit_range(g, z0, h, attic):
     return [dict(z0=z0, z1=h, r=r) for r in rings(g)]
 
 
+DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="lo"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
+              (5, "v", 13.525, 12.865): dict(hinge="hi", swing=-1)}         # upper flat mechanical door: swings into the closet, beside the furnace, not across the hall
+FINDINGS = []
+try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
+except OSError: DEVICES = []
+
+
 def build():
     out = dict(id="390", name="390 Forest Ave", short="390 Forest", start=0, levels=[]); problems = []
-    for fl in (3, 4, 5, 6):
+    for i, fl in enumerate((3, 4, 5, 6)):
         lv, pr = level(fl)
         out["levels"].append(lv); problems += pr
+        FINDINGS.extend(tour_checks.check_level("390", lv, LAST["walls"], LAST["interior"], DEVICES[i] if i < len(DEVICES) else None))
     return out, problems
+
+
+LAST = {}
 
 
 if __name__ == "__main__":
@@ -554,3 +570,5 @@ if __name__ == "__main__":
     print("bytes", os.path.getsize(path))
     print("PROBLEMS:", len(problems))
     for p in problems: print("  ", p)
+    print("FINDINGS (owner's review rules, tour_checks.py):", len(FINDINGS))
+    for p in FINDINGS: print("  ", p)
