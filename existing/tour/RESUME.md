@@ -29,7 +29,15 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
 - Attic barn doors: Bath A and Bath B doors are barn doors (export3d_390 BARN/barn_door, blender_scene barn_door, viewer.html), panel on the
   bedroom face sliding west over bare wall (east side has a low register and a receptacle). Interpretation of "closet too small": the
   swing leaves ate the small baths; tell the owner. Bath B's open panel stops 1/2 in. past the wall corner (2.5 ft of wall). New BARN check.
-- Still to do: kitchens (R3), lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
+- Kitchens (R3): exporters' kitchen_std() lists every base cabinet ('cabs'); pano_furnish draws them (explicit_base), uppers line up with
+  the base boxes, an over-the-range microwave under an 18 in. cabinet replaces every hood (underside of that cabinet 66 in., 30 in. over the
+  cooktop), 30 in. top-freezer fridges with tall fillers <= 3 in., laundry pairs under one continuous top (41 in. over full-size machines).
+  Lazy Susans: 390 middle and upper flats. 441 first/second floor: NOT possible while the washer/dryer stay in the south run (east wall needs
+  dishwasher + 30 in. sink base between the corners); NE corner is a blind corner base. QUESTION for the owner: keep the kitchen W/D (open
+  question above) or drop them, which frees the south run for the dishwasher and lets a lazy Susan go in the NE corner.
+  Trade-set impacts (task #60, ask first): hood ducts and hood circuits become OTR microwave circuits/recirculating or ducted vents; 390 middle
+  sink 1 ft south, upper sink 8 in. north and range 10 in. east; 441 floors range 3 in. east, sink 30 in. base centred on the window.
+- Still to do:, lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
 
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors

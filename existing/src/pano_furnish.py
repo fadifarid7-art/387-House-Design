@@ -183,6 +183,28 @@ def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=()
         lay_cabs(B, sb, b, z0, z1, 0.07, mat, drawers, tag, ("appl", e1), stack=False)
 
 
+CABNAME = {"door": "drawer over door", "pair": "drawer(s) over two doors", "drawers": "three drawers", "sink": "sink base", "filler": "filler",
+           "lsdoor": "lazy Susan corner door", "hidden": "blind corner (closed)", "full": "door", "fullpair": "two doors"}
+
+
+def explicit_base(B, d, top, cabs, mat="cab", tag="base"):
+    """Base cabinets exactly as drawn (owner's review: standard widths, fillers 3 in. or less, lazy Susan at the corner):
+    cabs = [(a, b, kind)] in the run's local x. Carcass and toe kick run the full length; appliance slots are simply not listed."""
+    z0, z1 = 0.36, top - 0.03
+    hid = [(a, b) for a, b, k in cabs if k == "hidden"]
+    for a, b, k in cabs:
+        if k == "hidden": continue
+        B.rbox("cabd", a, 0.27, 0, b, d, 0.34, r=0.004)
+        B.rbox(mat, a, 0.07, 0.33, b, d, top, r=0.006)
+        if k == "lsdoor":
+            near0 = any(abs(hb - a) < 0.1 for ha, hb in hid)                   # the corner is at this end: the pull goes on the far edge
+            cab_front(B, a, b, z0, z1, 0.07, "full", "r" if near0 else "l", mat)
+            B.rbox("cabd", (a if near0 else b) - 0.004, 0.0, z0, (a if near0 else b) + 0.004, 0.07, z1, r=0.001)
+        else:
+            cab_front(B, a, b, z0, z1, 0.07, k, "r", mat)
+        CABLOG.append((tag, "%.1f in. %s" % ((b - a) * 12, CABNAME.get(k, k))))
+
+
 def upper_run(B, a, b, z0, z1, y, tag, edge=("end", "end")):
     lay_cabs(B, a, b, z0, z1, y, "cab", False, tag, edge)
 
@@ -287,6 +309,8 @@ def build_fixtures(B, lv, C):
         x0, y0, x1, y1 = b
         if t == "counter": kitchen_run(B, lv, C, f)
         elif t == "ref": fridge(B, lv, C, f)
+        elif t == "tfill":                                          # a tall filler panel (3 in. or less) beside a refrigerator, floor to the uppers' top
+            B.rbox("cab", x0, y0, 0.0, x1, y1, min(lv["h"] - 0.9, 7.05), r=0.004)
         elif t == "van": vanity(B, lv, C, f)
         elif t == "wc": toilet(B, lv, C, f)
         elif t == "tub": tub(B, lv, C, f)
@@ -347,20 +371,31 @@ def kitchen_run(B, lv, C, f):
         a, bb, ya, yb = local_span(M, g["box"])
         a = max(a, 0); bb = min(bb, w)
         if g["t"] == "sink":
-            hx = min((bb - a) / 2 - 0.22, 1.25); cxs = (a + bb) / 2
+            hx = min((bb - a) / 2 - 0.22, 1.25 if bb - a > 2.6 else 1.0); cxs = (a + bb) / 2
             cuts.append((cxs - hx, cxs + hx, 0.32, d - 0.42)); items.append(("sink", cxs, hx))
         elif g["t"] == "range":
             skip.append((a, bb)); cuts.append((a, bb, None, None)); items.append(("range", a, bb))
         else:
             skip.append((a, bb)); items.append((g["t"], a, bb))
-    top = 2.88
+    top = f.get("top", 2.88)
     others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van")]
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
     hidden = blocked(M, w, -0.25, hit)
     sinkspans = [(i[1], i[2]) for i in items if i[0] == "sink"]
     e0, e1, j0, j1 = run_ext(C, lv, f, M, w, d)
     B.push(M)
-    base_run(B, 0, w, d, top, skip, hidden=hidden, sinks=sinkspans, tag="%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]))
+    tagb = "%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1])
+    breaks = sorted(set([v for s_ in skip for v in s_]))
+    if f.get("cabs"):
+        vert = f.get("back", "y-")[0] == "x"
+        cabs = []
+        for ca, cb, k in f["cabs"]:
+            la, lb, _, _ = local_span(M, [b[0], ca, b[2], cb] if vert else [ca, b[1], cb, b[3]])
+            cabs.append((max(la, 0.0), min(lb, w), k))
+        explicit_base(B, d, top, sorted(cabs), tag=tagb)
+        breaks = sorted(set(breaks + [v for c in cabs for v in c[:2] if c[2] not in ("filler", "hidden", "lsdoor")]))   # uppers line up with the base boxes (the corner keeps its own upper)
+    else:
+        base_run(B, 0, w, d, top, skip, hidden=hidden, sinks=sinkspans, tag=tagb)
     counter_top(B, 0, w, d, top, cuts, noover=hidden, sq0=j0, sq1=j1)
     busy = [(a, bb) for (_, a, bb) in [(i[0], i[1], i[2]) for i in items if i[0] != "sink"]]
     for it in items:
@@ -441,11 +476,19 @@ def kitchen_run(B, lv, C, f):
         for (ua, ub) in us:
             if ub - ua < 0.7 or utop - ubot < 1.0: continue
             B.rbox("cab", ua, d - 1.05, ubot, ub, d, utop, r=0.006)
-            for (va, vb) in cut_spans([(ua, ub)], uhidden):
+            for (va0, vb0) in cut_spans([(ua, ub)], uhidden):
+              cuts_ = [v for v in breaks if va0 + 0.7 < v < vb0 - 0.7]
+              pcs = list(zip([va0] + cuts_, cuts_ + [vb0]))
+              for (va, vb) in pcs:
                 upper_run(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]),
-                          ("corner" if va > ua + 0.05 or (va <= 0.02 and e0 < -0.05) else "end", "corner" if vb < ub - 0.05 or (vb >= w - 0.02 and e1 > 0.05) else "end"))
+                          ("corner" if (va == va0 and (va > ua + 0.05 or (va <= 0.02 and e0 < -0.05))) else "end",
+                           "corner" if (vb == vb0 and (vb < ub - 0.05 or (vb >= w - 0.02 and e1 > 0.05))) else "end"))
+                if vb < vb0: B.rbox("cabd", vb - 0.004, d - 1.055, ubot + 0.02, vb + 0.004, d - 1.0, utop - 0.01, r=0.001)
             B.rbox("undercab", ua + 0.15, d - 0.55, ubot - 0.012, ub - 0.15, d - 0.45, ubot + 0.002, r=0.004)
             B.lamps.append(tuple((B.M @ np.array([(ua + ub) / 2, d - 0.5, ubot - 0.15, 1.0]))[:3]) + (4.0 * (ub - ua) / 3.0, 0.3))
+    for (ra, rb) in ranges:
+        if not any(sa - 0.05 <= ra and rb <= sb + 0.05 for (sa, sb) in tsp + spans): continue
+        otr_microwave(B, ra, rb, d, utop, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]))
     B.pop()
     decor_counter(B, M, w, d, top, busy, lv, spans)
 
@@ -471,32 +514,43 @@ def kitchen_range(B, a, bb, d, top, h):
         B.tube("steeld", [(xx, -0.05, top - 0.14), (xx, -0.13, top - 0.14)], 0.055, 14)
     for (u, v, r) in ((0.27, 0.3, 0.3), (0.27, 0.72, 0.22), (0.73, 0.3, 0.22), (0.73, 0.72, 0.3)):
         B.lathe("black", [(r - 0.04, top + 0.086), (r - 0.03, top + 0.089), (r, top + 0.089), (r + 0.01, top + 0.086)], a + w * u, d * v, 28)
-    # chimney hood
-    B.rbox("steel", a - 0.0, d - 1.65, 5.35, bb + 0.0, d, 5.62, r=0.012)
-    B.rbox("steel", a + w / 2 - 0.45, d - 0.95, 5.62, a + w / 2 + 0.45, d, h - 0.002, r=0.01)
-    B.rbox("undercab", a + 0.3, d - 1.3, 5.34, bb - 0.3, d - 1.0, 5.352, r=0.003)
+
+
+def otr_microwave(B, a, bb, d, utop, tag):
+    """Owner's review: an over-the-range microwave (vented, no hood) hung from an 18 in. cabinet whose underside is 30 in. over the
+    cooktop (66 in. above the floor); the microwave is 30 x 16-3/8 x 15-1/2 in., so its underside is about 50 in. above the floor."""
+    zc = 5.5; zb = zc - 1.365; dm = 1.29
+    B.rbox("steel", a + 0.01, d - dm, zb, bb - 0.01, d, zc - 0.005, r=0.02, seg=2)
+    B.rbox("blackgloss", a + 0.06, d - dm - 0.012, zb + 0.12, bb - 0.62, d - dm + 0.01, zc - 0.12, r=0.012)    # glass door
+    B.rbox("blackgloss", bb - 0.55, d - dm - 0.012, zb + 0.12, bb - 0.08, d - dm + 0.01, zc - 0.12, r=0.01)   # touch panel
+    bar(B, (bb - 0.66, d - dm, zb + 0.25), (bb - 0.66, d - dm, zc - 0.25), 0.09, 0.022, "steel")
+    B.rbox("steeld", a + 0.08, d - dm + 0.05, zb - 0.01, bb - 0.08, d - 0.1, zb + 0.004, r=0.003)          # vent grille under
+    if utop - zc > 0.9:
+        B.rbox("cab", a, d - 1.05, zc, bb, d, utop, r=0.006)
+        cab_front(B, a, bb, zc + 0.02, utop - 0.01, d - 1.05, "fullpair")
+        CABLOG.append((tag, "%.0f in. over-the-range microwave, %.0f in. cabinet above (two doors)" % ((bb - a) * 12, (utop - zc) * 12)))
 
 
 def fridge(B, lv, C, f):
     h = lv["h"]; b = f["box"]
     fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
     B.push(M)
-    ht = 5.85
+    # owner's review: a standard 30 in. top-freezer refrigerator (about 66 in. high), freezer door over the fresh-food door
+    ht = 5.55
     B.rbox("steeld", 0.03, 0.2, 0.03, w - 0.03, d, ht, r=0.02)
     g = 0.012
-    zf = 2.25
-    B.rbox("steel", 0.03, 0.0, zf + g, w / 2 - g / 2, 0.22, ht, r=0.02, seg=2)
-    B.rbox("steel", w / 2 + g / 2, 0.0, zf + g, w - 0.03, 0.22, ht, r=0.02, seg=2)
+    zf = ht - 1.45                                                  # freezer door: the top 17-1/2 in.
+    B.rbox("steel", 0.03, 0.0, zf + g, w - 0.03, 0.22, ht, r=0.02, seg=2)
     B.rbox("steel", 0.03, 0.0, 0.22, w - 0.03, 0.22, zf, r=0.02, seg=2)
-    bar(B, (w / 2 - 0.13, 0.0, zf + 0.5), (w / 2 - 0.13, 0.0, ht - 0.6), 0.14, 0.03, "steel")
-    bar(B, (w / 2 + 0.13, 0.0, zf + 0.5), (w / 2 + 0.13, 0.0, ht - 0.6), 0.14, 0.03, "steel")
-    bar(B, (0.35, 0.0, zf - 0.25), (w - 0.35, 0.0, zf - 0.25), 0.14, 0.03, "steel")
+    bar(B, (w - 0.2, 0.0, zf + 0.25), (w - 0.2, 0.0, zf + 1.1), 0.14, 0.03, "steel")
+    bar(B, (w - 0.2, 0.0, zf - 1.6), (w - 0.2, 0.0, zf - 0.3), 0.14, 0.03, "steel")
     B.rbox("black", 0.08, 0.1, 0, w - 0.08, d - 0.1, 0.2, r=0.01)
     zc = C.ceil_z((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
     utop = min(h - 0.9, 7.05)
-    if utop - 5.95 > 0.7 and zc >= h - 0.05:
-        B.rbox("cab", 0, 0.25, 5.95, w, d, utop, r=0.006)
-        cab_front(B, 0.0, w, 5.97, utop - 0.01, 0.25, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
+    if utop - 5.75 > 0.7 and zc >= h - 0.05:                       # a 24 in. deep cabinet over the fridge, its top level with the uppers
+        B.rbox("cab", 0, 0.25, 5.75, w, d, utop, r=0.006)
+        cab_front(B, 0.0, w, 5.77, utop - 0.01, 0.25, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
+    CABLOG.append(("%s fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. top-freezer refrigerator" % (w * 12)))
     B.pop()
 
 

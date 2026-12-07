@@ -110,12 +110,41 @@ def level(fl, h, label, entrance):
                                  "y-": box(b[0] + .1, b[1] - .2, b[2] - .1, b[1] - .02), "y+": box(b[0] + .1, b[3] + .02, b[2] - .1, b[3] + .2)}
         sc = {k: v.intersection(walls).area / v.area for k, v in strips.items()}; k = max(sc, key=sc.get)
         f_["back"] = k if sc[k] > .5 else None
+    fx = kitchen_std(fl, fx)
     furn = furniture(fl)
     cans = lights(rooms, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
                 doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans,
                 ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
+
+
+KT = ("counter", "sink", "range", "dw", "uw", "ref", "tfill")
+
+
+def kitchen_std(fl, fx):
+    """Owner's review (kitchens): standard cabinet widths, fillers 3 in. or less, a standard 30 in. top-freezer refrigerator, an over-the-range
+    microwave (drawn by the renderer over every range), the washer/dryer pair under one continuous top. 'cabs' lists every base cabinet along
+    the run (x for a run on a north/south wall, y for one on an east/west wall); appliance slots are not listed. Tour only (task #60: trade sets).
+    First/second floor: a lazy Susan does not fit at either corner while the washer/dryer stay in the south run (the east wall needs the
+    24 in. dishwasher and a 30 in. sink base between the corners, 54-1/2 in. of the 60-1/2 in. there; a 36 in. lazy Susan takes 12 in. more),
+    so the north-east corner is a blind corner base (12 in. door, 3 in. filler) and the south-east corner is closed; if the washer/dryer leave
+    the kitchen, the dishwasher moves to the south run and a lazy Susan fits at the north-east corner."""
+    keep = [f for f in fx if f["t"] not in KT]
+    K = lambda t, b, back, **kw: dict(t=t, box=[rnd(v) for v in b], back=back, tag=kw.pop("tag", ""), **kw)
+    if fl == "B":
+        new = [K("counter", (0.4, 14.793, 9.898, 16.78), "y-", cabs=[[2.398, 5.398, "sink"], [5.398, 7.398, "drawers"]]),
+               K("uw", (0.4, 14.793, 2.398, 16.78), "y-", tag="W"), K("sink", (2.398, 14.793, 5.398, 16.78), "y-"),
+               K("range", (7.398, 14.793, 9.898, 16.78), "y-"), K("ref", (9.898, 14.793, 12.398, 17.4), "y-", tag="topfreezer")]
+    else:
+        new = [K("ref", (19.85, 5.42, 22.35, 8.0), "y-", tag="topfreezer"),
+               K("counter", (22.35, 5.42, 30.61, 7.42), "y-", cabs=[[22.35, 24.85, "drawers"], [27.35, 28.35, "door"], [28.35, 28.61, "filler"], [28.61, 30.61, "hidden"]]),
+               K("range", (24.85, 5.42, 27.35, 7.42), "y-"),
+               K("counter", (28.61, 7.42, 30.61, 14.46), "x+", cabs=[[7.42, 7.67, "filler"], [9.67, 12.17, "sink"], [12.17, 12.46, "filler"], [12.46, 14.46, "hidden"]]),
+               K("dw", (28.61, 7.67, 30.61, 9.67), "x+"), K("sink", (28.61, 9.67, 30.61, 12.17), "x+"),
+               K("counter", (23.11, 12.46, 28.61, 14.46), "y+", cabs=[[23.11, 24.36, "door"], [28.36, 28.61, "filler"]]),
+               K("uw", (24.36, 12.46, 26.36, 14.46), "y+", tag="W"), K("uw", (26.36, 12.46, 28.36, 14.46), "y+", tag="D")]
+    return keep + new
 
 
 def basement_approved(L, wl):

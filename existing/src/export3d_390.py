@@ -499,6 +499,7 @@ def level(fl):
     fx = fixtures(fl, walls)
     furn = furniture(fl, wold)
     review_edits(fl, fx, furn, walls)
+    kitchen_std(fl, fx)
     cans = lights(rooms, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs
@@ -575,6 +576,36 @@ def snap_back(f, walls):
     if f["t"] not in ("desk", "dresser", "night", "tv", "shelf") or not f.get("face"): return
     nb = flush(f["box"], OPP[f["face"]], walls, .5)
     if nb != list(f["box"]): f["box"] = nb
+
+
+def kitchen_std(fl, fx):
+    """Owner's review (kitchens), drawn frame, tour only: standard widths, fillers 3 in. or less, 30 in. top-freezer refrigerators, an
+    over-the-range microwave over every range (renderer), lazy Susans at the inside corners of the middle and upper flats, and the laundry
+    machines under one continuous top (full-size 27 in. front-loaders, so that top is 41 in. high). 'cabs' = every base cabinet along the run
+    (x on a north/south wall, y on an east/west wall). Moves against the trade sets (task #60, ask first): lower flat fridge 3 in. narrower;
+    middle flat sink 1 ft south, range 1/2 in. west; upper flat sink 8 in. north, range 10 in. east."""
+    if fl not in (3, 4, 5): return
+    fx[:] = [f for f in fx if f["t"] not in e.KT]
+    K = lambda t, b, back, **kw: dict(t=t, box=[rnd(v) for v in b], back=back, tag=kw.pop("tag", ""), **kw)
+    if fl == 3:
+        fx += [K("ref", (16.4, 10.23, 18.9, 12.73), "y-", tag="topfreezer"), K("tfill", (18.9, 10.23, 19.15, 12.31), "y-"),
+               K("counter", (19.15, 10.23, 26.65, 12.31), "y-", cabs=[[23.65, 26.65, "sink"]]),
+               K("range", (19.15, 10.23, 21.65, 12.31), "y-"), K("dw", (21.65, 10.23, 23.65, 12.31), "y-"), K("sink", (23.65, 10.23, 26.65, 12.31), "y-")]
+    if fl == 4:
+        fx += [K("counter", (15.15, -0.06, 18.64, 2.02), "y-", cabs=[[17.65, 17.72, "filler"], [17.72, 18.64, "lsdoor"]]),
+               K("range", (15.15, -0.06, 17.65, 2.02), "y-"),
+               K("counter", (18.64, -0.06, 20.72, 8.35), "x+", cabs=[[-0.06, 2.02, "hidden"], [2.02, 2.94, "lsdoor"], [2.94, 3.11, "filler"],
+                                                                     [3.11, 6.11, "sink"], [8.11, 8.35, "filler"]]),
+               K("sink", (18.64, 3.11, 20.72, 6.11), "x+"), K("dw", (18.64, 6.11, 20.72, 8.11), "x+"),
+               K("ref", (18.22, 8.35, 20.72, 10.85), "x+", tag="topfreezer"), K("tfill", (18.22, 10.85, 20.72, 11.1), "x+"),
+               K("counter", (11.76, 9.3, 14.3, 13.8), "x-", top=3.4), K("uw", (11.76, 11.55, 14.3, 13.8), "x-", tag="W"), K("uw", (11.76, 9.3, 14.3, 11.55), "x-", tag="D")]
+    if fl == 5:
+        fx += [K("counter", (25.02, 23.3, 27.1, 30.95), "x+", cabs=[[23.3, 23.45, "filler"], [23.45, 25.95, "sink"], [27.95, 28.87, "lsdoor"], [28.87, 30.95, "hidden"]]),
+               K("sink", (25.02, 23.45, 27.1, 25.95), "x+"), K("dw", (25.02, 25.95, 27.1, 27.95), "x+"),
+               K("counter", (16.3, 28.87, 25.02, 30.95), "y+", cabs=[[16.3, 16.35, "filler"], [16.35, 19.35, "pair"], [19.35, 21.35, "drawers"],
+                                                                    [23.85, 24.1, "filler"], [24.1, 25.02, "lsdoor"]]),
+               K("range", (21.35, 28.87, 23.85, 30.95), "y+"), K("ref", (13.8, 28.12, 16.3, 30.95), "y+", tag="topfreezer"),
+               K("counter", (18.4, 21.1, 23.0, 23.8), "y-", top=3.4), K("uw", (18.45, 21.1, 20.7, 23.8), "y-", tag="W"), K("uw", (20.75, 21.1, 23.0, 23.8), "y-", tag="D")]
 
 
 def review_edits(fl, fx, furn, walls):
