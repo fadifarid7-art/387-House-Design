@@ -712,7 +712,18 @@ def tub(B, lv, C, f):
 
 # ----------------------------------------------------------------------------------------------- bed
 def pillow(B, mat, w, d, th, puff=0.1):
-    B.rbox(mat, -w / 2, -d / 2, 0, w / 2, d / 2, th * 0.55, r=min(th * 0.26, 0.11), seg=3, sub=8, puff=puff + th * 0.45)
+    """A stuffed pillow: pinched at the seam all round, crowned in the middle, pointed corners, a little give in the fabric.
+    Centred on x = y = 0, resting on z = 0; about th + puff thick at the crown."""
+    T_ = th * 0.9 + puff; n = 19
+    u = np.linspace(-1, 1, n)
+    U, V = np.meshgrid(u, u, indexing="ij")
+    h = (T_ / 2) * np.clip(1 - np.abs(U) ** 4.5, 0, 1) ** 0.5 * np.clip(1 - np.abs(V) ** 4.5, 0, 1) ** 0.5
+    h *= 1 + 0.06 * np.sin(U * 5.1 + V * 3.3) * np.clip(1 - np.abs(U * V), 0, 1)
+    bulge = 1 + 0.06 * h / (T_ / 2)
+    X = U * (w / 2) * bulge; Y = V * (d / 2) * bulge
+    top = np.stack([X, Y, T_ / 2 + h], -1)
+    bot = np.stack([X, Y, T_ / 2 - h], -1).transpose(1, 0, 2)
+    B.sheet(mat, top); B.sheet(mat, bot)
 
 
 def bed(B, lv, C, f):

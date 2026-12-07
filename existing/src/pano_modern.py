@@ -103,7 +103,7 @@ def slab_table(B, x0, y0, x1, y1, hh):
 
 
 def coffee_table(B, x0, y0, x1, y1, hh, rs):
-    """Coffee table: a stone top over a drum of white oak (square-ish spaces) or on a black steel frame (long spaces); a nesting lower tier."""
+    """Coffee table: a stone top over a drum of white oak (square-ish spaces) or on four slim black steel posts (long spaces); a nesting lower tier."""
     pf = _pf()
     w, d = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     if max(w, d) / min(w, d) < 1.35:
@@ -116,14 +116,12 @@ def coffee_table(B, x0, y0, x1, y1, hh, rs):
     long_x = w >= d
     B.rbox("counter", x0, y0, hh - 0.11, x1, y1, hh, r=0.04, seg=2)
     B.rbox("woodl", x0 + 0.1, y0 + 0.1, 0.5, x1 - 0.1, y1 - 0.1, 0.58, r=0.015)                  # the shelf under
+    for (u, v) in ((x0 + 0.1, y0 + 0.1), (x1 - 0.1 - 0.05, y0 + 0.1), (x0 + 0.1, y1 - 0.1 - 0.05), (x1 - 0.1 - 0.05, y1 - 0.1 - 0.05)):
+        B.rbox("black", u, v, 0.0, u + 0.05, v + 0.05, hh - 0.11, r=0.008)                       # four slim steel posts
     if long_x:
-        for xa in (x0 + 0.12, x1 - 0.12 - 0.04):
-            B.rbox("black", xa, y0 + 0.1, 0.0, xa + 0.04, y1 - 0.1, hh - 0.11, r=0.008)
         zz = pf.books(B, cx - 0.9, cy - 0.28, cx - 0.2, cy + 0.25, hh, 3, rs)
         B.lathe("pot", [(0.001, hh), (0.1, hh), (0.13, hh + 0.2), (0.07, hh + 0.38), (0.05, hh + 0.5), (0.001, hh + 0.5)], cx + 0.5, cy, 24, smooth=True)
     else:
-        for ya in (y0 + 0.12, y1 - 0.12 - 0.04):
-            B.rbox("black", x0 + 0.1, ya, 0.0, x1 - 0.1, ya + 0.04, hh - 0.11, r=0.008)
         zz = pf.books(B, cx - 0.28, cy - 0.9, cx + 0.25, cy - 0.2, hh, 3, rs)
         B.lathe("pot", [(0.001, hh), (0.1, hh), (0.13, hh + 0.2), (0.07, hh + 0.38), (0.05, hh + 0.5), (0.001, hh + 0.5)], cx, cy + 0.5, 24, smooth=True)
 

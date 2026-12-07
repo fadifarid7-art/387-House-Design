@@ -525,7 +525,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     m.P(Base_Color=m.mix(m.noise(m.pos(), 12, 3, 0.7), (0.10, 0.095, 0.09, 1), (0.17, 0.16, 0.15, 1)), Roughness=0.9)
     M["roof"] = m
     M["winglass"] = simple("winglass", (0.02, 0.03, 0.04), 0.03)
-    m = NT("asphalt"); m.P(Base_Color=m.mix(m.noise(m.pos(), 40, 3, 0.7), (0.035, 0.035, 0.037, 1), (0.065, 0.065, 0.068, 1)), Roughness=0.85); M["asphalt"] = m
+    m = NT("asphalt"); m.P(Base_Color=m.mix(m.noise(m.pos(), 40, 3, 0.7), (0.10, 0.10, 0.105, 1), (0.16, 0.16, 0.165, 1)), Roughness=0.85); M["asphalt"] = m
     m = NT("conc"); m.P(Base_Color=m.mix(m.noise(m.pos(), 6, 4, 0.7), (0.36, 0.355, 0.34, 1), (0.48, 0.47, 0.455, 1)), Roughness=0.9); M["conc"] = m
     M["fence"] = M["trim"]
     asset_report()
