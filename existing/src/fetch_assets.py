@@ -15,6 +15,11 @@ MANIFEST = {
     "oak": ("polyhaven", "oak_veneer_01"),          # 1.83 m sheet, fine straight grain: floor planks
     "plaster": ("polyhaven", "white_plaster_02"),   # 1.0 m, smooth flat white plaster: walls and ceilings
     "marble": ("ambientcg", "Marble019"),           # white marble with fine grey veining: counters
+    "fabric": ("ambientcg", "Fabric036"),           # clean smooth woven upholstery: sofas, chairs, bedding
+    "wool": ("ambientcg", "Fabric019"),             # white wool weave: duvet, throws, curtains
+    "rugpile": ("ambientcg", "Carpet016"),          # beige wool carpet: rugs
+    "steel": ("ambientcg", "Metal009"),             # brushed steel: appliances, hoods, sinks
+    "leather": ("ambientcg", "Leather028"),         # brown leather: seats
 }
 
 
@@ -36,7 +41,17 @@ def ambientcg(aid, dst):
         open(os.path.join(dst, name + ".jpg"), "wb").write(z.read(src))
 
 
+def check():
+    """Print whether every texture set is on disk; exit 1 if any is missing."""
+    bad = 0
+    for name in MANIFEST:
+        ok = all(os.path.exists(os.path.join(OUT, name, k + ".jpg")) for k in ("diff", "rough", "disp"))
+        print("%-10s %s" % (name, "ok" if ok else "MISSING (the renderer will fall back to a generated material)")); bad += not ok
+    return 1 if bad else 0
+
+
 def main():
+    if "--check" in sys.argv[1:]: sys.exit(check())
     for name, (src, aid) in MANIFEST.items():
         dst = os.path.join(OUT, name)
         if all(os.path.exists(os.path.join(dst, f + ".jpg")) for f in ("diff", "rough", "disp")):

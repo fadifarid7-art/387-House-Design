@@ -28,6 +28,13 @@ You are setting up this project's photoreal renderer on this Mac (Apple M1 Pro) 
    ```
    If `bpy==5.3.0` has no macOS arm64 build, run `uv pip install --python ~/venv_bpy/bin/python bpy` without the version. If that fails too,
    look up which Python version the newest bpy on PyPI needs, recreate the venv with that version, and tell me which bpy version you used.
+3b. Fetch the scanned textures and furniture models (they are not in the zip; they are free CC0 downloads from Poly Haven and ambientCG):
+   ```
+   cd existing/src
+   ~/venv_bpy/bin/python -I fetch_assets.py
+   ```
+   It must end with `assets ready`. Without these files the renderer silently falls back to plainer generated materials, so do this before any render.
+   Then run `~/venv_bpy/bin/python -I fetch_assets.py --check` and report its output: every texture set should say `ok`.
 4. Check that Blender sees the GPU:
    ```
    cd existing/src

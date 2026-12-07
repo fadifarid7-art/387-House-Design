@@ -13,6 +13,44 @@ def scan(name):
     return r if all(os.path.exists(v) for v in r.values()) else None
 
 
+SCANS = ("oak", "plaster", "marble", "fabric", "wool", "rugpile", "steel", "leather")
+_REPORTED = [False]
+
+
+def asset_report():
+    """One line in the render log saying which scanned sets loaded and which fell back to generated materials (printed once)."""
+    if _REPORTED[0]: return
+    _REPORTED[0] = True
+    have = [n for n in SCANS if scan(n)]; miss = [n for n in SCANS if n not in have]
+    print("scanned textures loaded: %s%s" % (", ".join(have) or "none", ("   FELL BACK to generated materials: " + ", ".join(miss) + "  (run fetch_assets.py)") if miss else ""), flush=True)
+
+
+_MEAN = {}
+
+
+def scan_mean(path):
+    """mean grey level (0..1) of a texture, so a scan can modulate a chosen colour without darkening or lightening it"""
+    if path not in _MEAN:
+        try:
+            from PIL import Image
+            import numpy as _np
+            _MEAN[path] = max(0.05, float(_np.asarray(Image.open(path).convert("L").resize((64, 64)), float).mean() / 255.0))
+        except Exception:
+            _MEAN[path] = 0.6
+    return _MEAN[path]
+
+
+def scan_maps(m, name, tile_m, rot=0.0):
+    """(detail, rough, disp) from a scanned set, tiled every tile_m metres on the box-projected UVs. `detail` is a grey colour
+    with mean 1.0 (multiply a colour by it); None when the set has not been fetched (the caller keeps its procedural look)."""
+    sp = scan(name)
+    if not sp: return None
+    uvm = m.mapv(m.uv(), (1.0 / tile_m, 1.0 / tile_m, 1.0), rot=(0, 0, rot))
+    d = m.image(sp["diff"], True, uvm)
+    g = m.hsv(d, 0.5, 0.0, 1.0 / scan_mean(sp["diff"]))
+    return g, m.image(sp["rough"], False, uvm), m.image(sp["disp"], False, uvm)
+
+
 class NT:
     def __init__(self, name):
         self.mat = bpy.data.materials.new(name)
@@ -227,7 +265,18 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     vein = m.noise(m.mapv(v, (1, 1, 1)), 2.2, 6, 0.65, 1.2)
     base = m.ramp(vein, [(0.30, (0.30, 0.305, 0.31)), (0.55, (0.40, 0.40, 0.40)), (0.75, (0.47, 0.47, 0.46))])
     base = m.hsv(base, 0.5, 1.0, m.lin(rnd, 0.96, 1.03))
-    m.P(Base_Color=base, Roughness=m.lin(vein, 0.22, 0.34), Normal=m.bump(m.noise(v, 90, 2, 0.5), 0.03, 0.0003))
+    sm = scan("marble")
+    if sm:        # porcelain with a stone print: every tile takes its own random slice of a scanned (grout-free) marble sheet
+        ux, uy, _ = m.sep(m.uv())
+        rnd2 = m.math("FRACT", m.math("MULTIPLY", rnd, 5.37))
+        uvt = m.comb(m.math("ADD", m.math("DIVIDE", ux, 1.2), m.math("MULTIPLY", rnd, 3.1)), m.math("ADD", m.math("DIVIDE", uy, 1.2), rnd2))
+        sd = m.image(sm["diff"], True, uvt); sdp = m.image(sm["disp"], False, uvt); srg = m.image(sm["rough"], False, uvt)
+        grey = m.hsv(sd, 0.5, 0.0, 1.0 / scan_mean(sm["diff"]))
+        base = m.mix(0.55, base, m.mix(1.0, base, grey, "MULTIPLY"))
+        m.P(Base_Color=base, Roughness=m.math("ADD", m.math("MULTIPLY", srg, 0.2), 0.14), Coat_Weight=0.12, Coat_Roughness=0.08,
+            Normal=m.bump(m.math("ADD", m.math("MULTIPLY", sdp, 0.5), m.math("MULTIPLY", m.noise(v, 90, 2, 0.5), 0.5)), 0.04, 0.0003))
+    else:
+        m.P(Base_Color=base, Roughness=m.lin(vein, 0.22, 0.34), Normal=m.bump(m.noise(v, 90, 2, 0.5), 0.03, 0.0003))
     M["tile"] = m
     M["grout"] = simple("grout", (0.16, 0.16, 0.16), 0.9)
 
@@ -266,7 +315,13 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     # ---- metals, glass, ceramics
     m = NT("steel")                     # brushed stainless
     br = m.noise(m.mapv(m.pos(), (2, 2, 600)), 4, 2, 0.5)
-    m.P(Base_Color=(0.50, 0.51, 0.52, 1), Metallic=0.85, Roughness=m.lin(br, 0.34, 0.50), Normal=m.bump(br, 0.04, 0.0002))
+    sm = scan_maps(m, "steel", 0.5)
+    if sm:        # scanned brushed stainless: the grain direction, scratches and fingerprints of a real appliance front
+        g, rg, dp = sm
+        m.P(Base_Color=m.mix(1.0, (0.58, 0.59, 0.60, 1), g, "MULTIPLY"), Metallic=0.9, Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.35), 0.18),
+            Normal=m.bump(m.math("ADD", m.math("MULTIPLY", dp, 0.7), m.math("MULTIPLY", br, 0.3)), 0.25, 0.0003))
+    else:
+        m.P(Base_Color=(0.50, 0.51, 0.52, 1), Metallic=0.85, Roughness=m.lin(br, 0.34, 0.50), Normal=m.bump(br, 0.04, 0.0002))
     M["steel"] = m
     M["steeld"] = simple("steeld", (0.33, 0.34, 0.35), 0.38, 1.0)
     M["chrome"] = simple("chrome", (0.86, 0.87, 0.88), 0.07, 1.0)
@@ -320,26 +375,39 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     M["glass"] = m
 
     # ---- textiles
-    def fabric(name, col, sheen=0.35, weave=900, bump=0.25, mott=0.05):
+    def fabric(name, col, sheen=0.35, weave=900, bump=0.25, mott=0.05, tex="fabric", tile=0.5):
         m = NT(name)
         w = m.noise(m.pos(), weave, 2, 0.6)
         big = m.noise(m.pos(), 9, 3, 0.5)
         c = m.hsv((*col, 1), 0.5, 1.0, m.lin(m.math("ADD", m.math("MULTIPLY", w, 0.5), m.math("MULTIPLY", big, 0.5)), 1 - mott * 2, 1 + mott * 2))
-        m.P(Base_Color=c, Roughness=0.92, Sheen_Weight=sheen, Sheen_Roughness=0.5, Normal=m.bump(w, bump, 0.0006))
+        sm = scan_maps(m, tex, tile)
+        if sm:        # scanned cloth weave: it carries the detail, the colour and the soft mottling stay ours
+            g, rg, dp = sm
+            c = m.mix(1.0, m.hsv((*col, 1), 0.5, 1.0, m.lin(big, 1 - mott * 2, 1 + mott * 2)), g, "MULTIPLY")
+            m.P(Base_Color=c, Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.3), 0.62), Sheen_Weight=sheen, Sheen_Roughness=0.5,
+                Normal=m.bump(dp, 0.35 + bump, 0.0005))
+        else:
+            m.P(Base_Color=c, Roughness=0.92, Sheen_Weight=sheen, Sheen_Roughness=0.5, Normal=m.bump(w, bump, 0.0006))
         M[name] = m
     fabric("fab", srgb(0x8a8d8c))             # sofa: warm mid grey
     fabric("fab2", srgb(0xd9d0c0))            # oatmeal
     fabric("fab3", srgb(0x7f9189))            # sage accent
     fabric("fab4", srgb(0xb9856a), 0.4)       # terracotta accent
     fabric("fabnavy", srgb(0x394a5c))
-    fabric("linen", (0.80, 0.79, 0.76), 0.25, 700, 0.3, 0.02)
-    fabric("duvet", (0.78, 0.78, 0.765), 0.3, 500, 0.3, 0.02)
-    fabric("towel", (0.80, 0.80, 0.79), 0.8, 1500, 0.6, 0.03)
-    fabric("throw", srgb(0x5d6b73), 0.6, 300, 0.5, 0.08)
+    fabric("linen", (0.80, 0.79, 0.76), 0.25, 700, 0.3, 0.02, "wool", 0.35)
+    fabric("duvet", (0.78, 0.78, 0.765), 0.3, 500, 0.3, 0.02, "wool", 0.45)
+    fabric("towel", (0.80, 0.80, 0.79), 0.8, 1500, 0.6, 0.03, "wool", 0.18)
+    fabric("throw", srgb(0x5d6b73), 0.6, 300, 0.5, 0.08, "wool", 0.6)
     m = NT("leather")
     cr = m.voronoi(m.pos(), 260, "DISTANCE_TO_EDGE")
     big = m.noise(m.pos(), 6, 3, 0.5)
-    m.P(Base_Color=m.mix(big, (0.30, 0.135, 0.055, 1), (0.36, 0.17, 0.07, 1)), Roughness=m.lin(big, 0.34, 0.48), Normal=m.bump(cr, 0.12, 0.0004))
+    sm = scan_maps(m, "leather", 0.6)
+    if sm:        # scanned leather grain and creases, in the leather's own brown
+        g, rg, dp = sm
+        m.P(Base_Color=m.mix(1.0, m.mix(big, (0.30, 0.135, 0.055, 1), (0.36, 0.17, 0.07, 1)), g, "MULTIPLY"),
+            Roughness=m.math("ADD", m.math("MULTIPLY", rg, 0.35), 0.22), Coat_Weight=0.15, Coat_Roughness=0.3, Normal=m.bump(dp, 0.5, 0.0008))
+    else:
+        m.P(Base_Color=m.mix(big, (0.30, 0.135, 0.055, 1), (0.36, 0.17, 0.07, 1)), Roughness=m.lin(big, 0.34, 0.48), Normal=m.bump(cr, 0.12, 0.0004))
     M["leather"] = m
 
     def rug(name, c1, c2, c3):
@@ -350,7 +418,13 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
         col = m.ramp(pat, [(0.35, mid), (0.65, c2)])
         pile = m.noise(m.pos(), 260, 3, 0.7)
         col = m.hsv(col, 0.5, 1.0, m.lin(pile, 0.90, 1.08))
-        m.P(Base_Color=col, Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6, Normal=m.bump(pile, 0.5, 0.002))
+        sm = scan_maps(m, "rugpile", 0.45)
+        if sm:        # scanned wool pile: tufts and pits, in the rug's own colours
+            g, rg, dp = sm
+            m.P(Base_Color=m.mix(1.0, col, g, "MULTIPLY"), Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6,
+                Normal=m.bump(m.math("ADD", m.math("MULTIPLY", dp, 0.6), m.math("MULTIPLY", pile, 0.4)), 0.6, 0.002))
+        else:
+            m.P(Base_Color=col, Roughness=1.0, Sheen_Weight=0.6, Sheen_Roughness=0.6, Normal=m.bump(pile, 0.5, 0.002))
         M[name] = m
     rug("rug1", (0.40, 0.37, 0.32), (0.52, 0.49, 0.43), (0.27, 0.26, 0.245))
     rug("rug2", (0.20, 0.25, 0.29), (0.40, 0.43, 0.44), (0.52, 0.50, 0.45))
@@ -450,6 +524,7 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     m = NT("asphalt"); m.P(Base_Color=m.mix(m.noise(m.pos(), 40, 3, 0.7), (0.035, 0.035, 0.037, 1), (0.065, 0.065, 0.068, 1)), Roughness=0.85); M["asphalt"] = m
     m = NT("conc"); m.P(Base_Color=m.mix(m.noise(m.pos(), 6, 4, 0.7), (0.36, 0.355, 0.34, 1), (0.48, 0.47, 0.455, 1)), Roughness=0.9); M["conc"] = m
     M["fence"] = M["trim"]
+    asset_report()
     return {k: v.mat for k, v in M.items()}
 
 
