@@ -284,11 +284,19 @@ def rooms_of(fl):
     return out
 
 
-def lights(rooms, interior, attic):
+def lights(fl, interior, attic):
+    """The recessed downlights of the electrical set (b390_e / b390_eq lumen-method layout, E-101 to E-104), turned into the
+    drawn frame: [x, y, "R6"]. Bath fan / light combos (F) are the FAN devices, mirrors and entrance lights fixtures of their
+    own. A light off the interior, or on a slope of the attic, is reported, never moved."""
+    import b390_e as E
+    D = E.level_devices(fl); D = D if isinstance(D, list) else D[0]
     out = []
-    for c in e.lights(rooms, interior):
-        if attic and ceil_new(c[0], c[1]) < FLAT - .05: continue   # no recessed can on a slope
-        out.append(c)
+    for x in D:
+        if x["k"] not in ("R6", "R4"): continue
+        u, v = P(x["x"], x["y"])
+        if not interior.contains(Point(u, v)): FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is outside the interior"); continue
+        if attic and ceil_new(u, v) < FLAT - .05: FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is on a slope"); continue
+        out.append([rnd(u, 2), rnd(v, 2), x["k"]])
     return out
 
 
@@ -500,7 +508,7 @@ def level(fl):
     furn = furniture(fl, wold)
     review_edits(fl, fx, furn, walls)
     kitchen_std(fl, fx)
-    cans = lights(rooms, interior, attic)
+    cans = lights(fl, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs
     stairs = [dict(box=Rl(bx), dir=FD[d], up=up, rise=rnd(rise, 2), label=lab, **({"z0": rnd(z0, 2)} if z0 else {})) for bx, d, up, z0, rise, lab in st["flights"]]

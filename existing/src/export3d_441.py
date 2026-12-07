@@ -112,7 +112,7 @@ def level(fl, h, label, entrance):
         f_["back"] = k if sc[k] > .5 else None
     fx = kitchen_std(fl, fx)
     furn = furniture(fl)
-    cans = lights(rooms, interior)
+    cans = lights(fl, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
                 doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans,
@@ -172,17 +172,18 @@ def basement_approved(L, wl):
     return L, keep
 
 
-def lights(rooms, interior):
-    """Recessed ceiling lights on an even grid in every room (illustrative: the real layout is the electrical set's)."""
+def lights(fl, interior):
+    """The recessed downlights of the electrical set (b441_ed: lumen-method layout, E-1xx lighting plans), as drawn: [x, y, kind]
+    with kind R6 (6 in.) or R4 (4 in.). The bath fan / light combos (FL) are the FAN devices (export_devices.py), the mirrors and
+    the entrance light are fixtures of their own. A light outside the tour's interior is reported, never moved."""
+    import b441_ed as ed
+    if not any(ed.DEV.values()): ed.build()
     out = []
-    for r in rooms:
-        x0, y0, x1, y1 = r["rect"]; w, h = x1 - x0, y1 - y0
-        sp = 3.6 if (r["small"] or r["name"].startswith(("Bath", "Mech"))) else 4.6
-        nx, ny = max(1, round(w / sp)), max(1, round(h / sp))
-        for i in range(nx):
-            for j in range(ny):
-                p = (x0 + w * (i + .5) / nx, y0 + h * (j + .5) / ny)
-                if interior.contains(Point(p)): out.append([rnd(p[0], 2), rnd(p[1], 2)])
+    for x in ed.DEV[fl]:
+        if x["k"] not in ("R6", "R4"): continue
+        p = (float(x["p"][0]), float(x["p"][1]))
+        if not interior.contains(Point(p)): FINDINGS.append(f"441 {fl} LIGHT: {x['k']} at {[rnd(v, 2) for v in p]} is outside the interior"); continue
+        out.append([rnd(p[0], 2), rnd(p[1], 2), x["k"]])
     return out
 
 

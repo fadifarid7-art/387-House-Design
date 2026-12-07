@@ -16,6 +16,7 @@ Rules (each one traces to a review note in tour/RESUME.md):
   WC       the toilet never stands across the room from the vanity (and its mirror)
   ROUTE    36 in. clear route from the living room to the kitchen, dining chairs pulled out
   KTABLE   no table or chairs in a kitchen
+  LIGHT    the recessed lights are the electrical set's: none within 4 in. of a wall face, none over a refrigerator, range or tall cabinet
 """
 import json
 import math
@@ -251,6 +252,13 @@ def check_level(bid, lv, walls, interior, devices=None):
                     na, nb = a + da, b_ + db
                     if 0 <= na < ny and 0 <= nb < nx and grid[na, nb] and not seen[na, nb]: seen[na, nb] = True; st.append((na, nb))
             if not (seen & cells(kit)).any(): add("ROUTE", f"no 36 in. route from {liv['name']} to the kitchen with the dining chairs pulled out")
+
+    # LIGHT
+    tall = [B(f["box"], -.05) for f in lv["fx"] if f["t"] in ("ref", "range", "tfill", "pantry", "tall")]
+    for c in lv.get("cans", []):
+        p = Point(c[0], c[1])
+        if walls.distance(p) < .33: add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is within 4 in. of a wall ({room_of(lv, c[:2])})")
+        if any(q.contains(p) for q in tall): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over a refrigerator, range or tall cabinet ({room_of(lv, c[:2])})")
     return out
 
 
