@@ -1,10 +1,10 @@
-"""Render the panorama tour with Blender Cycles (CPU): one equirectangular image per viewpoint in tour/tour.json.
+"""Render the panorama tour with Blender Cycles (GPU when there is one, else CPU): one equirectangular image per viewpoint in tour/tour.json.
 
     python tour_nodes.py                       # (re)pick the viewpoints -> ../tour/tour.json
     python render_panos.py                     # every level, in the order listed in tour.json; finished images are skipped
     python render_panos.py --level 441_1       # one level (building_levelindex)
     python render_panos.py --only 441_1_02     # single viewpoints
-    options: --res 4096 --samples 10 --noise 0.06 --force --out DIR
+    options: --res 4096 --samples 10 --noise 0.06 --force --out DIR --device auto|gpu|cpu   (auto: Metal on an Apple-silicon Mac, else NVIDIA/AMD/Intel, else CPU)
 
 Each level is built once (blender_scene.build_level) and all of its viewpoints are rendered from that scene.
 Output: ../tour/img/<id>.jpg (quality 85) and <id>_s.jpg (512 x 256 preview).
@@ -30,7 +30,7 @@ def render_level(key, args):
         print("level", key, "nothing to do"); return
     t0 = time.time()
     scene, lv, C, B = bs.build_level(bid, li, {})
-    cam = bs.setup_render(scene, args.res, args.samples, noise=args.noise)
+    cam = bs.setup_render(scene, args.res, args.samples, noise=args.noise, device=args.device)
     print("level", key, lv["label"], "built in %.1fs," % (time.time() - t0), len(todo), "viewpoints", flush=True)
     for n in todo:
         t = time.time()
@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--level"); ap.add_argument("--only", nargs="*"); ap.add_argument("--res", type=int, default=4096)
     ap.add_argument("--samples", type=int, default=10); ap.add_argument("--noise", type=float, default=0.06)
     ap.add_argument("--force", action="store_true"); ap.add_argument("--out"); ap.add_argument("--maxkb", type=int, default=900)
+    ap.add_argument("--device", default="auto", choices=["auto", "gpu", "cpu"])
     args = ap.parse_args()
     if args.level:
         render_level(args.level, args); return
@@ -61,7 +62,7 @@ def main():
     keys = tour["order"]
     if args.only: keys = [k for k in keys if any(o.startswith(k + "_") for o in args.only)]
     for k in keys:        # one process per level keeps memory flat and a crash local
-        cmd = [sys.executable, os.path.abspath(__file__), "--level", k, "--res", str(args.res), "--samples", str(args.samples), "--noise", str(args.noise), "--maxkb", str(args.maxkb)]
+        cmd = [sys.executable, os.path.abspath(__file__), "--level", k, "--res", str(args.res), "--samples", str(args.samples), "--noise", str(args.noise), "--maxkb", str(args.maxkb), "--device", args.device]
         if args.force: cmd.append("--force")
         if args.out: cmd += ["--out", args.out]
         if args.only: cmd += ["--only"] + args.only

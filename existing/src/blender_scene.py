@@ -827,10 +827,36 @@ def reset():
     return bpy.context.scene
 
 
-def setup_render(scene, res=4096, samples=10, exposure=0.38, noise=0.06, threads=0):
+def use_gpu(want="auto"):
+    """Turn on a GPU for Cycles if there is one: Metal (Apple silicon), OptiX / CUDA (NVIDIA), HIP (AMD), oneAPI (Intel). Returns the backend, or "CPU"."""
+    if want == "cpu": return "CPU"
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except Exception:
+        return "CPU"
+    for kind in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except Exception:
+            continue
+        try: prefs.refresh_devices()
+        except Exception:
+            try: prefs.get_devices()
+            except Exception: pass
+        gpus = [d for d in prefs.devices if d.type == kind]
+        if gpus:
+            for d in prefs.devices: d.use = d.type == kind
+            return kind
+    if want == "gpu": raise SystemExit("--device gpu: no GPU found for Cycles")
+    return "CPU"
+
+
+def setup_render(scene, res=4096, samples=10, exposure=0.38, noise=0.06, threads=0, device="auto"):
     scene.render.engine = "CYCLES"
     cy = scene.cycles
-    cy.device = "CPU"; cy.samples = samples
+    kind = use_gpu(device)
+    cy.device = "CPU" if kind == "CPU" else "GPU"; cy.samples = samples
+    print("Cycles device:", kind, flush=True)
     cy.use_adaptive_sampling = True; cy.adaptive_threshold = noise; cy.adaptive_min_samples = max(16, samples // 4)
     cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"
     try: cy.denoising_input_passes = "RGB_ALBEDO_NORMAL"
