@@ -137,15 +137,32 @@ S4_2_BOX = S4_2_FULL * (24.7 - 21.63) / (24.7 - 19.7)                           
 L5_LAND = 3.58                                                                    # attic stair landing, 3'-7" up (sheet A-103 note 14)
 L5_C_RISE = FLOOR_TO_FLOOR[5] - L5_LAND
 L5_DN_DEPTH = S4_2_FULL * (22.5 - 19.7) / (24.7 - 19.7)
+ELEV = {3: 0.0}                                                                   # floor elevations, ft above the lower flat's floor (scan floor-to-floor)
+for _k in (4, 5, 6): ELEV[_k] = round(ELEV[_k - 1] + FLOOR_TO_FLOOR[_k - 1], 2)
+GRADE = -3.0                                                                      # the ground, ft relative to the lower flat's floor (SPEC[3]["ground"])
+# The stairwell from the middle flat up to the upper flat: flight A (7 risers), landing, flight B (9 risers) passing over bedroom 1's closet. Its
+# footprint is open to the floor above (the attic stair is built over it), so a walker has headroom the whole way up.
+SW1_FOOT = [(19.9, 24.7, 24.5, 27.39), (16.85, 24.7, 19.9, 27.39), (16.7, 19.7, 20.0, 24.7)]
+# One definition per stairway (building frame, absolute heights): the walk viewer draws and walks these; each level's own "stairs" stay for the renderer.
+STAIRWAYS = [
+    dict(name="Stair to the upper flat", lo=4, hi=5,
+         flights=[((19.9, 24.7, 24.5, 27.39), "x-", ELEV[4], ELEV[4] + S4_1, 7),
+                  ((16.85, 19.7, 19.52, 24.7), "y-", ELEV[4] + S4_1, ELEV[5], 9)],
+         landings=[((16.85, 24.7, 19.9, 27.39), ELEV[4] + S4_1)]),
+    dict(name="Stair to the attic", lo=5, hi=6,
+         flights=[((21.0, 21.0, 23.75, 24.0), "y+", ELEV[5], ELEV[5] + L5_LAND, 5),
+                  ((17.35, 18.8, 20.4, 24.0), "y-", ELEV[5] + L5_LAND, ELEV[6], 8)],
+         landings=[((17.35, 24.0, 23.75, 27.1), ELEV[5] + L5_LAND)]),
+]
 STAIRS = {
     3: dict(flights=[], landings=[], holes=[], ceil_holes=[]),
     4: dict(flights=[((19.9, 24.7, 24.5, 27.39), "x-", True, 0.0, S4_1, "Up to the upper flat"),
                      ((16.85, 21.63, 19.52, 24.7), "y-", True, S4_1, S4_2_BOX, "")],
-            landings=[((16.85, 24.7, 19.9, 27.39), S4_1, "")], holes=[], ceil_holes=[(16.7, 19.7, 20.0, 22.5)]),
+            landings=[((16.85, 24.7, 19.9, 27.39), S4_1, "")], holes=[], ceil_holes=SW1_FOOT),
     5: dict(flights=[((16.7, 19.7, 20.0, 22.5), "y-", False, 0.0, L5_DN_DEPTH, "Down to the entrance"),
                      ((21.0, 21.0, 23.75, 24.0), "y+", True, 0.0, L5_LAND, "Up to the attic"),
                      ((17.35, 18.8, 20.6, 24.0), "y-", True, L5_LAND, L5_C_RISE, "")],
-            landings=[((17.35, 24.0, 23.75, 27.1), L5_LAND, "")], holes=[(16.7, 19.7, 20.0, 22.5)], ceil_holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.1)]),
+            landings=[((17.35, 24.0, 23.75, 27.1), L5_LAND, "")], holes=SW1_FOOT, ceil_holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.1)]),
     6: dict(flights=[((17.05, 18.8, 20.4, 24.0), "y-", False, 0.0, L5_C_RISE, "Down to the upper flat")],
             landings=[], holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.45)], ceil_holes=[]),
 }
@@ -695,8 +712,26 @@ def build():
     out = dict(id="390", name="390 Forest Ave", short="390 Forest", start=0, levels=[]); problems = []
     for i, fl in enumerate((3, 4, 5, 6)):
         lv, pr = level(fl)
+        lv["elev"] = ELEV[fl]; lv["ground"] = rnd(GRADE - ELEV[fl], 2)
+        holes = [tg(box(*r)) for r in STAIRS[fl]["holes"]]
+        if holes and fl - 1 in ELEV:                                # walls standing at a floor opening carry on down to the floor below (the stair well)
+            well = LAST["walls"].intersection(unary_union(holes).buffer(0.6, join_style=2))
+            lv["well_walls"] = [dict(z0=rnd(ELEV[fl - 1] - ELEV[fl], 2), z1=0.0, r=r) for r in rings(well) if Polygon(r[0]).area > 0.05]
         out["levels"].append(lv); problems += pr
         FINDINGS.extend(tour_checks.check_level("390", lv, LAST["walls"], LAST["interior"], DEVICES[i] if i < len(DEVICES) else None))
+    out["flats"] = [dict(name="Apt A", level=0, at=out["levels"][0]["entrance"]), dict(name="Apt B", level=1, at=out["levels"][1]["entrance"]),
+                    dict(name="Apt C", level=1, at=out["levels"][1]["entrance_extra"][0])]     # Apt C's front door (208) is on the middle floor, at the foot of its stair
+    out["stairways"] = []
+    for sw in STAIRWAYS:                                            # drawn frame; z absolute (ft above the lower flat's floor)
+        fl = [dict(box=Rl(bx), dir=FD[d], z0=rnd(z0, 2), z1=rnd(z1, 2), risers=n) for bx, d, z0, z1, n in sw["flights"]]
+        ld = [dict(box=Rl(bx), z=rnd(z, 2)) for bx, z in sw["landings"]]
+        out["stairways"].append(dict(name=sw["name"], lo=[3, 4, 5, 6].index(sw["lo"]), hi=[3, 4, 5, 6].index(sw["hi"]), flights=fl, landings=ld))
+        for f in fl:                                                # the stairs are existing (scan): report against IRC R311.7.5 (riser 7-3/4 in. max, tread 10 in. min), never resize
+            r_in = (f["z1"] - f["z0"]) / f["risers"] * 12
+            b_ = f["box"]; run = (b_[2] - b_[0]) if f["dir"][0] == "x" else (b_[3] - b_[1])
+            t_in = run / max(1, f["risers"] - 1) * 12                # the last riser lands on the landing or floor
+            if r_in > 7.75 + 0.01 or t_in < 10 - 0.01:
+                FINDINGS.append(f"390 STAIR (existing) {sw['name']}, {f['risers']} risers: riser {r_in:.2f} in., tread {t_in:.2f} in. (new work: 7-3/4 in. max / 10 in. min)")
     return out, problems
 
 

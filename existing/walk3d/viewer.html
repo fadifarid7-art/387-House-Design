@@ -42,7 +42,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="row"><div class="seg" id="lvl" role="group" aria-label="Floor"></div></div>
 </div>
 <div class="ui" id="bot">
-  <div id="hint">Drag to look around &middot; tap the floor to walk there</div>
+  <div id="hint">Drag to look &middot; tap to walk there &middot; press and hold to walk</div>
   <div class="row"><div class="seg" id="mode" role="group" aria-label="View"><button data-m="walk" aria-pressed="true">Walk</button><button data-m="doll" aria-pressed="false">Dollhouse</button></div><div class="grow"></div><button class="fab" id="bHome" aria-label="Back to the front door">Door</button></div>
   <div id="rooms" aria-label="Rooms"></div>
 </div>
@@ -53,7 +53,9 @@ canvas{display:block;width:100%;height:100%}
 <li><span class="sw" style="background:#7f858c"></span>Grey cabinets with <span class="sw" style="background:#fafaf8"></span>white counters.</li></ul>
 <p><b>Drawn from the plans:</b> wall positions, door and window openings, fixtures, counters, appliances, beds.</p>
 <p><b>Assumed for looks:</b> furniture, rugs, art, lights, window heights (sill 2'-7", head 6'-6"), door styles, the view outside and the ground level, and the closets' insides (doors shown closed).</p>
-<p>Doors are shown open. Pick a floor with the buttons: the stairs in 390 are drawn but not walkable, and each apartment in 441 has its own entrance. In 390's attic the ceiling slopes with the roof (7'-9" flat ceiling, steep sides).</p>
+<p><b>Walking:</b> drag to look around, tap a spot to walk there, or press and hold to walk forward (W A S D on a keyboard). Walk up and down 390's stairs: from Apt C's front door on the middle floor up to the upper flat, then on up to the attic. 441 has no inside stair: each flat has its own entrance (the chips at the bottom).</p>
+<p><b>Dollhouse</b> cuts the building open at the floor you are on, with the floors below it.</p>
+<p>Trim is the finish sets' TR-1: 3-1/4 in. base, 2-1/4 in. casing, painted. 390's attic ceiling is fitted to the 3D scan: flat at 7'-8" to 7'-11", sloping about 12 in 12 down to the knee walls. Floor heights in 390 come from the scan.</p>
 <button id="iClose">Close</button></div></div>
 <div id="load"><div style="font-weight:600;color:var(--fg)">Loading the houses&hellip;</div><div id="lmsg">Building the rooms</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -188,25 +190,37 @@ function lbox(L,mat,o,a){var q=o.f(a[0],a[1],a[2],a[3],a[4],a[5]);L.box(mat,q[0]
 // ================================================================ build one level
 function windowsAt(lv,axis,w,a0,a1){ // window openings on the wall line (axis,w) that overlap a0..a1
   return lv.windows.filter(function(o){return o.axis===axis&&Math.abs(o.w-w)<.4&&o.a1>a0&&o.a0<a1})}
-function buildLevel(lv){
-  var L=new Level(),h=lv.h,i,j;
+var BASE_H=3.25/12,CAS_W=2.25/12; // TR-1 (finish sets): 3-1/4 in. base, 2-1/4 in. casing
+function ceilZ(lv,x,y){ // the ceiling over (x,y): flat lv.h, or the attic's sloped quads (fitted to the scan)
+  if(!lv.ceil_quads)return lv.h;
+  for(var i=0;i<lv.ceil_quads.length;i++){var q=lv.ceil_quads[i],T=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]];
+    for(var k=0;k<2;k++){var a=T[k][0],b=T[k][1],c=T[k][2],d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(d)<1e-9)continue;
+      var l1=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/d,l2=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/d,l3=1-l1-l2;
+      if(l1>=-1e-6&&l2>=-1e-6&&l3>=-1e-6)return l1*a[2]+l2*b[2]+l3*c[2]}}
+  return lv.h}
+function buildLevel(lv,ctx){
+  var L=new Level(),h=lv.h,i,j;ctx=ctx||{};
   // walls
   lv.pieces.forEach(function(p){L.extrude("wall",p.r,p.z0,p.z1)});
-  lv.base.forEach(function(r){L.extrude("trim",r,0,.5)});
+  lv.base.forEach(function(r){L.extrude("trim",r,0,BASE_H)});
+  (lv.well_walls||[]).forEach(function(p){L.extrude("wall",p.r,p.z0,p.z1)}); // the stair well: walls at a floor opening carry on down to the floor below
+  guards(L,lv,ctx.stairways||[]);
+  if(ctx.drop>0)lv.floor.slice(1).forEach(function(ring){ // the floor's edge at an opening, down to the ceiling below (no gap through the well)
+    for(var k=0;k<ring.length;k++){var p=ring[k],q=ring[(k+1)%ring.length];L.box("white",Math.min(p[0],q[0])-.05,Math.min(p[1],q[1])-.05,-ctx.drop,Math.max(p[0],q[0])+.05,Math.max(p[1],q[1])+.05,0)}});
   // floor (oak), tile rooms over it, ceiling
   L.flat("oak",lv.floor,0);
   lv.rooms.forEach(function(r){if(r.floor==="tile"){var x0=r.rect[0],y0=r.rect[1],x1=r.rect[2],y1=r.rect[3];
     L.flat("tile",[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]],.012)}});
   if(lv.ceil_quads){lv.ceil_quads.forEach(function(q){var gq=new THREE.BufferGeometry(),v=[q[0],q[1],q[2],q[0],q[2],q[3]],P=[];v.forEach(function(p){P.push(p[0],p[1],p[2])});gq.setAttribute("position",new THREE.Float32BufferAttribute(P,3));gq.computeVertexNormals();L.add("ceil2",gq)})}else L.flat("ceil",lv.ceil||lv.floor,h);
-  (lv.stairs||[]).forEach(function(st){stairs(L,st,h)});
-  (lv.landings||[]).forEach(function(q){var b=q.box;L.box("woodl",b[0],b[1],q.z-.12,b[2],b[3],q.z);L.box("white",b[0]+.05,b[1]+.05,0,b[2]-.05,b[3]-.05,q.z-.12)});
+  if(!ctx.stairways||!ctx.stairways.length){(lv.stairs||[]).forEach(function(st){stairs(L,st,h)});
+  (lv.landings||[]).forEach(function(q){var b=q.box;L.box("woodl",b[0],b[1],q.z-.12,b[2],b[3],q.z);L.box("white",b[0]+.05,b[1]+.05,0,b[2]-.05,b[3]-.05,q.z-.12)})}
   (lv.windows_diag||[]).forEach(function(wd){var p=wd.p,gq=new THREE.BufferGeometry(),a=[p[0][0],p[0][1],wd.z0],b2=[p[1][0],p[1][1],wd.z0],c=[p[1][0],p[1][1],wd.z1],d=[p[0][0],p[0][1],wd.z1];
     gq.setAttribute("position",new THREE.Float32BufferAttribute([].concat(a,b2,c,a,c,d),3));gq.computeVertexNormals();L.add("glass2",gq);
     var mx=(p[0][0]+p[1][0])/2,my=(p[0][1]+p[1][1])/2,dx=p[1][0]-p[0][0],dy=p[1][1]-p[0][1],ln=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
     [[wd.z0-.1,wd.z0+.05],[wd.z1,wd.z1+.2],[(wd.z0+wd.z1)/2-.03,(wd.z0+wd.z1)/2+.03]].forEach(function(zz){var g=new THREE.BoxGeometry(ln+.4,.3,zz[1]-zz[0]);L.add("trim",g,new THREE.Matrix4().makeTranslation(mx,my,(zz[0]+zz[1])/2).multiply(new THREE.Matrix4().makeRotationZ(ang)))})});
   // door and window casings, leaves, glass
-  var C=.26,P=.05,T2=.19;
-  lv.doors.forEach(function(o){var a0=o.a0,a1=o.a1,w=o.w,H=6.67,hz=H+.22;
+  var C=CAS_W,P=.05,T2=.19;
+  lv.doors.forEach(function(o){var a0=o.a0,a1=o.a1,w=o.w,H=6.67,hz=H+CAS_W;
     function cas(x0,y0,x1,y1,z0,z1){L.box("trim",x0,y0,z0,x1,y1,z1)}
     if(o.axis==="h"){var y0=w-T2-P,y1=w+T2+P;cas(a0-C,y0,a0,y1,0,hz);cas(a1,y0,a1+C,y1,0,hz);cas(a0-C,y0,a1+C,y1,H,hz)}
     else{var x0=w-T2-P,x1=w+T2+P;cas(x0,a0-C,x1,a0,0,hz);cas(x0,a1,x1,a1+C,0,hz);cas(x0,a0-C,x1,a1+C,H,hz)}
@@ -230,11 +244,11 @@ function buildLevel(lv){
       L.box("door",Math.min(xl2,xh2),yl2,.05,Math.max(xl2,xh2),yh2,z1);
       var fr=hs>0?xh2:xl2;L.box("chrome",fr-hs*.2-.05,yl2-.05,3.0,fr-hs*.2+.05,yh2+.05,3.12)}
   });
-  lv.windows.forEach(function(o){var a0=o.a0,a1=o.a1,w=o.w,z0=o.z0,z1=o.z1,cs=.22;
+  lv.windows.forEach(function(o){var a0=o.a0,a1=o.a1,w=o.w,z0=o.z0,z1=o.z1,cs=CAS_W; // TR-1: casing, a 3/4 in. stool and an apron of the same casing
     function cas(x0,y0,x1,y1,za,zb){L.box("trim",x0,y0,za,x1,y1,zb)}
-    if(o.axis==="h"){var y0=w-T2-P,y1=w+T2+P;cas(a0-cs,y0,a0,y1,z0-.1,z1+.2);cas(a1,y0,a1+cs,y1,z0-.1,z1+.2);cas(a0-cs,y0,a1+cs,y1,z1,z1+.2);cas(a0-cs,y0-.14,a1+cs,y1+.14,z0-.1,z0+.04);
+    if(o.axis==="h"){var y0=w-T2-P,y1=w+T2+P;cas(a0-cs,y0,a0,y1,z0,z1+cs);cas(a1,y0,a1+cs,y1,z0,z1+cs);cas(a0-cs,y0,a1+cs,y1,z1,z1+cs);cas(a0-cs-.08,y0-.1,a1+cs+.08,y1+.1,z0-.06,z0);cas(a0-cs,y0+.02,a1+cs,y1-.02,z0-.06-cs,z0-.06);
       L.box("glass",a0,w-.015,z0,a1,w+.015,z1);var m=(a0+a1)/2;L.box("trim",a0,w-.05,(z0+z1)/2-.03,a1,w+.05,(z0+z1)/2+.03);if(a1-a0>3.4)L.box("trim",m-.03,w-.05,z0,m+.03,w+.05,z1)}
-    else{var x0=w-T2-P,x1=w+T2+P;cas(x0,a0-cs,x1,a0,z0-.1,z1+.2);cas(x0,a1,x1,a1+cs,z0-.1,z1+.2);cas(x0,a0-cs,x1,a1+cs,z1,z1+.2);cas(x0-.14,a0-cs,x1+.14,a1+cs,z0-.1,z0+.04);
+    else{var x0=w-T2-P,x1=w+T2+P;cas(x0,a0-cs,x1,a0,z0,z1+cs);cas(x0,a1,x1,a1+cs,z0,z1+cs);cas(x0,a0-cs,x1,a1+cs,z1,z1+cs);cas(x0-.1,a0-cs-.08,x1+.1,a1+cs+.08,z0-.06,z0);cas(x0+.02,a0-cs,x1-.02,a1+cs,z0-.06-cs,z0-.06);
       L.box("glass",w-.015,a0,z0,w+.015,a1,z1);var m2=(a0+a1)/2;L.box("trim",w-.05,a0,(z0+z1)/2-.03,w+.05,a1,(z0+z1)/2+.03);if(a1-a0>3.4)L.box("trim",w-.05,m2-.03,z0,w+.05,m2+.03,z1)}
   });
   // fixtures
@@ -263,7 +277,7 @@ function buildLevel(lv){
       lbox(L,"steel",o2,[0,0,0,o2.w,o2.d,2.97]);lbox(L,"black",o2,[0,0,2.97,o2.w,o2.d,3.02]);lbox(L,"black",o2,[.25,.05,1.0,o2.w-.25,.09,2.35]);lbox(L,"chrome",o2,[.3,-.12,2.45,o2.w-.3,-.06,2.5]);
       [[.3,.3],[.3,.7],[o2.w-.3,.3],[o2.w-.3,.7]].forEach(function(q){var p=o2.pt(q[0],o2.d*q[1]);L.cyl("black",p[0],p[1],3.02,3.05,.2,.2,12)});
       L.box("steel",o2.pt(0,o2.d-.2)[0]*0+Math.min.apply(null,[o2.f(0,0,0,o2.w,o2.d,0)[0],o2.f(0,0,0,o2.w,o2.d,0)[3]]),Math.min(o2.f(0,0,0,o2.w,o2.d,0)[1],o2.f(0,0,0,o2.w,o2.d,0)[4]),5.3,Math.max(o2.f(0,0,0,o2.w,o2.d,0)[0],o2.f(0,0,0,o2.w,o2.d,0)[3]),Math.max(o2.f(0,0,0,o2.w,o2.d,0)[1],o2.f(0,0,0,o2.w,o2.d,0)[4]),6.2)}
-    else if(t==="ref"){var o3=orient(b,bk==="y-"?"y+":bk==="y+"?"y-":bk==="x-"?"x+":"x-");lbox(L,"steel",o3,[0,0,.1,o3.w,o3.d,6.0]);lbox(L,"steeld",o3,[0,-.02,3.55,o3.w,0,3.6]);lbox(L,"chrome",o3,[.15,-.08,3.8,.25,-.02,5.4]);lbox(L,"chrome",o3,[.15,-.08,1.2,.25,-.02,2.8]);L.box("cabd",x0,y0,6.0,x1,y1,h-.02);
+    else if(t==="ref"){var o3=orient(b,bk==="y-"?"y+":bk==="y+"?"y-":bk==="x-"?"x+":"x-");lbox(L,"steel",o3,[0,0,.1,o3.w,o3.d,6.0]);lbox(L,"steeld",o3,[0,-.02,3.55,o3.w,0,3.6]);lbox(L,"chrome",o3,[.15,-.08,3.8,.25,-.02,5.4]);lbox(L,"chrome",o3,[.15,-.08,1.2,.25,-.02,2.8]);L.box("cabd",x0,y0,6.0,x1,y1,ceilZ(lv,cx,cy)-.02);
       var tc=L.b;}
     else if(t==="dw"){var o4=orient(b,bk==="y-"?"y+":bk==="y+"?"y-":bk==="x-"?"x+":"x-");lbox(L,"steel",o4,[0,0,0,o4.w,o4.d,2.97]);lbox(L,"black",o4,[.2,-.01,2.5,o4.w-.2,0,2.7]);lbox(L,"chrome",o4,[.2,-.07,2.45,o4.w-.2,-.01,2.5]);L.box("counter",x0,y0,2.97,x1,y1,3.0)}
     else if(t==="uw"){var o5=orient(b,bk==="y-"?"y+":bk==="y+"?"y-":bk==="x-"?"x+":"x-");lbox(L,"white",o5,[0,0,0,o5.w,o5.d,2.88]);lbox(L,"black",o5,[o5.w/2-.55,-.02,.6,o5.w/2+.55,0,1.7]);lbox(L,"steeld",o5,[.2,-.02,2.4,o5.w-.2,0,2.7]);L.box("counter",x0,y0,2.88,x1,y1,3.0)}
@@ -271,19 +285,17 @@ function buildLevel(lv){
       L.box("white",m3[0],m3[1],0,m3[2],m3[3],3.0);L.box("white",m3[4],m3[5],0,m3[6],m3[7],3.0)}
     else if(t==="furn"){L.box("steel",x0,y0,0,x1,y1,4.3);L.box("steeld",x0+.1,y0+.1,4.3,x1-.1,y1-.1,4.4)}
     else if(t==="wh"){L.cyl("white",cx,cy,.5,5.0,.78,.78,20);L.cyl("steel",cx,cy,0,.5,.7,.7,12);L.cyl("steeld",cx,cy,5.0,5.15,.7,.7,12)}
-    else if(t==="chase"){L.box("wall",x0,y0,0,x1,y1,h)}
+    else if(t==="chase"){L.box("wall",x0,y0,0,x1,y1,ceilZ(lv,cx,cy))}
     else if(t==="panel"){var vx=(b[2]-b[0])<(b[3]-b[1]);if(vx)L.box("panel",b[0]+.0,b[1],3.2,b[0]+.2,b[3],6.3);else L.box("panel",b[0],b[1],3.2,b[2],b[1]+.2,6.3)}
     else if(t==="bed"){bed(L,f)}
   });
   // furniture
   lv.furn.forEach(function(f){furn(L,lv,f)});
   // ceiling cans
-  lv.cans.forEach(function(c){L.cyl("can",c[0],c[1],h-.03,h-.01,.3,.3,10)});
+  lv.cans.forEach(function(c){var zc=ceilZ(lv,c[0],c[1]);L.cyl("can",c[0],c[1],zc-.03,zc-.01,c[2]==="R4"?.22:.3,c[2]==="R4"?.22:.3,10)});
   var g=new THREE.Group();L.build(g);if(window.AUDIT)(window.AUDIT.levels=window.AUDIT.levels||[]).push({name:lv.name||lv.label,prims:L.prims,h:lv.h});
-  // exterior: sky comes from the scene background; a ground plane and a few trees and neighbours
-  if(lv.ground!=null){var gg=new THREE.Mesh(new THREE.CircleGeometry(160,40),MAT.grass);gg.rotation.x=-Math.PI/2;gg.position.set(0,lv.ground,0);gg.receiveShadow=true;g.add(gg);scenery(g,lv)}
-  // lights: recessed cans become the pool the nearest few are drawn from
-  g.userData.lights=lv.cans.map(function(c){return W(c[0],c[1],h-.7)});
+  // lights: recessed cans become the pool the nearest few are drawn from (world positions, this floor's elevation added)
+  var ev=lv.elev||0;g.userData.lights=lv.cans.map(function(c){return W(c[0],c[1],ev+ceilZ(lv,c[0],c[1])-.7)});
   g.userData.cell=lv.nav;return g}
 function scenery(g,lv){var Lb=new Level(),r=rng(5),gy=lv.ground;
   var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]}),cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,cy=(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2;
@@ -354,7 +366,7 @@ function furn(L,lv,f){var b=f.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],cx=(x0+x1)/2,c
   if(t==="shelf"){var w7=o.w,d7=o.d;for(var s=0;s<5;s++)lbox(L,"metal",o,[0,0,.4+s*1.5,w7,d7,.46+s*1.5]);[[0,0],[w7-.07,0],[0,d7-.07],[w7-.07,d7-.07]].forEach(function(p){lbox(L,"metal",o,[p[0],p[1],0,p[0]+.07,p[1]+.07,6.4])});
     var rr=rng(Math.round(x0*7+y0*3));for(var s2=0;s2<5;s2++){var xx=.2;while(xx<w7-.8){var bw=.5+rr()*.7,bh=.5+rr()*.7;lbox(L,rr()>.5?"woodl":"fab3",o,[xx,.1,.46+s2*1.5,xx+bw,d7-.1,.46+s2*1.5+bh]);xx+=bw+.15+rr()*.5}}return}
   if(t==="crate"){L.box("woodl",x0,y0,0,x1,y1,f.h||1.5);L.box("wood",x0+.05,y0+.05,(f.h||1.5)-.05,x1-.05,y1-.05,(f.h||1.5));return}
-  if(t==="pendant"){L.cyl("steeld",cx,cy,h-1.9,h,.012,.012,4);L.cyl("lamp",cx,cy,h-2.6,h-1.9,.6,.6,14);L.cyl("black",cx,cy,h-1.92,h-1.85,.6,.6,14);return}
+  if(t==="pendant"){h=ceilZ(lv,cx,cy);L.cyl("steeld",cx,cy,h-1.9,h,.012,.012,4);L.cyl("lamp",cx,cy,h-2.6,h-1.9,.6,.6,14);L.cyl("black",cx,cy,h-1.92,h-1.85,.6,.6,14);return}
 }
 
 // ================================================================ app
@@ -388,7 +400,7 @@ function init(){
 }
 var sun;
 function aimSun(){var lv=curLevel(),xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]}),cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,cy=(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2,R=Math.hypot(Math.max.apply(null,xs)-Math.min.apply(null,xs),Math.max.apply(null,ys)-Math.min.apply(null,ys))/2+4;
-  var t=W(cx,cy,3);sun.target.position.copy(t);sun.position.set(t.x-R*1.1,t.y+R*1.45,t.z+R*.9);var c=sun.shadow.camera;c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*5;c.updateProjectionMatrix();sun.target.updateMatrixWorld();
+  var t=W(cx,cy,elevOf(S.bld,S.lvl)+3);sun.target.position.copy(t);sun.position.set(t.x-R*1.1,t.y+R*1.45,t.z+R*.9);var c=sun.shadow.camera;c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*5;c.updateProjectionMatrix();sun.target.updateMatrixWorld();
   renderer.shadowMap.needsUpdate=true}
 function resize(){var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 
@@ -410,72 +422,173 @@ function astar(nv,sx,sy,gx,gy){
   if(from[t]<0&&t!==s)return null;var p=[],c=t;while(c!==-1){var x=c%nv.nx;p.push(cellXY(nv,x,(c-x)/nv.nx));c=from[c]}p.reverse();return p}
 function smooth(nv,p){if(p.length<3)return p;var out=[p[0]],i=0;while(i<p.length-1){var j=p.length-1;while(j>i+1&&!los(nv,p[i],p[j]))j--;out.push(p[j]);i=j}return out}
 
+// ---- stairways (one definition per stair, absolute heights) and well guards
+function flightS(f,x,y){ // distance along the ascent and across it, for a flight box
+  var b=f.box,d=f.dir;
+  if(d==="x+")return{s:x-b[0],len:b[2]-b[0],c:y,c0:b[1],c1:b[3]};if(d==="x-")return{s:b[2]-x,len:b[2]-b[0],c:y,c0:b[1],c1:b[3]};
+  if(d==="y+")return{s:y-b[1],len:b[3]-b[1],c:x,c0:b[0],c1:b[2]};return{s:b[3]-y,len:b[3]-b[1],c:x,c0:b[0],c1:b[2]}}
+function flightPt(f,s,c){ // (along, across fraction 0..1) -> drawn x,y
+  var b=f.box,d=f.dir;
+  if(d==="x+")return[b[0]+s,b[1]+(b[3]-b[1])*c];if(d==="x-")return[b[2]-s,b[1]+(b[3]-b[1])*c];
+  if(d==="y+")return[b[0]+(b[2]-b[0])*c,b[1]+s];return[b[0]+(b[2]-b[0])*c,b[3]-s]}
+function slopeBox(L,mat,f,s0,s1,z0,z1,c0,c1,dz0,dz1){ // a box laid along a flight's pitch: along s0..s1 (heights z0..z1 on the pitch line), across c0..c1 (ft from the box's low side), below the line dz0..dz1
+  var d=f.dir,ux=d==="x+"?1:d==="x-"?-1:0,uy=d==="y+"?1:d==="y-"?-1:0,run=s1-s0,rise=z1-z0,ln=Math.hypot(run,rise),ca=run/ln,sa=rise/ln;
+  var u=new THREE.Vector3(ux*ca,uy*ca,sa),v=new THREE.Vector3(ux?0:1,ux?1:0,0),w=new THREE.Vector3().crossVectors(u,v);
+  if(w.z<0){v.negate();w.negate()}
+  var b=f.box,cr=ux?[b[1],b[3]]:[b[0],b[2]],cm=cr[0]+(c0+c1)/2;
+  var p0=flightPt(f,(s0+s1)/2,0),mid=new THREE.Vector3(ux?p0[0]:cm,ux?cm:p0[1],(z0+z1)/2).addScaledVector(w,-(dz0+dz1)/2);
+  var g=new THREE.BoxGeometry(ln,c1-c0,dz1-dz0),m=new THREE.Matrix4().makeBasis(u,v,w).setPosition(mid);L.add(mat,g,m)}
+function buildStairways(d){
+  var L=new Level();
+  (d.stairways||[]).forEach(function(sw){
+    sw.flights.forEach(function(f){var q=flightS(f,0,0),len=q.len,wid=q.c1-q.c0,n=f.risers,r=(f.z1-f.z0)/n,gd=len/Math.max(1,n-1);
+      for(var i=0;i<n-1;i++){var zt=f.z0+(i+1)*r,a=flightPt(f,i*gd-.07,0),b2=flightPt(f,(i+1)*gd,1); // tread with a 1 in. nosing
+        L.box("woodl",Math.min(a[0],b2[0]),Math.min(a[1],b2[1]),zt-.09,Math.max(a[0],b2[0]),Math.max(a[1],b2[1]),zt);
+        var c=flightPt(f,i*gd,0),c2=flightPt(f,i*gd+.05,1); // riser, painted
+        L.box("white",Math.min(c[0],c2[0]),Math.min(c[1],c2[1]),f.z0+i*r,Math.max(c[0],c2[0]),Math.max(c[1],c2[1]),zt-.09)}
+      var top=flightPt(f,len-.05,0),top2=flightPt(f,len,1);L.box("white",Math.min(top[0],top2[0]),Math.min(top[1],top2[1]),f.z1-r,Math.max(top[0],top2[0]),Math.max(top[1],top2[1]),f.z1-.02);
+      slopeBox(L,"white",f,0,len,f.z0,f.z1,0,wid,.25,.85);                              // soffit under the flight
+      slopeBox(L,"white",f,0,len,f.z0,f.z1,0,.1,-.05,.95);slopeBox(L,"white",f,0,len,f.z0,f.z1,wid-.1,wid,-.05,.95); // stringers
+      slopeBox(L,"wood",f,-.2,len+.2,f.z0+2.95,f.z1+2.95,.18,.27,0,.08);slopeBox(L,"wood",f,-.2,len+.2,f.z0+2.95,f.z1+2.95,wid-.27,wid-.18,0,.08)}); // handrails, 2'-11" over the nosings
+    sw.landings.forEach(function(q){var b=q.box;L.box("woodl",b[0],b[1],q.z-.09,b[2],b[3],q.z);L.box("white",b[0],b[1],q.z-.95,b[2],b[3],q.z-.09)})});
+  var g=new THREE.Group();L.build(g);return g}
+function guards(L,lv,sws){ // a 36 in. guard where a floor opening has open floor beside it (not where a stair arrives)
+  var nv=lv.nav,ends=[];
+  sws.forEach(function(sw){sw.flights.forEach(function(f){var q=flightS(f,0,0);ends.push([flightPt(f,0,0),flightPt(f,0,1)],[flightPt(f,q.len,0),flightPt(f,q.len,1)])})});
+  function nearEnd(x,y){return ends.some(function(e){var ax=e[0][0],ay=e[0][1],bx=e[1][0],by=e[1][1],t=((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)*(bx-ax)+(by-ay)*(by-ay)||1);t=Math.max(0,Math.min(1,t));return Math.hypot(x-(ax+(bx-ax)*t),y-(ay+(by-ay)*t))<.6})}
+  function fr(x,y){var c=cellAt(nv,x,y);return free(nv,c[0],c[1])}
+  lv.floor.slice(1).forEach(function(ring){
+    for(var k=0;k<ring.length;k++){var a=ring[k],b=ring[(k+1)%ring.length],ln=Math.hypot(b[0]-a[0],b[1]-a[1]);if(ln<.3)continue;var ux=(b[0]-a[0])/ln,uy=(b[1]-a[1])/ln,nx=-uy,ny=ux,run=null;
+      var flush=function(t){if(run===null)return;var p0=[a[0]+ux*run,a[1]+uy*run],p1=[a[0]+ux*t,a[1]+uy*t],sg=run.sg;
+        var x0=Math.min(p0[0],p1[0]),x1=Math.max(p0[0],p1[0]),y0=Math.min(p0[1],p1[1]),y1=Math.max(p0[1],p1[1]);if(Math.abs(ux)>.5){y0-=.06;y1+=.06}else{x0-=.06;x1+=.06}
+        L.box("wood",x0,y0,2.95,x1,y1,3.07);L.box("white",x0,y0,0,x1,y1,.12);
+        for(var u=0;u<=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);u+=.42){var px=p0[0]+ux*u,py=p0[1]+uy*u;L.box("white",px-.04,py-.04,.12,px+.04,py+.04,2.95)}run=null};
+      for(var t=.15;t<ln;t+=.25){var px=a[0]+ux*t,py=a[1]+uy*t,side=fr(px+nx*.5,py+ny*.5)?1:fr(px-nx*.5,py-ny*.5)?-1:0;
+        var need=side!==0&&!nearEnd(px,py);
+        if(need&&run===null){run=t-.12}else if(!need&&run!==null){flush(t-.12)}}
+      if(run!==null)flush(ln)}})}
+
+// ---- walking surfaces: each floor's free cells at its elevation, the stair flights and landings between them
+function elevOf(b,i){var l=DATA[b].levels[i];return l.elev!=null?l.elev:i*9}
+function levelOf(b,E){var ls=DATA[b].levels,k=0;for(var i=0;i<ls.length;i++)if(elevOf(b,i)<=E+.45)k=i;return k}
+var APRON=.9;
+function surfaces(b,x,y,only){var out=[],d=DATA[b];
+  d.levels.forEach(function(lv,i){if(only&&only.indexOf(i)<0)return;var c=cellAt(lv.nav,x,y);if(free(lv.nav,c[0],c[1]))out.push({e:elevOf(b,i),lvl:i})});
+  (d.stairways||[]).forEach(function(sw,k){
+    sw.flights.forEach(function(f){var q=flightS(f,x,y);if(q.c<q.c0+.05||q.c>q.c1-.05||q.s<-APRON||q.s>q.len+APRON)return;out.push({e:f.z0+(f.z1-f.z0)*Math.max(0,Math.min(1,q.s/q.len)),sw:k})});
+    sw.landings.forEach(function(q){var bx=q.box;if(x>=bx[0]&&x<=bx[2]&&y>=bx[1]&&y<=bx[3])out.push({e:q.z,sw:k})})});
+  return out}
+function stepTo(x,y,E){var best=null,bd=.9;surfaces(S.bld,x,y).forEach(function(q){var dd=Math.abs(q.e-E);if(dd<bd){bd=dd;best=q}});return best}
+function centerline(sw){ // low mouth -> each flight (via its landing) -> high mouth, [x,y,e]
+  var P=[],F=sw.flights;
+  F.forEach(function(f,i){var q=flightS(f,0,0);if(i===0){var m=flightPt(f,-APRON+.1,.5);P.push([m[0],m[1],f.z0])}
+    var a=flightPt(f,0,.5),b=flightPt(f,q.len,.5);P.push([a[0],a[1],f.z0],[b[0],b[1],f.z1]);
+    if(i<F.length-1){var ld=sw.landings.filter(function(l){return Math.abs(l.z-f.z1)<.05})[0];if(ld){var bx=ld.box;P.push([(bx[0]+bx[2])/2,(bx[1]+bx[3])/2,ld.z])}}
+    else{var m2=flightPt(f,q.len+APRON-.1,.5);P.push([m2[0],m2[1],f.z1])}});
+  return P}
+
 // ---- state changes
+var BG={},SG={};
+function updateVis(){
+  ORDER.forEach(function(b){BG[b].visible=b===S.bld});
+  var d=DATA[S.bld];
+  d.levels.forEach(function(lv,i){var g=LV[lvKey(S.bld,i)],show=S.mode==="walk"?Math.abs(i-S.lvl)<=1:i<=S.lvl;g.visible=show;
+    g.children.forEach(function(c){if(c.userData.mat==="ceil"||c.userData.mat==="ceil2")c.visible=S.mode==="walk"||i<S.lvl})});
+  if(SG[S.bld])SG[S.bld].children.forEach(function(c){c.visible=true});
+  renderer.shadowMap.needsUpdate=true}
 function showLevel(b,i){
-  Object.keys(LV).forEach(function(k){LV[k].visible=false});
-  S.bld=b;S.lvl=i;var g=LV[lvKey(b,i)];g.visible=true;
-  var lv=DATA[b].levels[i];
-  g.children.forEach(function(c){if(c.userData.mat==="ceil"||c.userData.mat==="ceil2")c.visible=S.mode==="walk"});
-  scene.background=lv.ground==null?new THREE.Color(0xdfe6ea).convertSRGBToLinear():MAT._sky||(MAT._sky=skyTex());
+  S.bld=b;S.lvl=i;var lv=DATA[b].levels[i],ev=elevOf(b,i);
+  updateVis();
+  scene.background=MAT._sky||(MAT._sky=skyTex());
   var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]});
-  S.target.copy(W((Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2,0));
+  S.target.copy(W((Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2,ev));
   S.radius=Math.max(Math.max.apply(null,xs)-Math.min.apply(null,xs),Math.max.apply(null,ys)-Math.min.apply(null,ys));
   aimSun();buildUI()}
-function setMode(m){S.mode=m;S.path=null;renderer.shadowMap.needsUpdate=true;
+function setMode(m){S.mode=m;S.path=null;S.hold=false;
   document.querySelectorAll("#mode button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.m===m)});
-  var g=curGroup();g.children.forEach(function(c){if(c.userData.mat==="ceil"||c.userData.mat==="ceil2")c.visible=m==="walk"});
+  updateVis();
   ptL.forEach(function(p){p.visible=m==="walk"});
-  $("#hint").textContent=m==="walk"?"Drag to look around \u00b7 tap the floor to walk there":"Drag to turn \u00b7 pinch to zoom \u00b7 tap the floor to stand there";$("#hint").style.opacity=1;
+  $("#hint").textContent=m==="walk"?"Drag to look · tap to walk there · press and hold to walk":"Drag to turn · pinch to zoom · tap a floor to stand there";$("#hint").style.opacity=1;
   $("#rooms").style.display=m==="walk"?"flex":"none";
-  if(m==="doll"){S.az=Math.PI*.9;S.el=.95;S.dist=S.radius*2.15}else{goTo(S.lastStand||DATA[S.bld].levels[S.lvl].entrance)}
+  if(m==="doll"){S.az=Math.PI*.9;S.el=.95;S.dist=S.radius*2.15;var ev=elevOf(S.bld,S.lvl);S.target.y=ev}
+  else if(!S.lastStand||S.lastStand[3]!==S.bld||S.lastStand[2]!==S.lvl)goTo(curLevel().entrance);
 }
 function faceXY(x,y,tx,ty){var dx=-(tx-x),dz=ty-y;S.yaw=Math.atan2(-dx,-dz)}
-function placeAt(x,y,faceTo){S.pos.copy(W(x,y,EYE));S.path=null;S.lastStand=[x,y];if(faceTo)faceXY(x,y,faceTo[0],faceTo[1]);S.pitch=-.04}
+function placeAt(x,y,faceTo,E){S.E=E!=null?E:elevOf(S.bld,S.lvl);S.pos.copy(W(x,y,S.E+EYE));S.path=null;S.lastStand=[x,y,S.lvl,S.bld];if(faceTo)faceXY(x,y,faceTo[0],faceTo[1]);S.pitch=-.04}
 function shellMid(lv){var xs=lv.shell[0].map(function(p){return p[0]}),ys=lv.shell[0].map(function(p){return p[1]});return[(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2]}
 function bestDir(nv,x,y){var best=null,bd=-1;for(var a=0;a<24;a++){var th=a/24*Math.PI*2,d=0;while(d<45){var c=cellAt(nv,x+Math.cos(th)*d,y+Math.sin(th)*d);if(!free(nv,c[0],c[1]))break;d+=.5}if(d>bd){bd=d;best=th}}return[x+Math.cos(best)*10,y+Math.sin(best)*10]}
 function goTo(xy){var lv=curLevel(),nv=lv.nav,c=nearestFree(nv,xy[0],xy[1]);if(!c)return;var p=cellXY(nv,c[0],c[1]);placeAt(p[0],p[1],bestDir(nv,p[0],p[1]))}
+function goFlat(f){if(S.lvl!==f.level||S.mode!=="walk"){showLevel(S.bld,f.level);if(S.mode!=="walk"){S.mode="walk";setMode("walk")}}fadeBlink();goTo(f.at)}
 function standIn(room){var lv=curLevel(),nv=lv.nav,r=room.rect,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,best=null,bd=-1;
   for(var iy=0;iy<nv.ny;iy++)for(var ix=0;ix<nv.nx;ix++){if(!free(nv,ix,iy))continue;var p=cellXY(nv,ix,iy);if(p[0]<r[0]||p[0]>r[2]||p[1]<r[1]||p[1]>r[3])continue;var d=Math.hypot(p[0]-cx,p[1]-cy);if(d>bd){bd=d;best=p}}
   if(!best){var c=nearestFree(nv,cx,cy);if(c)best=cellXY(nv,c[0],c[1])}
   if(best){fadeBlink();placeAt(best[0],best[1],[cx,cy])}}
 function fadeBlink(){S.fade=1}
-function walkTo(x,y){var lv=curLevel(),nv=lv.nav;var cur=[-S.pos.x,S.pos.z],a=nearestFree(nv,cur[0],cur[1]),b=nearestFree(nv,x,y);if(!a||!b)return;
-  var p=astar(nv,a[0],a[1],b[0],b[1]);if(!p)return;p=smooth(nv,p);p[0]=cur;S.path=p;S.pi=1}
+function floorPath(i,a,b){var nv=DATA[S.bld].levels[i].nav,ca=nearestFree(nv,a[0],a[1]),cb=nearestFree(nv,b[0],b[1]);if(!ca||!cb)return null;var p=astar(nv,ca[0],ca[1],cb[0],cb[1]);if(!p)return null;p=smooth(nv,p);p[0]=[a[0],a[1]];var e=elevOf(S.bld,i);return p.map(function(q){return[q[0],q[1],e]})}
+function walkTo(x,y,E){ // a route on this floor, or through the stairways to another floor
+  var b=S.bld,d=DATA[b],from=S.lvl,cur=[-S.pos.x,S.pos.z],to=E!=null?levelOf(b,E):from;
+  var onSw=E!=null?surfaces(b,x,y).filter(function(q){return Math.abs(q.e-E)<.3&&q.sw!=null})[0]:null;
+  if(onSw){var sw=d.stairways[onSw.sw],cl=centerline(sw);var up=S.E<(cl[0][2]+cl[cl.length-1][2])/2;var m=up?cl[cl.length-1]:cl[0];x=m[0];y=m[1];to=up?sw.hi:sw.lo}
+  var route=[[cur[0],cur[1],S.E]],lvl=from,pos=cur;
+  if(Math.abs(S.E-elevOf(b,from))>.3){ // standing on a stair: finish it first, toward the target floor
+    var sw0=surfaces(b,cur[0],cur[1]).filter(function(q){return q.sw!=null&&Math.abs(q.e-S.E)<.5})[0];
+    if(sw0){var c0=centerline(d.stairways[sw0.sw]),goUp=to>=d.stairways[sw0.sw].hi;if(!goUp)c0=c0.slice().reverse();
+      var k0=0,bd=1e9;c0.forEach(function(q,k){var dd=Math.hypot(q[0]-cur[0],q[1]-cur[1])+Math.abs(q[2]-S.E);if(dd<bd){bd=dd;k0=k}});
+      if(goUp?c0[k0][2]<S.E-.05:c0[k0][2]>S.E+.05)k0++;
+      route=route.concat(c0.slice(k0));lvl=goUp?d.stairways[sw0.sw].hi:d.stairways[sw0.sw].lo;pos=route[route.length-1]}}
+  while(lvl!==to){var up2=to>lvl,sw=(d.stairways||[]).filter(function(s){return up2?s.lo===lvl:s.hi===lvl})[0];if(!sw)break;
+    var cl2=centerline(sw);if(!up2)cl2=cl2.slice().reverse();
+    var leg=floorPath(lvl,pos,cl2[0]);if(!leg)return;route=route.concat(leg.slice(1));route=route.concat(cl2);pos=cl2[cl2.length-1];lvl=up2?sw.hi:sw.lo}
+  var last=floorPath(lvl,pos,[x,y]);if(!last)return;route=route.concat(last.slice(1));
+  S.path=route;S.pi=1;S.seg0=route[0]}
+function setLevelFromWalk(i){if(i===S.lvl)return;S.lvl=i;updateVis();aimSun();buildUI()}
 
 // ---- input
-function bindInput(){var cv=renderer.domElement,ptr={},last=null,moved=0,t0=0,pinch=0;
+function bindInput(){var ptr={},moved=0,t0=0,pinch=0,holdT=null;
   var app=$("#app");
-  app.addEventListener("pointerdown",function(e){app.setPointerCapture&&app.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;t0=performance.now();var ids=Object.keys(ptr);if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];pinch=Math.hypot(a.x-b.x,a.y-b.y)}$("#hint").style.opacity=0});
+  app.addEventListener("pointerdown",function(e){app.setPointerCapture&&app.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;t0=performance.now();var ids=Object.keys(ptr);
+    if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];pinch=Math.hypot(a.x-b.x,a.y-b.y);S.hold=false;clearTimeout(holdT)}
+    else if(S.mode==="walk"){clearTimeout(holdT);holdT=setTimeout(function(){if(Object.keys(ptr).length===1&&moved<10){S.hold=true;S.path=null}},300)}
+    $("#hint").style.opacity=0});
   app.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);var ids=Object.keys(ptr);
     if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){var k=pinch/d;if(S.mode==="doll")S.dist=Math.min(S.radius*3,Math.max(10,S.dist*k));else S.fov=Math.min(88,Math.max(44,S.fov*k))}pinch=d;return}
     if(S.mode==="walk"){S.yaw+=dx*.0052*(S.fov/68);S.pitch=Math.max(-1.25,Math.min(1.25,S.pitch+dy*.0045*(S.fov/68)))}
     else{S.az-=dx*.007;S.el=Math.max(.25,Math.min(1.5,S.el+dy*.006))}});
-  var up=function(e){var p=ptr[e.pointerId];delete ptr[e.pointerId];pinch=0;if(p&&moved<8&&performance.now()-t0<450&&Object.keys(ptr).length===0)tap(e.clientX,e.clientY)};
-  app.addEventListener("pointerup",up);app.addEventListener("pointercancel",function(e){delete ptr[e.pointerId]});
+  var up=function(e){var p=ptr[e.pointerId];delete ptr[e.pointerId];pinch=0;clearTimeout(holdT);var was=S.hold;S.hold=false;
+    if(p&&!was&&moved<8&&performance.now()-t0<450&&Object.keys(ptr).length===0)tap(e.clientX,e.clientY)};
+  app.addEventListener("pointerup",up);app.addEventListener("pointercancel",function(e){delete ptr[e.pointerId];S.hold=false;clearTimeout(holdT)});
   app.addEventListener("wheel",function(e){e.preventDefault();if(S.mode==="doll")S.dist=Math.min(S.radius*3,Math.max(10,S.dist*(1+e.deltaY*.001)));else{keyMove(-Math.sign(e.deltaY)*1.2,0)}},{passive:false});
   var keys={};window.addEventListener("keydown",function(e){keys[e.key.toLowerCase()]=1});window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=0});S.keys=keys}
 var ray=new THREE.Raycaster();
-function tap(px,py){var r=renderer.domElement.getBoundingClientRect(),nd=new THREE.Vector2((px-r.left)/r.width*2-1,-((py-r.top)/r.height*2-1));ray.setFromCamera(nd,camera);
-  var o=ray.ray.origin,d=ray.ray.direction;if(d.y>=-1e-4)return;var t=-o.y/d.y,X=o.x+d.x*t,Z=o.z+d.z*t;
-  if(S.mode==="doll"){var lv=curLevel(),nv=lv.nav,c=nearestFree(nv,-X,Z);if(!c)return;var p=cellXY(nv,c[0],c[1]);if(Math.hypot(p[0]+X,p[1]-Z)>6)return;setMode("walk");fadeBlink();placeAt(p[0],p[1],null);S.yaw=S.az;return}
-  walkTo(-X,Z)}
-function keyMove(fw,st){var f=new THREE.Vector3(-Math.sin(S.yaw),0,-Math.cos(S.yaw)),r=new THREE.Vector3(Math.cos(S.yaw),0,-Math.sin(S.yaw)),nv=curLevel().nav;
-  var nx=S.pos.x+f.x*fw+r.x*st,nz=S.pos.z+f.z*fw+r.z*st;
-  function ok(X,Z){var c=cellAt(nv,-X,Z);return free(nv,c[0],c[1])}
-  if(ok(nx,nz)){S.pos.x=nx;S.pos.z=nz}else if(ok(nx,S.pos.z))S.pos.x=nx;else if(ok(S.pos.x,nz))S.pos.z=nz;S.path=null}
+function pick(px,py){ // the first walkable surface under the screen point: march down the view ray, drawn frame
+  var r=renderer.domElement.getBoundingClientRect(),nd=new THREE.Vector2((px-r.left)/r.width*2-1,-((py-r.top)/r.height*2-1));ray.setFromCamera(nd,camera);
+  var o=ray.ray.origin,d=ray.ray.direction,vis=[];DATA[S.bld].levels.forEach(function(l,i){if(LV[lvKey(S.bld,i)].visible)vis.push(i)});
+  var prev=null,far=S.mode==="doll"?S.dist*3:90;
+  for(var t=.3;t<far;t+=.06){var X=o.x+d.x*t,Y=o.y+d.y*t,Z=o.z+d.z*t,x=-X,y=Z;
+    if(S.mode==="walk"&&Y>S.E+EYE+3&&d.y>0)break;
+    var ss=surfaces(S.bld,x,y,vis);for(var k=0;k<ss.length;k++){var e=ss[k].e;if(Y<=e+.03&&prev!==null&&prev>e+.03)return[x,y,e]}prev=Y}
+  return null}
+function tap(px,py){var h=pick(px,py);if(!h)return;
+  if(S.mode==="doll"){var i=levelOf(S.bld,h[2]);S.lvl=i;setMode("walk");fadeBlink();placeAt(h[0],h[1],null,h[2]);S.yaw=S.az;setLevelFromWalk(i);buildUI();return}
+  walkTo(h[0],h[1],h[2])}
+function keyMove(fw,st){var f=new THREE.Vector3(-Math.sin(S.yaw),0,-Math.cos(S.yaw)),r=new THREE.Vector3(Math.cos(S.yaw),0,-Math.sin(S.yaw));
+  var nx=S.pos.x+f.x*fw+r.x*st,nz=S.pos.z+f.z*fw+r.z*st,q;
+  if((q=stepTo(-nx,nz,S.E))){S.pos.x=nx;S.pos.z=nz}else if((q=stepTo(-nx,S.pos.z,S.E))){S.pos.x=nx}else if((q=stepTo(-S.pos.x,nz,S.E))){S.pos.z=nz}
+  if(q){S.E=q.e;S.pos.y=S.E+EYE;setLevelFromWalk(levelOf(S.bld,S.E))}S.path=null}
 
 // ---- frame
 function frame(){requestAnimationFrame(frame);var dt=Math.min(clock.getDelta(),.1);
-  if(S.mode==="walk"){var K=S.keys||{};var fw=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),st=(K.d?1:0)-(K.a?1:0);if(K.arrowleft)S.yaw+=dt*1.5;if(K.arrowright)S.yaw-=dt*1.5;if(fw||st)keyMove(fw*SPEED*dt,st*SPEED*dt);
-    if(S.path){var tgt=S.path[S.pi],cx=-S.pos.x,cy=S.pos.z,dx=tgt[0]-cx,dy=tgt[1]-cy,d=Math.hypot(dx,dy),step=SPEED*dt;
+  if(S.mode==="walk"){var K=S.keys||{};var fw=(K.w||K.arrowup||S.hold?1:0)-(K.s||K.arrowdown?1:0),st=(K.d?1:0)-(K.a?1:0);if(K.arrowleft)S.yaw+=dt*1.5;if(K.arrowright)S.yaw-=dt*1.5;if(fw||st)keyMove(fw*SPEED*dt,st*SPEED*dt);
+    if(S.path){var tgt=S.path[S.pi],a=S.seg0,cx=-S.pos.x,cy=S.pos.z,dx=tgt[0]-cx,dy=tgt[1]-cy,d=Math.hypot(dx,dy),step=SPEED*dt;
       var remain=0;for(var i=S.pi;i<S.path.length;i++)remain+=i===S.pi?d:Math.hypot(S.path[i][0]-S.path[i-1][0],S.path[i][1]-S.path[i-1][1]);
-      var sp=Math.min(1,.35+remain*.5)*step; // ease out near the end
-      if(d<=sp){S.pos.x=-tgt[0];S.pos.z=tgt[1];S.pi++;if(S.pi>=S.path.length){S.lastStand=[tgt[0],tgt[1]];S.path=null}}else{S.pos.x+=-(dx/d)*sp;S.pos.z+=(dy/d)*sp;
-        var want=Math.atan2(dx/d,-(dy/d)),dd=want-S.yaw;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;if(Math.abs(dd)>.01&&d>1.2)S.yaw+=dd*Math.min(1,dt*2.2)}}
+      var sp=Math.min(1,.35+remain*.5)*step,segL=Math.hypot(tgt[0]-a[0],tgt[1]-a[1]);
+      if(d<=sp){S.pos.x=-tgt[0];S.pos.z=tgt[1];S.E=tgt[2];S.seg0=tgt;S.pi++;if(S.pi>=S.path.length){S.lastStand=[tgt[0],tgt[1],S.lvl,S.bld];S.path=null}}
+      else{S.pos.x+=-(dx/d)*sp;S.pos.z+=(dy/d)*sp;var fr=segL>1e-6?1-(d-sp)/segL:1;S.E=a[2]+(tgt[2]-a[2])*Math.max(0,Math.min(1,fr));
+        var want=Math.atan2(dx/d,-(dy/d)),dd=want-S.yaw;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;if(Math.abs(dd)>.01&&d>1.2)S.yaw+=dd*Math.min(1,dt*2.2)}
+      S.pos.y=S.E+EYE;setLevelFromWalk(levelOf(S.bld,S.E))}
     camera.fov=S.fov;camera.updateProjectionMatrix();camera.position.copy(S.pos);camera.rotation.set(S.pitch,S.yaw,0);
-    // the four ceiling lights nearest the viewer light the room
+    // the ceiling lights nearest the viewer light the room
     var Ls=curGroup().userData.lights.slice().sort(function(a,b){return a.distanceToSquared(S.pos)-b.distanceToSquared(S.pos)});for(var k=0;k<ptL.length;k++){if(Ls[k])ptL[k].position.copy(Ls[k])}
-    var yy=document.getElementById("where");
   }else{camera.fov=50;camera.updateProjectionMatrix();var d2=S.dist,ce=Math.cos(S.el);camera.position.set(S.target.x+Math.sin(S.az)*ce*d2,Math.sin(S.el)*d2+S.target.y,S.target.z+Math.cos(S.az)*ce*d2);camera.lookAt(S.target)}
   if(S.fade>0){S.fade=Math.max(0,S.fade-dt*3);renderer.domElement.style.opacity=1-.7*Math.sin(S.fade*Math.PI)}else renderer.domElement.style.opacity=1;
   renderer.render(scene,camera)}
@@ -483,25 +596,29 @@ function frame(){requestAnimationFrame(frame);var dt=Math.min(clock.getDelta(),.
 // ---- UI
 function seg(parent,items,cur,fn){parent.textContent="";items.forEach(function(it,i){var b=el("button",{"aria-pressed":String(i===cur)},it);b.addEventListener("click",function(){fn(i)});parent.appendChild(b)})}
 function buildUI(){
-  var ids=ORDER;seg($("#bld"),ids.map(function(k){return DATA[k].short}),ids.indexOf(S.bld),function(i){var b=ids[i];if(b!==S.bld){showLevel(b,DATA[b].start);setMode("walk");goTo(curLevel().entrance)}});
-  seg($("#lvl"),DATA[S.bld].levels.map(function(l){return l.label}),S.lvl,function(i){if(i!==S.lvl){var m=S.mode;showLevel(S.bld,i);setMode(m==="doll"?"doll":"walk");if(m!=="doll")goTo(curLevel().entrance)}});
+  var ids=ORDER;seg($("#bld"),ids.map(function(k){return DATA[k].short}),ids.indexOf(S.bld),function(i){var b=ids[i];if(b!==S.bld){showLevel(b,DATA[b].start);S.mode="walk";setMode("walk");goTo(curLevel().entrance)}});
+  seg($("#lvl"),DATA[S.bld].levels.map(function(l){return l.label}),S.lvl,function(i){if(i!==S.lvl){var m=S.mode;showLevel(S.bld,i);if(m==="doll"){setMode("doll")}else{fadeBlink();goTo(curLevel().entrance)}}});
   var rm=$("#rooms");rm.textContent="";var lv=curLevel();
-  var ent=el("button",{class:"chip"},"Entrance");ent.addEventListener("click",function(){fadeBlink();goTo(lv.entrance)});rm.appendChild(ent);
+  (DATA[S.bld].flats||[]).forEach(function(f){var c=el("button",{class:"chip"},f.name+" door");c.addEventListener("click",function(){goFlat(f)});rm.appendChild(c)});
   lv.rooms.forEach(function(r){if(r.small&&r.name!=="Hall")return;var c=el("button",{class:"chip"},r.name);c.addEventListener("click",function(){standIn(r)});rm.appendChild(c)})}
 function start(){
   $("#bInfo").addEventListener("click",function(){$("#info").classList.add("on")});$("#iClose").addEventListener("click",function(){$("#info").classList.remove("on")});
   $("#info").addEventListener("click",function(e){if(e.target.id==="info")$("#info").classList.remove("on")});
   document.querySelectorAll("#mode button").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.m)})});
-  $("#bHome").addEventListener("click",function(){setMode("walk");fadeBlink();goTo(curLevel().entrance)});
-  var first=ORDER[0];showLevel(first,DATA[first].start);setMode("walk");
+  $("#bHome").addEventListener("click",function(){S.mode="walk";setMode("walk");fadeBlink();goTo(curLevel().entrance)});
+  var first=ORDER[0];showLevel(first,DATA[first].start);setMode("walk");goTo(curLevel().entrance);
   $("#load").classList.add("off");frame()}
-window.WALK={scene:function(){return scene},group:curGroup,S:S,DATA:DATA,showLevel:showLevel,setMode:setMode,goTo:goTo,standIn:standIn,placeAt:placeAt,walkTo:walkTo,tap:tap,curLevel:curLevel,camera:function(){return camera},renderer:function(){return renderer}};
+window.WALK={scene:function(){return scene},group:curGroup,S:S,DATA:DATA,showLevel:showLevel,setMode:setMode,goTo:goTo,goFlat:goFlat,standIn:standIn,placeAt:placeAt,walkTo:walkTo,tap:tap,pick:pick,keyMove:keyMove,surfaces:surfaces,levelOf:levelOf,centerline:centerline,curLevel:curLevel,camera:function(){return camera},renderer:function(){return renderer}};
 function boot(){
   if(typeof THREE==="undefined"){$("#lmsg").textContent="The 3D library did not load. Check your connection and reload.";return}
   try{init()}catch(e){$("#lmsg").textContent="This browser can't show 3D here ("+e.message+").";return}
   var jobs=BUILDINGS.map(function(b){return fetch(b.file).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){return d}).catch(function(){return null})});
   Promise.all(jobs).then(function(res){
-    res.forEach(function(d){if(!d)return;DATA[d.id]=d;ORDER.push(d.id);d.levels.forEach(function(lv,i){var g=buildLevel(lv);g.visible=false;scene.add(g);LV[lvKey(d.id,i)]=g})});
+    res.forEach(function(d){if(!d)return;DATA[d.id]=d;ORDER.push(d.id);var bg=new THREE.Group();BG[d.id]=bg;scene.add(bg);
+      d.levels.forEach(function(lv,i){if(lv.elev==null)lv.elev=i*9;var lb=d.levels[i-1],g=buildLevel(lv,{stairways:d.stairways,drop:lb?lv.elev-(lb.elev!=null?lb.elev:(i-1)*9)-lb.h+.05:0});g.position.y=lv.elev;g.visible=false;bg.add(g);LV[lvKey(d.id,i)]=g});
+      if(d.stairways&&d.stairways.length){var sg=buildStairways(d);bg.add(sg);SG[d.id]=sg}
+      var gl=d.levels.filter(function(l){return l.ground!=null})[0]; // one ground and one ring of trees per building, at grade
+      if(gl){var gy=gl.elev+gl.ground,sc=new THREE.Group(),gg=new THREE.Mesh(new THREE.CircleGeometry(160,40),MAT.grass);gg.rotation.x=-Math.PI/2;gg.position.set(0,gy,0);gg.receiveShadow=true;sc.add(gg);scenery(sc,{shell:gl.shell,ground:gy});bg.add(sc)}});
     if(!Object.keys(DATA).length){$("#lmsg").textContent="The house data did not load. Reload to try again.";return}
     start()})}
 boot();

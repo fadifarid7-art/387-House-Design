@@ -336,7 +336,16 @@ def build():
         problems += pr
         out["levels"].append(lv)
         FINDINGS.extend(tour_checks.check_level("441", lv, walls, interior, DEVICES[len(out["levels"]) - 1] if len(DEVICES) >= len(out["levels"]) else None))
+    for lv, z in zip(out["levels"], ELEV): lv["elev"] = z
+    # each flat's own front door (no inside stair: the basement has its door at grade, Apt B its outside stair)
+    out["flats"] = [dict(name="Apt A", level=1, at=out["levels"][1]["entrance"]), dict(name="Apt A basement", level=0, at=out["levels"][0]["entrance"]),
+                    dict(name="Apt B", level=2, at=out["levels"][2]["entrance"])]
+    out["stairways"] = []
     return out, problems
+
+
+ELEV = [-8.5, 0.0, 9.0]          # floor elevations, ft: first floor 0; second floor 9'-0" up (grade 4'-6" and 13'-6" below them); basement floor
+                                 # 7'-7" ceiling plus about 11 in. of first-floor framing below the first floor (assumed: the 3D walk stacks the floors)
 
 
 FINDINGS = []
