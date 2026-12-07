@@ -26,7 +26,10 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
   390 middle Bedroom 1 bed foot is short of 30 in. only beside the closet corner (accepted);
   390 upper Bedroom 4 bed is full size; 390 middle Bedroom 2 plant removed; 390 attic Bedroom 2 bed against the knee wall,
   dresser on the south wall.
-- Still to do: attic barn doors, kitchens (R3), lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
+- Attic barn doors: Bath A and Bath B doors are barn doors (export3d_390 BARN/barn_door, blender_scene barn_door, viewer.html), panel on the
+  bedroom face sliding west over bare wall (east side has a low register and a receptacle). Interpretation of "closet too small": the
+  swing leaves ate the small baths; tell the owner. Bath B's open panel stops 1/2 in. past the wall corner (2.5 ft of wall). New BARN check.
+- Still to do: kitchens (R3), lights/equipment/stairs/labels (R4). Full re-render must use `--force`.
 
 ## User notes to apply later (not yet done)
 - Doors: every door should be OPEN except the main entrance door, including closet bifolds/closet doors

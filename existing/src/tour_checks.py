@@ -10,6 +10,7 @@ Rules (each one traces to a review note in tour/RESUME.md):
   HINGE    an open door leaf should lie against a wall, not stand across the way into the room
   FACE     a sofa faces the TV in its room and the TV faces the sofa; pieces with a back stand with the back to a wall
   COFFEE   sofa front to coffee table 14 to 21 in.
+  BARN     a barn door slides over bare wall: no device, grille or furniture behind or in front of its panel
   REG      no supply register at a bed (within 1 ft of it, or a floor register under it); no floor register under furniture; no wall grille
            behind furniture (1 ft in front of it; tables and chairs, open underneath, are let off)
   WC       the toilet never stands across the room from the vanity (and its mirror)
@@ -56,7 +57,8 @@ def room_of(lv, p):
 
 
 def leaf_box(o, hinge=None):
-    """The open leaf (90 degrees) of a swing door as a thin box; hinge override 'lo'/'hi'."""
+    """The open leaf (90 degrees) of a swing door as a thin box; hinge override 'lo'/'hi'. A barn door: its panel, slid open."""
+    if o.get("panel") and hinge is None: return B(o["panel"])
     a0, a1, w, s = o["a0"], o["a1"], o["w"], o["swing"]
     hx = a0 if (hinge or o["hinge"]) == "lo" else a1
     wd = a1 - a0
@@ -130,7 +132,7 @@ def check_level(bid, lv, walls, interior, devices=None):
         if hit: add("HINGE", f"door {o['axis']} {o['w']} {o['a0']}-{o['a1']} open leaf hits {hit}")
 
     # BED
-    obst = [B(f["box"]) for f in furn] + [B(f["box"]) for f in fx if f["t"] != "bed"] + [leaf_box(o) for o in doors if o["kind"] != "bifold" and not o.get("slide")]
+    obst = [B(f["box"]) for f in furn] + [B(f["box"]) for f in fx if f["t"] != "bed"] + [leaf_box(o) for o in doors if o["kind"] != "bifold" ]
     for f in lv["fx"]:
         if f["t"] != "bed" or "BED" in f.get("ok", []): continue
         b = f["box"]; hd = f["head"]; foot = OPP[hd]
@@ -177,6 +179,16 @@ def check_level(bid, lv, walls, interior, devices=None):
             bs = strip(f["box"], OPP[f["face"]], 0.0, 0.3, 0.1)
             if bs.intersection(walls).area < .4 * bs.area: add("FACE", f"{f['t']} {f['box']} faces {f['face']}: its back is not on a wall")
 
+    # BARN: the wall a barn door slides over is bare (no switch, receptacle, grille or furniture behind or in front of the panel)
+    for o in doors:
+        if not o.get("panel"): continue
+        pz = B(o["panel"], .12)
+        for d in (devices or []):
+            if d["k"] in ("S", "R", "GFCI", "REG", "RETL", "RETH", "T", "TSTAT") and pz.contains(Point(*d["p"])):
+                add("BARN", f"{d['k']} at {d['p']} is behind the barn door panel {o['panel']}")
+        for f in furn + fx:
+            if B(f["box"]).intersection(B(o["panel"], .25)).area > .02: add("BARN", f"{f['t']} {f['box']} is in the barn door's slide path {o['panel']}")
+
     # REG
     for d in (devices or []):
         if d["k"] not in ("REG", "REGF"): continue
@@ -219,7 +231,7 @@ def check_level(bid, lv, walls, interior, devices=None):
                 if k == "y-": b[1] -= 1.0
                 if k == "y+": b[3] += 1.0
             sol_f.append(B(b))
-        block = unary_union([walls] + solid + sol_f + [leaf_box(o) for o in doors if o["kind"] != "bifold" and not o.get("slide")]).buffer(1.45)
+        block = unary_union([walls] + solid + sol_f + [leaf_box(o) for o in doors if o["kind"] != "bifold" ]).buffer(1.45)
         free = interior.difference(block)
         cell = .25
         minx, miny, maxx, maxy = interior.bounds

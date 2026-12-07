@@ -216,6 +216,11 @@ function buildLevel(lv){
         if(o.axis==="h")L.box("door",u0,w-.06,.12,u1,w+.06,H-.04);else L.box("door",w-.06,u0,.12,w+.06,u1,H-.04);
         if(i===1||i===2){var pc=(i===1)?u1-.08:u0+.08;if(o.axis==="h")L.box("chrome",pc-.02,w-.1,3.0,pc+.02,w+.1,3.5);else L.box("chrome",w-.1,pc-.02,3.0,w+.1,pc+.02,3.5)}}
       return}
+    if(o.kind==="barn"&&o.panel){ // barn door (attic baths): the panel slid open on the bedroom face, with its track
+      var pb=o.panel;L.box("door",pb[0],pb[1],.04,pb[2],pb[3],H+.08);
+      if(o.axis==="h"){var ty=o.swing>0?pb[1]-.03:pb[3];L.box("chrome",pb[0]-.08,ty,H+.34,a1+(pb[2]-a0)+.08,ty+.03,H+.46)}
+      else{var tx=o.swing>0?pb[0]-.03:pb[2];L.box("chrome",tx,pb[1]-.08,H+.34,tx+.03,a1+(pb[3]-a0)+.08,H+.46)}
+      return}
     // swung leaf, 90 deg open against the hinge jamb; handle on the free edge
     var t=.14,z1=H-.04,hs=Math.sign(s)||1;
     if(o.axis==="h"){var yl=hs>0?w+.1:w-.1-wd,yh=hs>0?w+.1+wd:w-.1;var xl=hx-t/2,xh=hx+t/2;

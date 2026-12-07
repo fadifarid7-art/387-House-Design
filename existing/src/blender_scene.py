@@ -299,6 +299,39 @@ def bifold_room_side(lv, o):
     return 1 if sc[1] >= sc[-1] else -1
 
 
+def barn_door(B, o, H, J):
+    """Owner's tour review (attic baths): a sliding barn door on the bedroom face, shown slid open. o['panel'] is the open panel's box in plan;
+    header board, flat black track over the closed and open positions, two strap hangers, a bar pull, a hook-and-eye privacy latch inside the
+    bath on the far jamb, and a floor guide at the near jamb."""
+    hz = o["axis"] == "h"; sd = o["swing"]; p = o["panel"]; face = o["face"]
+    lo, hi = (p[0], p[2]) if hz else (p[1], p[3])
+    c0, c1 = (p[1], p[3]) if hz else (p[0], p[2])
+    P, t = hi - lo, c1 - c0
+    a0, a1 = o["a0"], o["a1"]; end = a1 + (hi - a0)                # the closed panel's far edge
+    def wbox(mat, u0, v0, z0, u1, v1, z1, **kw):                   # a box given along (u) and across (v) the wall
+        v0, v1 = min(v0, v1), max(v0, v1)
+        if hz: B.rbox(mat, u0, v0, z0, u1, v1, z1, **kw)
+        else: B.rbox(mat, v0, u0, z0, v1, u1, z1, **kw)
+    Hp = H + 0.08                                                  # the panel laps the head jamb by 1 in.
+    wbox("trim", lo - 0.12, face, Hp + 0.06, end + 0.12, face + sd * 0.06, Hp + 0.52, r=0.006)          # 1x6 header board
+    wbox("black", lo - 0.08, face + sd * 0.06, Hp + 0.26, end + 0.08, face + sd * 0.085, Hp + 0.38, r=0.004)   # flat bar track
+    for u in (lo - 0.08, end + 0.08):                              # track stops
+        wbox("black", u - 0.02, face + sd * 0.085, Hp + 0.24, u + 0.02, face + sd * 0.12, Hp + 0.40, r=0.004)
+    M = frame(lo, (c0 + c1) / 2, 0.0) if hz else frame((c0 + c1) / 2, lo, math.pi / 2)
+    B.push(M); door_leaf(B, P, Hp, t, hardware=False)
+    ls = sd if hz else -sd                                         # the room face of the panel in the panel's own frame
+    for u in (0.35, P - 0.35):                                     # strap hangers up to the wheels on the track
+        B.rbox("black", u - 0.07, ls * (t / 2) - (0.0 if ls > 0 else 0.02), Hp - 0.55, u + 0.07, ls * (t / 2) + (0.02 if ls > 0 else 0.0), Hp + 0.30, r=0.004)
+        B.tube("black", [(u, ls * (t / 2 + 0.02), Hp + 0.32), (u, ls * (t / 2 + 0.07), Hp + 0.32)], 0.11, 18)
+    xp = P - 0.3                                                   # bar pull near the leading edge, on the room face
+    B.tube("black", [(xp, ls * t / 2, 2.6), (xp, ls * (t / 2 + 0.08), 2.6), (xp, ls * (t / 2 + 0.08), 3.6), (xp, ls * t / 2, 3.6)], 0.03, 8)
+    B.pop()
+    wbox("black", a1 - J - 0.035, face - sd * 0.02, 3.45, a1 - J, face - sd * 0.12, 3.6, r=0.003)   # privacy hook on the bath side of the far jamb
+    for v0, v1 in ((face, face + sd * 0.05), (face + sd * (0.06 + t + 0.01), face + sd * (0.06 + t + 0.04))):   # floor guide fins either side of the panel
+        wbox("black", a0 - J - 0.16, v0, 0.0, a0 - J - 0.04, v1, 0.12, r=0.003)
+    wbox("black", a0 - J - 0.16, face, 0.0, a0 - J - 0.04, face + sd * (0.06 + t + 0.04), 0.02, r=0.002)
+
+
 def build_doors(B, lv, C):
     out = []
     pair = {}
@@ -322,6 +355,7 @@ def build_doors(B, lv, C):
         for fc, sg in ((f0, -1), (f1, 1)):
             mid = ((a0 + a1) / 2, fc + sg * 0.5) if hz else (fc + sg * 0.5, (a0 + a1) / 2)
             if not C.shellp.contains(Point(*mid)) or not frame_it: continue
+            if o["kind"] == "barn" and sg == o["swing"]: continue          # a barn door's panel hangs on that face: no casing behind it
             if hz: M = frame(a0, fc, 0.0) if sg < 0 else frame(a1, fc, math.pi)
             else: M = frame(fc, a1, -math.pi / 2) if sg < 0 else frame(fc, a0, math.pi / 2)
             B.push(M); casing(B, W, H); B.pop()
@@ -338,6 +372,8 @@ def build_doors(B, lv, C):
             wd = (own1 - own0) - J - 0.014
             a0, a1 = (own0, own1 + J) if pair[di][0] == "first" else (own0 - J, own1)
         kind = o["kind"]
+        if kind == "barn":
+            barn_door(B, o, H, J); out.append(dict(o=o, closed=False)); continue
         if kind == "bifold" and not o.get("closed"):
             # open (owner's review: every door open but the entrance): the panels fold in pairs and stand square to the wall at the jambs, on the room side
             n = 4 if W > 3.4 else 2; q = (W - 2 * J) / n; tp = 0.09

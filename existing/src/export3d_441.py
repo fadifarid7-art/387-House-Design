@@ -214,6 +214,7 @@ def door_leaf_polys(door_ops):
         a0, a1, w = o["a0"], o["a1"], o["w"]
         if o["kind"] == "bifold":
             out.append(opening_box(o["axis"], w, a0, a1, .12)); continue
+        if o.get("panel"): out.append(shape_of(o["panel"])); continue      # barn door: the panel, slid open along the wall
         s = o["swing"]; hx = a0 if o["hinge"] == "lo" else a1; wd = a1 - a0
         if o["axis"] == "h": out.append(box(hx - .06, w if s > 0 else w - wd, hx + .06, w + wd if s > 0 else w))
         else: out.append(box(w if s > 0 else w - wd, hx - .06, w + wd if s > 0 else w, hx + .06))
@@ -224,6 +225,9 @@ def swing_zones(door_ops):
     out = []
     for o in door_ops:
         if o["kind"] == "bifold": out.append(opening_box(o["axis"], o["w"], o["a0"], o["a1"], 1.0)); continue
+        if o.get("panel"):                                          # barn door: the slide path (closed and open positions) along the wall face
+            p = o["panel"]; ax = o["axis"] == "h"
+            out.append(box(min(p[0], o["a0"]) - .1, p[1] - .1, max(p[2], o["a1"]) + .1, p[3] + .1) if ax else box(p[0] - .1, min(p[1], o["a0"]) - .1, p[2] + .1, max(p[3], o["a1"]) + .1)); continue
         wd = o["a1"] - o["a0"]; s = o["swing"]
         lo = wd + .1 if s < 0 else .2; hi = wd + .1 if s > 0 else .2
         out.append(box(o["a0"] - .1, o["w"] - lo, o["a1"] + .1, o["w"] + hi) if o["axis"] == "h"

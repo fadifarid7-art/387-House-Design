@@ -474,6 +474,9 @@ def level(fl):
     for bf in L["bifolds"]:
         o = tdoor(bf[1], bf[2], bf[3], bf[4], "lo", 1); o.update(hinge="lo", swing=0, kind="bifold"); door_ops.append(o)
     for o in door_ops: o["half"] = half_for(walls, o["axis"], o["w"], o["a0"], o["a1"])
+    for o in door_ops:                                             # owner's tour review: attic bath doors become barn doors (no leaf swinging into the small baths)
+        for (lf, ax, w, a0), side in BARN.items():
+            if lf == fl and o["axis"] == ax and abs(o["w"] - w) < .01 and abs(o["a0"] - a0) < .01: barn_door(o, side, walls)
     straight, angled = classify_windows(fl)
     win_ops = [dict(axis=w["axis"], w=w["w"], a0=w["a0"], a1=w["a1"], z0=w["z0"], z1=w["z1"]) for w in straight]
     door_cuts = [opening_box(o["axis"], o["w"], o["a0"], o["a1"], o["half"]) for o in door_ops]
@@ -629,6 +632,22 @@ def review_edits(fl, fx, furn, walls):
         move([20.75, 1.5, 20.85, 4.7], [20.75, 1.5 + dy, 20.85, 4.7 + dy])
         it = _find(furn, [10.1, -0.1, 13.1, 1.4]); it.update(face="y-", box=flush([18.3, 8.5, 20.7, 9.9], "y+", walls))   # dresser off the bed foot, onto the south wall clear of the switch and the bath wall's register
     for f in furn: snap_back(f, walls)
+
+
+BARN = {(6, "h", 19.715, 8.8): 1, (6, "h", 8.785, 8.8): -1}    # (level, axis, w, a0) in the drawn frame -> the bedroom side (+1 = the w+ side); both slide west ("lo")
+
+
+def barn_door(o, side, walls, ov=.04, t=.125, gap=.06):
+    """Turn a swing door into a barn door: the panel hangs on the bedroom face of the wall and slides toward a0 (the open position is stored as
+    o['panel'], a box in the drawn frame). Panel = the opening + 1/2 in. each side, 1-1/2 in. thick, 3/4 in. off the wall face."""
+    a0, a1, w, W = o["a0"], o["a1"], o["w"], o["a1"] - o["a0"]
+    hz = o["axis"] == "h"
+    seg = walls.intersection(box(a0 - W, w - .6, a0 - .05, w + .6) if hz else box(w - .6, a0 - W, w + .6, a0 - .05))
+    bx = seg.bounds
+    face = (bx[3] if side > 0 else bx[1]) if hz else (bx[2] if side > 0 else bx[0])
+    c0, c1 = sorted((face + side * gap, face + side * (gap + t)))
+    lo, hi = a0 - W - ov, a0 + ov
+    o.update(kind="barn", slide="lo", swing=side, panel=[rnd(v) for v in ((lo, c0, hi, c1) if hz else (c0, lo, c1, hi))], face=rnd(face))
 
 
 DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="lo"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
