@@ -64,6 +64,9 @@ def export_390():
             d = dict(k=k, p=P(x["x"], x["y"]), n=[0, 0] if k == "SD" else N(x["n"]), room=str(x.get("room", "")))
             if k == "S": d["gang"] = len(x["gang"]) if isinstance(x.get("gang"), (list, tuple)) else int(x.get("gang", 1))
             ds.append(d)
+        for tab in (mr.TSTAT, mr.TSTAT2):                                                 # the M set's thermostats (owner, 6 Dec 2026: every apartment shows its own)
+            if fl in tab:
+                tx, ty, tn = tab[fl]; ds.append(dict(k="T", p=P(tx, ty), n=N(tn), room="thermostat"))
         L = mr.layout(5 if fl == 6 else fl)
         for r in L["regs"]:
             if r["fl"] != fl: continue

@@ -31,8 +31,8 @@ ROWS = [
          W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="b441_mr.WH_R / PAN_R / HOOK wh_top 5.0, blower_top 5.6 / WH_BLOWER / WH_XTANK", verify=False),
     dict(tag="WH-2", bid="441", lv="2", kind="wh", sched="Gas water heater 50 gal, power direct vent, high input, 24 in. pan, leak shutoff",
          W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="as WH-1", verify=False),
-    dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 12 x 30 x 15 in., 70 pints/day, 4 in. stand and pan, 6 in. discharge into F-1's trunk",
-         W=15, D=30, H=12, stand=4, src="MB-001 / b441_mr.DH (moved with the approved basement's east wall, tour/RESUME.md)", verify=False),
+    dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 12 x 30 x 15 in., 70 pints/day, HUNG in a joist bay (owner, 6 Dec 2026), 6 in. discharge into F-1's trunk, exposed 3/4 in. condensate line down the wall to FD-B",
+         W=12, D=30, H=15, stand=0, hung=True, src="MB-001 / b441_mr.DH (moved with the approved basement's east wall, tour/RESUME.md)", verify=False),
     dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Floor drain beside DH-1 (trapped, under the slab)", W=6, D=6, H=0, src="b441_mr.FD_B (moved with DH-1)", verify=False),
     dict(tag="P-1", bid="441", lv="1", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=34, spaces=40,
          src="b441_eq.PANELS / b441_e (40 spaces); box size: usual 40-space 200 A load center", verify=True),
@@ -60,8 +60,8 @@ ROWS = [
 
 # 441's basement DH-1 and FD-B, moved with the approved basement's east wall (tour/RESUME.md: DH-1 ~[21.2,17.2,22.5,19.6], FD-B ~(22.47,16.4));
 # the M and P sets still show the old spots (b441_mr.DH box (18.35, 17.2, 19.65, 19.6), FD_B (19.6, 16.4)): task #60.
-DH_TOUR = (21.2, 17.2, 22.5, 19.6)
-FD_TOUR = (22.2, 16.4)          # 6 in. off the storage's east wall (x 22.77), clear of DH-1's pan
+DH_TOUR = (17.25, 15.7, 18.25, 18.2)      # hung in the joist bay centred on x 17.75 (joists north-south at 16 in.), its south end 1 in. off the trunk's north face
+FD_TOUR = (17.75, 15.3)         # in the gap between the north shelves, under the condensate line that drops the north wall
 
 
 def rows(bid, lv): return [r for r in ROWS if r["bid"] == bid and r["lv"] == str(lv)]
@@ -103,7 +103,7 @@ def attach(bid, lv, fx, walls, interior):
     kinds = {"furn": "furnace", "wh": "wh", "wd": "wdstack", "panel": "panel"}
     out = list(fx)
     if bid == "441" and str(lv) == "B":
-        out.append(dict(t="dh", box=list(DH_TOUR), back=None, tag="DH-1"))
+        out.append(dict(t="dh", box=list(DH_TOUR), back=None, tag="DH-1", hung=True))
         out.append(dict(t="fd", box=[FD_TOUR[0] - .25, FD_TOUR[1] - .25, FD_TOUR[0] + .25, FD_TOUR[1] + .25], back=None, tag="FD-B"))
         kinds.update(dh="dh", fd="fd")
     for f in out:
@@ -121,7 +121,7 @@ def attach(bid, lv, fx, walls, interior):
         if not e or e["kind"] not in ("furnace", "wh", "wdstack", "dh"): continue
         others = unary_union([sbox(*g["box"]) for g in out if g is not f and g["t"] not in ("panel", "fd") and g["box"][2] - g["box"][0] > .05 and g["box"][3] - g["box"][1] > .05])
         free = interior.difference(walls).difference(others)
-        e["front"] = front_of(f["box"], e["W"] if e["kind"] != "wh" else e["W"], free)
+        e["front"] = "y-" if e.get("hung") else front_of(f["box"], e["W"] if e["kind"] != "wh" else e["W"], free)
     for r in R:
         if r["tag"] not in used: notes.append(f"{bid} {lv}: {r['tag']} ({r['kind']}) is on the schedules but not in the tour")
     return out, notes

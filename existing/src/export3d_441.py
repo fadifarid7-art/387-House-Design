@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b441_cg as cg  # noqa: E402
 import b441_draft as d  # noqa: E402
 import equipment  # noqa: E402
+import tub_access  # noqa: E402
 import tour_checks  # noqa: E402
 
 T = d.T
@@ -114,10 +115,11 @@ def level(fl, h, label, entrance):
     fx = kitchen_std(fl, fx)
     fx, eqn = equipment.attach("441", fl, fx, walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops])), interior); FINDINGS.extend(f"441 {fl} EQUIP: {n}" for n in eqn)   # real sizes from the M / P / E schedules
     furn = furniture(fl)
+    FINDINGS.extend(f"TUB-AP {n}" for n in tub_access.attach("441", fl, fx, furn, walls, interior, rooms))     # access panel at every tub mixer
     cans = lights(fl, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
-                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans,
+                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans, exposed=(fl == "B"),
                 ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
 
 
@@ -238,8 +240,8 @@ def furniture(fl):
               F("plant", 10.4, 28.2, 11.8, 29.5, None, h=3.8),
               F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
               F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
-              F("shelf", 13.0, 14.9, 17.6, 15.8, "y+"), F("shelf", 17.9, 14.9, 22.3, 15.8, "y+"), F("shelf", 13.0, 23.0, 22.3, 23.9, "y-"),
-              F("crate", 13.4, 21.1, 15.0, 22.8, None, h=1.6)]
+              F("shelf", 13.0, 14.85, 17.45, 15.65, "y+"), F("shelf", 18.05, 14.85, 22.3, 15.65, "y+"), F("shelf", 13.0, 23.0, 22.3, 23.9, "y-"),
+              F("shelf", 21.867, 16.1, 22.767, 22.9, "x-"), F("shelf", 12.73, 21.1, 13.63, 22.9, "x+")]    # DH-1 is up in the joists (owner): the floor goes to shelving
     return [x for x in f if x]
 
 
@@ -278,7 +280,7 @@ def swing_zones(door_ops):
 
 def nav_and_checks(lv, walls, interior):
     problems = []
-    solid = [shape_of(f["box"]) for f in lv["fx"] if f["t"] != "panel"]
+    solid = [shape_of(f["box"]) for f in lv["fx"] if f["t"] != "panel" and not f.get("hung")]   # a hung unit (DH-1) leaves the floor free
     furn = [x for x in lv["furn"] if x["t"] not in ("rug", "pendant", "art")]
     furn_solid = [shape_of(x["box"]) for x in furn]
     leaves = door_leaf_polys(lv["doors"])

@@ -685,6 +685,10 @@ def tub(B, lv, C, f):
     if e0: B.rbox("showertile", 0, -0.0, rim - 0.02, 0.035, d - 0.03, zt, r=0.003)
     if e1: B.rbox("showertile", w - 0.035, 0.0, rim - 0.02, w, d - 0.03, zt, r=0.003)
     end = 0 if e0 else (1 if e1 else None)
+    vs = f.get("valve")                                                       # tub_access: the end whose far side can be opened to reach the mixer
+    if vs:
+        vec = {"x-": (-1, 0), "x+": (1, 0), "y-": (0, -1), "y+": (0, 1)}[vs]
+        end = 0 if (vec[0] * M[0, 0] + vec[1] * M[1, 0]) < 0 else 1
     if end is not None:
         xe = 0.035 if end == 0 else w - 0.035; s = 1 if end == 0 else -1
         ym = d / 2 + 0.03
@@ -696,6 +700,19 @@ def tub(B, lv, C, f):
         B.tube("chrome", [(xe, ym, zs), (xe + s * 0.25, ym, zs + 0.06), (xe + s * 0.5, ym, zs - 0.1)], 0.03, 10)
         B.tube("chrome", [(xe + s * 0.48, ym, zs - 0.07), (xe + s * 0.56, ym, zs - 0.2)], [0.06, 0.3], 24)
         B.tube("chrome", [(xe + s * 0.56, ym, zs - 0.2), (xe + s * 0.575, ym, zs - 0.225)], 0.3, 24)
+        ap = f.get("ap")                                                      # access panel behind the mixer: 12 x 12 in. door in a 14 x 14 in. frame
+        if ap:
+            ysg = ym + (0.95 if ap.get("inside") else 0.0)
+            xf = xe if ap.get("inside") else ((0.0 - ap["off"]) if end == 0 else (w + ap["off"]))
+            sg = s if ap.get("inside") else -s                                 # out of the wall face into the room it opens to
+            zc_ = ap["z"]; hf = ap["frame"] / 2; hd = ap["size"] / 2
+            def sl(a, b): return (min(a, b), max(a, b))
+            for (m_, g_, z_) in (("trim", hf, 0.02), ("black", hd + 0.008, 0.024), ("white", hd, 0.032)):
+                a, b = sl(xf, xf + sg * z_)
+                B.rbox(m_, a, ysg - g_, zc_ - g_, b, ysg + g_, zc_ + g_, r=0.004)
+            for dz in (-0.3, 0.3):                                             # two quarter-turn latches
+                a, b = sl(xf + sg * 0.03, xf + sg * 0.05)
+                B.rbox("metal", a, ysg - 0.025, zc_ + dz - 0.025, b, ysg + 0.025, zc_ + dz + 0.025, r=0.006)
         # fixed glass screen on the open side, from the valve end
         gl = w * 0.5; gz1 = min(6.4, zc - 0.35)
         ga, gb = (0.035, gl) if end == 0 else (w - gl, w - 0.035)
@@ -908,14 +925,15 @@ def furn_item(B, lv, C, f):
     elif t == "desk":
         PM.desk(B, w, d, rs)
     elif t == "shelf":
-        for s in range(5): B.rbox("metal", 0, 0, 0.4 + s * 1.5, w, d, 0.46 + s * 1.5, r=0.006)
-        for (u, v) in ((0, 0), (w - 0.09, 0), (0, d - 0.09), (w - 0.09, d - 0.09)): B.rbox("metal", u, v, 0, u + 0.09, v + 0.09, 6.5, r=0.008)
-        for s in range(5):
+        ns, pitch, ph = (6, 1.2, 7.1) if lv.get("exposed") else (5, 1.5, 6.5)      # open joists above: room for a sixth shelf
+        for s in range(ns): B.rbox("metal", 0, 0, 0.4 + s * pitch, w, d, 0.46 + s * pitch, r=0.006)
+        for (u, v) in ((0, 0), (w - 0.09, 0), (0, d - 0.09), (w - 0.09, d - 0.09)): B.rbox("metal", u, v, 0, u + 0.09, v + 0.09, ph, r=0.008)
+        for s in range(ns):
             xx = 0.2
             while xx < w - 0.9:
                 bw = 0.8 + rs.rand() * 0.9; bh = 0.6 + rs.rand() * 0.6
                 if xx + bw > w - 0.15: break
-                B.rbox("cardboard" if rs.rand() > 0.35 else "whitesat", xx, 0.08, 0.46 + s * 1.5, xx + bw, d - 0.08, 0.46 + s * 1.5 + bh, r=0.015, rnd=rs.rand())
+                B.rbox("cardboard" if rs.rand() > 0.35 else "whitesat", xx, 0.08, 0.46 + s * pitch, xx + bw, d - 0.08, 0.46 + s * pitch + min(bh, pitch - 0.2), r=0.015, rnd=rs.rand())
                 xx += bw + 0.15 + rs.rand() * 0.6
     elif t == "crate":
         hh = f.get("h", 1.5)

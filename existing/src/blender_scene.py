@@ -160,6 +160,9 @@ def build_shell(B, lv, C):
             ring = ring.difference(cut)
             for r in rect_rings(lo): B.poly("ownsiding", r, 0, o["z0"]); B.poly("ownsiding", r, o["z1"], h + 0.5)
         for r in rect_rings(ring): B.poly("ownsiding", r, -1.0, h + 0.5)
+    elif lv.get("exposed"):
+        import pano_exposed
+        pano_exposed.build(B, lv, C)
     else:
         cp = Polygon(lv["ceil"][0], lv["ceil"][1:]) if lv.get("ceil") else C.shellp
         for r in rect_rings(cp): B.poly("ceil", r, h, h + 0.8)
@@ -646,8 +649,12 @@ def build_cans(B, lv, C, scene, watts=9.0):
             ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.07) * F)
             scene.collection.objects.link(ob); n += 1
             continue
-        B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
-        B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
+        if lv.get("exposed"):                                      # no ceiling to recess into: a surface disc under the joists
+            import pano_exposed
+            pano_exposed.can_disc(B, c, z, k)
+        else:
+            B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
+            B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
         li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0
         li.shadow_soft_size = 0.09; li.color = (1.0, 0.965, 0.92)
         ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06) * F)

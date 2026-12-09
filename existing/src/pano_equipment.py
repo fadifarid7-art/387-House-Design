@@ -179,25 +179,33 @@ def stacked_wd(B, lv, C, f, e, laundry_machine):
 
 
 def dehumidifier(B, lv, C, f, e):
-    M, w, d = orient(f["box"], e.get("front") or "y-")
-    zc = C.ceil_z((f["box"][0] + f["box"][2]) / 2, (f["box"][1] + f["box"][3]) / 2)
-    W, D, H, st = min(e["W"], w - 0.1), min(e["D"], d - 0.1), e["H"], e.get("stand") or 0.33
-    ox, oy = (w - W) / 2, (d - D) / 2
-    B.push(M)
-    B.rbox("whitesat", ox - 0.06, oy - 0.06, 0.0, ox + W + 0.06, oy + D + 0.06, 0.12, r=0.01)                    # drain pan
-    for sx in (ox + 0.08, ox + W - 0.08):
-        for sy in (oy + 0.12, oy + D - 0.12): B.rbox("metal", sx - 0.04, sy - 0.04, 0.02, sx + 0.04, sy + 0.04, st, r=0.006)
-    B.rbox("panel", ox, oy, st, ox + W, oy + D, st + H, r=0.03, seg=2)
-    for k in range(9):                                                                                         # intake grille on the front
-        zz = st + 0.12 + k * 0.08
-        if zz > st + H - 0.1: break
-        B.rbox("black", ox + 0.12, oy - 0.006, zz, ox + W - 0.12, oy + 0.004, zz + 0.03, r=0.004)
-    B.rbox("blackgloss", ox + W / 2 - 0.2, oy + D * 0.15, st + H - 0.004, ox + W / 2 + 0.2, oy + D * 0.15 + 0.12, st + H + 0.006, r=0.006)
-    oc = (ox + W / 2, oy + D * 0.6)                                                                            # 6 in. discharge up into F-1's trunk
-    B.cyl("galv", oc[0], oc[1], st + H, zc, 0.26, seg=24)
-    B.cyl("galv", oc[0], oc[1], st + H + 0.25, st + H + 0.35, 0.28, seg=24)
-    B.tube("black", [(ox + W + 0.02, oy + 0.3, st + 0.15), (ox + W + 0.1, oy - 0.1, 0.13), (ox + W * 0.8, oy - 0.6, 0.02)], 0.03, 8)   # condensate hose to FD-B
-    B.pop()
+    """DH-1 hung in a joist bay (owner, 6 Dec 2026): the 12 in. width between the joists, its top 1/2 in. under the subfloor, so it hangs only 4 in. below
+    the joists. Intake grille and filter door on the north end, a 6 in. discharge collar on the south end into the side of the trunk, an exposed
+    3/4 in. PVC condensate line from the north end down the north wall to an air gap over FD-B."""
+    import pano_exposed as PX
+    x0, y0, x1, y1 = f["box"]; cx = (x0 + x1) / 2
+    W, D, H = e["W"], e["D"], e["H"]; h = lv["h"]
+    ztop = h + PX.JOIST_D - 0.04; zb = ztop - H
+    yn, ys = y0, y0 + D
+    B.rbox("whitesat", cx - W / 2, yn, zb, cx + W / 2, ys, ztop, r=0.03, seg=2)
+    for k in range(7):                                                                                          # intake grille on the north end
+        zz = zb + 0.18 + k * 0.12
+        B.rbox("black", cx - W / 2 + 0.14, yn - 0.006, zz, cx + W / 2 - 0.14, yn + 0.004, zz + 0.035, r=0.004)
+    B.rbox("blackgloss", cx + 0.2, yn - 0.004, zb + 0.04, cx + 0.4, yn + 0.006, zb + 0.14, r=0.006)             # control panel
+    B.rbox("redh", cx - 0.38, yn - 0.01, zb + 0.05, cx - 0.30, yn + 0.004, zb + 0.10, r=0.004)                  # float switch
+    for yy in (yn + 0.55, ys - 0.55):                                                                           # galvanized straps under the unit, up the joists' faces
+        B.rbox("galv", cx - 0.62, yy, zb - 0.02, cx + 0.62, yy + 0.1, zb + 0.004, r=0.003)
+        for sx in (-1, 1): B.rbox("galv", cx + sx * 0.603 - (0.012 if sx > 0 else 0.0), yy, zb - 0.02, cx + sx * 0.603 + (0.0 if sx > 0 else 0.012), yy + 0.1, ztop - 0.1, r=0.002)
+    zc = zb + 0.38                                                                                              # discharge: a 6 in. collar into the trunk's north face
+    yt = PX.TRUNK_Y - PX.TRUNK_W / 2
+    B.tube("galv", [(cx, ys - 0.02, zc), (cx, yt + 0.03, zc)], 0.25, 24)
+    B.tube("galv", [(cx, ys + 0.0, zc), (cx, ys + 0.02, zc)], 0.285, 24)
+    dr = 0.045                                                                                                  # condensate: 3/4 in. PVC, sloped to the wall, down it, ending over FD-B
+    wall = 14.84
+    pts = [(cx, yn - 0.01, zb + 0.12), (cx, yn - 0.2, zb + 0.10), (cx, wall + 0.2, zb + 0.04), (cx, wall + 0.02, zb + 0.0), (cx, wall, zb - 0.06),
+           (cx, wall, 0.75), (cx, wall + 0.03, 0.62), (cx, wall + 0.16, 0.52), (cx, wall + 0.3, 0.46)]
+    B.tube("pvc", pts, dr, 10)
+    for zz in (2.2, 4.4, 6.3): B.rbox("metal", cx - 0.07, wall - 0.07, zz, cx + 0.07, wall - 0.02, zz + 0.05, r=0.004)   # pipe clips
 
 
 def floor_drain(B, lv, C, f, e):
