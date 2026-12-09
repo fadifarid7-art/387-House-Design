@@ -9,9 +9,9 @@ Sources are the maker's spec sheet or a distributor or retailer page that reprod
 | Tag | Reference model | Was in the model | Now | Source |
 |---|---|---|---|---|
 | F-1, F-2 (441) | Carrier Performance 96, 59TP6 040, 14 in. class, multipoise (upflow or downflow) | 14 x 29.5 x 34.8 | 14-3/16 x 29-1/2 x 35 | [Carrier 59TP6C product data](https://www.shareddocs.com/hvac/docs/1009/Public/02/59TP6C-04PD.pdf) |
-| F-A (390) | Daikin DM96VC0603BN | 17.5 x 29 x 34.5, coil 24 | 17-1/2 x 28-3/4 x 34-1/2, coil 22 | [Johnstone Supply](https://www.johnstonesupply.com/product-view?pID=L93-142) |
+| F-A (390) | Daikin DM96VC, 40k (same 17.5 in. cabinet as the 0603BN listed) | 17.5 x 29 x 34.5, coil 24 | 17-1/2 x 28-3/4 x 34-1/2, coil 22 | [Johnstone Supply](https://www.johnstonesupply.com/product-view?pID=L93-142) |
 | F-B (390) | Goodman GR9T960403AN | 14.2 x 29 x 34.5, coil 24 | 14 x 28-3/4 x 34-1/2, coil 22 | [AC Wholesalers](https://www.acwholesalers.com/Goodman-GR9T960403AN/p157294.html), [HVACDirect](https://hvacdirect.com/40-000-btu-96-afue-2-stage-goodman-gas-furnace-upflow-horizontal-gr9t960403an.html) |
-| F-C (390) | Daikin DM97MC0603BN | 17.5 x 29 x 34.5, coil 24 | 17-1/2 x 28-7/8 x 34-1/2, coil 22 | [Daikin DM97MC spec sheet](https://backend.daikincomfort.com/docs/default-source/product-documents/residential/specifications/ss-dm97mc.pdf) |
+| F-C (390) | Daikin DM97MC, smallest size (17.5 in. cabinet) | 17.5 x 29 x 34.5, coil 24 | 17-1/2 x 28-7/8 x 34-1/2, coil 22 | [Daikin DM97MC spec sheet](https://backend.daikincomfort.com/docs/default-source/product-documents/residential/specifications/ss-dm97mc.pdf) |
 | Cased coils (390) | Goodman CAPTA2422A3 (14 in.) / CAPTA3022B3 (17.5 in.) | 24 high | 22 high, 21 deep | [Goodman A-coil spec sheet](https://apps.goodmanmfg.com/brochures/files/66b6840011896SS-ACoil-R32.pdf) |
 | WH-1, WH-2, WH-A, WH-B, WH-C | A.O. Smith GPDX-50L, 50 gal power direct vent, 62,000 Btu/h | tank top 60 in. off the floor incl. 6 in. stand (a 54 in. tank) | 22 dia., tank 60-1/4 high, blower top 69 in.; on the 6 in. stand: tank top 66-1/4, blower top 75 | [A.O. Smith GPDX-50L](https://www.hotwater.com/products/power-direct-vent-proline-xe/gpdx-50l-300/100304437.html) |
 | DH-1 (441 basement) | Santa Fe Compact70, 70 pints/day, hanging kit 4036695 | 12 x 30 x 15, 6 in. collar | 12 W x 21 L x 12 H, 8 in. collar + 8 x 6 in. reducer into the trunk top; hangs about 3 in. below the joists | [Santa Fe Compact70 data sheet](https://www.domyown.com/msds/SF-Compact70-Data-Sheet.pdf), [SupplyHouse](https://www.supplyhouse.com/Santa-Fe-4044110-Compact70-Compact-Dehumidifier) |
@@ -35,7 +35,7 @@ Sources are the maker's spec sheet or a distributor or retailer page that reprod
 | Kitchen cabinets | Stock base 34-1/2 + 1-1/2 top = 36; wall cabinets 12 deep, bottoms 54 in. up | unchanged (matches) | | [KraftMaid sizes](https://www.kraftmaid.com/kraftmaid/kitchen-cabinet-sizes) |
 
 ## Notes
-- F-C: Daikin's DM97MC 80k size is a 21 in. cabinet, so the 17.5 in. cabinet in closet 307 means the 60k size. If the load calc needs more, the closet must take a 21 in. cabinet.
+- Furnace size: the M-002 load calc (Manual J method) needs 40k input for all three 390 flats. The upper flat, the largest, loses 20,370 Btu/h at the 9 F design day and about 28,400 Btu/h at -15 F, and a 40k, 96 % furnace puts out 38,400. No 390 furnace needs to be larger. Daikin's 80k modulating size is a 21 in. cabinet, which closet 307 could not take, but it is not needed.
 - No 14 in. 96 % furnace sold only as downflow turned up. A 14 in. multipoise unit (Carrier 59TP6 class) installs downflow, which is what F-1 needs.
 - The M and P sheets still list the older water heater heights (wh_top 5.0 ft) and the dehumidifier as 12 x 30 x 15 in. with a 6 in. collar. Update them in the next trade-set revision (task 60).
 - The range is modelled as a front-control range without a backguard. GE JB645 is used only for its cooktop height, width and depth.
