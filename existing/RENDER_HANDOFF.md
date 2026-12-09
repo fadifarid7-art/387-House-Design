@@ -1,7 +1,7 @@
 # Render handoff — final tour render (124 panoramas)
 
 Paste the block below the line into the Claude Code chat that runs **on the Mac** (M1 Pro, Metal), opened in the folder where you unzipped
-`387-House-Design-render.zip`. `existing/SETUP_MAC.md` in the zip has the full environment setup; this file is the run sheet.
+`387-House-Design-render.zip`. `existing/SETUP_MAC.md` in the zip has the full environment setup; this file is the run sheet. `existing/tour/QC_PRE_RENDER.md` lists what the pre-render QC fixed and what is left for the owner (nothing in it needs action on the Mac).
 
 ---
 
@@ -33,7 +33,7 @@ caffeinate -i ~/venv_bpy/bin/python render_panos.py --res 4096 --samples 64 --fo
 ```
 Writes `existing/tour/img/<id>.jpg` and `<id>_s.jpg` for all 124 nodes (441: 50, 390: 74). A finished image is skipped on re-run without `--force`, so it can resume if interrupted.
 
-**5. Check.** `ls existing/tour/img/*_s.jpg | wc -l` must print 124, and no `.jpg` may be under 50 KB. List any node ids that failed.
+**5. Check.** `ls existing/tour/img/*_s.jpg | wc -l` must print 124, and no `.jpg` may be under 50 KB. Open the spot-test panos in the viewer and look straight behind the start view (heading 180): there should be no vertical line where the image wraps. List any node ids that failed.
 
 **6. Publish as a separate artifact** (not over the existing one). Upload `existing/tour/tour.html`, `existing/tour/tour.json` and the whole `existing/tour/img/` folder together, keeping the relative paths, as one new artifact. If the image set is too big for a single publish, split it over several publishes to the same artifact URL (each later publish adds files). Give me the link.
 

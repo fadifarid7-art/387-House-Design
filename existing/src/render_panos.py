@@ -15,6 +15,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOUR = os.path.join(HERE, "..", "tour")
 
 
+def wrap_seam(im, n=None):
+    """Blend the equirect's left and right edges (heading 180): the denoiser does not wrap, so they can differ by a few grey levels and show as a vertical crease behind the start view. Steps over 24 levels are real edges and stay."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(im).astype(np.float32)
+    H, W, _ = a.shape
+    n = n or max(8, W // 128)
+    d = a[:, -1] - a[:, 0]
+    k = max(3, H // 256) | 1
+    d = np.stack([np.convolve(np.pad(d[:, c], k // 2, mode="edge"), np.ones(k) / k, mode="valid") for c in range(3)], 1)
+    d = np.where(np.abs(d).max(1, keepdims=True) < 24, d, 0.0)
+    w = (1 - np.arange(n) / n)[None, :, None]
+    a[:, :n] += 0.5 * d[:, None, :] * w
+    a[:, -n:] -= 0.5 * d[:, None, :] * w[:, ::-1]
+    return Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8))
+
+
 def render_level(key, args):
     import numpy as np
     from PIL import Image
@@ -36,7 +53,7 @@ def render_level(key, args):
         t = time.time()
         png = os.path.join(out, n["id"] + ".png")
         bs.render_at(scene, cam, n["pos"][:2], png, n["pos"][2])
-        im = Image.open(png).convert("RGB")
+        im = wrap_seam(Image.open(png).convert("RGB"))
         q = 86
         while True:
             jp = os.path.join(out, n["id"] + ".jpg")
