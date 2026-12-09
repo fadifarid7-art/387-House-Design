@@ -35,7 +35,7 @@ def build(B, lv, C):
     top = h + JOIST_D
     B.rbox("ceil", x0 - .3, y0 - .3, top, x1 + .3, y1 + .3, top + SUBFLOOR, r=0.004)          # subfloor above the joists, overlapping the walls
     for x in joist_xs(x0, x1):
-        B.rbox("ceil", x - JOIST_W / 2, y0 - .05, h, x + JOIST_W / 2, y1 + .05, top, r=0.01, rnd=0.0)
+        B.rbox("ceil", x - JOIST_W / 2, y0 + JOIST_W, h, x + JOIST_W / 2, y1 - JOIST_W, top, r=0.01, rnd=0.0)   # QC: butt the sill blocking (no coplanar overlap: black squares)
     for (a, b) in ((x0 - .05, x0 + JOIST_W), (x1 - JOIST_W, x1 + .05)):                         # rim joists along the walls
         B.rbox("ceil", a, y0 - .05, h, b, y1 + .05, top, r=0.01)
     for y in (y0, y1):                                                                          # and the sill blocking at the foundation walls, into the wall like the rims
