@@ -941,6 +941,31 @@ def furn_item(B, lv, C, f):
                 if xx + bw > w - 0.15: break
                 B.rbox("cardboard" if rs.rand() > 0.35 else "whitesat", xx, 0.08, 0.46 + s * pitch, xx + bw, d - 0.08, 0.46 + s * pitch + min(bh, pitch - 0.2), r=0.015, rnd=rs.rand())
                 xx += bw + 0.15 + rs.rand() * 0.6
+    elif t == "bookcase":                                       # tall open white-oak bookcase: sides, back, six shelves, books and a few objects
+        H = 6.2; th = 0.05
+        B.rbox("woodl", 0, 0, 0, th, d, H, r=0.006); B.rbox("woodl", w - th, 0, 0, w, d, H, r=0.006)
+        B.rbox("woodl", th, d - 0.03, 0.0, w - th, d, H, r=0.004)
+        for k in range(7):
+            zz = 0.12 + k * (H - 0.17) / 6
+            B.rbox("woodl", th, 0.0, zz, w - th, d - 0.03, zz + th, r=0.005)
+        for k in range(6):
+            zb = 0.12 + k * (H - 0.17) / 6 + th; xx = th + 0.08
+            while xx < w - th - 0.4:
+                run = 0.25 + rs.rand() * 0.5
+                if xx + run > w - th - 0.08: break
+                bh = 0.7 + rs.rand() * 0.25
+                if rs.rand() > 0.3:
+                    n = max(2, int(run / 0.08))
+                    for j in range(n): B.rbox("book", xx + j * run / n, 0.1, zb, xx + (j + 0.88) * run / n, d - 0.12, zb + bh * (0.8 + 0.2 * rs.rand()), r=0.004, rnd=rs.rand())
+                else:
+                    B.rbox("whitesat", xx, 0.12, zb, xx + run * 0.7, d - 0.14, zb + 0.4 + rs.rand() * 0.25, r=0.03)
+                xx += run + 0.12 + rs.rand() * 0.3
+    elif t == "lamp":                                           # arc-less floor lamp: round weighted base, slim brass stem, linen drum shade
+        cx, cy = w / 2, d / 2
+        B.cyl("black", cx, cy, 0.0, 0.05, 0.4 * min(w, d), seg=32)
+        B.cyl("brass", cx, cy, 0.05, 4.7, 0.016)
+        B.lathe("lamp", [(0.5 * min(w, d), 4.55), (0.5 * min(w, d), 5.25)], cx, cy, 40)
+        p = B.M @ np.array([cx, cy, 4.9, 1.0]); B.lamps.append((p[0], p[1], p[2], 9.0, 0.12))
     elif t == "crate":
         hh = f.get("h", 1.5)
         B.rbox("cardboard", 0, 0, 0, w, d, hh, r=0.02)

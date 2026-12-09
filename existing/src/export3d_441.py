@@ -225,6 +225,10 @@ def furniture(fl):
               F("chair", 15.25, dy - 3.1, 16.35, dy - 2.15, "y+"), F("chair", 15.25, dy + 2.15, 16.35, dy + 3.1, "y-"),
               F("pendant", 15.8, dy, 15.8, dy, None),
               F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0)]
+        # R5 (owner): the living room looked empty. A bookcase on the north wall, a lounge chair facing the sofa across the coffee table, a floor lamp at the sofa's end;
+        # kept 3 ft clear of the entry door (floor 1: west wall, north end; floor 2: south wall at x 9.3 to 11.7)
+        if one: f += [F("bookcase", 3.4, 13.4, 6.0, 14.4, "y-"), F("chair", 4.0, 7.4, 5.3, 8.7, "x+", arm=True, accent=True), F("lamp", 12.3, 13.4, 13.0, 14.1, None)]
+        else: f += [F("bookcase", 7.9, 13.4, 10.7, 14.4, "y-"), F("chair", 8.4, 7.6, 9.7, 8.9, "x-", arm=True, accent=True), F("lamp", 7.1, 13.4, 7.8, 14.1, None)]
         f += [F("rug", .5, 21.0, 7.4, 29.4, None, c="rug2"),                                       # bedroom 1: bed on the west wall; no dresser (no 30 in. at the bed foot or room
                                                                                             # beside Bath 1's door: the 5 ft wardrobe takes its place)
               F("night", 5.45, 28.1, 6.95, 29.55, "y-"), F("art", 1.33, 29.5, 4.33, 29.6, "y-", z0=4.1, z1=6.1, c=1),

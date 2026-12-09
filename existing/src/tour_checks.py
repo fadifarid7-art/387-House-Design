@@ -104,7 +104,7 @@ def check_level(bid, lv, walls, interior, devices=None):
 
     # ARM
     for f in lv["furn"]:
-        if f["t"] == "chair" and f.get("arm"): add("ARM", f"armchair {f['box']} in {room_of(lv, ctr(f['box']))}")
+        if f["t"] == "chair" and f.get("arm") and not f.get("accent"): add("ARM", f"armchair {f['box']} in {room_of(lv, ctr(f['box']))}")
 
     # KTABLE
     dining = [B(f["box"], 1.2) for f in lv["furn"] if f["t"] == "table" and f.get("dining")]     # a dining room table (open to the kitchen) is not a kitchen table

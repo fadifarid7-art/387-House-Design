@@ -644,14 +644,22 @@ def review_edits(fl, fx, furn, walls):
         y0, y1 = bed["box"][1], bed["box"][3]
         move([0.95, 22.3, 2.45, 23.8], [0.95, y0 - 1.55, 2.45, y0 - .05])
         move([0.96, 24.9, 1.06, 27.9], [0.96, (y0 + y1) / 2 - 1.5, 1.06, (y0 + y1) / 2 + 1.5])
-        move([2.95, 18.97, 6.45, 20.97], [2.45, 18.97, 5.95, 20.47])   # desk off the bath door's casing, 18 in. deep so its chair stays out of the bed's 30 in.
-        move([3.9, 21.2, 5.2, 22.4], [3.55, 20.6, 4.85, 21.8])
+        move([2.95, 18.97, 6.45, 20.97], [3.0, 18.97, 6.3, 20.47])   # desk off the bath door's casing, 18 in. deep so its chair stays out of the bed's 30 in.
+        move([3.9, 21.2, 5.2, 22.4], [3.6, 20.6, 4.9, 21.8])
         drop([11.28, 20.6, 12.78, 23.0])                           # bedroom 1 dresser: in front of the wall register and the bedroom door; the room has a closet
         # bedroom 2, owner's option A (bed kept, both sides open), adjusted: the 2 ft move west would block Bath 2's only door (x 12.95), so the desk is
         # 41 in. wide on the north wall, 3 ft clear of that door, with its chair at its west end 2.5 ft off the bed foot
-        move([16.0, 0.75, 20.0, 2.75], [15.95, 0.75, 19.35, 2.75])
-        move([17.2, 2.9, 18.8, 4.1], [15.95, 2.9, 16.85, 4.1])
-        _find(fx, [19.4, 3.1, 26.07, 8.1])["ok"] = ["BED"]
+        # R5 (owner): the dresser blocked the way to the bed. Bed turned 90 degrees, its head on the south wall and its long side against the east
+        # (window) wall; the desk takes the north wall with the room in front of it, the dresser the south wall, one nightstand at the head
+        def near(items, t, cx, cy):
+            return min((i for i in items if i["t"] == t), key=lambda i: math.hypot((i["box"][0] + i["box"][2]) / 2 - cx, (i["box"][1] + i["box"][3]) / 2 - cy))
+        bed = _find(fx, [19.4, 3.1, 26.07, 8.1]); bed.update(box=[21.07, 0.8, 26.07, 7.47], head="y-", back="y-"); bed["ok"] = ["BED"]
+        furn.remove(near(furn, "night", 25.3, 8.8)); n2 = near(furn, "night", 25.3, 2.3); n2.update(box=[19.5, 0.8, 21.0, 2.3], face="y+")
+        dk = near(furn, "desk", 18.0, 1.75); dk.update(box=[17.2, 7.9, 20.6, 9.9], face="y-")
+        ch = near(furn, "chair", 18.0, 3.5); ch.update(box=[18.1, 6.5, 19.2, 7.7], face="y+")
+        dr = near(furn, "dresser", 18.0, 9.1); dr.update(box=[15.95, 0.8, 18.95, 2.3], face="y+")
+        rg = near(furn, "rug", 19.0, 5.5); rg.update(box=[18.7, 1.5, 25.8, 8.6])
+        ar = near(furn, "art", 18.0, 9.8); ar.update(box=[17.9, 9.78, 20.3, 9.88])
     if fl == 4:                                                    # middle flat (Apt B)
         for bx in ([8.2, 1.3, 10.4, 3.5], [21.5, 19.4, 23.7, 21.6],
                    [15.2, 4.0, 17.4, 6.2], [16.3, 5.1, 16.3, 5.1], [15.75, 6.4, 16.85, 7.4], [15.75, 2.8, 16.85, 3.8], [14.1, 4.55, 15.1, 5.65],
@@ -671,6 +679,8 @@ def review_edits(fl, fx, furn, walls):
         move([3.3, 23.0, 6.7, 25.0], [3.3, 24.45, 6.7, 26.45])
         bed = _find(fx, [20.43, -0.2, 27.1, 4.8]); bed["box"] = [20.85, -0.2, 27.1, 4.3]   # bedroom 4: a full-size bed (54 x 75 in.) leaves 30 in. on its free side
         move([25.5, 4.8, 27.1, 6.3], [25.6, 4.4, 27.1, 5.9])
+        # R5 (owner): bedroom 4 had no desk (student flat). A 33 x 18 in. desk on the north wall at the data outlet, clear of the closet's bifold (2 ft) and the bed foot
+        furn.append(dict(t="desk", box=[15.6, -0.2, 18.35, 1.3], face="y+")); furn.append(dict(t="chair", box=[16.2, 1.45, 17.3, 2.65], face="y-"))
         move([27.0, 0.9, 27.09, 3.7], [27.0, .65, 27.09, 3.45])
         it = _find(furn, [0.2, 2.5, 1.7, 5.5]); it.update(face="y-", box=flush([5.9, 10.5, 8.3, 11.95], "y+", walls))   # bedroom 3: dresser off the bed's side, onto the south wall
         move([0.2, 7.1, 2.2, 11.1], [0.2, 8.9, 2.2, 10.9])
