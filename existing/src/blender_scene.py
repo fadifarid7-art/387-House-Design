@@ -139,11 +139,33 @@ def rect_rings(g):
     return out
 
 
+def tidy_rings(rings, close=0.12, tol=0.02):
+    """Wall outlines carry sub-inch jogs and slivers where wall segments meet (0.003 to 0.05 ft). Each one shows as a faint
+    vertical crease on an otherwise flat wall, so close notches narrower than about an inch and drop collinear points."""
+    try:
+        p = Polygon(rings[0], rings[1:]).buffer(0)
+        q = p.buffer(-0.05, join_style=2).buffer(0.05, join_style=2)                      # spikes under an inch
+        q = q.buffer(close, join_style=2).buffer(-close, join_style=2).simplify(tol, preserve_topology=True)
+        if q.is_empty or q.area < p.area * 0.9: return [rings]
+        return rect_rings(q) or [rings]
+    except Exception:
+        return [rings]
+
+
 def build_shell(B, lv, C):
     h = lv["h"]
     B.tag = "shell"
+    # pieces with the same height range are fused first: two solids that meet on a mitre leave a hairline seam
+    groups = {}
     for p in lv["pieces"]:
-        B.poly("wall", p["r"], p["z0"], p["z1"], bottom=p["z0"] > 0, top=p["z1"] < h - 0.01 or C.attic)
+        try: groups.setdefault((p["z0"], p["z1"]), []).append(Polygon(p["r"][0], p["r"][1:]).buffer(0))
+        except Exception: groups.setdefault((p["z0"], p["z1"]), [])
+    for (z0, z1), polys in groups.items():
+        if not polys: continue
+        u = unary_union([q.buffer(0.01, join_style=2) for q in polys]).buffer(-0.01, join_style=2)
+        for rr in rect_rings(u):
+            for r2 in tidy_rings(rr):
+                B.poly("wall", r2, z0, z1, bottom=z0 > 0, top=z1 < h - 0.01 or C.attic)
     # structural floor (dark, shows only in the plank joints) and the ceiling slab; both overlap the walls so no light leaks
     holes_f = lv["floor"][1:]
     slab = C.shellp

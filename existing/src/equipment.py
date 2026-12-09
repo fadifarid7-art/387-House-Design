@@ -122,6 +122,26 @@ def attach(bid, lv, fx, walls, interior):
         others = unary_union([sbox(*g["box"]) for g in out if g is not f and g["t"] not in ("panel", "fd") and g["box"][2] - g["box"][0] > .05 and g["box"][3] - g["box"][1] > .05])
         free = interior.difference(walls).difference(others)
         e["front"] = "y-" if e.get("hung") else front_of(f["box"], e["W"] if e["kind"] != "wh" else e["W"], free)
+    if bid == "390":                                             # P sheets: a trapped funnel floor drain beside every heater (FD-A, FD-B, FD-C) takes its pan, T&P and the furnace condensate
+        for f in list(out):
+            e = f.get("eq")
+            if not e or e["kind"] != "wh" or not e.get("front"): continue
+            x0, y0, x1, y1 = f["box"]; k = e["front"]
+            nx, ny = {"x-": (-1, 0), "x+": (1, 0), "y-": (0, -1), "y+": (0, 1)}[k]
+            hit = None
+            for dist in (0.75, 0.95, 0.6):
+                for lat in (0.0, 0.5, -0.5):
+                    px = (x0 + x1) / 2 + nx * ((x1 - x0) / 2 + dist) + (lat if ny else 0)
+                    py = (y0 + y1) / 2 + ny * ((y1 - y0) / 2 + dist) + (lat if nx else 0)
+                    bx = sbox(px - .3, py - .3, px + .3, py + .3)
+                    if interior.buffer(-.05).contains(bx) and not bx.intersects(walls) and not any(bx.intersects(sbox(*g["box"])) for g in out if g["t"] not in ("fd", "panel") and g["box"][2] - g["box"][0] > .05 and g["box"][3] - g["box"][1] > .05):
+                        hit = (px, py); break
+                if hit: break
+            if hit:
+                tag = "FD-" + e["tag"][-1]
+                out.append(dict(t="fd", box=[round(hit[0] - .25, 3), round(hit[1] - .25, 3), round(hit[0] + .25, 3), round(hit[1] + .25, 3)], back=None, tag=tag,
+                                eq=dict(kind="fd", tag=tag, bid=bid, lv=str(lv), W=0.5, D=0.5, H=0.0, sched="2 in. funnel floor drain beside the heater: pan, T&P and condensate drain to it (air gap)", verify=False, src="P-001 detail 1", funnel=True)))
+            else: notes.append(f"{bid} {lv}: no clear floor beside {e['tag']} for its funnel drain")
     for r in R:
         if r["tag"] not in used: notes.append(f"{bid} {lv}: {r['tag']} ({r['kind']}) is on the schedules but not in the tour")
     return out, notes

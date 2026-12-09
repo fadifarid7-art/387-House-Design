@@ -24,6 +24,64 @@ def valve(B, x, y, z, ax, handle):
     B.rbox(handle, x - 0.02, y - 0.26, z + 0.05, x + 0.02, y - 0.02, z + 0.08, r=0.008)
 
 
+def _targets(lv, f, p):
+    """Where a unit's drains end: the nearest funnel floor drain (FD) in its closet, else the nearest chase (the drain stack's wall). Returns (kind, box) or None."""
+    import numpy as np
+    best = None
+    cands = [g for g in lv["fx"] if g is f or g["t"] in ("fd",)]
+    cands = [g for g in lv["fx"] if g is not f and g["t"] == "fd"]
+    if (f.get("eq") or {}).get("bid") == "441" and not cands:                      # 441's closets: the 2 in. CD stack stands in the wall between the heater and the furnace (b441_mr.CHASE)
+        cands = [dict(t="chase", box=[21.19, 16.9, 23.19, 18.11])]
+    for g in cands:
+        b = g["box"]; qx = min(max(p[0], b[0]), b[2]); qy = min(max(p[1], b[1]), b[3])
+        dd = math.hypot(qx - p[0], qy - p[1]) + (0.0 if g["t"] == "fd" else 1.0)          # a funnel drain is preferred to a stack
+        if dd < 7.0 and (best is None or dd < best[0]): best = (dd, g["t"], b)
+    return best and (best[1], best[2])
+
+
+def drains(B, lv, C, f, e, M, stubs):
+    """Owner's review R5: nothing may end in the air. Each stub (furnace + coil condensate CD, water-heater pan PD, T&P relief) is piped in
+    3/4 in. PVC (T&P in copper) to the funnel drain beside the heater (the P sheets' FD-A/B/C: air gap above the funnel) or, in 441, through the
+    wall of the chase that carries the 2 in. drain stack. Drawn in the world frame."""
+    import numpy as np
+    from shapely.geometry import LineString, box as sbox
+    obst = [sbox(*g["box"]) for g in lv["fx"] if g["t"] not in ("fd", "chase", "panel") and g["box"][2] - g["box"][0] > 0.05 and g["box"][3] - g["box"][1] > 0.05]
+    for kind, lp, zr in stubs:
+        p0 = (M @ np.array([lp[0], lp[1], lp[2], 1.0]))[:3]
+        tg = _targets(lv, f, p0)
+        if not tg: continue
+        tk, tb = tg
+        mat, rad = ("copper", PIPE["cu"]) if kind == "tp" else ("pvc", 0.045)
+        if tk == "fd":
+            tx, ty = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2; tz = 0.42
+        else:
+            tx = min(max(p0[0], tb[0] + 0.25), tb[2] - 0.25); ty = min(max(p0[1], tb[1] + 0.25), tb[3] - 0.25); tz = max(zr, 0.4 if kind == "pd" else zr)
+            if p0[0] < tb[0]: tx = tb[0]                                                    # land on the face that looks at the unit (the hall side)
+            elif p0[0] > tb[2]: tx = tb[2]
+            elif p0[1] < tb[1]: ty = tb[1]
+            else: ty = tb[3]
+            zr = tz
+        mine = sbox(*f["box"]).buffer(-0.02)
+        for order in ((0, 1), (1, 0)):
+            mid = (tx, p0[1]) if order == (0, 1) else (p0[0], ty)
+            pts = [(p0[0], p0[1], p0[2]), (p0[0], p0[1], zr), (mid[0], mid[1], zr), (tx, ty, zr)]
+            if tk == "fd": pts.append((tx, ty, tz))
+            clean = [pts[0]]
+            for q in pts[1:]:
+                if max(abs(q[i] - clean[-1][i]) for i in range(3)) > 1e-3: clean.append(q)
+            ok = all(not LineString([(a[0], a[1]), (b[0], b[1])]).buffer(0.04).intersects(mine) and
+                     not any(LineString([(a[0], a[1]), (b[0], b[1])]).buffer(0.04).intersects(o) for o in obst) for a, b in zip(clean, clean[1:]) if (a[0], a[1]) != (b[0], b[1]))
+            if ok: break
+        if len(clean) > 1: B.tube(mat, clean, rad, 10)
+        if tk == "chase":
+            B.cyl("white", tx, ty, zr - 0.012, zr + 0.012, 0.085, seg=14) if False else None
+            B.rbox("white", tx - 0.07, ty - 0.07, zr - 0.07, tx + 0.07, ty + 0.07, zr + 0.07, r=0.01)                  # escutcheon on the stack's wall
+        for a, b in zip(clean, clean[1:]):                                          # pipe clips on the long horizontal runs
+            if abs(a[2] - b[2]) < 1e-3 and math.hypot(b[0] - a[0], b[1] - a[1]) > 1.4:
+                cxm, cym = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+                B.rbox("metal", cxm - 0.045, cym - 0.045, a[2] - 0.07, cxm + 0.045, cym + 0.045, a[2] + 0.07, r=0.004)
+
+
 def furnace(B, lv, C, f, e):
     x0, y0, x1, y1 = f["box"]
     M, w, d = orient(f["box"], e.get("front") or "y-")
@@ -33,6 +91,7 @@ def furnace(B, lv, C, f, e):
     coil, plat = e.get("coil") or 2.0, e.get("plat") or 0.0
     B.push(M)
     X0, X1, Y0, Y1 = ox, ox + W, oy, oy + D
+    stubs = []
 
     def cabinet(z0, louvres=True):
         B.rbox("furncab", X0, Y0, z0, X1, Y1, z0 + H, r=0.012)
@@ -56,7 +115,7 @@ def furnace(B, lv, C, f, e):
         dx = X0 + 0.12; dz = z0 + 0.12
         B.tube("pvc", [(dx, Y0 + 0.02, dz), (dx, Y0 - 0.16, dz), (dx, Y0 - 0.16, dz - 0.25), (dx + 0.12, Y0 - 0.16, dz - 0.25),
                        (dx + 0.12, Y0 - 0.16, dz - 0.05)], 0.05, 10)
-        B.tube("pvc", [(dx + 0.12, Y0 - 0.16, dz - 0.12), (dx + 0.12, Y0 - 0.16, 0.05)], 0.05, 10)
+        stubs.append(("cd", (dx + 0.12, Y0 - 0.16, dz - 0.12), 1.3))                           # the trap's outlet: piped on to the drain by drains()
         B.rbox("redh", X1 - 0.18, Y0 - 0.03, z0 + 0.1, X1 - 0.08, Y0 - 0.005, z0 + 0.16, r=0.004)                  # float switch on the pan
 
     def plenum(z0, z1, mat="galv"):
@@ -104,6 +163,7 @@ def furnace(B, lv, C, f, e):
     B.rbox("steel", (X1 if side < 0 else X0 - 0.06) + (0.0 if side < 0 else 0.0), Y0 + D * 0.2, zt + 0.55,
            (X1 + 0.06 if side < 0 else X0), Y0 + D * 0.2 + 0.25, zt + 0.9, r=0.006)        # service switch box on the cabinet
     B.pop()
+    drains(B, lv, C, f, e, M, stubs)
 
 
 def water_heater(B, lv, C, f, e):
@@ -117,7 +177,15 @@ def water_heater(B, lv, C, f, e):
     c = (w / 2, d / 2)
     # pan (24 in.), drain stub to the back; leak sensor puck
     B.lathe("whitesat", [(0.0, 0.0), (PR, 0.0), (PR, 0.2), (PR - 0.03, 0.2), (PR - 0.03, 0.025), (0.0, 0.025)], c[0], c[1], 40)
-    B.tube("pvc", [(c[0] + PR * 0.7, c[1] + PR * 0.7, 0.08), (c[0] + PR * 0.82, c[1] + PR * 0.82, 0.08)], 0.06, 10)
+    import numpy as np
+    ux, uy = math.sqrt(0.5), math.sqrt(0.5)                                          # the pan's drain outlet points toward its drain (the FD or the stack)
+    tgt = _targets(lv, f, (cx, cy))
+    if tgt:
+        tb_ = tgt[1]; qx = min(max(cx, tb_[0]), tb_[2]); qy = min(max(cy, tb_[1]), tb_[3])
+        lt = np.linalg.inv(M) @ np.array([qx, qy, 0.0, 1.0]); vx, vy = lt[0] - c[0], lt[1] - c[1]; nn = math.hypot(vx, vy)
+        if nn > 1e-6: ux, uy = vx / nn, vy / nn
+    B.tube("pvc", [(c[0] + PR * 0.7 * ux, c[1] + PR * 0.7 * uy, 0.08), (c[0] + PR * 0.82 * ux, c[1] + PR * 0.82 * uy, 0.08)], 0.06, 10)
+    stubs = [("pd", (c[0] + PR * 0.84 * ux, c[1] + PR * 0.84 * uy, 0.08), 0.1)]
     B.cyl("blackgloss", c[0] - PR * 0.55, c[1] - PR * 0.3, 0.025, 0.06, 0.07, seg=12)
     # stand: a steel platform on four legs
     B.rbox("metal", c[0] - R * 0.78, c[1] - R * 0.78, st - 0.06, c[0] + R * 0.78, c[1] + R * 0.78, st, r=0.01)
@@ -157,6 +225,7 @@ def water_heater(B, lv, C, f, e):
     B.tube("brass", [(c[0] + R - 0.05, tp[1], top - 0.55), (tp[0] + 0.12, tp[1], top - 0.55)], 0.055, 10)
     B.rbox("brass", tp[0] + 0.05, tp[1] - 0.05, top - 0.5, tp[0] + 0.15, tp[1] + 0.05, top - 0.35, r=0.01)
     B.tube("copper", [(tp[0] + 0.16, tp[1], top - 0.55), (tp[0] + 0.22, tp[1], top - 0.6), (tp[0] + 0.22, tp[1], 0.7)], PIPE["cu"], 10)
+    stubs.append(("tp", (tp[0] + 0.22, tp[1], 0.7), 0.7))
     # gas: down the front-left corner, drip leg, shutoff, flex to the control
     gx, gy = c[0] - R - 0.12, c[1] - R * 0.35
     B.tube("black", [(gx, gy, zc), (gx, gy, 1.2)], PIPE["gas"], 10)
@@ -164,6 +233,7 @@ def water_heater(B, lv, C, f, e):
     valve(B, gx, gy, 1.75, "z", "yellow")
     B.tube("steel", [(gx, gy, 1.3), (gx + 0.12, gy - 0.12, 1.15), (c[0] - 0.17, c[1] - R - 0.05, 1.1)], 0.03, 8)
     B.pop()
+    drains(B, lv, C, f, e, M, stubs)
 
 
 def stacked_wd(B, lv, C, f, e, laundry_machine):
@@ -210,6 +280,10 @@ def dehumidifier(B, lv, C, f, e):
 
 def floor_drain(B, lv, C, f, e):
     x0, y0, x1, y1 = f["box"]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if e.get("funnel"):                                         # funnel (indirect-waste) drain: a 2 in. hub with a cone rim 2 in. above the floor (IPC 802)
+        B.lathe("whitesat", [(0.07, 0.0), (0.07, 0.03), (0.22, 0.17), (0.24, 0.17), (0.24, 0.185), (0.2, 0.185), (0.06, 0.05), (0.06, 0.0)], cx, cy, 28)
+        B.lathe("steel", [(0.0, 0.0), (0.26, 0.0), (0.27, 0.004)], cx, cy, 28)
+        return
     B.lathe("steel", [(0.0, 0.004), (0.25, 0.004), (0.26, 0.0)], cx, cy, 28)
     for k in range(-3, 4): B.rbox("black", cx - 0.17, cy + k * 0.05 - 0.012, 0.0, cx + 0.17, cy + k * 0.05 + 0.012, 0.006, r=0.002)
 

@@ -131,6 +131,14 @@ def check_level(bid, lv, walls, interior, devices=None):
         sc, sa = hinge_backing(o, walls, cur), hinge_backing(o, walls, alt)
         lf = leaf_box(o)
         hit = [f["t"] for f in furn + fx if B(f["box"]).intersection(lf).area > .02]
+        mate = [p for p in doors if p is not o and p["kind"] not in ("bifold", "entry") and p["axis"] == o["axis"] and abs(p["w"] - o["w"]) < .05
+                and (abs(p["a1"] - o["a0"]) < .05 or abs(o["a1"] - p["a0"]) < .05)]
+        if mate:                                                    # a double door: every leaf hinged on its outer jamb, both opening the same way
+            want = "lo" if mate[0]["a0"] > o["a0"] else "hi"
+            if cur != want or mate[0]["swing"] != o["swing"]:
+                add("HINGE", f"double door {o['axis']} {o['w']} {o['a0']}-{o['a1']}: leaf hinged {cur}, swing {o['swing']} (outer jamb {want}, same swing as its mate {mate[0]['swing']})")
+            if hit: add("HINGE", f"door {o['axis']} {o['w']} {o['a0']}-{o['a1']} open leaf hits {hit}")
+            continue
         if sc > sa + 1.0: add("HINGE", f"door {o['axis']} {o['w']} {o['a0']}-{o['a1']} hinge {cur}: the open leaf stands {sc:.1f} ft off the wall behind it; hinged {alt} {sa:.1f} ft ({room_of(lv, ctr(lf.bounds))})")
         if hit: add("HINGE", f"door {o['axis']} {o['w']} {o['a0']}-{o['a1']} open leaf hits {hit}")
 

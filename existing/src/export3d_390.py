@@ -703,8 +703,8 @@ def barn_door(o, side, walls, ov=.04, t=.125, gap=.06):
     o.update(kind="barn", slide="lo", swing=side, panel=[rnd(v) for v in ((lo, c0, hi, c1) if hz else (c0, lo, c1, hi))], face=rnd(face))
 
 
-DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="lo"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
-              (5, "v", 13.525, 12.865): dict(hinge="hi", swing=-1)}         # upper flat mechanical door: swings into the closet, beside the furnace, not across the hall
+DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="hi"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
+              (5, "v", 13.525, 12.865): dict(hinge="hi", swing=1)}          # equipment-closet double doors: each leaf hinged on its outer jamb, both opening the same way (a pair, not a post in the middle)
 FINDINGS = []
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
 except OSError: DEVICES = []
