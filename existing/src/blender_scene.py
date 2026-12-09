@@ -175,6 +175,8 @@ def build_shell(B, lv, C):
         for q in lv["ceil_quads"]:
             B.quad("ceil", *q)
             B.quad("ceil", *[(p[0], p[1], p[2] + 0.4) for p in q])
+            for a, b_ in zip(q, q[1:] + q[:1]):                    # tour QC: closed edges, so a step between two panels (7.68 / 7.77 ft) is a face, not a slit
+                B.quad("ceil", a, b_, (b_[0], b_[1], b_[2] + 0.4), (a[0], a[1], a[2] + 0.4))
         ring = C.shellp.buffer(0.3, join_style=2).difference(C.shellp.buffer(0.02, join_style=2))
         for o in lv["windows"]:
             cut = sbox(o["a0"], o["w"] - 1, o["a1"], o["w"] + 1) if o["axis"] == "h" else sbox(o["w"] - 1, o["a0"], o["w"] + 1, o["a1"])
@@ -190,7 +192,7 @@ def build_shell(B, lv, C):
         for r in rect_rings(cp): B.poly("ceil", r, h, h + 0.8)
         for hr in (lv.get("ceil") or [])[1:]:            # stair shaft above the opening
             hp = Polygon(hr)
-            for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h + 0.8, h + 8.0, bottom=False)
+            for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h, h + 8.0, bottom=False)   # from the wall tops: sealed shaft
             for r in rect_rings(hp.buffer(0.25, join_style=2)): B.poly("ceil", r, h + 8.0, h + 8.4)
     for hr in holes_f:                                       # stair well below a floor opening
         hp = Polygon(hr)
@@ -305,9 +307,10 @@ def casing(B, W, H, z0=0.0, stool=False):
     an apron of the same casing below. Local x along the opening (0..W), local y INTO the wall (the room is at y<0)."""
     cw, ct = CAS_W, CAS_T
     zb = z0 + (0.06 if stool else 0.0)
-    B.rbox("trim", -cw, -ct, zb, 0.0, 0.01, H + cw, r=0.008)                 # legs: run past the head so the mitre reads as one frame
-    B.rbox("trim", W, -ct, zb, W + cw, 0.01, H + cw, r=0.008)
-    B.rbox("trim", 0.0, -ct, H, W, 0.01, H + cw, r=0.008)                    # head
+    rv = 0.012                                                              # tour QC: set ON the jamb edge (a 3/16 in. reveal), so no open joint shows
+    B.rbox("trim", -cw + rv, -ct, zb, rv, 0.01, H + cw - rv, r=0.008)       # legs: run past the head so the mitre reads as one frame
+    B.rbox("trim", W - rv, -ct, zb, W + cw - rv, 0.01, H + cw - rv, r=0.008)
+    B.rbox("trim", rv, -ct, H - rv, W - rv, 0.01, H + cw - rv, r=0.008)      # head
     if stool:
         B.rbox("trim", -cw - 0.08, -0.13, z0, W + cw + 0.08, 0.02, z0 + 0.06, r=0.01, seg=2)   # stool: 3/4 in., eased nose, 1 in. past the casing
         B.rbox("trim", -cw, -ct + 0.004, z0 - cw, W + cw, 0.01, z0, r=0.008)                   # apron: the same 2-1/4 in. casing
@@ -409,7 +412,8 @@ def build_doors(B, lv, C):
             hs = bifold_room_side(lv, o)
             fs = f1 if hs > 0 else f0
             ang = (math.pi / 2 if hs > 0 else -math.pi / 2) if hz else (0.0 if hs > 0 else math.pi)
-            ends = [("lo", 0), ("lo", 1)] if n == 2 else [("lo", 0), ("lo", 1), ("hi", 0), ("hi", 1)]
+            st = o.get("hinge") if o.get("hinge") in ("lo", "hi") else "lo"         # a single pair stacks at its hinge jamb
+            ends = [(st, 0), (st, 1)] if n == 2 else [("lo", 0), ("lo", 1), ("hi", 0), ("hi", 1)]
             for end, k in ends:
                 hx = (a0 + J + tp / 2 + 0.008 + k * (tp + 0.006)) if end == "lo" else (a1 - J - tp / 2 - 0.008 - k * (tp + 0.006))
                 Mi = frame(hx, fs - hs * 0.02, ang) if hz else frame(fs - hs * 0.02, hx, ang)

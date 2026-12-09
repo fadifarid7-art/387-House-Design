@@ -491,8 +491,10 @@ def level(fl):
     for o in door_ops:                                             # owner's tour review: hinge each leaf so it opens into the corner, not across the way in (tour_checks HINGE)
         for (lf, ax, w, a0), hg in DOOR_HINGE.items():
             if lf == fl and o["axis"] == ax and abs(o["w"] - w) < .01 and abs(o["a0"] - a0) < .01: o.update(hg)
+    door_ops += [dict(o) for o in EXTRA_DOORS.get(fl, [])]
     for bf in L["bifolds"]:
         o = tdoor(bf[1], bf[2], bf[3], bf[4], "lo", 1); o.update(hinge="lo", swing=0, kind="bifold"); door_ops.append(o)
+        if fl == 4 and o["axis"] == "h" and abs(o["w"] - 15.3) < .01 and abs(o["a0"] - 18.6) < .01: o["hinge"] = "hi"   # tour QC: Apt B bedroom 1 closet pair stacks at its east jamb, clear of the room door
     for o in door_ops: o["half"] = half_for(walls, o["axis"], o["w"], o["a0"], o["a1"])
     for o in door_ops:                                             # owner's tour review: attic bath doors become barn doors (no leaf swinging into the small baths)
         for (lf, ax, w, a0), side in BARN.items():
@@ -522,6 +524,10 @@ def level(fl):
     kitchen_std(fl, fx)
     fx[:], eqn = equipment.attach("390", fl, fx, walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops])), interior); FINDINGS.extend(f"390 {fl} EQUIP: {n}" for n in eqn)   # real sizes from the M / P / E schedules
     FINDINGS.extend(f"TUB-AP {n}" for n in tub_access.attach("390", fl, fx, furn, walls, interior, rooms))     # access panel at every tub mixer
+    for f in fx:                                                   # Apt C bath 1: the P set's valve, 8 in. toward the apron, reached through the AP inside the pantry
+        if fl == 5 and f["t"] == "tub" and [round(v, 2) for v in f["box"]] == [24.6, 15.6, 27.1, 20.6]:
+            f["valve"] = "y+"; f["ap"] = dict(side="y+", off=0.46, z=3.78, room="Pantry", size=1.0, frame=14 / 12, at=[25.2, 20.6])
+            FINDINGS[:] = [n for n in FINDINGS if not n.startswith("TUB-AP 390 5: tub [24.6, 15.6")]
     cans = lights(fl, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs
@@ -541,6 +547,9 @@ def level(fl):
     if stairs: lv["stairs"] = stairs
     if landings: lv["landings"] = landings
     ceil_holes = [tg(box(*r)) for r in st["ceil_holes"]]
+    if fl == 4 and ceil_holes:                                     # tour QC: the opening over flight 2 stops over the stair hall's north wall (y 11.15-11.48) and
+        ceil_holes = [h_.difference(box(18.0, 9.0, 21.45, 15.2)).difference(box(18.0, 9.0, 24.4, 11.3)) for h_ in ceil_holes]   # the closet's east wall
+        ceil_holes = [h_ for h_ in ceil_holes if not h_.is_empty]                                                                 # (x 21.3-21.63): no slits
     if ceil_holes and not attic:
         c_ = tg(floor_old).difference(unary_union(ceil_holes)); lv["ceil"] = rings(c_)[0]
     if attic: lv["ceil_quads"] = attic_quads(floor_old)
@@ -715,7 +724,8 @@ def barn_door(o, side, walls, ov=.04, t=.125, gap=.06):
 
 DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="hi"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
               (5, "v", 13.525, 12.865): dict(hinge="hi", swing=1)}          # equipment-closet double doors: each leaf hinged on its outer jamb, both opening the same way (a pair, not a post in the middle)
-FINDINGS = []
+EXTRA_DOORS = {5: [dict(axis="h", w=23.175, a0=23.62, a1=25.0, hinge="lo", swing=-1, kind="door")]}   # tour QC: the existing pantry (313) has a door to the kitchen
+FINDINGS = []                                                                                           # (A-sheet note 11: door and shelves to verify); 1'-4" leaf, opens in
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
 except OSError: DEVICES = []
 

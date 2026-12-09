@@ -72,8 +72,8 @@ def lounge(B, w, d, mat="boucle"):
     """Contemporary armchair (for 'arm' chairs): a deep bouclé seat with a rounded back on a black base."""
     pf = _pf()
     for (u, v) in ((0.25, 0.25), (w - 0.25, 0.25), (0.25, d - 0.25), (w - 0.25, d - 0.25)): leg(B, "black", u, v, 0, 0.45, 0.022, 0.035)
-    B.rbox(mat, 0.0, 0.0, 0.42, w, d, 1.15, r=0.1, seg=3)
-    B.rbox(mat, 0.0, d - 0.55, 0.42, w, d, 2.5, r=0.2, seg=4)
+    B.rbox(mat, 0.04, 0.02, 0.42, w - 0.04, d - 0.02, 1.15, r=0.1, seg=3)          # QC: seat and back inset from the arms' outer faces
+    B.rbox(mat, 0.04, d - 0.55, 0.42, w - 0.04, d, 2.5, r=0.2, seg=4)               # (coplanar faces rendered as black gaps under the arms)
     B.rbox(mat, 0.0, 0.0, 0.42, 0.34, d, 1.7, r=0.15, seg=4); B.rbox(mat, w - 0.34, 0.0, 0.42, w, d, 1.7, r=0.15, seg=4)
     B.rbox(mat, 0.34, 0.02, 1.05, w - 0.34, d - 0.5, 1.5, r=0.1, seg=3, sub=6, puff=0.06)
 

@@ -38,8 +38,12 @@ def build(B, lv, C):
         B.rbox("ceil", x - JOIST_W / 2, y0 - .05, h, x + JOIST_W / 2, y1 + .05, top, r=0.01, rnd=0.0)
     for (a, b) in ((x0 - .05, x0 + JOIST_W), (x1 - JOIST_W, x1 + .05)):                         # rim joists along the walls
         B.rbox("ceil", a, y0 - .05, h, b, y1 + .05, top, r=0.01)
-    for y in (y0, y1):                                                                          # and the sill blocking at the foundation walls
-        B.rbox("ceil", x0, y - (0.0 if y == y0 else JOIST_W), h, x1, y + (JOIST_W if y == y0 else 0.0), top, r=0.01)
+    for y in (y0, y1):                                                                          # and the sill blocking at the foundation walls, into the wall like the rims
+        B.rbox("ceil", x0, y - (0.05 if y == y0 else JOIST_W), h, x1, y + (JOIST_W if y == y0 else 0.05), top, r=0.01)
+    cap = 0.5                                                                                   # QC: a solid cap over every foundation wall top (inside the wall, hidden),
+    for a, b_, c, d_ in ((x0 - cap, y0 - cap, x1 + cap, y0 - 0.01), (x0 - cap, y1 + 0.01, x1 + cap, y1 + cap),   # so no sky light leaks in at the wall / joist joint
+                         (x0 - cap, y0 - cap, x0 - 0.01, y1 + cap), (x1 + 0.01, y0 - cap, x1 + cap, y1 + cap)):
+        B.rbox("ceil", a, b_, h - 0.08, c, d_, top + SUBFLOOR, r=0.0)
     # F-1's supply plenum (down from the first floor) and the 16 x 8 in. trunk west of it, hung under the joists
     px0, py0, px1, py1 = PLENUM
     B.rbox("galv", px0, py0, h - TRUNK_H, px1, py1, top + SUBFLOOR + .6, r=0.012)

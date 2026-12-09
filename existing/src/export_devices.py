@@ -18,6 +18,12 @@ sys.path.insert(0, HERE)
 def r3(v): return [round(float(v[0]), 3), round(float(v[1]), 3)]
 
 
+# Tour QC: switches on the latch side of their doors (the E sets still show the old spots; trade sheets follow in the next 441 round)
+SW_441 = {("1", (12.4, 16.45)): [12.4, 19.55], ("2", (12.4, 16.45)): [12.4, 19.55],      # Bedroom 1: the door is now hinged on its north jamb
+          ("B", (12.73, 17.65)): [12.73, 20.96],                                         # Storage: hinged at y 18.0, latch at 20.8
+          ("B", (24.9, 19.78)): [25.85, 19.78]}                                           # basement bath: was inside the door opening (dropped)
+
+
 def export_441():
     import b441_ed as ed
     import b441_mr as mr
@@ -31,6 +37,7 @@ def export_441():
             if k in ("R", "G", "S", "T", "SD", "DATA", "NET", "DB"):
                 d = dict(k=k, p=r3(x["p"]), n=r3(x["n"]), room=x.get("room", ""))
                 if k == "S": d["gang"] = int(x.get("gang", 1))
+                d["p"] = SW_441.get((fl, tuple(d["p"])), d["p"]) if k == "S" else d["p"]
                 ds.append(d)
         for f in L["fans"]:
             if f["fl"] == fl: ds.append(dict(k="FAN", p=r3(f["p"]), n=[0, 0], room=f["room"]))

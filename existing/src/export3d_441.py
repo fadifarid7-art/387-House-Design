@@ -107,6 +107,8 @@ def level(fl, h, label, entrance):
             fx.append(dict(t="bed", box=bx, head=head))
         else:
             fx.append(dict(t=t, box=[rnd(v) for v in f[1:5]], tag=f[5] if len(f) > 5 and isinstance(f[5], str) else ""))
+    if fl in ("1", "2"):                                            # the vent / drain chase between the heater and the furnace (b441_mr.CHASE): framed,
+        fx.append(dict(t="chase", box=[rnd(v) for v in d.MCHASE], tag=""))     # gypsum-lined, full height; the condensate, pan and T&P lines end at its face
     for f_ in fx:                                                   # which side of a fixture is against a wall (its back)
         b = f_["box"]; strips = {"x-": box(b[0] - .2, b[1] + .1, b[0] - .02, b[3] - .1), "x+": box(b[2] + .02, b[1] + .1, b[2] + .2, b[3] - .1),
                                  "y-": box(b[0] + .1, b[1] - .2, b[2] - .1, b[1] - .02), "y+": box(b[0] + .1, b[3] + .02, b[2] - .1, b[3] + .2)}
@@ -245,7 +247,7 @@ def furniture(fl):
               F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
               F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
               F("shelf", 13.0, 14.85, 17.45, 15.65, "y+"), F("shelf", 18.05, 14.85, 22.3, 15.65, "y+"), F("shelf", 13.0, 23.0, 22.3, 23.9, "y-"),
-              F("shelf", 21.867, 16.1, 22.767, 22.9, "x-"), F("shelf", 12.73, 21.1, 13.63, 22.9, "x+")]    # DH-1 is up in the joists (owner): the floor goes to shelving
+              F("shelf", 21.867, 16.1, 22.767, 22.9, "x-"), F("shelf", 12.73, 21.2, 13.63, 22.9, "x+")]    # DH-1 is up in the joists (owner): the floor goes to shelving
     return [x for x in f if x]
 
 

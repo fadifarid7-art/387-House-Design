@@ -465,6 +465,14 @@ def kitchen_run(B, lv, C, f):
                 if a > s[0] + 0.3: nx.append((s[0], a))
                 if bb < s[1] - 0.3: nx.append((bb, s[1]))
         spans = nx
+    for o in lv["windows"]:                                         # QC: a window in an END wall (perpendicular to the back wall) whose opening
+        if (o["axis"] == "h") == (back[0] == "y"): continue          # reaches into the uppers' 13 in. depth band: stop the uppers short of that
+        bx = (o["a0"], o["w"], o["a1"], o["w"]) if o["axis"] == "h" else (o["w"], o["a0"], o["w"], o["a1"])   # wall (clear of the corner counter), so
+        a, bb, c0, c1 = local_span(M, bx)                           # no cabinet stands in front of the glass
+        if min(c1, d) - max(c0, d - 1.15) < 0.05: continue
+        if a < e0 - 0.4 or a > w + e1 + 0.4 or (e0 + 0.8 < a < w + e1 - 0.8): continue
+        cut = (a - 2.25, a + 1.0) if a > w / 2 else (a - 1.0, a + 2.25)
+        spans = cut_spans(spans, [cut], keep=0.3)
     zt = top + 0.12
     utop = upper_top(h); ubot = 4.55
     ranges = [(i[1], i[2]) for i in items if i[0] == "range"]
@@ -707,6 +715,8 @@ def tub(B, lv, C, f):
     if end is not None:
         xe = 0.035 if end == 0 else w - 0.035; s = 1 if end == 0 else -1
         ym = d / 2 + 0.03
+        if (f.get("ap") or {}).get("at"):                                      # a valve placed off the end's centre (the P set's position), world x, y
+            ym = float((np.linalg.inv(Mw) @ np.array([f["ap"]["at"][0], f["ap"]["at"][1], 0, 1.0]))[1])
         B.tube("chrome", [(xe, ym, 3.7), (xe + s * 0.03, ym, 3.7)], 0.25, 28)
         B.tube("chrome", [(xe + s * 0.03, ym, 3.7), (xe + s * 0.13, ym, 3.7)], 0.08, 16)
         B.tube("chrome", [(xe + s * 0.11, ym, 3.7), (xe + s * 0.13, ym, 3.48)], 0.025, 8)

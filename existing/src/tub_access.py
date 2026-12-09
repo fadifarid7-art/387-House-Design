@@ -24,12 +24,16 @@ def attach(bid, lv_id, fx, furn, walls, interior, rooms):
             ex = (x0 if vx < 0 else x1) if vx else cx
             ey = (y0 if vy < 0 else y1) if vy else cy
             if not walls.buffer(.15).contains(Point(ex + vx * .04, ey + vy * .04)): continue          # no wall at this end (the tub's own end wall is within 1.8 in.)
-            off = None
-            for k in range(2, 80):
+            off = None; inwall = False
+            for k in range(1, 80):
                 d = k * .02
                 p = Point(ex + vx * d, ey + vy * d)
-                if interior.contains(p) and not walls.contains(p): off = d; break
+                if walls.contains(p): inwall = True; continue
+                if inwall and interior.contains(p): off = d; break                              # QC: the far face, past the wall (not the gap at the tub)
             if off is None or off > 1.0: continue                                              # the wall runs into the foundation or the outside
+            free = interior.difference(walls)
+            part = [g for g in getattr(free, "geoms", [free]) if g.buffer(1e-6).contains(Point(ex + vx * (off + .05), ey + vy * (off + .05)))]
+            if not part or part[0].area < 5.0: continue                                       # QC: a sealed void behind the wall is no room to reach from
             # a 14 x 14 in. panel at the valve, 1 ft in front of it clear of fixtures and tall furniture
             px, py = ex + vx * (off + .5), ey + vy * (off + .5)
             win = sbox(px - .65, py - .65, px + .65, py + .65)
