@@ -23,7 +23,7 @@ rm -f ../tour/img/*.jpg
 
 **3. Spot test** (two panoramas, not the full set), then show me both images:
 ```
-time ~/venv_bpy/bin/python render_panos.py --only 441_1_09,390_1_19 --res 4096 --samples 64 --force
+time ~/venv_bpy/bin/python render_panos.py --only 441_1_09 390_1_19 --res 4096 --samples 64 --force
 ```
 `441_1_09` is the 441 first-floor start and `390_1_19` is the 390 Apt C entrance. Wait for my OK before step 4.
 
