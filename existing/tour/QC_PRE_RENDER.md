@@ -11,17 +11,18 @@ All 124 render points were rendered at 1536 px / 8 samples (scratch only) and re
 | 441 Bedroom 1 (both floors), basement storage, basement bath | Switch behind the door swing / no switch in the bath | Switches on the latch side (E sets still show the old spots: next 441 trade round); storage shelf starts 2 in. further along |
 | 441 Apt B kitchen, 390 Apt B kitchen | Corner upper cabinets stood in front of a window in the end wall; backsplash tile ran across the glass | Uppers stop short of an end-wall window; tile stops at the casing |
 | 390 Apt A Bath 1 | No tub access panel visible (it was built inside the wall) | Panel on the Bedroom 1 face of the wall |
-| 390 Apt C Bath 1 | Panel in a sealed void; pantry had no door | Valve 8 in. toward the apron and panel inside the pantry, as on the P set; a 1'-4" pantry door from the kitchen (see owner decision 3) |
+| 390 Apt C Bath 1 | Panel in a sealed void; pantry had no door | Valve 8 in. toward the apron and panel inside the pantry, as on the P set; the pantry is a cased opening to the kitchen with shelving on its side wall (owner, 9 Dec 2026); the back wall keeps the panel clear |
 | 390 Apt B Bedroom 1 | Room door hit the open closet bifold | Bifold pair stacks at the east jamb |
 | 390 Apt C stair hall (level 1) and Apt B closet under the stair | Open slit / light leak at the ceiling | Ceiling opening stops over the walls (the slab's own edge closes the joint; the shaft walls start above it) |
 | 390 attic | Slits at the ceiling panel steps; bright wedge over Bath B's toilet | Every ceiling panel edge closed up to the roof line |
 | 390 doors | Black slit between casing and jamb | Casing set on the jamb edge with a 3/16 in. reveal |
 | Every pano | Faint vertical crease behind the start view (heading 180), where the panorama's two edges meet: the denoiser does not wrap | render_panos.py blends the two edges over 32 px at 4096 (tested on three previews: edge step 3-4 grey levels down to about 1) |
 
-## Owner decisions (not changed)
-1. 441 basement kitchen has no dishwasher: the approved basement layout puts the 24 in. washer/dryer in that slot. Add a dishwasher (e.g. in the drawer base) or keep it as is?
-2. 390 Apt B Bath 2: the wall behind the tub valve is the pipe chase, so the access panel sits in the tub's tiled end wall beside the mixer. Keep, or serve it from the chase / mechanical closet side?
-3. 390 Apt C pantry door: the kitchen counter starts 1'-4" from the pantry wall, so the door is only 1'-4" wide (its casing runs behind the counter end). Keep a narrow door, shorten the counter for a 2'-0" door, or leave the pantry open?
+## Owner decisions
+- Settled 9 Dec 2026: no dishwasher in the 441 basement kitchen (the 24 in. washer/dryer keeps that slot); the 390 Apt C pantry is open (no door), with shelves.
+
+Still open:
+1. 390 Apt B Bath 2: the wall behind the tub valve is the pipe chase, so the access panel sits in the tub's tiled end wall beside the mixer. Keep, or serve it from the chase / mechanical closet side?
 
 ## Left as is (minor)
 - Bifolds render as open folded pairs (correct for a single pair; 4-panel units fold at both jambs).

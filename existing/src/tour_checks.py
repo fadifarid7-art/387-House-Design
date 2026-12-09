@@ -114,6 +114,7 @@ def check_level(bid, lv, walls, interior, devices=None):
 
     # DOOR3 (furniture only; rugs, art and pendants do not count)
     for o in doors:
+        if o["kind"] == "open": continue                             # a cased opening (pantry): shelving just inside it is the point
         a0, a1, w = o["a0"], o["a1"], o["w"]
         dz = 2.0 if o["kind"] == "bifold" else 3.0                  # a closet bifold: its folded panels plus reach (2 ft); a door: 3 ft
         zones = [box(a0, w - dz, a1, w - .2), box(a0, w + .2, a1, w + dz)] if o["axis"] == "h" else [box(w - dz, a0, w - .2, a1), box(w + .2, a0, w + dz, a1)]
@@ -126,12 +127,12 @@ def check_level(bid, lv, walls, interior, devices=None):
 
     # HINGE
     for o in doors:
-        if o["kind"] in ("bifold", "entry") or o.get("slide"): continue
+        if o["kind"] in ("bifold", "entry", "open") or o.get("slide"): continue
         cur, alt = o["hinge"], ("hi" if o["hinge"] == "lo" else "lo")
         sc, sa = hinge_backing(o, walls, cur), hinge_backing(o, walls, alt)
         lf = leaf_box(o)
         hit = [f["t"] for f in furn + fx if B(f["box"]).intersection(lf).area > .02]
-        mate = [p for p in doors if p is not o and p["kind"] not in ("bifold", "entry") and p["axis"] == o["axis"] and abs(p["w"] - o["w"]) < .05
+        mate = [p for p in doors if p is not o and p["kind"] not in ("bifold", "entry", "open") and p["axis"] == o["axis"] and abs(p["w"] - o["w"]) < .05
                 and (abs(p["a1"] - o["a0"]) < .05 or abs(o["a1"] - p["a0"]) < .05)]
         if mate:                                                    # a double door: every leaf hinged on its outer jamb, both opening the same way
             want = "lo" if mate[0]["a0"] > o["a0"] else "hi"
@@ -143,7 +144,7 @@ def check_level(bid, lv, walls, interior, devices=None):
         if hit: add("HINGE", f"door {o['axis']} {o['w']} {o['a0']}-{o['a1']} open leaf hits {hit}")
 
     # BED
-    obst = [B(f["box"]) for f in furn] + [B(f["box"]) for f in fx if f["t"] != "bed"] + [leaf_box(o) for o in doors if o["kind"] != "bifold" ]
+    obst = [B(f["box"]) for f in furn] + [B(f["box"]) for f in fx if f["t"] != "bed"] + [leaf_box(o) for o in doors if o["kind"] not in ("bifold", "open")]
     for f in lv["fx"]:
         if f["t"] != "bed" or "BED" in f.get("ok", []): continue
         b = f["box"]; hd = f["head"]; foot = OPP[hd]
@@ -242,7 +243,7 @@ def check_level(bid, lv, walls, interior, devices=None):
                 if k == "y-": b[1] -= 1.0
                 if k == "y+": b[3] += 1.0
             sol_f.append(B(b))
-        block = unary_union([walls] + solid + sol_f + [leaf_box(o) for o in doors if o["kind"] != "bifold" ]).buffer(1.45)
+        block = unary_union([walls] + solid + sol_f + [leaf_box(o) for o in doors if o["kind"] not in ("bifold", "open")]).buffer(1.45)
         free = interior.difference(block)
         cell = .25
         minx, miny, maxx, maxy = interior.bounds

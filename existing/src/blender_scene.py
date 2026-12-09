@@ -405,6 +405,8 @@ def build_doors(B, lv, C):
             wd = (own1 - own0) - J - 0.014
             a0, a1 = (own0, own1 + J) if pair[di][0] == "first" else (own0 - J, own1)
         kind = o["kind"]
+        if kind == "open":                                                    # a cased opening: jamb lining and casing, no leaf
+            out.append(dict(o=o, closed=False)); continue
         if kind == "barn":
             barn_door(B, o, H, J); out.append(dict(o=o, closed=False)); continue
         if kind == "bifold" and not o.get("closed"):

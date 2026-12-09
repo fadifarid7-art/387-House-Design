@@ -394,7 +394,8 @@ def furn5(W, f):
           F("art", (25.8, 0.21, 28.2, 0.31), "y+", z0=4.2, z1=6.0, c=1),
           F("night", (24.7, 25.5, 26.2, 27.1), "y-"), F("dresser", (24.1, 19.0, 25.6, 22.0), "x+"),                          # bedroom 4
           F("chair", (27.7, 17.3, 28.9, 18.7), "x+"), F("rug", (25.2, 17.8, 28.6, 23.0), None, c="rug2"),
-          F("art", (27.3, 27.0, 30.1, 27.09), "y-", z0=4.2, z1=6.0, c=2), F("plant", (24.2, 23.2, 25.2, 24.2), None, h=3.8)]
+          F("art", (27.3, 27.0, 30.1, 27.09), "y-", z0=4.2, z1=6.0, c=2), F("plant", (24.2, 23.2, 25.2, 24.2), None, h=3.8),
+          F("shelf", (8.0, 23.55, 9.9, 24.55), "y+")]                  # pantry (open to the kitchen, owner 9 Dec 2026): shelving on the side wall; the back wall keeps the tub access panel clear
     return f
 
 
@@ -724,8 +725,8 @@ def barn_door(o, side, walls, ov=.04, t=.125, gap=.06):
 
 DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="hi"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
               (5, "v", 13.525, 12.865): dict(hinge="hi", swing=1)}          # equipment-closet double doors: each leaf hinged on its outer jamb, both opening the same way (a pair, not a post in the middle)
-EXTRA_DOORS = {5: [dict(axis="h", w=23.175, a0=23.62, a1=25.0, hinge="lo", swing=-1, kind="door")]}   # tour QC: the existing pantry (313) has a door to the kitchen
-FINDINGS = []                                                                                           # (A-sheet note 11: door and shelves to verify); 1'-4" leaf, opens in
+EXTRA_DOORS = {5: [dict(axis="h", w=23.175, a0=23.62, a1=25.0, hinge="lo", swing=0, kind="open")]}   # the existing pantry (313): a cased opening to the kitchen, no door (owner, 9 Dec 2026)
+FINDINGS = []                                                                                           # (A-sheet note 11: door and shelves to verify); open, shelves on the side wall
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
 except OSError: DEVICES = []
 
