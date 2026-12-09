@@ -134,7 +134,7 @@ function building(id){return TOUR.buildings.filter(function(b){return b.id===id}
 // ---- UI
 function buildUI(){
   var n=S.node,b=building(n.building),lv=levelOf(n);
-  var bl=$("#bld");bl.textContent="";TOUR.buildings.forEach(function(x){var q=el("button",{"aria-pressed":x.id===b.id?"true":"false"},x.short);q.onclick=function(){if(x.id!==S.node.building){var L=x.levels[x.start]||x.levels[0];S.yaw=0;go(L.start,{face:false})}};bl.appendChild(q)});
+  var bl=$("#bld");bl.textContent="";TOUR.buildings.forEach(function(x){var q=el("button",{"aria-pressed":x.id===b.id?"true":"false"},x.short);q.onclick=function(){if(x.id!==S.node.building){var L=x.levels[x.start]||x.levels[0];S.yaw=0;go(x.start_node||L.start,{face:false})}};bl.appendChild(q)});
   var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false","title":L.sub||""},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
   var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id,{face:false})};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
   $("#where").textContent=n.name;
@@ -235,7 +235,7 @@ function start(t){
   TOUR=t;EYE=t.eye||5.4;t.nodes.forEach(function(n){NODE[n.id]=n});
   t.nodes.forEach(function(n){n.links=n.links.filter(function(id){return NODE[id]})});
   init();
-  var b=t.buildings[0],L=b.levels[b.start]||b.levels[0],first=NODE[L.start];
+  var b=t.buildings[0],L=b.levels[b.start]||b.levels[0],first=NODE[b.start_node||L.start];
   S.yaw=first.view!=null?first.view*D2R:0;
   go(first.id,{face:false});frame();
   window.TOURAPI={state:S,go:go,nodes:NODE,project:function(x,y,z){var v=new THREE.Vector3(x-S.node.pos[0],(z||0)-EYE,-(y-S.node.pos[1])).project(camera);return[(v.x*.5+.5)*window.innerWidth,(-v.y*.5+.5)*window.innerHeight,v.z]}};

@@ -280,11 +280,12 @@ def main():
                 lb = sw["flights"][-1]["box"]; b["view"] = openview_at(data["levels"][hi], b["pos"], ((lb[0] + lb[2]) / 2, (lb[1] + lb[3]) / 2))      # face back down it
                 a["stair"] = b["id"]; b["stair"] = a["id"]
                 print(bid, "stair", sw["name"], a["id"], "->", b["id"])
-        if bid == "390":                                            # owner R5: the 390 tour starts at Apt C's front door (on the middle floor, foot of its stair) and works up
+        if bid == "390":                                            # owner R5: the 390 tour starts at Apt C's front door (on the middle floor, foot of its stair) and works up;
+            # the level chip keeps going to Apt B (the entrance hall has no door into Apt B), so the building start is its own node
             li = 1; lv1 = data["levels"][li]; ex = (lv1.get("entrance_extra") or [lv1["entrance"]])[0]
             ent = add_node(tour["nodes"], bd, bid, li, lv1, (ex[0], ex[1] + 1.2), "Apt C entrance")
             if ent:
-                bd["start"] = li; bd["levels"][li]["start"] = ent["id"]; ent["view"] = openview_at(lv1, ent["pos"], (26.05, 7.0))
+                bd["start"] = li; bd["start_node"] = ent["id"]; ent["view"] = openview_at(lv1, ent["pos"], (26.05, 7.0))
         tour["buildings"].append(bd)
     tour["order"] = ["%s_%d" % o for o in ORDER]
     json.dump(tour, open(os.path.join(OUT, "tour.json"), "w"), indent=1)
