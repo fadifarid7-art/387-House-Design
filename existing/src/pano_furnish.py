@@ -313,7 +313,7 @@ def build_fixtures(B, lv, C):
         if t == "counter": kitchen_run(B, lv, C, f)
         elif t == "ref": fridge(B, lv, C, f)
         elif t == "tfill":                                          # a tall filler panel (3 in. or less) beside a refrigerator, floor to the uppers' top
-            B.rbox("cab", x0, y0, 0.0, x1, y1, min(lv["h"] - 0.9, 7.05), r=0.004)
+            B.rbox("cab", x0, y0, 0.0, x1, y1, upper_top(lv["h"]), r=0.004)
         elif t == "van": vanity(B, lv, C, f)
         elif t == "wc": toilet(B, lv, C, f)
         elif t == "tub": tub(B, lv, C, f)
@@ -365,6 +365,12 @@ def build_fixtures(B, lv, C):
 
 
 # ----------------------------------------------------------------------------------------------- kitchen
+def upper_top(h):
+    """Top of the wall cabinets: 7 ft 7 in. under an 8 ft ceiling; under a low (7 ft) ceiling they run to within 1-1/4 in. of it,
+    so the 18 in. cabinet over the microwave still fits above the 66 in. microwave mounting line."""
+    return min(h - 0.9, 7.05) if h >= 7.5 else h - 0.1
+
+
 def kitchen_run(B, lv, C, f):
     h = lv["h"]; b = f["box"]
     fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
@@ -454,7 +460,7 @@ def kitchen_run(B, lv, C, f):
                 if bb < s[1] - 0.3: nx.append((bb, s[1]))
         spans = nx
     zt = top + 0.12
-    utop = min(h - 0.9, 7.05); ubot = 4.55
+    utop = upper_top(h); ubot = 4.55
     ranges = [(i[1], i[2]) for i in items if i[0] == "range"]
     # a return wall or tall unit at either end limits the uppers (ends that run into a side wall are fine)
     # tile right up to the window casings; where a low window sill dips below the counter a stone upstand and a tiled
@@ -549,7 +555,7 @@ def fridge(B, lv, C, f):
     bar(B, (w - 0.2, 0.0, zf - 1.6), (w - 0.2, 0.0, zf - 0.3), 0.14, 0.03, "steel")
     B.rbox("black", 0.08, 0.1, 0, w - 0.08, d - 0.1, 0.2, r=0.01)
     zc = C.ceil_z((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-    utop = min(h - 0.9, 7.05)
+    utop = upper_top(h)
     if utop - 5.75 > 0.7 and zc >= h - 0.05:                       # a 24 in. deep cabinet over the fridge, its top level with the uppers
         B.rbox("cab", 0, 0.25, 5.75, w, d, utop, r=0.006)
         cab_front(B, 0.0, w, 5.77, utop - 0.01, 0.25, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
@@ -768,12 +774,12 @@ def bed(B, lv, C, f):
     B.rbox("duvet", -0.05, 0.0, 1.2, w + 0.05, d - 2.15, 1.98, r=0.17, seg=4, sub=10, puff=0.09)
     B.rbox("duvet", -0.05, d - 2.75, 1.88, w + 0.05, d - 2.05, 2.1, r=0.1, seg=3, sub=8, puff=0.05)
     B.rbox("linen", 0.02, d - 2.2, 1.6, w - 0.02, d - 0.34, 1.86, r=0.12, seg=3)
-    pw = w / 2 - 0.3
+    # two sleeping pillows standing on the sheet and leaning on the headboard, a euro-style accent pillow in front, a small lumbar on the duvet fold
+    pw = min(2.1, w / 2 - 0.2)
     for k in (0, 1):
-        xc = w / 4 + 0.05 + k * (w / 2 - 0.1)
-        B.push(T(xc, d - 1.15, 1.84)); pillow(B, "linen", pw, 1.45, 0.42, 0.12); B.pop()
-        B.push(T(xc, d - 0.42, 2.02) @ Rx(-1.05)); pillow(B, "duvet", pw, 1.5, 0.4, 0.12); B.pop()
-    B.push(T(w / 2, d - 1.0, 2.23) @ Rx(-0.9)); pillow(B, "fabchar" if (int(b[0] * 3) % 2) else "boucle", 1.7, 0.85, 0.34, 0.1); B.pop()
+        xc = w / 4 + 0.02 + k * (w / 2 - 0.04)
+        lean_pillow(B, "linen", pw, 1.45, 0.42, 0.14, xc, 1.88, d - 0.345, 0.0, 1.17, (-0.04 if k == 0 else 0.04))
+    lean_pillow(B, "fabchar" if (int(b[0] * 3) % 2) else "boucle", 1.45, 0.95, 0.3, 0.1, w / 2, 1.9, d - 0.345 - 0.78, 0.35, 1.22, 0.0)
     B.rbox("throw", -0.08, 0.5, 1.9, w + 0.08, 1.95, 2.1, r=0.07, seg=3, sub=10, puff=0.07)
     B.pop()
 
@@ -942,7 +948,76 @@ def furn_item(B, lv, C, f):
     B.pop()
 
 
+# ----------------------------------------------------------------------------------------------- closets
+CLOSET_NAMES = ("Closet", "Wardrobe")
+CLOTHES = ("fabsand", "fabstone", "fabchar", "boucle", "linen", "fab3", "fab4", "duvet")
+
+
+def closets(B, lv, C):
+    """Shelf and rod in every bedroom closet and wardrobe (owner, 6 Dec 2026): a 12 in. deep shelf round the walls the door is not in at 6'-1", a
+    chrome rod 12 in. off the back wall at 5'-6", and clothes on hangers over part of its length."""
+    for ri, r in enumerate(lv["rooms"]):
+        if not r["name"].startswith(CLOSET_NAMES): continue
+        x0, y0, x1, y1 = r["rect"]
+        if x1 - x0 < 1.3 or y1 - y0 < 1.3: continue
+        side_of = {"x-": False, "x+": False, "y-": False, "y+": False}
+        for o in lv["doors"]:
+            if o["axis"] == "v":
+                if o["a1"] > y0 + 0.2 and o["a0"] < y1 - 0.2:
+                    if abs(o["w"] - x0) < 0.6: side_of["x-"] = True
+                    if abs(o["w"] - x1) < 0.6: side_of["x+"] = True
+            else:
+                if o["a1"] > x0 + 0.2 and o["a0"] < x1 - 0.2:
+                    if abs(o["w"] - y0) < 0.6: side_of["y-"] = True
+                    if abs(o["w"] - y1) < 0.6: side_of["y+"] = True
+        open_sides = [k for k, v in side_of.items() if v]
+        if not open_sides: continue
+        OPPS = {"x-": "x+", "x+": "x-", "y-": "y+", "y+": "y-"}
+        back = OPPS[open_sides[0]]
+        rs = np.random.RandomState(int(x0 * 7 + y0 * 13))
+        B.tag = "closet%d" % ri
+        zc = C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)
+        zs = min(6.1, zc - 0.5)
+        if zs < 5.4: continue                                                       # a knee-wall closet: no room for a shelf over a rod
+        dep = 1.0
+        mx = lambda a, b, c_, d_: (a, c_, b, d_)
+        walls_ = [k for k in ("x-", "x+", "y-", "y+") if k not in open_sides]
+        for k in walls_:                                                            # shelf along each wall without a door
+            if k == "x-": B.rbox("white", x0, y0, zs, x0 + dep, y1, zs + 0.06, r=0.004)
+            if k == "x+": B.rbox("white", x1 - dep, y0, zs, x1, y1, zs + 0.06, r=0.004)
+            if k == "y-": B.rbox("white", x0, y0, zs, x1, y0 + dep, zs + 0.06, r=0.004)
+            if k == "y+": B.rbox("white", x0, y1 - dep, zs, x1, y1, zs + 0.06, r=0.004)
+        zr = zs - 0.55
+        ax = "y" if back in ("x-", "x+") else "x"                                   # the rod runs along the back wall
+        lo, hi = (y0, y1) if ax == "y" else (x0, x1)
+        lo += 0.06; hi -= 0.06
+        off = 1.0 if back in ("x-", "y-") else -1.0
+        pc = ((x0 if back == "x-" else x1) + off * (1.0 if back == "x-" else -1.0) * -0.0)
+        ext = (x1 - x0) if ax == "y" else (y1 - y0)
+        po = min(1.0, ext / 2)
+        if back == "x-": pc = x0 + po
+        if back == "x+": pc = x1 - po
+        if back == "y-": pc = y0 + po
+        if back == "y+": pc = y1 - po
+        if ax == "y": B.tube("chrome", [(pc, lo, zr), (pc, hi, zr)], 0.022, 10)
+        else: B.tube("chrome", [(lo, pc, zr), (hi, pc, zr)], 0.022, 10)
+        for e_ in (lo, hi):                                                         # brackets at the ends
+            if ax == "y": B.rbox("chrome", pc - 0.03, e_ - 0.015, zr - 0.04, pc + 0.03, e_ + 0.015, zr + 0.04 + 0.5 * 0, r=0.004)
+            else: B.rbox("chrome", e_ - 0.015, pc - 0.03, zr - 0.04, e_ + 0.015, pc + 0.03, zr + 0.04, r=0.004)
+        t = lo + 0.15; end = lo + (hi - lo) * 0.7                                  # clothes over the first ~70 %, the rest of the rod empty
+        while t < end:
+            gw = 0.075 + rs.rand() * 0.06; hh = 1.1 + rs.rand() * 1.3; ww = min(1.1 + rs.rand() * 0.35, ext - 0.3)
+            mat = CLOTHES[rs.randint(0, len(CLOTHES))]
+            zt = zr - 0.07; zb = max(zt - hh, 1.6)
+            if ax == "y": B.rbox(mat, pc - ww / 2, t, zb, pc + ww / 2, t + gw, zt, r=0.02, rnd=rs.rand())
+            else: B.rbox(mat, t, pc - ww / 2, zb, t + gw, pc + ww / 2, zt, r=0.02, rnd=rs.rand())
+            if ax == "y": B.tube("chrome", [(pc, t + gw / 2, zr + 0.01), (pc, t + gw / 2, zt + 0.0)], 0.006, 5)
+            else: B.tube("chrome", [(t + gw / 2, pc, zr + 0.01), (t + gw / 2, pc, zt + 0.0)], 0.006, 5)
+            t += gw + 0.012 + (0.0 if rs.rand() > 0.15 else 0.12)
+
+
 def build_furniture(B, lv, C):
+    closets(B, lv, C)
     for i, f in enumerate(lv["furn"]):
         B.tag = "furn%d_%s" % (i, f["t"])
         furn_item(B, lv, C, f)
