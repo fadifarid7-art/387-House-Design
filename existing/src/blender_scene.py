@@ -176,7 +176,8 @@ def build_shell(B, lv, C):
             B.quad("ceil", *q)
             B.quad("ceil", *[(p[0], p[1], p[2] + 0.4) for p in q])
             for a, b_ in zip(q, q[1:] + q[:1]):                    # tour QC: closed edges, so a step between two panels (7.68 / 7.77 ft) is a face, not a slit
-                B.quad("ceil", a, b_, (b_[0], b_[1], b_[2] + 0.4), (a[0], a[1], a[2] + 0.4))
+                zt_ = max(h + 0.5, a[2] + 0.4, b_[2] + 0.4)                 # up past the highest neighbour (steps reach 1.4 ft at the slopes)
+                B.quad("ceil", a, b_, (b_[0], b_[1], zt_), (a[0], a[1], zt_))
         ring = C.shellp.buffer(0.3, join_style=2).difference(C.shellp.buffer(0.02, join_style=2))
         for o in lv["windows"]:
             cut = sbox(o["a0"], o["w"] - 1, o["a1"], o["w"] + 1) if o["axis"] == "h" else sbox(o["w"] - 1, o["a0"], o["w"] + 1, o["a1"])
