@@ -385,7 +385,7 @@ def kitchen_run(B, lv, C, f):
         elif g["t"] == "range":
             skip.append((a, bb)); cuts.append((a, bb, None, None)); items.append(("range", a, bb))
         else:
-            skip.append((a, bb)); items.append((g["t"], a, bb))
+            skip.append((a, bb)); items.append((g["t"], a, bb, g.get("tag")))
     top = f.get("top", 2.88)
     others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van")]
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
@@ -422,7 +422,13 @@ def kitchen_run(B, lv, C, f):
             CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "24 in. stainless dishwasher, bar handle at the top"))
         elif it[0] == "uw":
             a, bb = it[1], it[2]
-            B.push(T(a + 0.01, 0, 0.0)); laundry_machine(B, bb - a - 0.02, d - 0.1, top - 0.02); B.pop()
+            # real sizes: 27 in. LG WM3400CW washer 39 x 30-1/4 in. deep / DLE3400W dryer 38-11/16 x 30 in.; 24 in. compact LG WM1455HWA washer
+            # 33-1/2 x 22-1/4 in. / DLHC1455W dryer 33-1/2 x 26-3/8 in. (spec sheets, equipment sizes review); the front sits at the cabinet face
+            full = bb - a > 2.1; dry = len(it) > 3 and it[3] == "D"
+            mh = (38.6875 if dry else 39.0) / 12 if full else 33.5 / 12
+            md = (30.0 if dry else 30.25) / 12 if full else (26.375 if dry else 22.25) / 12
+            mh = min(mh, top - 0.02)
+            B.push(T(a + 0.01, -max(0.0, md - (d - 0.02)), 0.0)); laundry_machine(B, bb - a - 0.02, md, mh); B.pop()
             CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load machine (data fixture 'uw')" % ((bb - a) * 12)))
     # wall behind: tile to the underside of the uppers, upper cabinets, hood; windows interrupt both
     back = OPP[fr]
@@ -510,6 +516,7 @@ def _has_wall(C, b, side):
 
 def kitchen_range(B, a, bb, d, top, h):
     w = bb - a
+    top = top + 0.035                                                          # cooktop 36 in. over the floor (GE JB645: 35-3/4 to 36-1/2 in., 29-7/8 W, 25-1/2 deep + handle)
     B.rbox("steel", a + 0.01, 0.02, 0.3, bb - 0.01, d, top + 0.06, r=0.012)
     B.rbox("black", a + 0.03, 0.28, 0, bb - 0.03, d, 0.31, r=0.004)
     B.rbox("blackgloss", a + 0.012, 0.03, top + 0.06, bb - 0.012, d, top + 0.085, r=0.006)
@@ -544,13 +551,15 @@ def fridge(B, lv, C, f):
     h = lv["h"]; b = f["box"]
     fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
     B.push(M)
-    # owner's review: a standard 30 in. top-freezer refrigerator (about 66 in. high), freezer door over the fresh-food door
-    ht = 5.55
-    B.rbox("steeld", 0.03, 0.2, 0.03, w - 0.03, d, ht, r=0.02)
+    # owner's review: a standard 30 in. top-freezer refrigerator, freezer door over the fresh-food door. Real size (equipment sizes review):
+    # Whirlpool WRT318FZDM, 29-3/4 W x 65-3/8 H case, 65-7/8 to the hinge cap, 28-7/8 case + 2-1/2 doors deep
+    ht = 65.375 / 12; m = max(0.0, (w - 29.75 / 12) / 2)
+    B.rbox("steeld", m, 0.2, 0.03, w - m, d, ht, r=0.02)
+    B.rbox("steeld", w - m - 0.25, 0.04, ht, w - m - 0.05, 0.2, 65.875 / 12, r=0.01)                # hinge cap
     g = 0.012
     zf = ht - 1.45                                                  # freezer door: the top 17-1/2 in.
-    B.rbox("steel", 0.03, 0.0, zf + g, w - 0.03, 0.22, ht, r=0.02, seg=2)
-    B.rbox("steel", 0.03, 0.0, 0.22, w - 0.03, 0.22, zf, r=0.02, seg=2)
+    B.rbox("steel", m, 0.0, zf + g, w - m, 0.22, ht, r=0.02, seg=2)
+    B.rbox("steel", m, 0.0, 0.22, w - m, 0.22, zf, r=0.02, seg=2)
     bar(B, (w - 0.2, 0.0, zf + 0.25), (w - 0.2, 0.0, zf + 1.1), 0.14, 0.03, "steel")
     bar(B, (w - 0.2, 0.0, zf - 1.6), (w - 0.2, 0.0, zf - 0.3), 0.14, 0.03, "steel")
     B.rbox("black", 0.08, 0.1, 0, w - 0.08, d - 0.1, 0.2, r=0.01)
@@ -602,7 +611,7 @@ def decor_counter(B, M, w, d, top, busy, lv, spans):
 def vanity(B, lv, C, f):
     h = lv["h"]; b = f["box"]
     fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
-    top = 2.72
+    top = 2.76                                                                 # 34-1/4 in. finished, as stock vanities with tops (equipment sizes review)
     sinks = []
     for s in f.get("sinks") or [None]:
         if s is None: sinks.append(w / 2); continue
@@ -655,7 +664,7 @@ def toilet(B, lv, C, f):
     B.rbox("white", cx - 0.65, d - 0.69, 2.5, cx + 0.65, d - 0.02, 2.59, r=0.03, seg=2)
     B.cyl("chrome", cx, d - 0.36, 2.59, 2.61, 0.07)
     B.rbox("white", cx - 0.3, d - 1.2, 0.0, cx + 0.3, d - 0.3, 1.24, r=0.12, seg=3)
-    cy = d - 1.42
+    cy = d - 1.42 - (29.75 / 12 - (1.42 + 0.86))                                  # Kohler Highline K-3999: 29-3/4 in. front to back (equipment sizes review)
     B.lathe("white", [(0.001, 0), (0.6, 0), (0.62, 0.06), (0.52, 0.5), (0.6, 0.9), (0.95, 1.2), (1.0, 1.3), (0.001, 1.3)], cx, cy, 36, 0.6, 0.86, smooth=True)
     B.lathe("white", [(0.001, 1.3), (1.02, 1.3), (1.035, 1.34), (1.0, 1.39), (0.85, 1.41), (0.001, 1.415)], cx, cy, 36, 0.6, 0.86, smooth=True)
     B.rbox("white", cx - 0.45, d - 0.8, 1.3, cx + 0.45, d - 0.62, 1.4, r=0.03)
@@ -672,14 +681,14 @@ def tub(B, lv, C, f):
     M, w, d = orient(b, fr)
     zc = min(h, C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2))
     B.push(M)
-    rim = 1.62
+    rim = 14 / 12                                                              # American Standard Princeton 2391.202: 60 x 30 x 14 in. (equipment sizes review)
     B.rbox("white", 0, 0, 0, w, d, rim - 0.12, r=0.03, seg=2)
     hx, hy = w / 2 - 0.26, d / 2 - 0.24
     cx, cy = w / 2, d / 2 + 0.03
     hole = [(p[0], p[1]) for p in rrect(cx, cy, hx, hy, 0.45, 0, 8)]
     B.poly("white", [[(0, 0), (w, 0), (w, d), (0, d)], hole[::-1]], rim - 0.12, rim, bottom=False)
-    rings = [rrect(cx, cy, hx, hy, 0.45, rim, 8), rrect(cx, cy, hx - 0.03, hy - 0.03, 0.43, rim - 0.35, 8), rrect(cx, cy, hx - 0.1, hy - 0.08, 0.4, 0.75, 8),
-             rrect(cx, cy, hx - 0.2, hy - 0.14, 0.36, 0.5, 8), rrect(cx, cy, hx - 0.42, hy - 0.3, 0.3, 0.42, 8), rrect(cx, cy, hx * 0.3, hy * 0.3, 0.1, 0.41, 8)]
+    rings = [rrect(cx, cy, hx, hy, 0.45, rim, 8), rrect(cx, cy, hx - 0.03, hy - 0.03, 0.43, rim - 0.35, 8), rrect(cx, cy, hx - 0.1, hy - 0.08, 0.4, 0.55, 8),
+             rrect(cx, cy, hx - 0.2, hy - 0.14, 0.36, 0.3, 8), rrect(cx, cy, hx - 0.42, hy - 0.3, 0.3, 0.2, 8), rrect(cx, cy, hx * 0.3, hy * 0.3, 0.1, 0.19, 8)]
     B.loft("white", rings, cap1=True, flip=True)
     # which ends are walls: the valve wall is the first one that is
     Mw = B.M
@@ -701,7 +710,7 @@ def tub(B, lv, C, f):
         B.tube("chrome", [(xe, ym, 3.7), (xe + s * 0.03, ym, 3.7)], 0.25, 28)
         B.tube("chrome", [(xe + s * 0.03, ym, 3.7), (xe + s * 0.13, ym, 3.7)], 0.08, 16)
         B.tube("chrome", [(xe + s * 0.11, ym, 3.7), (xe + s * 0.13, ym, 3.48)], 0.025, 8)
-        B.tube("chrome", [(xe, ym, 2.15), (xe + s * 0.42, ym, 2.15)], 0.065, 14)
+        B.tube("chrome", [(xe, ym, rim + 0.4), (xe + s * 0.42, ym, rim + 0.4)], 0.065, 14)              # spout about 5 in. over the 14 in. rim
         zs = min(6.45, zc - 0.5)
         B.tube("chrome", [(xe, ym, zs), (xe + s * 0.25, ym, zs + 0.06), (xe + s * 0.5, ym, zs - 0.1)], 0.03, 10)
         B.tube("chrome", [(xe + s * 0.48, ym, zs - 0.07), (xe + s * 0.56, ym, zs - 0.2)], [0.06, 0.3], 24)

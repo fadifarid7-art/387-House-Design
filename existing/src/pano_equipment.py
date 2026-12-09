@@ -249,8 +249,8 @@ def stacked_wd(B, lv, C, f, e, laundry_machine):
 
 
 def dehumidifier(B, lv, C, f, e):
-    """DH-1 hung in a joist bay (owner, 6 Dec 2026): the 12 in. width between the joists, its top 1/2 in. under the subfloor, so it hangs only 4 in. below
-    the joists. Intake grille and filter door on the north end, a 6 in. discharge collar on the south end into the side of the trunk, an exposed
+    """DH-1 hung in a joist bay (owner, 6 Dec 2026): Santa Fe Compact70, 12 x 12 x 21 in., its top 1/2 in. under the subfloor, so it hangs about 3 in. below
+    the joists. Intake grille and filter door on the north end, an 8 in. collar on the south end, an 8 x 6 in. reducer and a 6 in. duct down into the trunk top, an exposed
     3/4 in. PVC condensate line from the north end down the north wall to an air gap over FD-B."""
     import pano_exposed as PX
     x0, y0, x1, y1 = f["box"]; cx = (x0 + x1) / 2
@@ -258,7 +258,7 @@ def dehumidifier(B, lv, C, f, e):
     ztop = h + PX.JOIST_D - 0.04; zb = ztop - H
     yn, ys = y0, y0 + D
     B.rbox("whitesat", cx - W / 2, yn, zb, cx + W / 2, ys, ztop, r=0.03, seg=2)
-    for k in range(7):                                                                                          # intake grille on the north end
+    for k in range(int((H - 0.3) / 0.12)):                                                                     # intake grille on the north end
         zz = zb + 0.18 + k * 0.12
         B.rbox("black", cx - W / 2 + 0.14, yn - 0.006, zz, cx + W / 2 - 0.14, yn + 0.004, zz + 0.035, r=0.004)
     B.rbox("blackgloss", cx + 0.2, yn - 0.004, zb + 0.04, cx + 0.4, yn + 0.006, zb + 0.14, r=0.006)             # control panel
@@ -266,10 +266,14 @@ def dehumidifier(B, lv, C, f, e):
     for yy in (yn + 0.55, ys - 0.55):                                                                           # galvanized straps under the unit, up the joists' faces
         B.rbox("galv", cx - 0.62, yy, zb - 0.02, cx + 0.62, yy + 0.1, zb + 0.004, r=0.003)
         for sx in (-1, 1): B.rbox("galv", cx + sx * 0.603 - (0.012 if sx > 0 else 0.0), yy, zb - 0.02, cx + sx * 0.603 + (0.0 if sx > 0 else 0.012), yy + 0.1, ztop - 0.1, r=0.002)
-    zc = zb + 0.38                                                                                              # discharge: a 6 in. collar into the trunk's north face
+    zc = zb + H / 2                                                                                             # discharge from the middle of the south end
     yt = PX.TRUNK_Y - PX.TRUNK_W / 2
-    B.tube("galv", [(cx, ys - 0.02, zc), (cx, yt + 0.03, zc)], 0.25, 24)
-    B.tube("galv", [(cx, ys + 0.0, zc), (cx, ys + 0.02, zc)], 0.285, 24)
+    rc = (e.get("collar") or 0.5) / 2                                                                           # the unit's 8 in. collar, an 8 x 6 in. reducer, 6 in. duct on
+    B.tube("galv", [(cx, ys - 0.02, zc), (cx, ys + 0.12, zc)], rc, 24)
+    B.tube("galv", [(cx, ys + 0.12, zc), (cx, ys + 0.3, zc)], [rc, 0.25], 24)
+    yd = yt + 0.35                                                                                              # over the trunk, then a 90 down into its top
+    B.tube("galv", [(cx, ys + 0.3, zc), (cx, yd - 0.25, zc), (cx, yd, zc - 0.25), (cx, yd, h - 0.01)], 0.25, 24)
+    B.cyl("galv", cx, yd, h - 0.03, h + 0.02, 0.29, seg=24)                                                      # take-off collar on the trunk
     dr = 0.045                                                                                                  # condensate: 3/4 in. PVC, sloped to the wall, down it, ending over FD-B
     wall = 14.84
     pts = [(cx, yn - 0.01, zb + 0.12), (cx, yn - 0.2, zb + 0.10), (cx, wall + 0.2, zb + 0.04), (cx, wall + 0.02, zb + 0.0), (cx, wall, zb - 0.06),

@@ -23,44 +23,44 @@ IN = 1 / 12
 # kind: furnace (W = cabinet width across the front, D = front to back), wh (W = D = pan), wdstack, panel (W x H on the wall, D = depth)
 ROWS = [
     # ---- 441 Baird (MB-001 equipment schedule; b441_mr FURN / FURN_Z / WH / HOOK / DH; b441_eq PANELS; b441_e panel notes)
-    dict(tag="F-1", bid="441", lv="1", kind="furnace", sched="Gas furnace 96 % AFUE, direct vent, 2-stage, 14 in. cabinet, DOWNFLOW on CC-1",
-         W=14, D=29.5, H=34.8, flow="down", coil=22.8, plat=0, plenum="return", src="b441_mr.FURN, FURN_Z['1'] (coil 0-1.9 ft, furnace 1.9-4.8, return 4.8 up)", verify=False),
-    dict(tag="F-2", bid="441", lv="2", kind="furnace", sched="Gas furnace 96 % AFUE, direct vent, 2-stage, 14 in. cabinet, UPFLOW on a 16 in. return platform",
-         W=14, D=29.5, H=34.8, flow="up", coil=24.3, plat=16, plenum="supply", src="b441_mr.FURN, FURN_Z['2'] (platform 0-16 in., furnace to 4.23 ft, coil to 6.25)", verify=False),
-    dict(tag="WH-1", bid="441", lv="1", kind="wh", sched="Gas water heater 50 gal, power direct vent, high input, 24 in. pan, leak shutoff",
-         W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="b441_mr.WH_R / PAN_R / HOOK wh_top 5.0, blower_top 5.6 / WH_BLOWER / WH_XTANK", verify=False),
-    dict(tag="WH-2", bid="441", lv="2", kind="wh", sched="Gas water heater 50 gal, power direct vent, high input, 24 in. pan, leak shutoff",
-         W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="as WH-1", verify=False),
-    dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 12 x 30 x 15 in., 70 pints/day, HUNG in a joist bay (owner, 6 Dec 2026), 6 in. discharge into F-1's trunk, exposed 3/4 in. condensate line down the wall to FD-B",
-         W=12, D=30, H=15, stand=0, hung=True, src="MB-001 / b441_mr.DH (moved with the approved basement's east wall, tour/RESUME.md)", verify=False),
+    dict(tag="F-1", bid="441", lv="1", kind="furnace", sched="Gas furnace 96 % AFUE, direct vent, 2-stage, 14 in. cabinet, DOWNFLOW on CC-1 (e.g. Carrier 59TP6 040, multipoise)",
+         W=14.19, D=29.5, H=35, flow="down", coil=22.8, plat=0, plenum="return", src="b441_mr.FURN, FURN_Z['1'] (coil 0-1.9 ft, furnace 1.9-4.8, return 4.8 up); cabinet: Carrier 59TP6 040V14 product data: 35 x 14-3/16 x 29-1/2 in., multipoise (https://www.shareddocs.com/hvac/docs/1009/Public/02/59TP6C-04PD.pdf)", verify=False),
+    dict(tag="F-2", bid="441", lv="2", kind="furnace", sched="Gas furnace 96 % AFUE, direct vent, 2-stage, 14 in. cabinet, UPFLOW on a 16 in. return platform (e.g. Carrier 59TP6 040)",
+         W=14.19, D=29.5, H=35, flow="up", coil=24.3, plat=16, plenum="supply", src="b441_mr.FURN, FURN_Z['2'] (platform 0-16 in., furnace to 4.23 ft, coil to 6.25); cabinet: Carrier 59TP6 040V14 product data: 35 x 14-3/16 x 29-1/2 in., multipoise (https://www.shareddocs.com/hvac/docs/1009/Public/02/59TP6C-04PD.pdf)", verify=False),
+    dict(tag="WH-1", bid="441", lv="1", kind="wh", sched="Gas water heater 50 gal, power direct vent, high input, 24 in. pan, leak shutoff (e.g. A.O. Smith GPDX-50L)",
+         W=24, D=24, H=75.0, tank=22, stand=6, top=66.25, blower=(9.1, 7.2, 8.75), xtank=True, src="b441_mr.WH_R / PAN_R / WH_BLOWER / WH_XTANK; tank and blower heights: A.O. Smith GPDX-50L: 22 in. dia., 60-1/4 in. high, 69 in. to the blower top, 62,000 Btu/h (https://www.hotwater.com/products/power-direct-vent-proline-xe/gpdx-50l-300/100304437.html), on a 6 in. stand", verify=False),
+    dict(tag="WH-2", bid="441", lv="2", kind="wh", sched="Gas water heater 50 gal, power direct vent, high input, 24 in. pan, leak shutoff (e.g. A.O. Smith GPDX-50L)",
+         W=24, D=24, H=75.0, tank=22, stand=6, top=66.25, blower=(9.1, 7.2, 8.75), xtank=True, src="as WH-1", verify=False),
+    dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 70 pints/day (e.g. Santa Fe Compact70, 12 W x 12 H x 21 L in., 8 in. collars, hanging kit 4036695), HUNG in a joist bay (owner, 6 Dec 2026), 8 in. discharge collar reduced to 6 in. into F-1's trunk, exposed 3/4 in. condensate line down the wall to FD-B",
+         W=12, D=21, H=12, stand=0, hung=True, collar=8, src="Santa Fe Compact70 data sheet: 12 x 12 x 21 in., 55 lb, 8 in. collars (https://www.domyown.com/msds/SF-Compact70-Data-Sheet.pdf); place: MB-001 / b441_mr.DH moved with the approved basement (tour/RESUME.md)", verify=False),
     dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Floor drain beside DH-1 (trapped, under the slab)", W=6, D=6, H=0, src="b441_mr.FD_B (moved with DH-1)", verify=False),
-    dict(tag="P-1", bid="441", lv="1", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=34, spaces=40,
-         src="b441_eq.PANELS / b441_e (40 spaces); box size: usual 40-space 200 A load center", verify=True),
-    dict(tag="P-2", bid="441", lv="2", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=34, spaces=40, src="as P-1", verify=True),
-    dict(tag="SP-B", bid="441", lv="B", kind="panel", sched="100 A main, 20-space panel (basement shutoff)", W=14.25, D=3.75, H=24, spaces=20,
-         src="b441_eq.PANELS / b441_e (20 spaces); box size: usual 20-space 100 A load center", verify=True),
+    dict(tag="P-1", bid="441", lv="1", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40,
+         src="b441_eq.PANELS / b441_e (40 spaces); box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
+    dict(tag="P-2", bid="441", lv="2", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="as P-1", verify=False),
+    dict(tag="SP-B", bid="441", lv="B", kind="panel", sched="100 A main, 20-space panel (basement shutoff)", W=14.25, D=3.75, H=20.92, spaces=20,
+         src="b441_eq.PANELS / b441_e (20 spaces); box: Square D HOM2040M100PC: 14.25 W x 20.92 H x 3.75 D in. (https://www.standardelectricsupply.com/Square-D-HOM2040M100PC-Homeline-Main-Breaker-Loadcenter)", verify=False),
     # ---- 390 Forest (M-001 equipment schedule; P-001; build390 fixture boxes; b390_e PANEL)
-    dict(tag="F-A", bid="390", lv="3", kind="furnace", sched="Gas furnace, Daikin One+ 96 % AFUE, direct vent, upflow (e.g. DM96VC), 17.5 in. cabinet",
-         W=17.5, D=29.0, H=34.5, flow="up", coil=24, plat=12, plenum="supply", src="M-001; build390 furnace box 17.5 x 29 in.; b390_mr return platform (height assumed); H and coil: usual for the class", verify=True),
+    dict(tag="F-A", bid="390", lv="3", kind="furnace", sched="Gas furnace, Daikin One+ 96 % AFUE, direct vent, upflow (e.g. DM96VC0603), 17.5 in. cabinet",
+         W=17.5, D=28.75, H=34.5, flow="up", coil=22, plat=12, plenum="supply", src="M-001; Daikin DM96VC0603BN: 17-1/2 W x 28-3/4 D x 34-1/2 H in. (https://www.johnstonesupply.com/product-view?pID=L93-142); cased coil CAPTA2422A3 / CAPTA3022B3: 22 in. high (https://apps.goodmanmfg.com/brochures/files/66b6840011896SS-ACoil-R32.pdf); return platform height assumed", verify=False),
     dict(tag="F-B", bid="390", lv="4", kind="furnace", sched="Gas furnace 96 % AFUE, direct vent, upflow, 2-stage, 14 in. cabinet (e.g. Goodman GR9T960403AN)",
-         W=14.2, D=29.0, H=34.5, flow="up", coil=24, plat=12, plenum="supply", src="M-001; build390 furnace box 14 x 29 in.; b390_mr return platform (height assumed); H and coil: usual for the class", verify=True),
-    dict(tag="F-C", bid="390", lv="5", kind="furnace", sched="Gas furnace, Daikin One+ 96 % AFUE, modulating (e.g. DM97MC), upflow, 17.5 in. cabinet; zone panel ZP-C on it",
-         W=17.5, D=29.0, H=34.5, flow="up", coil=24, plat=12, plenum="supply", src="M-001; build390 furnace box 17.5 x 29 in.; b390_mr return platform (height assumed); H and coil: usual for the class", verify=True),
+         W=14, D=28.75, H=34.5, flow="up", coil=22, plat=12, plenum="supply", src="M-001; Goodman GR9T960403AN: 14 W x 28-3/4 D x 34-1/2 H in. (https://www.acwholesalers.com/Goodman-GR9T960403AN/p157294.html); cased coil CAPTA2422A3 / CAPTA3022B3: 22 in. high (https://apps.goodmanmfg.com/brochures/files/66b6840011896SS-ACoil-R32.pdf); return platform height assumed", verify=False),
+    dict(tag="F-C", bid="390", lv="5", kind="furnace", sched="Gas furnace, Daikin One+ 96 % AFUE, modulating (e.g. DM97MC0603), upflow, 17.5 in. cabinet; zone panel ZP-C on it",
+         W=17.5, D=28.875, H=34.5, flow="up", coil=22, plat=12, plenum="supply", src="M-001; Daikin DM97MC0603BN: 17-1/2 W x 28-7/8 D x 34-1/2 H in.; the 0804 size is a 21 in. cabinet, so F-C stays at 60k (https://backend.daikincomfort.com/docs/default-source/product-documents/residential/specifications/ss-dm97mc.pdf); cased coil CAPTA2422A3 / CAPTA3022B3: 22 in. high (https://apps.goodmanmfg.com/brochures/files/66b6840011896SS-ACoil-R32.pdf); return platform height assumed", verify=False),
     dict(tag="WH-A", bid="390", lv="3", kind="wh", sched="Gas water heater 50 gal, high input (about 62k Btu/h), power direct vent, on a stand in a 24 in. pan, leak shutoff",
-         W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="P-001 / M-001 (50 gal); tank and pan as 441's WH (b441_mr), the same heater", verify=True),
-    dict(tag="WH-B", bid="390", lv="4", kind="wh", sched="as WH-A", W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True, src="as WH-A", verify=True),
-    dict(tag="WH-C", bid="390", lv="5", kind="wh", sched="as WH-A (serves the upper flat and the attic)", W=24, D=24, H=67.2, tank=22, stand=6, top=60, blower=(9.1, 7.2, 7.2), xtank=True,
-         src="as WH-A", verify=True),
-    dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in. (owner: stacked is fine), dryer vented to the wall",
-         W=27, D=31, H=76.75, src="build390 wdstack box 2.4 x 2.58 ft; size: usual 27 in. stacked pair", verify=True),
-    dict(tag="P-A", bid="390", lv="3", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=34, spaces=40, src="b390_e.PANEL; box: usual 40-space", verify=True),
-    dict(tag="P-B", bid="390", lv="4", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=34, spaces=40, src="b390_e.PANEL; box: usual 40-space", verify=True),
-    dict(tag="P-C", bid="390", lv="5", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=34, spaces=40, src="b390_e.PANEL; box: usual 40-space", verify=True),
+         W=24, D=24, H=75.0, tank=22, stand=6, top=66.25, blower=(9.1, 7.2, 8.75), xtank=True, src="P-001 (e.g. GPDX-50L); A.O. Smith GPDX-50L: 22 in. dia., 60-1/4 in. high, 69 in. to the blower top, 62,000 Btu/h (https://www.hotwater.com/products/power-direct-vent-proline-xe/gpdx-50l-300/100304437.html)", verify=False),
+    dict(tag="WH-B", bid="390", lv="4", kind="wh", sched="as WH-A", W=24, D=24, H=75.0, tank=22, stand=6, top=66.25, blower=(9.1, 7.2, 8.75), xtank=True, src="as WH-A", verify=False),
+    dict(tag="WH-C", bid="390", lv="5", kind="wh", sched="as WH-A (serves the upper flat and the attic)", W=24, D=24, H=75.0, tank=22, stand=6, top=66.25, blower=(9.1, 7.2, 8.75), xtank=True,
+         src="as WH-A", verify=False),
+    dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in. (owner: stacked is fine), dryer vented to the wall (e.g. LG WM3400CW + DLE3400W)",
+         W=27, D=30.25, H=77.69, src="LG WM3400CW washer 27 x 39 x 30-1/4 in. (https://www.lg.com/us/support/products/documents/WM3400CW_Spec_Sheet.pdf) + DLE3400W dryer 27 x 38-11/16 x 30 in. on the KSTK kit", verify=False),
+    dict(tag="P-A", bid="390", lv="3", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
+    dict(tag="P-B", bid="390", lv="4", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
+    dict(tag="P-C", bid="390", lv="5", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
 ]
 
 # 441's basement DH-1 and FD-B, moved with the approved basement's east wall (tour/RESUME.md: DH-1 ~[21.2,17.2,22.5,19.6], FD-B ~(22.47,16.4));
 # the M and P sets still show the old spots (b441_mr.DH box (18.35, 17.2, 19.65, 19.6), FD_B (19.6, 16.4)): task #60.
-DH_TOUR = (17.25, 15.7, 18.25, 18.2)      # hung in the joist bay centred on x 17.75 (joists north-south at 16 in.), its south end 1 in. off the trunk's north face
+DH_TOUR = (17.25, 16.08, 18.25, 17.83)     # Santa Fe Compact70: 21 in. long, 5 in. clear of the trunk for its 8 x 6 in. reducer      # hung in the joist bay centred on x 17.75 (joists north-south at 16 in.), its south end 1 in. off the trunk's north face
 FD_TOUR = (17.75, 15.3)         # in the gap between the north shelves, under the condensate line that drops the north wall
 
 
@@ -70,7 +70,7 @@ def rows(bid, lv): return [r for r in ROWS if r["bid"] == bid and r["lv"] == str
 def ft(r):
     """The row in feet (W, D, H and the other inch sizes)."""
     o = dict(r)
-    for k in ("W", "D", "H", "coil", "plat", "tank", "stand", "top"):
+    for k in ("W", "D", "H", "coil", "plat", "tank", "stand", "top", "collar"):
         if k in o and isinstance(o[k], (int, float)): o[k] = round(o[k] * IN, 4)
     if "blower" in o: o["blower"] = [round(v * IN, 4) for v in o["blower"]]
     return o
