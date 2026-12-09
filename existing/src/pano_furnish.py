@@ -457,7 +457,7 @@ def kitchen_run(B, lv, C, f):
         if abs(o["w"] - wall_line) > 0.6: continue
         bx = (o["a0"], o["w"], o["a1"], o["w"]) if o["axis"] == "h" else (o["w"], o["a0"], o["w"], o["a1"])
         a, bb, _, _ = local_span(M, bx)
-        if bb > 0 and a < w: wins.append((max(a, 0), min(bb, w), o["z0"], 0.34))
+        if bb > e0 and a < w + e1: wins.append((max(a, e0), min(bb, w + e1), o["z0"], 0.34))   # QC: as far as the run's corner ends (tile stops at the casing there too)
         a -= 0.42; bb += 0.42; nx = []
         for s in spans:
             if bb <= s[0] or a >= s[1]: nx.append(s)

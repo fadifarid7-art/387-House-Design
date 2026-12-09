@@ -1,0 +1,29 @@
+# Pre-render QC of the tour (independent review, 9 Dec 2026)
+
+All 124 render points were rendered at 1536 px / 8 samples (scratch only) and reviewed by three independent reviewers (441; 390 Apt A + B; 390 Apt C + attic). Each fix below was re-rendered at the reviewers' view angles and checked. Exporter audits: PROBLEMS 0 for both buildings; 124 nodes.
+
+## Fixed
+| Where | Finding | Fix |
+|---|---|---|
+| 441 hall closets (both floors) | Condensate, pan and T&P lines ended in mid-air | The vent/drain chase between heater and furnace (b441_mr.CHASE) is now built; the lines end at its face |
+| 441 basement | Bright line where the joists meet the north/south foundation walls; black squares at the joist ends | Solid cap over the wall tops; sill blocking into the wall; joists butt the blocking |
+| 441 living rooms | Black gaps under the accent armchair's arms | Seat and back inset from the arms (coplanar faces) |
+| 441 Bedroom 1 (both floors), basement storage, basement bath | Switch behind the door swing / no switch in the bath | Switches on the latch side (E sets still show the old spots: next 441 trade round); storage shelf starts 2 in. further along |
+| 441 Apt B kitchen, 390 Apt B kitchen | Corner upper cabinets stood in front of a window in the end wall; backsplash tile ran across the glass | Uppers stop short of an end-wall window; tile stops at the casing |
+| 390 Apt A Bath 1 | No tub access panel visible (it was built inside the wall) | Panel on the Bedroom 1 face of the wall |
+| 390 Apt C Bath 1 | Panel in a sealed void; pantry had no door | Valve 8 in. toward the apron and panel inside the pantry, as on the P set; 1'-4" pantry door from the kitchen (A-sheet note: existing door to verify) |
+| 390 Apt B Bedroom 1 | Room door hit the open closet bifold | Bifold pair stacks at the east jamb |
+| 390 Apt C stair hall (level 1) and Apt B closet under the stair | Open slit / light leak at the ceiling | Ceiling opening stops over the walls; stair shaft sealed from the wall tops |
+| 390 attic | Slits at the ceiling panel steps; bright wedge over Bath B's toilet | Every ceiling panel edge closed up to the roof line |
+| 390 doors | Black slit between casing and jamb | Casing set on the jamb edge with a 3/16 in. reveal |
+
+## Owner decisions (not changed)
+1. 441 basement kitchen has no dishwasher: the approved basement layout puts the 24 in. washer/dryer in that slot. Add a dishwasher (e.g. in the drawer base) or keep it as is?
+2. 390 Apt B Bath 2: the wall behind the tub valve is the pipe chase, so the access panel sits in the tub's tiled end wall beside the mixer. Keep, or serve it from the chase / mechanical closet side?
+
+## Left as is (minor)
+- Bifolds render as open folded pairs (correct for a single pair; 4-panel units fold at both jambs).
+- A few render points stand 1-2 ft from a door or wall behind them; every start view faces into the room.
+- Closet clothes are simple shapes; reach-in closets have no light of their own.
+- 390 attic stair is the existing steep stair (flagged as existing in the audit).
+- 441 Apt A Bath 1 tub panel faces the living room by the entry: the P set puts that valve on the chase end.

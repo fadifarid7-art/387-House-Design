@@ -20,7 +20,7 @@ def r3(v): return [round(float(v[0]), 3), round(float(v[1]), 3)]
 
 # Tour QC: switches on the latch side of their doors (the E sets still show the old spots; trade sheets follow in the next 441 round)
 SW_441 = {("1", (12.4, 16.45)): [12.4, 19.55], ("2", (12.4, 16.45)): [12.4, 19.55],      # Bedroom 1: the door is now hinged on its north jamb
-          ("B", (12.73, 17.65)): [12.73, 20.96],                                         # Storage: hinged at y 18.0, latch at 20.8
+          ("B", (12.73, 17.65)): [12.73, 21.12],                                         # Storage: hinged at y 18.0, latch at 20.8
           ("B", (24.9, 19.78)): [25.85, 19.78]}                                           # basement bath: was inside the door opening (dropped)
 
 

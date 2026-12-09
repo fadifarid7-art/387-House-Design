@@ -247,7 +247,7 @@ def furniture(fl):
               F("dresser", 14.0, 28.2, 18.2, 29.55, "y-"), F("rug", 22.5, 22.3, 29.0, 29.0, None, c="rug2"),
               F("night", 23.9, 28.1, 25.4, 29.55, "y-"), F("art", 26.2, 29.5, 29.8, 29.6, "y-", z0=4.2, z1=6.2, c=1),
               F("shelf", 13.0, 14.85, 17.45, 15.65, "y+"), F("shelf", 18.05, 14.85, 22.3, 15.65, "y+"), F("shelf", 13.0, 23.0, 22.3, 23.9, "y-"),
-              F("shelf", 21.867, 16.1, 22.767, 22.9, "x-"), F("shelf", 12.73, 21.2, 13.63, 22.9, "x+")]    # DH-1 is up in the joists (owner): the floor goes to shelving
+              F("shelf", 21.867, 16.1, 22.767, 22.9, "x-"), F("shelf", 12.73, 21.35, 13.63, 22.9, "x+")]    # DH-1 is up in the joists (owner): the floor goes to shelving
     return [x for x in f if x]
 
 
