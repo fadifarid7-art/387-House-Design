@@ -11,6 +11,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "tour")
 EYE = 5.4
+SPACING = 4.0          # ft: no open floor farther than this from a viewpoint
+DOOR_OFF = 1.7         # ft either side of a doorway
 SKIP = ("Closet", "CHASE", "Wardrobe", "Mech", "Laundry", "Pantry")
 ORDER = [("441", 1), ("390", 0), ("390", 1), ("441", 0), ("390", 2), ("390", 3), ("441", 2)]
 
@@ -95,6 +97,43 @@ def level_nodes(bid, li, lv):
             if sc2.max() > 0:
                 j2, i2 = np.unravel_index(np.argmax(sc2), sc2.shape)
                 nodes.append(dict(name=nm, pos=[round(float(X[i2]), 2), round(float(Y[j2]), 2)], cell=(int(j2), int(i2))))
+    # owner R5: many more render points. A greedy cover of every open room cell so no spot is more than SPACING ft from a viewpoint (about a 7 ft grid
+    # where the floor is clear), then two viewpoints at every doorway (one each side, so you can step through it and see what is beyond).
+    def room_at(x, y):
+        best = None
+        for r in lv["rooms"]:
+            a = r["rect"]
+            if a[0] <= x <= a[2] and a[1] <= y <= a[3]:
+                ar = (a[2] - a[0]) * (a[3] - a[1])
+                if best is None or ar < best[0]: best = (ar, re.sub(r" \(\d+\)$", "", r["name"]).strip())
+        return best[1] if best else None
+    allowed = np.zeros_like(free)
+    for nm, rs in groups.items():
+        if all(r.get("small") for r in rs) and not nm.startswith(("Hall", "Stair", "Storage")): continue
+        for r in rs:
+            a = r["rect"]; allowed |= (XX >= a[0]) & (XX <= a[2]) & (YY >= a[1]) & (YY <= a[3])
+    cand = allowed & free & (cl >= 1.0)
+    dmin = np.full(free.shape, 1e9)
+    for o in nodes: dmin = np.minimum(dmin, np.hypot(XX - o["pos"][0], YY - o["pos"][1]))
+    while True:
+        sc = np.where(cand, dmin, -1.0)
+        j, i = np.unravel_index(np.argmax(sc), sc.shape)
+        if sc[j, i] < SPACING: break
+        nm = room_at(X[i], Y[j]) or "Hall"
+        nodes.append(dict(name=nm, pos=[round(float(X[i]), 2), round(float(Y[j]), 2)], cell=(int(j), int(i))))
+        dmin = np.minimum(dmin, np.hypot(XX - X[i], YY - Y[j]))
+    for o in lv["doors"]:
+        if o["kind"] == "bifold": continue
+        hz = o["axis"] == "h"; m = (o["a0"] + o["a1"]) / 2
+        for sgn in (-1, 1):
+            px, py = (m, o["w"] + sgn * DOOR_OFF) if hz else (o["w"] + sgn * DOOR_OFF, m)
+            if o["kind"] == "entry" and not (np.hypot(px - lv["entrance"][0], py - lv["entrance"][1]) < 6 or True): continue
+            i = int((px - nv["x0"]) / cell); j = int((py - nv["y0"]) / cell)
+            if not (0 <= j < free.shape[0] and 0 <= i < free.shape[1]) or not free[j, i] or cl[j, i] < 0.6: continue
+            nm = room_at(px, py)
+            if nm is None or nm.startswith(SKIP): continue
+            if any(math.hypot(px - q["pos"][0], py - q["pos"][1]) < 3.0 for q in nodes): continue
+            nodes.append(dict(name=nm, pos=[round(float(X[i]), 2), round(float(Y[j]), 2)], cell=(j, i)))
     # links
     n = len(nodes); G = [geodesic(free, nd["cell"]) for nd in nodes]
     geo = np.array([[G[a][nodes[b]["cell"]] * cell for b in range(n)] for a in range(n)])
@@ -108,9 +147,9 @@ def level_nodes(bid, li, lv):
         return bad / m
     for a in range(n):
         for b in range(a + 1, n):
-            if euc[a, b] <= 21 and geo[a, b] <= 1.12 * euc[a, b] + 0.8 and los(a, b) <= 0.12: link[a].add(b); link[b].add(a)
-    for a in range(n):                      # at most four arrows per viewpoint: the nearest ones
-        keep = sorted(link[a], key=lambda v: euc[a, v])[:4]
+            if euc[a, b] <= 14 and geo[a, b] <= 1.12 * euc[a, b] + 0.8 and los(a, b) <= 0.08: link[a].add(b); link[b].add(a)
+    for a in range(n):                      # at most six arrows per viewpoint: the nearest ones
+        keep = sorted(link[a], key=lambda v: euc[a, v])[:6]
         for v in list(link[a]):
             if v not in keep: link[a].discard(v); link[v].discard(a)
     def comps():
@@ -164,6 +203,52 @@ def level_nodes(bid, li, lv):
     return out
 
 
+def free_near(lv, p, rad=2.0, need=0.5):
+    """The free walk cell nearest p (within rad ft) with at least `need` ft of clearance; returns (x, y, cell) or None."""
+    nv = lv["nav"]; cell = nv["cell"]
+    free = np.array([[c == "1" for c in row] for row in nv["rows"]], bool); cl = clearance(free, cell)
+    X = nv["x0"] + (np.arange(free.shape[1]) + 0.5) * cell; Y = nv["y0"] + (np.arange(free.shape[0]) + 0.5) * cell
+    XX, YY = np.meshgrid(X, Y); d = np.hypot(XX - p[0], YY - p[1])
+    ok = free & (cl >= need) & (d <= rad)
+    if not ok.any(): return None
+    j, i = np.unravel_index(np.argmin(np.where(ok, d, 1e9)), d.shape)
+    return float(X[i]), float(Y[j]), (int(j), int(i))
+
+
+def flight_ends(box, d):
+    """(foot, top) points 1.6 ft beyond the two ends of a flight, on its centre line (plan frame)."""
+    x0, y0, x1, y1 = box; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; o = 1.6
+    return {"x+": ((x0 - o, cy), (x1 + o, cy)), "x-": ((x1 + o, cy), (x0 - o, cy)),
+            "y+": ((cx, y0 - o), (cx, y1 + o)), "y-": ((cx, y1 + o), (cx, y0 - o))}[d]
+
+
+def add_node(tour_nodes, bd, bid, li, lv, p, name, links_to=()):
+    """Append a viewpoint at (about) p on level li and link it to the nearest clear-line viewpoints of that level; returns its id or None."""
+    fn = free_near(lv, p)
+    if not fn: return None
+    mine = [n for n in tour_nodes if n["building"] == bid and n["level"] == li]
+    nid = "%s_%d_%02d" % (bid, li, len(mine))
+    nv = lv["nav"]; cell = nv["cell"]
+    free = np.array([[c == "1" for c in row] for row in nv["rows"]], bool)
+    def clear(a, b):
+        m = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / (cell * 0.5)))
+        for t in np.linspace(0, 1, m):
+            i = int((a[0] + (b[0] - a[0]) * t - nv["x0"]) / cell); j = int((a[1] + (b[1] - a[1]) * t - nv["y0"]) / cell)
+            if not (0 <= j < free.shape[0] and 0 <= i < free.shape[1] and free[j, i]): return False
+        return True
+    near = sorted(mine, key=lambda n: math.hypot(n["pos"][0] - fn[0], n["pos"][1] - fn[1]))
+    lk = [n for n in near if math.hypot(n["pos"][0] - fn[0], n["pos"][1] - fn[1]) < 9 and clear((fn[0], fn[1]), n["pos"][:2])][:3] or near[:1]
+    nd = dict(id=nid, building=bid, level=li, name=name, room=name, pos=[round(fn[0], 2), round(fn[1], 2), EYE], yaw0=0, view=0,
+              links=[n["id"] for n in lk] + list(links_to), img="img/%s.jpg" % nid, preview="img/%s_s.jpg" % nid)
+    for n in lk: n["links"].append(nid)
+    tour_nodes.append(nd); bd["levels"][li]["nodes"].append(nid)
+    return nd
+
+
+def openview_at(lv, pos, toward):
+    return int(round(math.degrees(math.atan2(toward[0] - pos[0], toward[1] - pos[1])))) % 360
+
+
 def main():
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
     tour = dict(note="pos = [x, y, eye height] in the drawn frame of the plans (feet; x runs west, y runs south). Every image is an "
@@ -182,6 +267,24 @@ def main():
                                      doors=[dict(axis=o["axis"], w=o["w"], a0=o["a0"], a1=o["a1"]) for o in lv["doors"]]))
             tour["nodes"] += nodes
             print(bid, li, lv["label"], len(nodes), [(nd["name"], nd["pos"][:2], len(nd["links"])) for nd in nodes])
+        # stairs: a viewpoint at the foot of every flight run and one at its top, linked both ways, so the arrows carry on up (and back down) the stairs
+        for sw in data.get("stairways", []):
+            lo, hi = sw["lo"], sw["hi"]
+            foot = flight_ends(sw["flights"][0]["box"], sw["flights"][0]["dir"])[0]
+            top = flight_ends(sw["flights"][-1]["box"], sw["flights"][-1]["dir"])[1]
+            a = add_node(tour["nodes"], bd, bid, lo, data["levels"][lo], foot, "Foot of the stair")
+            b = add_node(tour["nodes"], bd, bid, hi, data["levels"][hi], top, "Top of the stair")
+            if a and b:
+                a["links"].append(b["id"]); b["links"].append(a["id"])
+                fb = sw["flights"][0]["box"]; a["view"] = openview_at(data["levels"][lo], a["pos"], ((fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2))      # face up the flight
+                lb = sw["flights"][-1]["box"]; b["view"] = openview_at(data["levels"][hi], b["pos"], ((lb[0] + lb[2]) / 2, (lb[1] + lb[3]) / 2))      # face back down it
+                a["stair"] = b["id"]; b["stair"] = a["id"]
+                print(bid, "stair", sw["name"], a["id"], "->", b["id"])
+        if bid == "390":                                            # owner R5: the 390 tour starts at Apt C's front door (on the middle floor, foot of its stair) and works up
+            li = 1; lv1 = data["levels"][li]; ex = (lv1.get("entrance_extra") or [lv1["entrance"]])[0]
+            ent = add_node(tour["nodes"], bd, bid, li, lv1, (ex[0], ex[1] + 1.2), "Apt C entrance")
+            if ent:
+                bd["start"] = li; bd["levels"][li]["start"] = ent["id"]; ent["view"] = openview_at(lv1, ent["pos"], (26.05, 7.0))
         tour["buildings"].append(bd)
     tour["order"] = ["%s_%d" % o for o in ORDER]
     json.dump(tour, open(os.path.join(OUT, "tour.json"), "w"), indent=1)

@@ -197,7 +197,9 @@ def build_shell(B, lv, C):
         deep = max([s["rise"] for s in lv.get("stairs", []) if s.get("up") is False] or [3.0])
         for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp)): B.poly("wall", r, -deep - 1.0, -1.0, top=False)
         for r in rect_rings(hp.buffer(0.02, join_style=2).difference(hp.buffer(-0.045, join_style=2))): B.poly("trim", r, -1.02, 0.0)
-        for r in rect_rings(hp.buffer(0.3, join_style=2)): B.poly("woodl", r, -deep - 1.4, -deep - 0.12)
+        for r in rect_rings(hp.buffer(0.3, join_style=2)): B.poly("woodl", r, -deep - 1.4, -deep - 0.04)
+        for r in rect_rings(hp): B.poly("oak", r, -deep - 0.045, -deep, bottom=False)                      # the landing at the foot of the flight: finished floor, not bare slab
+        for r in rect_rings(hp.difference(hp.buffer(-0.05, join_style=2))): B.poly("trim", r, -deep, -deep + 0.27, bottom=False)   # and its base
     # baseboards: TR-1 (finish sets): 3-1/4 in. primed MDF base, plain face with an eased top edge - stock, cut and nailed, no cap or shoe
     for r in lv["base"]:
         bp = Polygon(r[0], r[1:]).buffer(0)
@@ -797,7 +799,9 @@ def build_outdoors(B, lv, C):
     B.quad("grass", (cx - R, cy - R, gz), (cx + R, cy - R, gz), (cx + R, cy + R, gz), (cx - R, cy + R, gz))
     if not C.attic:
         for r in rect_rings(C.shellp.buffer(0.02).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, gz, -0.9)
-        for r in rect_rings(C.shellp): B.poly("ownsiding", r, -1.2, -0.95)
+        cap = C.shellp
+        for hr in lv["floor"][1:]: cap = cap.difference(Polygon(hr).buffer(0.31, join_style=2))      # not over a stair well: its flight and landing show
+        for r in rect_rings(cap): B.poly("ownsiding", r, -1.2, -0.95)
         for r in rect_rings(C.shellp.buffer(0.03).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, lv["h"] + 0.75, lv["h"] + 4.0)
     rs = np.random.RandomState(5 + int(abs(gz)))
     # the block is laid out with the street to the north, then turned half a turn so the street is on the south
