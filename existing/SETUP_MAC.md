@@ -48,7 +48,7 @@ You are setting up this project's photoreal renderer on this Mac (Apple M1 Pro) 
    ```
    The log must say `Cycles device: METAL`. Report the time and the size of `/tmp/render_test/441_1_07.jpg`, and open the image so I can look at it.
 6. Time a full-size panorama: the same command with `--res 4096 --samples 64`. Report the time. From that, estimate how long the whole set would take
-   (there are 52 panoramas).
+   (there are 124 panoramas).
 7. Optional: install the Blender app too (`brew install --cask blender` if Homebrew is installed, otherwise from blender.org), and in
    Blender → Settings → System → Cycles Render Devices choose **Metal** and tick the GPU. The scripts don't need the app; it's only for looking at scenes.
 8. Show the 3D walk-through locally to check it works on this Mac:

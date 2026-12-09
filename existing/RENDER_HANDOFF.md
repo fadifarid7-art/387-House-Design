@@ -1,0 +1,40 @@
+# Render handoff — final tour render (124 panoramas)
+
+Paste the block below the line into the Claude Code chat that runs **on the Mac** (M1 Pro, Metal), opened in the folder where you unzipped
+`387-House-Design-render.zip`. `existing/SETUP_MAC.md` in the zip has the full environment setup; this file is the run sheet.
+
+---
+
+You are rendering the final photoreal tour for this project on this Mac with Blender's Metal backend. Keep me posted in one line per step.
+
+**Rules.** Run everything from `existing/src`. Don't edit `b441_*.py`, `b390_*.py`, `build390.py`, or the data in `existing/walk3d/`. Don't put names, addresses or personal details anywhere outside this Mac. Don't change renderer code unless a step fails, and tell me what you changed.
+
+**1. Environment** (skip anything already done from SETUP_MAC.md):
+- `~/venv_bpy` exists with bpy 5.3.0 (Python 3.13), numpy, pillow, shapely. If not, follow `existing/SETUP_MAC.md` steps 1–4.
+- `cd existing/src && ~/venv_bpy/bin/python -I fetch_assets.py` must end with `assets ready`, and `... fetch_assets.py --check` must show every texture set `ok`.
+- `~/venv_bpy/bin/python -c "import bpy, blender_scene as bs; print(bs.use_gpu())"` must print `METAL`.
+
+**2. Rebuild the node list.** The zip already has `existing/tour/tour.json` with 124 nodes. Regenerate it to confirm, then clear the old images (they belong to the earlier 52-node set and use other ids):
+```
+cd existing/src
+~/venv_bpy/bin/python -I tour_nodes.py        # must end with: nodes 124
+rm -f ../tour/img/*.jpg
+```
+
+**3. Spot test** (two panoramas, not the full set), then show me both images:
+```
+time ~/venv_bpy/bin/python render_panos.py --only 441_1_09,390_1_19 --res 4096 --samples 64 --force
+```
+`441_1_09` is the 441 first-floor start and `390_1_19` is the 390 Apt C entrance. Wait for my OK before step 4.
+
+**4. Full render, when I say go** (plugged in, lid open):
+```
+caffeinate -i ~/venv_bpy/bin/python render_panos.py --res 4096 --samples 64 --force
+```
+Writes `existing/tour/img/<id>.jpg` and `<id>_s.jpg` for all 124 nodes (441: 50, 390: 74). A finished image is skipped on re-run without `--force`, so it can resume if interrupted.
+
+**5. Check.** `ls existing/tour/img/*_s.jpg | wc -l` must print 124, and no `.jpg` may be under 50 KB. List any node ids that failed.
+
+**6. Publish as a separate artifact** (not over the existing one). Upload `existing/tour/tour.html`, `existing/tour/tour.json` and the whole `existing/tour/img/` folder together, keeping the relative paths, as one new artifact. If the image set is too big for a single publish, split it over several publishes to the same artifact URL (each later publish adds files). Give me the link.
+
+**Finish** with: GPU check output, spot-test times, total render time, failures if any, and the artifact link.
