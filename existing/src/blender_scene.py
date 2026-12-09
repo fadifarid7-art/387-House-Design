@@ -193,7 +193,7 @@ def build_shell(B, lv, C):
         for r in rect_rings(cp): B.poly("ceil", r, h, h + 0.8)
         for hr in (lv.get("ceil") or [])[1:]:            # stair shaft above the opening
             hp = Polygon(hr)
-            for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h, h + 8.0, bottom=False)   # from the wall tops: sealed shaft
+            for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h + 0.8, h + 8.0, bottom=False)   # above the slab (the slab's own hole faces close h..h+0.8; overlapping them renders black)
             for r in rect_rings(hp.buffer(0.25, join_style=2)): B.poly("ceil", r, h + 8.0, h + 8.4)
     for hr in holes_f:                                       # stair well below a floor opening
         hp = Polygon(hr)

@@ -1,6 +1,6 @@
 # Pre-render QC of the tour (independent review, 9 Dec 2026)
 
-All 124 render points were rendered at 1536 px / 8 samples (scratch only) and reviewed by three independent reviewers (441; 390 Apt A + B; 390 Apt C + attic). Each fix below was re-rendered at the reviewers' view angles and checked. Exporter audits: PROBLEMS 0 for both buildings; 124 nodes.
+All 124 render points were rendered at 1536 px / 8 samples (scratch only) and reviewed by three independent reviewers (441; 390 Apt A + B; 390 Apt C + attic). Each fix below was re-rendered at the reviewers' view angles and checked. Because the door-trim, kitchen, stair-shaft and attic-ceiling fixes apply to every room, 14 other render points were also re-rendered and checked: a kitchen and a bath or hall per unit, plus the stairs. That check caught one regression (a black band at the head of the 390 stair openings), which is fixed and re-checked. A data diff against the pre-QC model shows no other moved fixture, door or switch. Exporter audits: PROBLEMS 0 for both buildings; 124 nodes.
 
 ## Fixed
 | Where | Finding | Fix |
@@ -13,7 +13,7 @@ All 124 render points were rendered at 1536 px / 8 samples (scratch only) and re
 | 390 Apt A Bath 1 | No tub access panel visible (it was built inside the wall) | Panel on the Bedroom 1 face of the wall |
 | 390 Apt C Bath 1 | Panel in a sealed void; pantry had no door | Valve 8 in. toward the apron and panel inside the pantry, as on the P set; a 1'-4" pantry door from the kitchen (see owner decision 3) |
 | 390 Apt B Bedroom 1 | Room door hit the open closet bifold | Bifold pair stacks at the east jamb |
-| 390 Apt C stair hall (level 1) and Apt B closet under the stair | Open slit / light leak at the ceiling | Ceiling opening stops over the walls; stair shaft sealed from the wall tops |
+| 390 Apt C stair hall (level 1) and Apt B closet under the stair | Open slit / light leak at the ceiling | Ceiling opening stops over the walls (the slab's own edge closes the joint; the shaft walls start above it) |
 | 390 attic | Slits at the ceiling panel steps; bright wedge over Bath B's toilet | Every ceiling panel edge closed up to the roof line |
 | 390 doors | Black slit between casing and jamb | Casing set on the jamb edge with a 3/16 in. reveal |
 | Every pano | Faint vertical crease behind the start view (heading 180), where the panorama's two edges meet: the denoiser does not wrap | render_panos.py blends the two edges over 32 px at 4096 (tested on three previews: edge step 3-4 grey levels down to about 1) |
@@ -34,6 +34,7 @@ All 124 render points were rendered at 1536 px / 8 samples (scratch only) and re
 - 390 Apt B mechanical closet: the open left leaf reaches about 4 in. into Panel B's 30 in. working-space width; closed, the panel is clear.
 - Neighbouring roofs outside some 390 windows render nearly black; site context only.
 - 390 attic stair flight has no light of its own (none on the E set).
+- 390 Apt A Bedroom 1 closet: deep shadow under the corner shelf return reads dark from below (present before this QC).
 - 390 Apt B living room: the TV faces the sofa at about 45 degrees.
 
 ## Open audit findings (tour_checks.py, unchanged by this QC)
