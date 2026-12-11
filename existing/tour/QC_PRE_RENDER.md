@@ -44,6 +44,9 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
   - the exporter writes a `risers` fixture per closet (`export3d_441.closet_pipes`, from `b441_mr.VENTS` and `b441_pr.RISERS`):
     each appliance's two 3 in. PVC pipes, Apt A's four passing Apt B's closet, gas G-A / G-B and the 2 in. condensate stack, with red firestop collars at the 1-hr floor;
   - `pano_furnish` draws them; `pano_equipment` no longer draws 441's generic vent stubs, and the drains end in a tee on the exposed stack;
+  - the closets' gas is drawn as built: each riser to its tee, 1/2 in. on to the furnace and the heater with a sediment trap and shutoff (generic gas drops off for 441);
+  - the heater's gas branch now turns 0.62 ft south of its valve (`b441_mr.WH_GAS_JOG`, was 0.39): the old jog clipped the tank by about an inch;
+  - every turn of these pipes is a rounded elbow (`pano_furnish._elbows`); the web viewer draws them too;
   - previewed from 441_1_07 and 441_2_07 (scratch only).
 - **Tour moves of the trade routes (coordination items for #60, the basement trade round):**
   - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1 west of x 9.5 (it sat on the kitchen light row, over the wall cabinets' fronts), and stays at y 16.75 east of it.

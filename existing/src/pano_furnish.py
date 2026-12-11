@@ -297,6 +297,23 @@ def laundry_machine(B, w, d, top, door=True):
         B.pop()
 
 
+def _elbows(pts, r):
+    """A pipe's polyline with each turn rounded into a short elbow (a quadratic curve, bend radius 1.5 x the pipe's radius), so a
+    90-degree turn keeps the pipe's full section instead of pinching at a mitre."""
+    import numpy as np
+    P = [np.asarray(q, float) for q in pts]
+    if len(P) < 3: return pts
+    out = [tuple(P[0])]
+    for i in range(1, len(P) - 1):
+        a, c, e = P[i - 1], P[i], P[i + 1]; la, le = np.linalg.norm(a - c), np.linalg.norm(e - c)
+        R = min(1.5 * r, 0.45 * la, 0.45 * le)
+        if R < 1e-4: out.append(tuple(c)); continue
+        A, E = c + (a - c) / la * R, c + (e - c) / le * R
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0): out.append(tuple((1 - t) ** 2 * A + 2 * (1 - t) * t * c + t ** 2 * E))
+    out.append(tuple(P[-1]))
+    return out
+
+
 def build_fixtures(B, lv, C):
     h = lv["h"]; fx = lv["fx"]
     # a range, dishwasher, sink or under-counter machine drawn on its own (not inside a counter box) gets a counter
@@ -322,11 +339,14 @@ def build_fixtures(B, lv, C):
         elif t == "risers":                                         # 441's mech. closets: exposed pipes, straight up and down (no chase)
             for pp in f.get("pipes", []):
                 pts = [tuple(q) for q in pp["pts"]]; r_ = pp["r"]
-                B.tube(pp["mat"], pts, r_, 14)
+                B.tube(pp["mat"], _elbows(pts, r_), r_, 14)
                 (bx_, by_, bz_), (tx_, ty_, tz_) = pts[0], pts[-1]
                 if "bot" in pp.get("collar", []): B.cyl("redh", bx_, by_, 0.0, 0.1, r_ + 0.03, seg=16)           # listed firestop collar at the 1-hr floor
                 if "top" in pp.get("collar", []): B.cyl("redh", tx_, ty_, tz_ - 0.1, tz_, r_ + 0.03, seg=16)
                 if pp.get("cap"): B.cyl(pp["mat"], tx_, ty_, tz_ - 0.02, tz_ + 0.035, r_ + 0.012, seg=14)          # cap / cleanout at the top
+                if pp.get("drip"):                                                                                  # gas: shutoff above, sediment trap below the appliance's inlet
+                    B.cyl("black", tx_, ty_, max(0.05, tz_ - 0.35), tz_, r_ + 0.008, seg=10)
+                    B.cyl("yellow", tx_, ty_, tz_ + 0.25, tz_ + 0.31, r_ + 0.03, seg=10)
         elif t == "wd":
             fr = C.front(b, bk); M, w, d = orient(b, fr)
             B.push(M)

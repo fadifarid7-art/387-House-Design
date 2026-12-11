@@ -287,6 +287,8 @@ function buildLevel(lv,ctx){
     else if(t==="furn"){L.box("steel",x0,y0,0,x1,y1,4.3);L.box("steeld",x0+.1,y0+.1,4.3,x1-.1,y1-.1,4.4)}
     else if(t==="wh"){L.cyl("white",cx,cy,.5,5.0,.78,.78,20);L.cyl("steel",cx,cy,0,.5,.7,.7,12);L.cyl("steeld",cx,cy,5.0,5.15,.7,.7,12)}
     else if(t==="chase"){L.box("wall",x0,y0,0,x1,y1,ceilZ(lv,cx,cy))}
+    else if(t==="risers"){(f.pipes||[]).forEach(function(p){for(var i=1;i<p.pts.length;i++){var a=p.pts[i-1],c=p.pts[i],r=p.r,hz=(a[2]===c[2])?r:0;
+      L.box(p.mat==="black"?"black":"white",Math.min(a[0],c[0])-r,Math.min(a[1],c[1])-r,Math.min(a[2],c[2])-hz,Math.max(a[0],c[0])+r,Math.max(a[1],c[1])+r,Math.max(a[2],c[2])+hz)}})}
     else if(t==="panel"){var vx=(b[2]-b[0])<(b[3]-b[1]);if(vx)L.box("panel",b[0]+.0,b[1],3.2,b[0]+.2,b[3],6.3);else L.box("panel",b[0],b[1],3.2,b[2],b[1]+.2,6.3)}
     else if(t==="bed"){bed(L,f)}
   });

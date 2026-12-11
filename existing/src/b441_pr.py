@@ -102,7 +102,7 @@ def build():
         g = GA if f == "1" else GB; gx = mr.F_GAS[0]; gy = mr.GAP_Y + .06; tee = (gx, g[1]) if f == "1" else (gx, gy); gv = mr.WH_GASV
         P("G", "3/4", f, w, [g, tee] if f == "1" else [g, (g[0], gy), tee], apt=f)
         P("G", "1/2", f, w, [tee, mr.F_GAS], apt=f, fx="F")
-        P("G", "1/2", f, w, [tee, (gx, gv[1] + .39), (gv[0], gv[1] + .39), (gv[0], gv[1] + .16)], apt=f, fx="WH")
+        P("G", "1/2", f, w, [tee, (gx, gv[1] + mr.WH_GAS_JOG), (gv[0], gv[1] + mr.WH_GAS_JOG), (gv[0], gv[1] + .16)], apt=f, fx="WH")
         # ------------------------------------------------------------ condensate (coil and furnace) and the heater's pan drain, to the exposed stack
         cd = mr.CD_STACK; fc = mr.F_CD
         P("CD", "1", f, w, [fc, (fc[0], mr.GAP_Y - .06), (22.3, mr.GAP_Y - .06), (22.3, cd[1]), cd], apt=f, fx="F")      # oversized on purpose (owner: never a clog): 1 in. branches, a 2 in. stack

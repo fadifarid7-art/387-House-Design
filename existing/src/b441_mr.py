@@ -230,7 +230,8 @@ def vent_z(who, kind):
 # themselves are the plumbing model's (b441_pr.py), which uses these points, so the closet sheets and the plumbing sheets cannot disagree.
 WH_COLD = (WH["1"][0] + .24, WH["1"][1] - .58); WH_HOT = (WH["1"][0] - .38, WH["1"][1] - .40)      # the nipples on the tank's top, about 8 in. apart
 WH_BLOWER = (WH["1"][0] - .38, WH["1"][1] - .30, WH["1"][0] + .38, WH["1"][1] + .30)              # the blower on top, 5'-0" to 5'-7" up: the exhaust leaves it
-WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])                                                    # the gas valve, on the hall side, 1'-2" up
+WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])
+WH_GAS_JOG = .62                                  # the heater's gas branch turns toward its valve this far south of it: clear of the tank (R + 1/2 in. pipe + 1/4 in.)                                                    # the gas valve, on the hall side, 1'-2" up
 WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)

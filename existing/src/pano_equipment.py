@@ -162,10 +162,11 @@ def furnace(B, lv, C, f, e):
         B.cyl("pvc", sx, yy, zt + 0.3, zt + 0.42, PIPE["pvc2"] + 0.015, seg=14)
     gx = X0 - 0.09 if side > 0 else X1 + 0.09           # gas: down the other side, drip leg, shutoff, into the burner compartment
     gz = (plat if e.get("flow") != "down" else coil) + H * 0.62
-    B.tube("black", [(gx, Y0 + 0.25, zc), (gx, Y0 + 0.25, gz - 0.3)], PIPE["gas"], 10)
-    B.cyl("black", gx, Y0 + 0.25, gz - 0.38, gz - 0.3, PIPE["gas"] + 0.01, seg=10)
-    B.tube("black", [(gx, Y0 + 0.25, gz), (gx + 0.12 * side, Y0 + 0.25, gz)], PIPE["gas"], 10)
-    valve(B, gx, Y0 + 0.25, gz + 0.35, "z", "yellow")
+    if e.get("bid") != "441":                           # 441: its closet's "risers" draws the real gas run from the riser
+        B.tube("black", [(gx, Y0 + 0.25, zc), (gx, Y0 + 0.25, gz - 0.3)], PIPE["gas"], 10)
+        B.cyl("black", gx, Y0 + 0.25, gz - 0.38, gz - 0.3, PIPE["gas"] + 0.01, seg=10)
+        B.tube("black", [(gx, Y0 + 0.25, gz), (gx + 0.12 * side, Y0 + 0.25, gz)], PIPE["gas"], 10)
+        valve(B, gx, Y0 + 0.25, gz + 0.35, "z", "yellow")
     B.rbox("steel", (X1 if side < 0 else X0 - 0.06) + (0.0 if side < 0 else 0.0), Y0 + D * 0.2, zt + 0.55,
            (X1 + 0.06 if side < 0 else X0), Y0 + D * 0.2 + 0.25, zt + 0.9, r=0.006)        # service switch box on the cabinet
     B.pop()
@@ -235,10 +236,11 @@ def water_heater(B, lv, C, f, e):
     stubs.append(("tp", (tp[0] + 0.22, tp[1], 0.7), 0.7))
     # gas: down the front-left corner, drip leg, shutoff, flex to the control
     gx, gy = c[0] - R - 0.12, c[1] - R * 0.35
-    B.tube("black", [(gx, gy, zc), (gx, gy, 1.2)], PIPE["gas"], 10)
-    B.cyl("black", gx, gy, 0.85, 1.2, PIPE["gas"] + 0.01, seg=10)
-    valve(B, gx, gy, 1.75, "z", "yellow")
-    B.tube("steel", [(gx, gy, 1.3), (gx + 0.12, gy - 0.12, 1.15), (c[0] - 0.17, c[1] - R - 0.05, 1.1)], 0.03, 8)
+    if e.get("bid") != "441":                                                      # 441: its closet's "risers" draws the real gas run from the riser
+        B.tube("black", [(gx, gy, zc), (gx, gy, 1.2)], PIPE["gas"], 10)
+        B.cyl("black", gx, gy, 0.85, 1.2, PIPE["gas"] + 0.01, seg=10)
+        valve(B, gx, gy, 1.75, "z", "yellow")
+        B.tube("steel", [(gx, gy, 1.3), (gx + 0.12, gy - 0.12, 1.15), (c[0] - 0.17, c[1] - R - 0.05, 1.1)], 0.03, 8)
     B.pop()
     drains(B, lv, C, f, e, M, stubs)
 

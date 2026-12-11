@@ -257,7 +257,7 @@ def closet_section2(bg, m, bx, by, s, YN, YS, zb, ztop):
         yc_, yh_ = mr.WH_COLD[1], mr.WH_HOT[1]                                                              # cold in (shutoff on the drop), hot out, along the north wall to bath 2's chase
         tube([(yc_, z0 + H["wh_top"]), (yc_, z0 + H["cw_z"]), (pr.YCW, z0 + H["cw_z"])], CWC); valve(yc_, z0 + H["wh_top"] + .5, CWC); knob(pr.YCW, z0 + H["cw_z"], CWC)
         tube([(yh_, z0 + H["wh_top"]), (yh_, z0 + H["hw_z"]), (pr.YHW, z0 + H["hw_z"])], HWC); knob(pr.YHW, z0 + H["hw_z"], HWC)
-        gy = mr.WH_GASV[1] + .39; zg = z0 + H["gas_z"][k]; zv = z0 + H["gas_wh"]                              # gas: down the hall side, a tee into the valve, a drip leg under it
+        gy = mr.WH_GASV[1] + mr.WH_GAS_JOG; zg = z0 + H["gas_z"][k]; zv = z0 + H["gas_wh"]                              # gas: down the hall side, a tee into the valve, a drip leg under it
         tube([(gy, zg), (gy, zv - .3)], GASC); tube([(gy, zv), (mr.WH_GASV[1] + .16, zv)], GASC); valve(gy, zv + .55, GASC); drip(gy, zv - .3, GASC)
         tube([(y + mr.PAN_R, z0 + H["pan_z"]), (mr.CD_STACK[1], z0 + .04)], CDC, lw=.9)                        # the pan's drain to the exposed stack at the back
         xt_ = mr.WH_XTANK; R(xt_["p"][1] - xt_["r"], z0 + xt_["z"][0], xt_["p"][1] + xt_["r"], z0 + xt_["z"][1], fc="#eaf2fb", ec=CWC, lw=.6, zorder=7.1)   # the expansion tank (included)
@@ -283,7 +283,7 @@ def closet_section2(bg, m, bx, by, s, YN, YS, zb, ztop):
     knob(ry, H["cw_z"], CWC); knob(ry, F2Z + H["cw_z"], CWC)                                                # each apartment's stub (its valve on it) turns away from the viewer to its header
     bg.add_patch(MPoly([S(ry - .1, F2Z - .04), S(ry + .1, F2Z - .04), S(ry + .1, F2Z + .05), S(ry - .1, F2Z + .05)], closed=True, fc="none", ec=RATED, lw=.8, zorder=7.9))   # its firestop at the 1-hr floor
     # ---- each furnace's small connections: gas from its riser, condensate to the stack (both exposed at the back), the service switch
-    cdy = mr.CD_STACK[1]; gyw = mr.WH_GASV[1] + .39; yF = f[1] - .09
+    cdy = mr.CD_STACK[1]; gyw = mr.WH_GASV[1] + mr.WH_GAS_JOG; yF = f[1] - .09
     tube([(cdy, -1.5), (cdy, F2Z + H["cd_run"]["2"] - .05)], CDC, lw=1.0, z=6.6)                              # the drain stack, down to the basement
     tube([(cdy, -1.5), (cdy, F2Z + H["cd_run"]["2"] - .05)], CDC, lw=.6, z=9.6, ls=(0, (3, 2)))               # ... dashed where a vent pipe stands in front of it
     for k_, f0 in (("1", 0.0), ("2", F2Z)):
@@ -477,7 +477,7 @@ def section_sheet(pdf, m):
     S, G = closet_section2(bg, m, bx, by, s2, YN, YS, zb, ztop)
     c = mr.CLOSET; f = mr.FURN["1"]; Z1, Z2 = mr.FURN_Z["1"], mr.FURN_Z["2"]; wh = mr.WH["1"]; ch = mr.CHASE; fy = (f[1] + f[3]) / 2
     import b441_pr as pr
-    H = mr.HOOK; gyw = mr.WH_GASV[1] + .39; yF = f[1] - .09; cdy = mr.CD_STACK[1]
+    H = mr.HOOK; gyw = mr.WH_GASV[1] + mr.WH_GAS_JOG; yF = f[1] - .09; cdy = mr.CD_STACK[1]
     def lab(y, z, t, col=INK, ha="center", rot=0, fs=3.9, bold=False):
         bg.text(*S(y, z), t, fontsize=fs, color=col, ha=ha, va="center", path_effects=m.HALO, rotation=rot, linespacing=1.08, zorder=12, fontweight="bold" if bold else "normal")
     lab(fy, sum(Z1["furn"]) / 2 + .24, "F-1", col=SUP, fs=5.0, bold=True); lab(fy, Z1["coil"][0] + .3, "CC-1", col="#2b5c8f", fs=4.0, bold=True)
