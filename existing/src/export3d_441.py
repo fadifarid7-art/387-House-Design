@@ -182,7 +182,8 @@ def basement_approved(L, wl):
 # (task #60, tour/RESUME.md), the tour drops the W/D closet's R4 (now over the bath's tub) and the two old bedroom lights that fall in the enlarged storage,
 # and spreads the storage's four lights evenly over its new outline (12.73-22.77 x 14.78-24.0).
 B_LIGHTS_DROP = [(29.3, 18.54), (15.71, 22.49), (21.67, 22.49)]
-B_LIGHTS_MOVE = {(14.52, 17.09): (15.24, 17.08), (18.11, 17.09): (20.26, 17.08), (14.52, 21.7): (15.24, 21.7), (18.11, 21.7): (20.26, 21.7)}
+# Exposed ceiling (owner, 11 Dec 2026): the storage lights 0.2 ft further in from the walls, clear of AL-BR and AL-LIV hung below the joists (x 14.0 to 15.0)
+B_LIGHTS_MOVE = {(14.52, 17.09): (15.45, 17.08), (18.11, 17.09): (20.05, 17.08), (14.52, 21.7): (15.45, 21.7), (18.11, 21.7): (20.05, 21.7)}
 
 
 def lights(fl, interior):
@@ -340,6 +341,10 @@ def build():
     for fl, h, lab, ent, sub in specs:
         lv, walls, interior = level(fl, h, lab, ent)
         lv["sub"] = sub
+        if lv.get("exposed") and DEVICES:                           # the open basement ceiling's ducts, pipes and cables, baked for the renderer (services_441)
+            import services_441
+            lv["svc"] = services_441.build(lv, DEVICES[0])
+            SERVICES.extend(lv["svc"]["notes"] + services_441.clashes(lv, lv["svc"]))
         lv["nav"], pr = nav_and_checks(lv, walls, interior)
         problems += pr
         out["levels"].append(lv)
@@ -357,6 +362,7 @@ ELEV = [-8.5, 0.0, 9.0]          # floor elevations, ft: first floor 0; second f
 
 
 FINDINGS = []
+SERVICES = []                    # the basement services' clashes (printed; none expected)
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_441.json")))["levels"]
 except OSError: DEVICES = []
 
@@ -370,5 +376,7 @@ if __name__ == "__main__":
               "rooms", [(r["name"], r.get("cells")) for r in lv["rooms"] if not r["small"]])
     print("PROBLEMS:", len(problems))
     for p in problems: print("  ", p)
+    print("SERVICES (basement ducts / pipes / cables, services_441.py):", len(SERVICES))
+    for p in SERVICES: print("  ", p)
     print("FINDINGS (owner's review rules, tour_checks.py):", len(FINDINGS))
     for p in FINDINGS: print("  ", p)

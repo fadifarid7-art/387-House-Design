@@ -47,7 +47,8 @@ CODES = [
     ("WL-3", "Walls", "Tub and shower walls: 1/2 in. cement board, waterproof membrane, tile to the ceiling; same tile as the floor or its wall version. Sample B."),
     ("BS-1", "Kitchen", "Backsplash: tile from the counter to the underside of the upper cabinets, and behind the range to the ceiling. Sample B."),
     ("CL-1", "Ceiling", "1/2 in. drywall on the joists (the M and E sets draw 5/8 in. Type X under Apt B; fire separation is not being changed (owner), so Type X is optional until those sets are reconciled), flat white. The old ceiling heights stay."),
-    ("CL-2", "Ceiling", "Moisture-resistant board, mold-resistant flat paint: baths, mechanical and W/D closets, and the basement. The baths' dropped ceilings are on the M sheets."),
+    ("CL-2", "Ceiling", "Moisture-resistant board, mold-resistant flat paint: the first- and second-floor baths and the mechanical closets. The baths' dropped ceilings are on the M sheets."),
+    ("CL-3", "Ceiling", "Basement: OPEN, no drywall (owner, 6 Dec 2026; the joists are exposed, seen on site 11 Dec 2026). The first floor's joists, the subfloor's underside and the ducts, pipes and cables hung under and between them stay in view: cleaned and sprayed one flat white after the rough-in inspections; lights and alarms are surface fixtures on 2x blocking. IRC R302.13 exception 4: no gypsum membrane under 2x10 (or deeper) sawn joists: measure them, and confirm with the city."),
     ("TR-1", "Trim", "Painted wood or MDF: 3-1/4 in. base, 2-1/4 in. casing, window stool and apron. The old trim is lead-painted and stays out (DM-001)."),
     ("DR-1", "Doors", "Interior doors: solid-core (1-3/8 in.) on the bedrooms and baths for sound (owner, D-102), primed flat or shaker panel, lever hardware; bifolds at the wardrobes and closets as the layout draws them. The entrance doors and windows stay. Samples F, G."),
 ]
@@ -65,16 +66,16 @@ RULES = [
 def room_fin(fl, name):
     """Finish codes of one room of the layout: (floor, base, walls, ceiling, notes)."""
     n = name.replace("\n", " ").lower()
-    if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2; solid-core door (DR-1)")
+    if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-3" if fl == "B" else "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2; solid-core door (DR-1)")
     if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "furnace and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
-    if n == "": return ("FL-2", "tile base", "WL-2", "CL-2", "washer and dryer closet: bifold doors (layout); the drain pan and the dryer vent are on the P and M sets")
-    if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-2", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
+    if n == "": return ("FL-2", "tile base", "WL-2", "CL-3" if fl == "B" else "CL-2", "washer and dryer closet: bifold doors (layout); the drain pan and the dryer vent are on the P and M sets")
+    if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-3", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
     if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1; the 24 in. washer and dryer sit under the south counter")
-    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2 + BS-1", "CL-2" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel")
+    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2 + BS-1", "CL-3" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel")
     if "closet" in n or "wardrobe" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "shelf and rod on blocking; bifold doors (layout)")
     if "hall" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "")
-    if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "solid-core door (DR-1)" + ("; wardrobe bifolds as the layout draws them" if fl != "B" else ""))
-    return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-2", "")
+    if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-3", "solid-core door (DR-1)" + ("; wardrobe bifolds as the layout draws them" if fl != "B" else ""))
+    return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-3", "")
 
 
 def rooms_of(fl):
@@ -190,14 +191,14 @@ def plan_sheet(pdf, fl):
     y -= .08
     q = qty()[fl]; fa = q["floor"]
     rows = [("Floor FL-1 (plank)", f"{fa.get('FL-1', 0):.0f} sf"), ("Floor FL-2 (tile)", f"{fa.get('FL-2', 0):.0f} sf"), ("Floor FL-3 (slab, epoxy)", f"{fa.get('FL-3', 0):.0f} sf"),
-            ("Ceilings, drywall", f"{q['ceil']:.0f} sf"), ("Walls: inside face of exterior walls, both faces of partitions (8 ft; basement 7 ft 7 in.; before door openings)", f"{q['wall']:.0f} sf")]
+            ("Ceilings, drywall" if fl != "B" else "Ceiling, open joists sprayed (CL-3)", f"{q['ceil']:.0f} sf"), ("Walls: inside face of exterior walls, both faces of partitions (8 ft; basement 7 ft 7 in.; before door openings)", f"{q['wall']:.0f} sf")]
     y = cx.h2(bg, x, y, "ROUGH QUANTITIES (± 10 %)", fs=6.0)
     y = cx.table(bg, x, y, ["Item", "Quantity"], rows, [2.65, .9], [42, 12], fs=4.8)
     y -= .1
     y = cx.h2(bg, x, y, "ON THIS LEVEL", fs=6.0)
     for t in {"B": ["Floor last: LVP floats over the dimple-mat panel; the storage slab is sealed, not covered.",
                     "Walls: moisture-resistant, paperless board over the W3 wall (I-101): no paper face on a basement wall.",
-                    "Ceiling: drywall under the joists. The M sheets' ducts hang under the joists: boxed in drywall soffits, or left painted and open (OPEN: owner)."],
+                    "Ceiling: open joists (CL-3, owner): the ducts, pipes and cables hang under and between them, all sprayed flat white with the joists."],
               "1": ["Kitchen: backsplash BS-1, counters and cabinets as the layout. LVP runs through the open living / kitchen / hall with no threshold.",
                     "Baths: tile floor and tub wall; the dropped ceiling is on the M sheets.",
                     "The closed-in recess (west wall): drywall, trim and floor like the room beside it."],
@@ -215,7 +216,7 @@ def notes_sheet(pdf):
              ("Scope", ["Interior gut: every finish is new. Layout walls,", "doors and fixtures are as D-101 to D-103; this set", "only says what covers them."])]
     fig, bg = cx.sheet(number, "Finishes: codes, rules, quantities", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
     cx.head(bg, "Interior finishes: codes, rules for every trade, rough quantities",
-            "Eleven codes cover every room of both flats and the basement; the colour, tone and style are the owner's pick from F-201.")
+            "Twelve codes cover every room of both flats and the basement; the colour, tone and style are the owner's pick from F-201.")
     X = [.7, 6.3, 9.8]; FS = 5.6
     y = 9.75; y = cx.h2(bg, X[0], y, "FINISH CODES")
     for code, kind, t in CODES:
@@ -235,7 +236,6 @@ def notes_sheet(pdf):
     y = cx.para(bg, X[2], y, "From the shells, the layout's walls and 8 ft walls, ± 10 %. Order 10 % extra plank and tile for cuts and the day something breaks. Cabinets, counters, doors and hardware are counted on the layout sheets.", 42, fs=5.0, lh=.118)
     y -= .08; y = cx.h2(bg, X[2], y, "OPEN")
     for t in ["The owner picks the samples (F-201): nothing is ordered before.",
-              "Basement ceiling: drywall with boxed duct soffits, or open joists painted one colour with the ducts? The M sheets draw the ducts under the joists.",
               "Whether the ceilings stay 5/8 in. Type X where the M, P, E and layout sets draw a 1-hr floor: fire separation is not being changed (owner), so those sets and this one need one decision.",
               "Tile floors need a stiff subfloor: the engineer confirms the joists (S-001) before the tile is ordered."]:
         y = cx.para(bg, X[2], y, t, 42, fs=5.0, lh=.118, bullet="•", gap=.05)

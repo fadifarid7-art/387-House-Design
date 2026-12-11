@@ -347,8 +347,8 @@ def _col_notes(bg, P, xl, y0, y1, items, fs=4.0, ha="left"):
 def closets_sheet(pdf, m):
     SUP, RET, PVC, LS, RATED = m.SUP, m.RET, m.PVC, m.LS, m.RATED
     notes = [("This sheet", ["A plan of each mech. closet, drawn as", "it is built. The section through both is", "on MB-402."]),
-             ("Joists", ["Dashed tan lines: ASSUMED north-south,", "16 in. o.c., on every level. Each riser,", "the supply opening and A1-KIT's stack", "sit between two joists. Push up one",
-                         "ceiling tile and look; if they run", "elsewhere, shift or head off (structural)."]),
+             ("Joists", ["Dashed tan lines: ASSUMED north-south,", "16 in. o.c., on every level. Each riser,", "the supply opening and A1-KIT's stack", "sit between two joists. Measure them",
+                         "in the open basement; if they run", "elsewhere, shift or head off (structural)."]),
              ("Clearances", ["Each furnace 3 in. clear at the sides", "and back; 30 x 30 in. of working space", "in the hall in front of each appliance", "with the doors open (IRC M1305.1).",
                              "Either one comes out through the 4'-5\"", "doors without moving the other."]),
              ("Verify", ["Cabinet sizes, vent lengths, kit spacing", "and clearances against the chosen", "models' manuals before framing."])]

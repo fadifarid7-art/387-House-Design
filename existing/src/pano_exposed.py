@@ -50,7 +50,9 @@ def build(B, lv, C):
     B.rbox("galv", TRUNK_X[0], TRUNK_Y - TRUNK_W / 2, h - TRUNK_H, TRUNK_X[1] + .05, TRUNK_Y + TRUNK_W / 2, h - 0.02, r=0.012)
     for xx in np.arange(TRUNK_X[0] + 0.6, TRUNK_X[1], 1.25):                                    # standing seams / hanger straps
         B.rbox("metal", xx, TRUNK_Y - TRUNK_W / 2 - .01, h - TRUNK_H - .005, xx + .04, TRUNK_Y + TRUNK_W / 2 + .01, h - 0.0, r=0.002)
-    # the basement's lines, from the pipe model
+    if lv.get("svc"):                                                                           # baked at export (services_441): the Mac's renderer
+        services(B, lv, lv["svc"]); return                                                      # cannot import the trade models (no matplotlib there)
+    # the basement's lines, from the pipe model (older data without 'svc')
     try:
         import b441_pr as pr
     except Exception:
@@ -65,6 +67,41 @@ def build(B, lv, C):
         # a branch ends at its fixture: bring the last leg down to the north wall's face when it runs into it
         B.tube(PIPE_MAT.get(p["sy"], "pvc"), pts, od / 2, 10)
     # DH-1's discharge and drain are drawn with the unit (pano_equipment.dehumidifier)
+
+
+CABLE_MAT = {"14": "white", "12": "yellow", "6": "black"}
+CABLE_R = {"14": 0.42 / 24, "12": 0.48 / 24, "6": 0.80 / 24}
+
+
+def services(B, lv, svc):
+    """The basement's ducts, pipes and NM cables (services_441): galvanized round ducts with hanger straps every 4 ft and a take-off collar,
+    PEX / black iron / PVC in and under the joists, cables along the joists' sides and through bored holes, 2x blocking for the lights."""
+    h = lv["h"]
+    for d in svc["ducts"]:
+        r = d["d"] / 2; pts = [tuple(p) for p in d["pts"]]
+        B.tube("galv", pts, r, 22)
+        if not d["tag"].startswith("EF-"):                                                      # the take-off collar on the trunk / plenum
+            a, b = np.array(pts[0]), np.array(pts[1]); u = (b - a) / max(np.linalg.norm(b - a), 1e-6)
+            B.tube("galv", [tuple(a), tuple(a + u * 0.07)], r + 0.015, 22)
+        P = d["plan"]; zc = d["hung"][1] - r                                                    # straps every 4 ft along the hung legs
+        for i in range(len(P) - 1):
+            a, b = np.array(P[i], float), np.array(P[i + 1], float); L_ = np.linalg.norm(b - a)
+            if L_ < 1.6: continue
+            u = (b - a) / L_
+            for t in np.arange(0.8, L_ - 0.6, 4.0):
+                c = a + u * t
+                B.tube("galv", [(c[0] - u[0] * 0.04, c[1] - u[1] * 0.04, zc), (c[0] + u[0] * 0.04, c[1] + u[1] * 0.04, zc)], r + 0.006, 22)
+                nx, ny = -u[1], u[0]
+                for sd in (-1, 1):
+                    x, y = c[0] + nx * sd * (r + 0.004), c[1] + ny * sd * (r + 0.004)
+                    B.rbox("galv", min(x, x + nx * sd * 0.01) - abs(u[0]) * 0.04, min(y, y + ny * sd * 0.01) - abs(u[1]) * 0.04, zc,
+                           max(x, x + nx * sd * 0.01) + abs(u[0]) * 0.04, max(y, y + ny * sd * 0.01) + abs(u[1]) * 0.04, h - 0.004, r=0.002)
+    for p in svc["pipes"]:
+        B.tube(PIPE_MAT.get(p["sy"], "pvc"), [tuple(q) for q in p["pts"]], p["od"] / 2, 12)
+    for c in svc["cables"]:
+        B.tube(CABLE_MAT.get(c["wire"], "white"), [tuple(q) for q in c["pts"]], CABLE_R.get(c["wire"], 0.018), 6)
+    for b in svc["blocks"]:
+        B.rbox("ceil", *b, r=0.008)
 
 
 def can_disc(B, c, z, k):

@@ -18,6 +18,37 @@ All 124 render points were rendered at 1536 px / 8 samples (scratch only) and re
 | 390 doors | Black slit between casing and jamb | Casing set on the jamb edge with a 3/16 in. reveal |
 | Every pano | Faint vertical crease behind the start view (heading 180), where the panorama's two edges meet: the denoiser does not wrap | render_panos.py blends the two edges over 32 px at 4096 (tested on three previews: edge step 3-4 grey levels down to about 1) |
 
+## 441 basement: open ceiling with its services (owner, 11 Dec 2026)
+The owner confirmed on site that the basement's joists are exposed: the ducts, plumbing and wiring hang from them, in view.
+- **Now drawn:** every basement duct from the M model (`b441_mr`):
+  - nine supply branches, hung 1/4 in. under the joists on hanger straps every 4 ft, with take-off collars;
+  - the two that run up a joist bay to their first-floor boots;
+  - boots and stacks up through the subfloor;
+  - the two basement exhausts, from their fans' housings.
+- **Also drawn:** the pipes from the P model (`b441_pr`, in and under the joists), and the NM-B wiring from SP-B to every basement light, switch, alarm and receptacle:
+  - white 14 AWG, yellow 12 AWG, black 6 AWG for the range;
+  - along the joists' sides and across through bored holes;
+  - each circuit at its own height, clear of the gas below and the water above;
+  - 2x blocking for each light and alarm out in a bay.
+- **How it reaches the renderer:** everything is computed at export (`src/services_441.py`) and stored on the level as `svc`; `pano_exposed` only draws it.
+  - Before this, the basement pipes came from a live import of `b441_pr`, which needs matplotlib. The Mac's render venv does not have it, so those pipes would have silently dropped out of the final render.
+  - The exporter prints `SERVICES: 0` (duct clashes and unroutable cables); it must stay 0.
+- **Tour moves of the trade routes (coordination items for #60, the basement trade round):**
+  - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1. It sat on the kitchen light row, over the wall cabinets' fronts.
+  - **A1-KIT:** the north-south leg moves from x 18.3 to x 18.75. It ran through DH-1 and its discharge duct.
+  - **Storage lights:** x 15.45 and 20.05 (were 15.24 / 20.26), clear of AL-BR.
+  - **Dropped (approved layout):**
+    - DV-1B: the ventless W/D has no dryer vent.
+    - The M model's old DH-1 discharge spot: DH-1 draws its own duct.
+    - Two old W/D-closet receptacles, now behind the tub.
+  - **Storage shelving:** 5 shelves to 5'-4" (was 6 to 7'-1"), so it stays under the 8 in. duct and the plenum (6'-11").
+  - **Still old-layout in the P model:** the bath fixture drops (vanity, WC, tub) and the washer-box drops; the 2 in. condensate drain still ends at the old laundry standpipe. They look plausible from below. The P set must re-point them (#60), e.g. condensate to FD-B or the new W/D standpipe.
+- **Trade sets updated (text only):**
+  - Finishes: new code CL-3, "basement open joists, sprayed white". IRC R302.13 exception 4: no gypsum membrane under 2x10 or deeper sawn joists; measure them and confirm with the city. The basement rooms use CL-3, and the open question is closed.
+  - Electrical general note 6: NM-B in the open ceiling, stapling (334.30), bored holes (300.4(A)(1), IRC R502.8.1), boxes on blocking.
+  - Mechanical: the joists are "exposed, not yet measured" (was "covered; push up a tile").
+- **The 1-hr floor is not affected:** the basement is part of Apt A (D-101), and the rated floor is between the first and second floors.
+
 ## Owner decisions
 - Settled 9 Dec 2026: no dishwasher in the 441 basement kitchen (the 24 in. washer/dryer keeps that slot); the 390 Apt C pantry closet is removed and the kitchen gets one continuous L counter with a stacked full-size washer/dryer (11 Dec).
 

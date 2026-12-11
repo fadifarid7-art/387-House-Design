@@ -373,6 +373,9 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "chimney's place and crosses the 1-hr floor between the apartments: firestop listed for the cable at every floor and the attic.",
        "Branch circuits: copper NM-B; 14 AWG on 15 A, 12 on 20 A, 10 on 30 A, 6 on the 50 A ranges. Boxes on studs; never on a 1-hr ceiling's membrane without a listed box or "
        "putty pad. Receptacles tamper-resistant; GFCI and AFCI protection at the breaker (DF = dual function) as the panel schedules show.",
+       "Basement ceiling OPEN (owner): NM-B along the joists' sides, stapled within 12 in. of each box and every 4-1/2 ft (334.30); across the joists through bored holes, "
+       "1-1/4 in. or more from the joist's edge (300.4(A)(1)) and 2 in. or more from its top and bottom (IRC R502.8.1), never on the joists' bottom edges. Lights and "
+       "alarms on boxes in flat 2x blocking between the joists. Everything sprayed with the ceiling (finishes CL-3).",
        "Lighting: recessed LED downlights only, plain switches, no closet lights, one fan / light combo per bath plus an LED mirror (the owner's choices at 390, carried over: the 441 "
        "owner to confirm). Every room checked point by point (EB-003, EB-301 to 303).",
        "Switches on the latch side of the door, never in a swing or behind an open door (checked against every door). Receptacles placed by the 6 ft rule along each wall space and "

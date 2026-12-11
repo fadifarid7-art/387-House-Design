@@ -953,7 +953,7 @@ def furn_item(B, lv, C, f):
     elif t == "desk":
         PM.desk(B, w, d, rs)
     elif t == "shelf":
-        ns, pitch, ph = (6, 1.2, 7.1) if lv.get("exposed") else (5, 1.5, 6.5)      # open joists above: room for a sixth shelf
+        ns, pitch, ph = (5, 1.2, 5.35) if lv.get("exposed") else (5, 1.5, 6.5)     # open joists: kept under the ducts hung below them (6'-11")
         for s in range(ns): B.rbox("metal", 0, 0, 0.4 + s * pitch, w, d, 0.46 + s * pitch, r=0.006)
         for (u, v) in ((0, 0), (w - 0.09, 0), (0, d - 0.09), (w - 0.09, d - 0.09)): B.rbox("metal", u, v, 0, u + 0.09, v + 0.09, ph, r=0.008)
         for s in range(ns):
