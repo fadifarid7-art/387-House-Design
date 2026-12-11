@@ -401,7 +401,7 @@ def ex390(pdf):
         ("F8", None, "Sizes in feet and inches; clear size and area per room."),
     ], [
         ("U2", (centre(F6, "Bedroom 1")[0] - 75, centre(F6, "Bedroom 1")[1]), "Window sills and operation not readable. Each attic bedroom needs one window that opens for escape."),
-        ("U7", None, "What is behind the knee walls (roof slope, storage, framing) is not in the scan."),
+        ("U7", None, "Behind the west knee walls: low storage holding stored things (owner's top-down scan, 11 Dec 2026), about 4 ft deep beside each bedroom. Not in the exported scan; height and framing not measured."),
         ("U4", None, "Drain stacks, joist direction and bearing walls cannot be seen in a scan."),
     ], ((-3, 36), (-3, 30)), gen(6, ["Two bedrooms reached by the stair", "from the upper flat's hall."]) + [how], "Rear building · attic", nv, extra=extra6)
 

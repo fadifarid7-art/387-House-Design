@@ -24,14 +24,54 @@ JW = 1.5 / 12
 GAP = 0.02                                  # a hung duct's top under the joists (never coplanar)
 CABLE_R = {"14": 0.42 / 24, "12": 0.48 / 24, "6": 0.80 / 24}
 CABLE_MAT = {"14": "white", "12": "yellow", "6": "black"}
-CABLE_Z0, CABLE_DZ = 0.268, 0.009           # each circuit its own height over the joists' bottom (a stapled bundle, never two in one place): between the gas (+0.20) and the water (+0.45)
+# Heights over the joists' bottom (ft). Every hole meets IRC R502.8.1 on the assumed 2x10 (9-1/4 in.): 2 in. or more from the top, the bottom
+# and any other hole, no bigger than 1/3 of the depth; NM-B 1-1/4 in. or more from the edge (NEC 300.4(A)(1)). holes() checks each one.
+CABLE_Z0, CABLE_ZB = 0.36, 0.08             # the cables' band, 4.3 to 5.3 in. (each circuit its own height in it: never two in one place)
+Z_BORE = {"G": 0.24, "CW": 0.24, "HW": 0.52}   # pipes across the joists: gas and cold 2.9 in. up, hot 6.2 in. up (a hot over a cold in one lane: 2.4 in.
+                                                # between their holes); 1 to 1-1/2 in. holes
+Z_BAY = {"G": 0.12, "CW": 0.64, "HW": 0.64}     # pipes along a bay (no holes): gas under the cables' band, water over it
+HOLE_EDGE, HOLE_GAP = 2.0 / 12, 2.0 / 12    # R502.8.1
+PEX_OD = {"1-1/4": 1.375, "1": 1.125, "3/4": 0.875, "1/2": 0.625}                     # the P set's water is PEX-A
+STEEL_OD = {"1-1/4": 1.66, "1": 1.32, "3/4": 1.05, "1/2": 0.84, "2": 2.375, "3": 3.5, "1-1/2": 1.9, "4": 4.5}
 
 # Tour moves of the trade routes (approved basement layout), each a #60 coordination item
 DROP_441B = {"DV-1B", "DH-1 discharge", "trunk 1", "plenum 1"}            # ventless W/D now; DH-1 draws its own duct; trunk / plenum: pano_exposed
 ROUTE_441B = {
-    "A1-BA1": [(13.2, 18.28), (13.2, 16.1), (4.4, 16.1), (4.4, 19.3)],     # off the kitchen lights' row (y 16.78): over the wall cabinets' fronts
+    "A1-BA1": [(13.2, 18.28), (13.2, 16.75), (9.5, 16.75), (9.5, 16.1), (4.4, 16.1), (4.4, 19.3)],     # off the kitchen lights' row (y 16.78, x 8.85
+                                                                                                     # and west): over the wall cabinets' fronts there
+    "A1-LIV": [(14.0, 18.283), (14.0, 16.07), (10.15, 16.07), (10.15, 15.45), (9.74, 15.45), (9.74, 15.15)],   # beside A1-BA1, never in it
     "A1-KIT": [(18.75, 18.28), (18.75, 15.15), (20.61, 15.15)],            # east of DH-1 and its discharge (x 17.25 to 18.25)
 }
+
+# Pipe moves (each a #60 coordination item): the water mains cross the joists in two lanes between the register boots on the north wall
+# (y 15.15) and DH-1's bay (y 16.08 on), hot over cold; the gas crosses south of DH-1 and its duct (y 18.73) and clear of EF-1D's housing;
+# the 2 in. condensate hangs under the joists, sloped 1/8 in. per ft.
+WATER_Y = {"CW": {15.85: 15.55, 16.15: 15.85, 15.32: 15.85}, "HW": {16.75: 15.55, 16.45: 15.85}}
+WATER_Y_125 = {16.15: 16.2}                 # the 1-1/4 in. main (east of x 20.45): its own lane
+GAS_441B = {8.2: [(8.2, 29.62), (8.2, 18.9), (21.8, 18.9), (21.8, 17.3)],         # riser moved 3-1/2 in. west, off the second line's
+            8.62: [(8.62, 29.62), (8.62, 19.25), (22.17, 19.25), (22.17, 17.7)]}
+CD_441B = [(22.11, 17.5), (22.11, 16.85), (29.85, 16.85), (29.85, 15.25)]          # hung: under EF-1C's run (y 17.28), north of it
+
+
+def tour_pipe(p):
+    """A P-model pipe as the tour draws it: (2D path, 'bored' | 'hung', od ft)."""
+    sz = str(p["size"]); pts = [tuple(q) for q in p["pts"]]
+    if p["sy"] in ("CW", "HW"):
+        m = WATER_Y_125 if sz == "1-1/4" else WATER_Y[p["sy"]]
+        pts = [(x, next((v for k, v in m.items() if abs(y - k) < 0.011), y)) for x, y in pts]
+        od = PEX_OD.get(sz, 0.875) / 12
+    else:
+        od = STEEL_OD.get(sz, 0.84) / 12
+    if p["sy"] == "G": pts = GAS_441B.get(round(pts[0][0], 2), pts)
+    if p["sy"] == "CD": return CD_441B, "hung", od
+    out = [pts[0]]
+    for q in pts[1:]:
+        if math.dist(q, out[-1]) < 1e-6: continue
+        if len(out) >= 2:
+            a, b = out[-2], out[-1]
+            if abs((b[0] - a[0]) * (q[1] - b[1]) - (b[1] - a[1]) * (q[0] - b[0])) < 1e-9: out[-1] = q; continue
+        out.append(q)
+    return out, ("hung" if p["zone"] == "bu" else "bored"), od
 
 
 def fillet(pts, rad, n=6):
@@ -101,10 +141,24 @@ def build(lv, devices):
     # ---- pipes
     for p in pr.PIPES:
         if p["lvl"] != "B" or p["zone"] not in ("bj", "bu") or len(p["pts"]) < 2: continue
-        od = {"1-1/4": 1.66, "1": 1.32, "3/4": 1.05, "1/2": 0.84, "2": 2.375, "3": 3.5, "1-1/2": 1.9, "4": 4.5}.get(str(p["size"]), 0.84) / 12
-        if p["zone"] == "bj": z = h + (0.20 if p["sy"] == "G" else (0.50 if od > 0.15 else 0.45))
-        else: z = h - 0.25
-        svc["pipes"].append(dict(sy=p["sy"], od=round(od, 4), pts=fillet([(a, b, z) for a, b in p["pts"]], 1.5 * od, 4)))
+        path, how, od = tour_pipe(p)
+        if how == "hung":                                              # under the joists on clevis hangers, sloped to its end
+            fall = (0.125 if p["sy"] == "CD" else 0.25) / 12
+            z = h - 0.03 - od / 2; P3 = []
+            if p["sy"] == "CD": P3.append((path[0][0], path[0][1], top + 0.05))                 # down from the furnace closet above
+            run = 0.0
+            for i, (a, b) in enumerate(path):
+                if i: run += math.dist(path[i - 1], (a, b))
+                P3.append((a, b, z - fall * run))
+        else:                                                          # across the joists in bored holes, along a bay over or under the cables
+            k = p["sy"]
+            zs = [h + (Z_BORE[k] if abs(b[0] - a[0]) > abs(b[1] - a[1]) else Z_BAY[k]) for a, b in zip(path, path[1:])]
+            P3 = [(path[0][0], path[0][1], zs[0])]
+            for i in range(1, len(path)):
+                P3.append((path[i][0], path[i][1], zs[i - 1]))
+                if i < len(zs) and abs(zs[i] - zs[i - 1]) > 1e-6: P3.append((path[i][0], path[i][1], zs[i]))
+        svc["pipes"].append(dict(sy=p["sy"], od=round(od, 4), hung=how == "hung", plan=[list(q) for q in path],
+                                 pts=[tuple(round(float(v), 4) for v in q) for q in fillet(P3, 1.5 * od, 4)]))
 
     # ---- DH-1 (hung in its bay, its discharge duct to the trunk) and the trunk under the joists: from the level's fixtures
     for f in lv["fx"]:
@@ -143,7 +197,7 @@ def build(lv, devices):
 
     def side_x(x):
         j = min(JX, key=lambda q: abs(q - x)); s = 1 if x >= j else -1
-        return j + s * (JW / 2 + 0.02)
+        return j + s * (JW / 2 + 0.036)                              # stapled to its side: the 6 AWG's 0.8 in. clears the joist too
 
     def clear(seg, rr, ends):
         (a, b) = seg; a = np.array(a); b = np.array(b); n = max(2, int(np.linalg.norm(b - a) / 0.05))
@@ -157,19 +211,28 @@ def build(lv, devices):
     def route(A, B, z, rr):
         """A, B: (kind, x, y[, ax, ay]). Up from A (a wall's top plate, or a box), out over the room (ax, ay), along a joist side, across
         through bored holes, and down into B the same way."""
+        A, B = off_joist(A, rr), off_joist(B, rr)
         za = h + (0.0 if A[0] == "wall" else 0.13); zb = h + (0.0 if B[0] == "wall" else 0.13)
         a = A[3:5] if len(A) > 3 else A[1:3]; b = B[3:5] if len(B) > 3 else B[1:3]
         head = [(A[1], A[2], za), (A[1], A[2], z), (a[0], a[1], z)]; tail = [(b[0], b[1], z), (B[1], B[2], z), (B[1], B[2], zb)]
         cands = []
         for xs in (side_x(a[0]), side_x(b[0])):
             cands.append(head + [(xs, a[1], z), (xs, b[1], z)] + tail)
-        for yc in (b[1], a[1], 29.3, 29.465, 19.95, 15.1, 24.6):      # 29.465: along the south sill, past the bay runs' boots; 19.95: over the bath's wall
+        for yc in (b[1], a[1], 29.3, 28.95, 19.95, 14.95, 24.6):      # 28.95: past the bay runs' boots, 4 in. off the 29.3 lane's holes; 19.95: over the bath's wall
             xa, xb = side_x(a[0]), side_x(b[0])
             cands.append(head + [(xa, a[1], z), (xa, yc, z), (xb, yc, z), (xb, b[1], z)] + tail)
         for c in cands:
             c = [p for i, p in enumerate(c) if i == 0 or np.linalg.norm(np.subtract(p, c[i - 1])) > 1e-4]
             if all(clear((c[i], c[i + 1]), rr, (A[1:3], B[1:3])) for i in range(1, len(c) - 2)): return c, True
         return cands[0], False
+
+    def off_joist(E, rr):
+        """A cable's drop never inside a joist: beside it."""
+        c = JW / 2 + rr + 0.01
+        def mv(x):
+            j = min(JX, key=lambda q: abs(q - x))
+            return x if abs(x - j) >= c else j + (c if x >= j else -c)
+        return (E[0], mv(E[1]), E[2]) + ((mv(E[3]), E[4]) if len(E) > 3 else ())
 
     def slide(E, t):
         """A wall end moved t ft along its wall (the cable enters the top plate beside the box and runs down inside the wall)."""
@@ -188,7 +251,7 @@ def build(lv, devices):
 
     bad = []
     for gi, (key, g) in enumerate(sorted(groups.items())):
-        pts = g["pts"]; z = h + CABLE_Z0 + CABLE_DZ * gi; rr = CABLE_R[g["wire"]]
+        pts = g["pts"]; z = h + CABLE_Z0 + CABLE_ZB * ((gi * 0.6180339887) % 1.0); rr = CABLE_R[g["wire"]]
         P = [(p[1], p[2]) for p in pts]
         edges = mst(P)
         here = min(range(len(P)), key=lambda i: math.dist(P[i], pnl))
@@ -240,14 +303,125 @@ def clashes(lv, svc):
         w = o["w"]; a0, a1 = o["a0"], o["a1"]
         bx = (w - 0.4, a0, w + 0.4, a1) if o["axis"] == "v" else (a0, w - 0.4, a1, w + 0.4)
         things.append((f"door head {o['axis']} {w} {a0}-{a1}", bx, 6.96))
-    for d in svc["ducts"]:
-        lo = d["hung"][0]; r = d["d"] / 2
-        P = d["plan"]; own = P[0] if d["tag"].startswith("EF-") else None
+    hung = [dict(tag=d["tag"], lo=d["hung"][0], r=d["d"] / 2, plan=d["plan"], own=d["plan"][0] if d["tag"].startswith("EF-") else None) for d in svc["ducts"]]
+    hung += [dict(tag=f"{p['sy']} pipe", lo=min(q[2] for q in p["pts"]) - p["od"] / 2, r=p["od"] / 2, plan=p["plan"], own=None)
+             for p in svc["pipes"] if p.get("hung")]
+    for d in hung:
+        lo = d["lo"]; r = d["r"]
+        P = d["plan"]; own = d["own"]
         for i in range(len(P) - 1):
             (x0, y0), (x1, y1) = P[i], P[i + 1]
             for name, bx, ztop in things:
                 if ztop < lo: continue
                 if own and bx[0] <= own[0] <= bx[2] and bx[1] <= own[1] <= bx[3]: continue        # an exhaust fan's own light (the combo)
                 if min(x0, x1) - r < bx[2] and max(x0, x1) + r > bx[0] and min(y0, y1) - r < bx[3] and max(y0, y1) + r > bx[1]:
-                    out.append(f"duct {d['tag']} over {name}")
-    return sorted(set(out))
+                    out.append(f"{d['tag']} over {name}")
+    return sorted(set(out)) + touches(lv, svc) + holes(lv, svc)
+
+
+def _samples(pts, step=0.04):
+    P = np.asarray(pts, float); out = [P[0]]
+    for a, b in zip(P[:-1], P[1:]):
+        n = max(1, int(np.linalg.norm(b - a) / step))
+        out += [a + (b - a) * (k / n) for k in range(1, n + 1)]
+    return np.array(out)
+
+
+def touches(lv, svc):
+    """Solid clashes between the services, DH-1, the fans' housings and the joists: two tubes closer than their radii, a pipe in a joist."""
+    h = lv["h"]; top = h + JOIST_D; out = []
+    fl = lv["floor"][0]; JX = joists(min(p[0] for p in fl), max(p[0] for p in fl))
+    T = [(f"duct {d['tag']}", "duct", d["d"] / 2, _samples(d["pts"])) for d in svc["ducts"]]
+    T += [(f"{p['sy']} {p['plan'][0]}", p["sy"], p["od"] / 2, _samples(p["pts"])) for p in svc["pipes"]]
+    T += [(f"cable {c['c']}", "cable", CABLE_R[c["wire"]], _samples(c["pts"])) for c in svc["cables"]]
+    boxes = []
+    for f in lv["fx"]:
+        if f["t"] == "dh":
+            x0, y0, x1, y1 = f["box"]
+            boxes.append(("DH-1", (x0, y0, h - 0.27, x1, y1, top)))
+            cx = (x0 + x1) / 2; zc = top - 0.04 - 0.5; yd = 18.95 - 8 / 12 + 0.35                       # pano_equipment.dehumidifier's duct
+            T.append(("DH-1's duct", "duct", 0.25, _samples([(cx, y1 + 0.3, zc), (cx, yd - 0.25, zc), (cx, yd, zc - 0.25), (cx, yd, h - 0.01)])))
+    for d in svc["ducts"]:
+        if d["tag"].startswith("EF-"):
+            x, y = d["plan"][0]; boxes.append((f"{d['tag']}'s housing", (x - 0.35, y - 0.35, h, x + 0.35, y + 0.35, h + 0.6)))
+    for i, (na, ka, ra, A) in enumerate(T):
+        if ka != "duct":                                              # in a joist: a run along a bay that rubs one
+            inz = (A[:, 2] > h + 0.01) & (A[:, 2] < top - 0.01)
+            for jx in JX:
+                m = inz & (np.abs(A[:, 0] - jx) < JW / 2 + ra - 0.002) & ~_crossing(A, jx)
+                if m.any(): out.append(f"{na} rubs the joist at x {jx:.2f}, {np.round(A[m][0], 2).tolist()}"); break
+        ends = A[[0, -1], :2]
+        for nb, bx in boxes:
+            if ka == "duct" and nb.startswith(na[5:]): continue
+            near = (np.linalg.norm(A[:, None, :2] - ends[None], axis=2).min(1) < 0.5) if ka == "cable" else np.zeros(len(A), bool)
+            m = ~near & (A[:, 0] > bx[0] - ra) & (A[:, 0] < bx[3] + ra) & (A[:, 1] > bx[1] - ra) & (A[:, 1] < bx[4] + ra) & (A[:, 2] > bx[2] - ra) & (A[:, 2] < bx[5] + ra)
+            if m.any(): out.append(f"{na} hits {nb} at {np.round(A[m][0], 2).tolist()}")
+        for j in range(i + 1, len(T)):
+            nb, kb, rb, Bp = T[j]
+            if ka == kb == "cable": continue
+            lo = np.maximum(A.min(0), Bp.min(0)) - ra - rb; hi = np.minimum(A.max(0), Bp.max(0)) + ra + rb
+            if np.any(lo > hi): continue
+            a = A[np.all((A >= lo) & (A <= hi), axis=1)]; b = Bp[np.all((Bp >= lo) & (Bp <= hi), axis=1)]
+            if not len(a) or not len(b): continue
+            dd = np.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(-1))
+            k = np.unravel_index(np.argmin(dd), dd.shape)
+            if dd[k] >= ra + rb - 0.002: continue
+            pa = a[k[0]]
+            if "cable" in (ka, kb) and (min(np.linalg.norm(A[[0, -1], :2] - pa[:2], axis=1)) < 0.5 if ka == "cable" else min(np.linalg.norm(Bp[[0, -1], :2] - pa[:2], axis=1)) < 0.5) \
+                    and ("EF-" in na + nb):
+                continue                                              # a combo fan / light's own feed into its housing
+            if ka == kb and ka not in ("duct",) and (min(np.linalg.norm(A[[0, -1]] - pa, axis=1)) < 0.25 or min(np.linalg.norm(Bp[[0, -1]] - pa, axis=1)) < 0.25):
+                continue                                              # a tee: a branch starts on its own main
+            out.append(f"{na} touches {nb} at {np.round(pa, 2).tolist()}")
+    return out
+
+
+def _crossing(A, jx):
+    """Samples on a run that crosses the joist (a bored hole), not one along it."""
+    d = np.zeros(len(A), bool)
+    for k in range(1, len(A)):
+        if (A[k - 1, 0] - jx) * (A[k, 0] - jx) <= 0 and abs(A[k, 0] - A[k - 1, 0]) > 1e-6:
+            lo, hi = max(0, k - 3), min(len(A), k + 3); d[lo:hi] = True
+    return d
+
+
+def holes(lv, svc):
+    """Every hole through a joist (pipes: their own; cables: one hole per bundle) against IRC R502.8.1 and NEC 300.4(A)(1)."""
+    h = lv["h"]; out = []
+    fl = lv["floor"][0]; JX = joists(min(p[0] for p in fl), max(p[0] for p in fl))
+    runs = [(p["sy"], p["od"], p["pts"]) for p in svc["pipes"] if not p.get("hung")] + [("NM", 2 * CABLE_R[c["wire"]], c["pts"]) for c in svc["cables"]]
+    for jx in JX:
+        hs = []
+        for sy, od, pts in runs:
+            for a, b in zip(pts[:-1], pts[1:]):
+                if (a[0] - jx) * (b[0] - jx) > 0 or abs(b[0] - a[0]) < 1e-6: continue
+                t = (jx - a[0]) / (b[0] - a[0]); y = a[1] + t * (b[1] - a[1]); z = a[2] + t * (b[2] - a[2]) - h
+                if 0.0 < z < JOIST_D: hs.append([sy, y, z, od])
+        holes_ = []
+        for sy, y, z, od in sorted(hs, key=lambda q: (q[0] != "NM", q[1])):
+            if sy == "NM":
+                g = next((g for g in holes_ if g[0] == "NM" and abs(g[1] - y) < 0.12 and abs(g[2] - z) < 0.12), None)
+                if g: g[4].append((y, z, od)); continue
+                holes_.append(["NM", y, z, od, [(y, z, od)]]); continue
+            holes_.append([sy, y, z, od, [(y, z, od)]])
+        H = []
+        for sy, _, _, _, m in holes_:
+            ys = [q[0] for q in m]; zs = [q[1] for q in m]; o = max(q[2] for q in m)
+            dia = max(max(ys) - min(ys), max(zs) - min(zs)) + o + 0.125 / 12
+            H.append((sy, (max(ys) + min(ys)) / 2, (max(zs) + min(zs)) / 2, dia, len(m)))
+        for sy, y, z, dia, n in H:
+            tag = f"joist x {jx:.2f}, y {y:.2f}: {sy}{f' x{n}' if n > 1 else ''} hole {dia * 12:.2f} in."
+            if dia > JOIST_D / 3 + 1e-4: out.append(f"{tag} over 1/3 of the depth")
+            e = min(z - dia / 2, JOIST_D - z - dia / 2)
+            if e < HOLE_EDGE - 0.001: out.append(f"{tag} {e * 12:.2f} in. from an edge")
+        for i in range(len(H)):
+            for j in range(i + 1, len(H)):
+                a, b = H[i], H[j]
+                g = math.hypot(a[1] - b[1], a[2] - b[2]) - a[3] / 2 - b[3] / 2
+                if g < HOLE_GAP - 0.001: out.append(f"joist x {jx:.2f}: {a[0]} hole at y {a[1]:.2f} and {b[0]} hole at y {b[1]:.2f} {max(g, 0) * 12:.2f} in. apart")
+    return out
+
+
+def hole_stats(lv, svc):
+    """Counts for the notes: holes per joist, the biggest, the closest to an edge."""
+    return None

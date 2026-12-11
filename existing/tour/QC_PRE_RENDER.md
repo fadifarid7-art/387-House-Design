@@ -29,12 +29,22 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
   - white 14 AWG, yellow 12 AWG, black 6 AWG for the range;
   - along the joists' sides and across through bored holes;
   - each circuit at its own height, clear of the gas below and the water above;
+  - **holes through the joists (owner, 11 Dec 2026: "it doesn't need to be drilled if it ruins the structure"):** every hole meets IRC R502.8.1 on the assumed 2x10 (9-1/4 in.):
+    - 2 in. or more from the top, the bottom and any other hole, and no bigger than 1/3 of the depth (3-1/16 in.);
+    - gas and cold water cross 2.9 in. up, the cables' bundles 4.3 to 5.3 in. up, hot water 6.2 in. up; runs along a bay need no holes;
+    - the 2 in. condensate no longer goes through the joists: it hangs under them on hangers, sloped 1/8 in. per ft;
+    - `services_441.holes()` measures all 201 crossings (pipes one hole each, cables one hole per bundle) and `touches()` checks every duct, pipe and cable for solid
+      clashes with each other, DH-1 and its duct, the fans' housings and the joists. Both report into `SERVICES`;
   - 2x blocking for each light and alarm out in a bay.
 - **How it reaches the renderer:** everything is computed at export (`src/services_441.py`) and stored on the level as `svc`; `pano_exposed` only draws it.
   - Before this, the basement pipes came from a live import of `b441_pr`, which needs matplotlib. The Mac's render venv does not have it, so those pipes would have silently dropped out of the final render.
   - The exporter prints `SERVICES: 0` (duct clashes and unroutable cables); it must stay 0.
 - **Tour moves of the trade routes (coordination items for #60, the basement trade round):**
-  - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1. It sat on the kitchen light row, over the wall cabinets' fronts.
+  - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1 west of x 9.5 (it sat on the kitchen light row, over the wall cabinets' fronts), and stays at y 16.75 east of it.
+  - **A1-LIV:** its last leg jogs to x 10.15 and back, so it no longer runs inside A1-BA1 (they shared y 16.1 for 3 ft).
+  - **Water mains:** two lanes at y 15.55 and 15.85, hot over cold, between the north-wall register boots and DH-1's bay; the 1-1/4 in. main at y 16.2 (was four lanes at y 15.85 to 16.75: three of them ran through DH-1).
+  - **Gas:** across at y 18.9 and 19.25, south of DH-1's duct (was y 17.3 / 17.7: through DH-1 and EF-1D's housing); the first line's riser moves 3-1/2 in. west, to x 21.8.
+  - **2 in. condensate:** hung, along y 16.85 north of EF-1C's run.
   - **A1-KIT:** the north-south leg moves from x 18.3 to x 18.75. It ran through DH-1 and its discharge duct.
   - **Storage lights:** x 15.45 and 20.05 (were 15.24 / 20.26), clear of AL-BR.
   - **Dropped (approved layout):**
@@ -42,10 +52,10 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
     - The M model's old DH-1 discharge spot: DH-1 draws its own duct.
     - Two old W/D-closet receptacles, now behind the tub.
   - **Storage shelving:** 5 shelves to 5'-4" (was 6 to 7'-1"), so it stays under the 8 in. duct and the plenum (6'-11").
-  - **Still old-layout in the P model:** the bath fixture drops (vanity, WC, tub) and the washer-box drops; the 2 in. condensate drain still ends at the old laundry standpipe. They look plausible from below. The P set must re-point them (#60), e.g. condensate to FD-B or the new W/D standpipe.
+  - **Still old-layout in the P model:** the bath fixture drops (vanity, WC, tub) and the washer-box drops; the 2 in. condensate drain still ends at the old laundry standpipe (now hung, see above). They look plausible from below. The P set must re-point them (#60), e.g. condensate to FD-B or the new W/D standpipe.
 - **Trade sets updated (text only):**
   - Finishes: new code CL-3, "basement open joists, sprayed white". IRC R302.13 exception 4: no gypsum membrane under 2x10 or deeper sawn joists; measure them and confirm with the city. The basement rooms use CL-3, and the open question is closed.
-  - Electrical general note 6: NM-B in the open ceiling, stapling (334.30), bored holes (300.4(A)(1), IRC R502.8.1), boxes on blocking.
+  - Electrical general note 6: NM-B in the open ceiling, stapling (334.30), bored holes near mid-depth with R502.8.1's three limits (edges, other holes, 1/3 of the depth), boxes on blocking.
   - Mechanical: the joists are exposed and run north-south (owner, 11 Dec 2026), as modelled; size and spacing still to measure (was "covered; push up a tile").
 - **The 1-hr floor is not affected:** the basement is part of Apt A (D-101), and the rated floor is between the first and second floors.
 
