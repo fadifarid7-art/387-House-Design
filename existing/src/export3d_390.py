@@ -394,8 +394,7 @@ def furn5(W, f):
           F("art", (25.8, 0.21, 28.2, 0.31), "y+", z0=4.2, z1=6.0, c=1),
           F("night", (24.7, 25.5, 26.2, 27.1), "y-"), F("dresser", (24.1, 19.0, 25.6, 22.0), "x+"),                          # bedroom 4
           F("chair", (27.7, 17.3, 28.9, 18.7), "x+"), F("rug", (25.2, 17.8, 28.6, 23.0), None, c="rug2"),
-          F("art", (27.3, 27.0, 30.1, 27.09), "y-", z0=4.2, z1=6.0, c=2), F("plant", (24.2, 23.2, 25.2, 24.2), None, h=3.8),
-          F("shelf", (8.0, 23.55, 9.9, 24.55), "y+")]                  # pantry (open to the kitchen, owner 9 Dec 2026): shelving on the side wall; the back wall keeps the tub access panel clear
+          F("art", (27.3, 27.0, 30.1, 27.09), "y-", z0=4.2, z1=6.0, c=2), F("plant", (24.2, 23.2, 25.2, 24.2), None, h=3.8)]
     return f
 
 
@@ -519,15 +518,16 @@ def level(fl):
     sill_g = unary_union(sill_parts) if sill_parts else Polygon()
     base = rings(unary_union([full, sill_g]).buffer(.035, join_style=2))
     rooms = rooms_of(fl)
+    if fl == 5: rooms = [r for r in rooms if r["name"] != "Pantry"]          # the pantry closet is now kitchen (owner, 11 Dec 2026)
     fx = fixtures(fl, walls)
     furn = furniture(fl, wold)
     review_edits(fl, fx, furn, walls)
     kitchen_std(fl, fx)
     fx[:], eqn = equipment.attach("390", fl, fx, walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops])), interior); FINDINGS.extend(f"390 {fl} EQUIP: {n}" for n in eqn)   # real sizes from the M / P / E schedules
     FINDINGS.extend(f"TUB-AP {n}" for n in tub_access.attach("390", fl, fx, furn, walls, interior, rooms))     # access panel at every tub mixer
-    for f in fx:                                                   # Apt C bath 1: the P set's valve, 8 in. toward the apron, reached through the AP inside the pantry
-        if fl == 5 and f["t"] == "tub" and [round(v, 2) for v in f["box"]] == [24.6, 15.6, 27.1, 20.6]:
-            f["valve"] = "y+"; f["ap"] = dict(side="y+", off=0.46, z=3.78, room="Pantry", size=1.0, frame=14 / 12, at=[25.2, 20.6])
+    for f in fx:                                                   # Apt C bath 1: the P set's valve, 8 in. toward the apron; with the pantry gone (owner, 11 Dec 2026) the valve
+        if fl == 5 and f["t"] == "tub" and [round(v, 2) for v in f["box"]] == [24.6, 15.6, 27.1, 20.6]:   # drops to the usual 28 in. tub/shower height and the AP is in the back of the kitchen base
+            f["valve"] = "y+"; f["ap"] = dict(side="y+", off=0.46, z=2.33, vz=2.33, room="Kitchen", size=1.0, frame=14 / 12, at=[25.2, 20.6], pc=[24.95, 20.6])
             FINDINGS[:] = [n for n in FINDINGS if not n.startswith("TUB-AP 390 5: tub [24.6, 15.6")]
     cans = lights(fl, interior, attic)
     walls_nav = walls.difference(unary_union(door_cuts))
@@ -579,7 +579,7 @@ def emit_range(g, z0, h, attic):
 
 
 # ------------------------------------------------------------------------------------------------ owner's tour review (drawn frame; tour only, not the trade sets)
-WALL_CUT = {5: [(19.2, 18.6, 19.7, 20.58)]}                      # upper flat Bath 1: the stub partition in the middle of the room goes (owner: "move the wall")
+WALL_CUT = {5: [(19.2, 18.6, 19.7, 20.58), (23.28, 21.06, 25.45, 23.32)]}   # + the pantry closet (313) goes: the kitchen counter runs through to the boxed chase (owner, 11 Dec 2026)                      # upper flat Bath 1: the stub partition in the middle of the room goes (owner: "move the wall")
 
 
 def _same(b1, b2, tol=.02): return all(abs(u - v) < tol for u, v in zip(b1, b2))
@@ -637,7 +637,11 @@ def kitchen_std(fl, fx):
                K("counter", (16.3, 28.87, 25.02, 30.95), "y+", cabs=[[16.3, 16.35, "filler"], [16.35, 19.35, "pair"], [19.35, 21.35, "drawers"],
                                                                     [23.85, 24.1, "filler"], [24.1, 25.02, "lsdoor"]]),
                K("range", (21.35, 28.87, 23.85, 30.95), "y+"), K("ref", (13.8, 28.12, 16.3, 30.95), "y+", tag="topfreezer"),
-               K("counter", (18.4, 21.1, 23.0, 23.8), "y-", top=3.4), K("uw", (18.45, 21.1, 20.7, 23.8), "y-", tag="W"), K("uw", (20.75, 21.1, 23.0, 23.8), "y-", tag="D")]
+               # owner, 11 Dec 2026: the pantry closet goes; full-size washer and dryer stacked at the west end (W/D-C), one 36 in. top from there
+               # to the boxed chase, joining the sink run (an L). The base by the chase has the tub's access panel in its back.
+               K("wd", (18.4, 21.1, 20.7, 23.65), "y-"),
+               K("counter", (20.75, 21.1, 25.45, 23.3), "y-", cabs=[[20.75, 20.8, "filler"], [20.8, 22.3, "drawers"], [22.3, 23.52, "door"],
+                                                                   [23.52, 25.02, "pair"], [25.02, 25.45, "hidden"]])]
 
 
 def review_edits(fl, fx, furn, walls):
@@ -725,8 +729,8 @@ def barn_door(o, side, walls, ov=.04, t=.125, gap=.06):
 
 DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="hi"), (6, "v", 7.165, 0.8): dict(hinge="lo"),     # (level, axis, w, a0) in the drawn frame -> override
               (5, "v", 13.525, 12.865): dict(hinge="hi", swing=1)}          # equipment-closet double doors: each leaf hinged on its outer jamb, both opening the same way (a pair, not a post in the middle)
-EXTRA_DOORS = {5: [dict(axis="h", w=23.175, a0=23.62, a1=25.0, hinge="lo", swing=0, kind="open")]}   # the existing pantry (313): a cased opening to the kitchen, no door (owner, 9 Dec 2026)
-FINDINGS = []                                                                                           # (A-sheet note 11: door and shelves to verify); open, shelves on the side wall
+EXTRA_DOORS = {}                                                   # (fl -> extra openings; the pantry opening went with the pantry, 11 Dec 2026)
+FINDINGS = []
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
 except OSError: DEVICES = []
 

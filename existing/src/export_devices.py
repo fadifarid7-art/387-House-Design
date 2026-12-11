@@ -55,6 +55,14 @@ def export_441():
     return out
 
 
+# owner, 11 Dec 2026: the Apt C pantry closet goes. Its south wall carried the kitchen's high-wall register: it becomes a ceiling register over the
+# same spot (the branch already runs in the attic floor framing above this ceiling: M-103 note). The new 36 in. north-run top gets a counter
+# receptacle (GFCI) like the rest of the kitchen.
+MOVE_390 = {}
+DROP_390 = {(5, "REG", (23.925, 23.25))}
+ADD_390 = {5: [dict(k="G", p=[22.9, 21.06], n=[0.0, 1.0], room="302"), dict(k="REGC", p=[23.9, 24.2], n=[0, 0], ax="x", w=10 / 12, hgt=6 / 12, room="302")]}
+
+
 def export_390():
     """build390's frame is x north, y west; the tour's is u = y (west), v = 31 - x (south): a pure rotation, as export3d_390."""
     import b390_e as E
@@ -88,6 +96,10 @@ def export_390():
             ds.append(dict(k="RETH" if r.get("high") else "RETL", p=P(*r["p"]), n=N(r["n"]), w=a, hgt=b, room=str(r["room"])))
         for r in L["exh"]:
             if r["fl"] == fl: ds.append(dict(k="FAN", p=P(*r["a"]), n=[0, 0], room=str(r["room"])))
+        for d in ds:                                                                      # tour moves (the M / E sets follow in the next 390 round)
+            mv = MOVE_390.get((fl, d["k"], tuple(d["p"])))
+            if mv: d["p"], d["n"] = mv
+        ds = [d for d in ds if (fl, d["k"], tuple(d["p"])) not in DROP_390] + [dict(d) for d in ADD_390.get(fl, [])]
         out.append(ds)
     return out
 

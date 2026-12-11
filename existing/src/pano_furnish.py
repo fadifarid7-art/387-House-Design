@@ -717,9 +717,10 @@ def tub(B, lv, C, f):
         ym = d / 2 + 0.03
         if (f.get("ap") or {}).get("at"):                                      # a valve placed off the end's centre (the P set's position), world x, y
             ym = float((np.linalg.inv(Mw) @ np.array([f["ap"]["at"][0], f["ap"]["at"][1], 0, 1.0]))[1])
-        B.tube("chrome", [(xe, ym, 3.7), (xe + s * 0.03, ym, 3.7)], 0.25, 28)
-        B.tube("chrome", [(xe + s * 0.03, ym, 3.7), (xe + s * 0.13, ym, 3.7)], 0.08, 16)
-        B.tube("chrome", [(xe + s * 0.11, ym, 3.7), (xe + s * 0.13, ym, 3.48)], 0.025, 8)
+        vz = float((f.get("ap") or {}).get("vz", 3.7))                     # mixer height (a tub/shower valve at 28 in. where its panel is in a kitchen base)
+        B.tube("chrome", [(xe, ym, vz), (xe + s * 0.03, ym, vz)], 0.25, 28)
+        B.tube("chrome", [(xe + s * 0.03, ym, vz), (xe + s * 0.13, ym, vz)], 0.08, 16)
+        B.tube("chrome", [(xe + s * 0.11, ym, vz), (xe + s * 0.13, ym, vz - 0.22)], 0.025, 8)
         B.tube("chrome", [(xe, ym, rim + 0.4), (xe + s * 0.42, ym, rim + 0.4)], 0.065, 14)              # spout about 5 in. over the 14 in. rim
         zs = min(6.45, zc - 0.5)
         B.tube("chrome", [(xe, ym, zs), (xe + s * 0.25, ym, zs + 0.06), (xe + s * 0.5, ym, zs - 0.1)], 0.03, 10)
@@ -728,6 +729,8 @@ def tub(B, lv, C, f):
         ap = f.get("ap")                                                      # access panel behind the mixer: 12 x 12 in. door in a 14 x 14 in. frame
         if ap:
             ysg = ym + (0.95 if ap.get("inside") else 0.0)
+            if ap.get("pc"):                                                   # the panel's own centre along the wall (beside the valve, clear of a corner)
+                ysg = float((np.linalg.inv(Mw) @ np.array([ap["pc"][0], ap["pc"][1], 0, 1.0]))[1])
             xf = xe if ap.get("inside") else ((0.0 - ap["off"]) if end == 0 else (w + ap["off"]))
             sg = s if ap.get("inside") else -s                                 # out of the wall face into the room it opens to
             zc_ = ap["z"]; hf = ap["frame"] / 2; hd = ap["size"] / 2

@@ -53,6 +53,8 @@ ROWS = [
          src="as WH-A", verify=False),
     dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in. (owner: stacked is fine), dryer vented to the wall (e.g. LG WM3400CW + DLE3400W)",
          W=27, D=30.25, H=77.69, src="LG WM3400CW washer 27 x 39 x 30-1/4 in. (https://www.lg.com/us/support/products/documents/WM3400CW_Spec_Sheet.pdf) + DLE3400W dryer 27 x 38-11/16 x 30 in. on the KSTK kit", verify=False),
+    dict(tag="W/D-C", bid="390", lv="5", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in., at the west end of the kitchen's north run (owner, 11 Dec 2026: pantry out, one 36 in. top)",
+         W=27, D=30.25, H=77.69, src="as W/D-A", verify=False),
     dict(tag="P-A", bid="390", lv="3", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-B", bid="390", lv="4", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-C", bid="390", lv="5", kind="panel", sched="200 A, 40-space panel, 125 A main, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
