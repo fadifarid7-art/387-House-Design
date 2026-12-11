@@ -386,7 +386,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Condensers AC-1, AC-2 under the deck (MB-201): GFCI 2-pole breakers (210.8(F)), shutoffs D-1, D-2 in sight on the recess wall, the circuits run with the line sets.",
        "Grounding: two ground rods 6 ft apart (#6 Cu), the water service is plastic (not an electrode). Bond the gas piping at each apartment (250.104(B)) and any CSST as its maker "
        "requires. Intersystem bonding bar at the meters (250.94).",
-       "Smoke / CO alarms hardwired with battery backup, interconnected within each apartment (Apt A: the basement and first floor on one circuit, P-1).",
+       "Smoke / CO alarms hardwired with battery backup, interconnected within each apartment (Apt A: the basement and first floor on one circuit, P-1). "
+       "Each bedroom's alarm just inside its door, 3 ft or more from a bath door and a supply register (IRC R314.3.3).",
        "Internet, cable, phone: entry box at the meters; a conduit to each apartment's network box beside its panel; each data / TV outlet Cat 6 + RG6 home run (EB-008)."]
 
 

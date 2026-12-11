@@ -187,6 +187,10 @@ GROUP = {(4, "210"): (4, "207"), (5, "302"): (5, "301"), (5, "308"): (5, "301")}
 EXT = {3: [("100", "EX"), ("100", "WP")], 4: [("200", "EX"), ("200", "WP"), ("208", "EX"), ("208", "WP")]}
 SMOKE = {3: [("SC", "103"), ("SC", "104"), ("SC", "107")], 4: [("SC", "203"), ("SC", "204"), ("SC", "207"), ("SC", "210"), ("SC", "213")],
          5: [("SC", "303"), ("SC", "304"), ("SC", "306")], 6: [("SC", "401"), ("SC", "402"), ("SC", "405")]}          # smoke + CO everywhere
+# Each bedroom's alarm just inside its entrance door (owner, 11 Dec 2026): 1-1/2 to 2-1/2 ft in, 1-1/2 ft or more from a light, 3 ft or more from the
+# room's supply register and from a bath door (IRC R314.3.3); the hall alarms already sit between the bedroom doors.
+SMOKE_AT = {(3, "103"): (11.0, 11.0), (3, "104"): (22.6, 14.9), (4, "203"): (14.25, 20.0), (4, "204"): (8.0, 10.1),
+            (5, "303"): (21.3, 12.0), (5, "304"): (26.1, 16.3), (6, "401"): (14.5, 16.2), (6, "402"): (23.0, 16.6)}
 DATA = {3: ["101", "103", "104"], 4: ["201", "203", "204"], 5: ["301", "303", "304"], 6: ["401", "402"]}
 SPACING = {"bed": 10.0, "living": 10.0}
 
@@ -458,7 +462,7 @@ def level_devices(fl):
         r = rooms[no]; fa = flat_of(fl, r); x0, y0, x1, y1 = r["rects"][0]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         occupied = [(d["x"], d["y"]) for d in D if d.get("room") == no and d["k"] in ("R6", "C", "R6W")]
         cand = [(cx, cy)] + [(cx + dx, cy + dy) for dx, dy in ((1.3, 0), (-1.3, 0), (0, 1.3), (0, -1.3), (1.0, 1.0), (-1.0, -1.0))]
-        p = max(cand, key=lambda c_: min([math.dist(c_, o) for o in occupied] or [9]))
+        p = SMOKE_AT.get((fl, no)) or max(cand, key=lambda c_: min([math.dist(c_, o) for o in occupied] or [9]))
         D.append(dev(k, *p, flat=fa, ckt="LTC", room=no))
     for no in DATA.get(fl, []):
         r = rooms[no]; fa = flat_of(fl, r)
@@ -1991,7 +1995,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Plain switches: no dimmers or sensors. "
        "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
        "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "
-       "battery backup, interconnected within each flat, on its common lighting circuit.",
+       "battery backup, interconnected within each flat, on its common lighting circuit. Each bedroom's alarm just inside its door, 3 ft or more from a bath door "
+       "and a supply register (IRC R314.3.3).",
        "Doorbells: a button outside each flat's entrance, a chime in its hall, a 16 V, 30 VA transformer beside the panel on the flat's common "
        "lighting circuit (no circuit of its own); a video doorbell runs on the same wiring.",
        "Internet, cable and phone: one entry box beside the meters for the provider; a 1 in. conduit to a network box (28 in. structured-media "

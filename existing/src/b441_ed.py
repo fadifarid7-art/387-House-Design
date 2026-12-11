@@ -491,8 +491,9 @@ def flat_devices(fl):
     # ---- switches (latch side, inside the room, clear of swings)
     sw = SWITCHES[fl]
     for p, n, keys, ck, tag in sw: dev(fl, "S", p, n, C(fl, ck), tag=tag, gang=len(keys), ctl=keys)
-    # ---- alarms: each bedroom, the hall outside them, the living room (each level)
-    for p in ((6.4, 24.9), (21.2, 24.9), (15.2, 18.8), (7.8, 7.2)): dev(fl, "SD", p, ckt=C(fl, "LT"))
+    # ---- alarms: each bedroom just inside its door (owner, 11 Dec 2026: 1-1/2 ft or more from a light, 3 ft from a register or a bath door),
+    #      the hall outside them, the living room (each level)
+    for p in ((10.5, 19.2), (16.4, 22.3), (15.2, 18.8), (7.8, 7.2)): dev(fl, "SD", p, ckt=C(fl, "LT"))
     # ---- receptacles
     for nm, ck in (("Bedroom 1", "BR1"), ("Bedroom 2", "BR2"), ("Living / dining", "LIV"), ("Hall", "LIV")):
         r = room(fl, nm); place_general(fl, r, C(fl, ck))
@@ -548,7 +549,7 @@ def basement_devices(fl):
         if f["fl"] == "B" and f["tag"] == "EF-1D": dev(fl, "FAN", f["p"], ckt=C(fl, "LT"), tag="EF-1D")
     dev(fl, "EX", (1.85, 30.05), (0, 1), C(fl, "LT"))
     for p, n, keys, ck, tag in SWITCHES_B: dev(fl, "S", p, n, C(fl, ck), tag=tag, gang=len(keys), ctl=keys)
-    for p in ((6.4, 24.6), (18.6, 25.0)): dev(fl, "SD", p, ckt=("P-1", "LT"))                 # on Apt A's alarm circuit: all of Apt A's alarms interconnect
+    for p in ((11.07, 26.0), (13.8, 27.4)): dev(fl, "SD", p, ckt=("P-1", "LT"))              # both beside the bedroom's door, in joist bays; on Apt A's alarm circuit
     place_general(fl, room(fl, "Living / kitchen"), C(fl, "LIV"))
     place_general(fl, room(fl, "Bedroom"), C(fl, "BR"))
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
