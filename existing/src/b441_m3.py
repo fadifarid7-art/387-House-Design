@@ -89,9 +89,8 @@ def closet_plan(bg, m, k, px, py, s, win):
     for jx in mr.joist_xs():
         if xa < jx < xb: line([(jx, ya), (jx, yb)], color="#c9a971", lw=.4, ls=(0, (5, 3)), zorder=2)
     for sv in mr.SERVICE: poly(sv, fc="none", ec=SUP, lw=.45, ls=(0, (2, 1.5)), zorder=2.5)
-    # the chase: 2x2 framing and gypsum on three sides, the closet's back wall behind
-    ci = mr.CHASE_IN; ring = box(*ch).difference(box(*ci))
-    poly(ring, fc="#f4f4f1", ec="#5b6168", lw=.5, zorder=4, hatch="/////"); poly(box(*ci), fc="white", ec="#9aa1a9", lw=.3, zorder=4.1)
+    # the risers' corner at the back: OPEN (owner, 11 Dec 2026): no framing or gypsum, the pipes stand exposed, straight up and down
+    poly(box(*ch), fc="none", ec="#9aa1a9", lw=.35, ls=(0, (1, 1)), zorder=4)
     # the furnace cabinet (14 in. wide, 29-1/2 in. deep), its front to the hall
     poly(box(*f), fc="#e9ebee", ec=STEEL_E, lw=.9, zorder=5)
     poly(box(f[0], f[1], f[0] + .12, f[3]), fc="#cfd3d8", ec=STEEL_E, lw=.5, zorder=5.1)                    # the door panel's edge
@@ -214,8 +213,7 @@ def closet_section2(bg, m, bx, by, s, YN, YS, zb, ztop):
         _x_box(bg, S, y0 + .052, z0, y0 + T - .052, z0 + .125, z=4.2)
         for a in (z1 - .25, z1 - .125): _x_box(bg, S, y0 + .052, a, y0 + T - .052, a + .125, z=4.2)
     for z0 in (0.0, F2Z): wall(c[1] - T, z0, z0 + 8.0); wall(c[3], z0, z0 + 8.0)
-    # ---- the chase at the back (its gypsum face seen through), both floors
-    for z0 in (0.0, F2Z): R(ch[1], z0, ch[3], z0 + 8.0, fc="#eef2f1", ec="#7d8a8a", lw=.45, ls=(0, (4, 2)), zorder=2)
+    # ---- the risers' corner at the back: open, nothing framed (owner, 11 Dec 2026); its pipes are drawn exposed below
     # ---- the basement plenum under F-1 and the trunk leaving toward the viewer
     zp = -1.0 - mr.PLEN1_D / 12; R(mr.PLEN1[1], zp, mr.PLEN1[3], -1.0, fc=SUPF, ec=SUP, lw=.7, zorder=5)
     ty = mr.TRUNK["B"][0][1]; tw = mr.TRUNK_W["B"] / 2; R(ty - tw, zp + .03, ty + tw, -1.03, fc="#f7f1fb", ec=SUP, lw=.5, ls=(0, (2, 1.2)), zorder=5.1)
@@ -261,7 +259,7 @@ def closet_section2(bg, m, bx, by, s, YN, YS, zb, ztop):
         tube([(yh_, z0 + H["wh_top"]), (yh_, z0 + H["hw_z"]), (pr.YHW, z0 + H["hw_z"])], HWC); knob(pr.YHW, z0 + H["hw_z"], HWC)
         gy = mr.WH_GASV[1] + .39; zg = z0 + H["gas_z"][k]; zv = z0 + H["gas_wh"]                              # gas: down the hall side, a tee into the valve, a drip leg under it
         tube([(gy, zg), (gy, zv - .3)], GASC); tube([(gy, zv), (mr.WH_GASV[1] + .16, zv)], GASC); valve(gy, zv + .55, GASC); drip(gy, zv - .3, GASC)
-        tube([(y + mr.PAN_R, z0 + H["pan_z"]), (mr.CD_STACK[1], z0 + .04)], CDC, lw=.9)                        # the pan's drain to the stack in the chase
+        tube([(y + mr.PAN_R, z0 + H["pan_z"]), (mr.CD_STACK[1], z0 + .04)], CDC, lw=.9)                        # the pan's drain to the exposed stack at the back
         xt_ = mr.WH_XTANK; R(xt_["p"][1] - xt_["r"], z0 + xt_["z"][0], xt_["p"][1] + xt_["r"], z0 + xt_["z"][1], fc="#eaf2fb", ec=CWC, lw=.6, zorder=7.1)   # the expansion tank (included)
         R(c[1], z0 + 5.2, c[1] + .09, z0 + 5.5, fc="white", ec=ELC, lw=.5, zorder=7)                           # the blower's receptacle on the north wall
         ln([(c[1] + .09, z0 + 5.35), (by0, z0 + 5.35)], color=ELC, lw=.5, ls=(0, (2, 1.5)), zorder=7)
@@ -284,13 +282,13 @@ def closet_section2(bg, m, bx, by, s, YN, YS, zb, ztop):
     for sg in (-1, 1): bg.add_patch(MPoly([(a_, b_), (a_ - .045, b_ + sg * .07), (a_ + .045, b_ + sg * .07)], closed=True, fc=CWC, ec=CWC, lw=.7, zorder=7.9))   # THE MAIN VALVE of the house
     knob(ry, H["cw_z"], CWC); knob(ry, F2Z + H["cw_z"], CWC)                                                # each apartment's stub (its valve on it) turns away from the viewer to its header
     bg.add_patch(MPoly([S(ry - .1, F2Z - .04), S(ry + .1, F2Z - .04), S(ry + .1, F2Z + .05), S(ry - .1, F2Z + .05)], closed=True, fc="none", ec=RATED, lw=.8, zorder=7.9))   # its firestop at the 1-hr floor
-    # ---- each furnace's small connections: gas from the chase riser, condensate to the stack in the chase, the service switch
+    # ---- each furnace's small connections: gas from its riser, condensate to the stack (both exposed at the back), the service switch
     cdy = mr.CD_STACK[1]; gyw = mr.WH_GASV[1] + .39; yF = f[1] - .09
     tube([(cdy, -1.5), (cdy, F2Z + H["cd_run"]["2"] - .05)], CDC, lw=1.0, z=6.6)                              # the drain stack, down to the basement
     tube([(cdy, -1.5), (cdy, F2Z + H["cd_run"]["2"] - .05)], CDC, lw=.6, z=9.6, ls=(0, (3, 2)))               # ... dashed where a vent pipe stands in front of it
     for k_, f0 in (("1", 0.0), ("2", F2Z)):
         zg = f0 + H["gas_z"][k_]; zi = f0 + H["gas_f"][k_]; gr = pr.GA if k_ == "1" else pr.GB
-        tube([(gr[1], -1.5), (gr[1], zg)], GASC, lw=.9, z=6.6)                                                # this apartment's gas riser in the chase
+        tube([(gr[1], -1.5), (gr[1], zg)], GASC, lw=.9, z=6.6)                                                # this apartment's gas riser, exposed at the back
         tube([(gr[1], -1.5), (gr[1], zg)], GASC, lw=.6, z=9.6, ls=(0, (3, 2)))
         tube([(gyw, zg), (yF, zg)], GASC, z=6.8); tube([(yF, zg), (yF, zi - .3)], GASC, z=6.8); tube([(yF, zi), (f[1], zi)], GASC, z=6.8)
         valve(yF, zg - .2, GASC); drip(yF, zi - .3, GASC)
@@ -368,16 +366,16 @@ def closets_sheet(pdf, m):
             right = [((22.6, f[3] - .2), "FURNACE F-1 (downflow) on\ncooling coil CC-1: 14 x 29-1/2 in.\ncabinet, 3 in. clear all round", SUP, True),
                      (((mr.R1B_BAYS[1][0] + mr.R1B_BAYS[1][1]) / 2 + .3, (mr.R1B_WALL[0] + mr.R1B_WALL[1]) / 2), "AL-RET's two metal stacks in\nthe wall, up from the basement", RET, False),
                      ((mr.F1_OPENING[2] - .1, mr.F1_OPENING[1] + .2), "Supply opening DOWN through\nthe floor (crossed), under F-1", SUP, False),
-                     ((22.35, 17.93), "VENT CHASE: 2x2 framing and\n5/8 in. gypsum; all four pipes\nrise inside it", INK, True),
+                     ((22.35, 17.93), "NO CHASE (owner): all four\npipes rise exposed here,\nstraight up", INK, True),
                      ((22.9, 16.6), "WH-1's exhaust (tinted) and\nintake, 3 in. PVC", PVC, False),
                      ((22.3, mr.GAP_Y), "Condensate (brown), 1 in.:\ncoil and furnace, in the 3 in.\ngap, to the drain stack", CDC, False),
-                     ((mr.CD_STACK[0] + .06, mr.CD_STACK[1]), "In the chase: gas risers G-A,\nG-B (gold rings), the 2 in.\ndrain stack (brown ring)", INK, False),
+                     ((mr.CD_STACK[0] + .06, mr.CD_STACK[1]), "Exposed at the back: gas\nrisers G-A, G-B (gold rings),\nthe 2 in. drain stack (brown)", INK, False),
                      ((22.3, 17.0), "Pan drain, 1 in., to the\nsame stack", CDC, False),
                      ((wh[0] + .75, wh[1] - .5), "WATER HEATER WH-1: 50 gal, 22 in.\nacross, in a 24 in. pan; relief pipe\n(tan dot) to 6 in. over the pan", INK, True),
                      ((mr.WH_XTANK["p"][0] + .2, mr.WH_XTANK["p"][1] + .2), "EXPANSION TANK, 2 gal (blue ring),\non the cold pipe over the heater.\nRings behind it: Apt A's cold and hot\nDOWN to the basement ceiling", CWC, True),
                      ((mr.WH_COLD[0] + .3, pr.YCW), "Cold in (blue, shutoff on the\ndrop), hot out (red), 3/4 in.:\nto bath 2's pipe chase", CWC, False)]
             left = [((xw - .1, rt["at"] + .6), "RETURN A1-RET\n30 x 8 in. grille OVER\nthe doors (dashed),\nboxed into F-1's\nreturn box", RET, True),
-                    ((20.75, 17.9), "F-1's exhaust and\nintake, 3 in. PVC,\ninto the chase", PVC, False),
+                    ((20.75, 17.9), "F-1's exhaust and\nintake, 3 in. PVC,\nto the risers at the back", PVC, False),
                     ((xw - .45, a0 + .5), "Bifold doors, 4'-5\"\nwide, shown open", "#6b4f22", False),
                     ((19.5, mr.SERVICE[1].centroid.y - .3), "Working space\n30 x 30 in. in front\nof each appliance\n(dashed)", SUP, False),
                     ((mr.F_GAS[0], 17.05), "Gas (gold), 1/2 in.,\nto F-1 and to WH-1's\nvalve: a shutoff and a\nsediment trap at each", GASC, False),
@@ -387,15 +385,15 @@ def closets_sheet(pdf, m):
         else:
             right = [((22.6, f[3] - .2), "FURNACE F-2 (upflow) under\ncooling coil CC-2, on a 16 in.\nreturn platform (pale blue)", SUP, True),
                      ((mr.F2_OPENING[2] - .1, mr.F2_OPENING[1] + .2), "Supply opening UP between\ntwo ceiling joists (crossed)", SUP, False),
-                     ((22.35, 17.93), "VENT CHASE: closed and\ngypsum-lined here. Apt A's four\npipes pass inside (red rings:\nfirestops at the floor)", INK, True),
-                     ((22.3, mr.GAP_Y), "Gas (gold) and condensate\n(brown) in the 3 in. gap, through\nthe chase's side (sealed)", CDC, False),
+                     ((22.35, 17.93), "NO CHASE: Apt A's four pipes\npass exposed, straight up\n(red rings: firestops at\nthe floor)", INK, True),
+                     ((22.3, mr.GAP_Y), "Gas (gold) and condensate\n(brown) in the 3 in. gap,\nto the risers at the back", CDC, False),
                      ((mr.CD_STACK[0] + .06, mr.CD_STACK[1]), "Apt B's gas riser G-B and the\n2 in. drain stack (a capped\ncleanout tee at its top)", INK, False),
                      ((22.3, 17.0), "Pan drain, 1 in., to the stack", CDC, False),
                      ((wh[0] + .75, wh[1] - .5), "WATER HEATER WH-2: 50 gal, in a\n24 in. pan; relief pipe (tan dot)", INK, True),
                      ((mr.WH_XTANK["p"][0] + .2, mr.WH_XTANK["p"][1] + .2), "EXPANSION TANK, 2 gal (blue ring),\non the cold pipe over the heater", CWC, True),
                      ((mr.WH_COLD[0] + .3, pr.YCW), "Cold in (shutoff on the drop),\nhot out, to bath 2's pipe chase", CWC, False)]
             left = [((c[0] + .05, rt["at"] + .6), "RETURN B-RET\n24 x 14 in. filter grille,\nlow, in the platform's\nface under the\nshortened doors", RET, True),
-                    ((V["F-2"]["kit"][0] - .15, V["F-2"]["kit"][1]), "F-2's two pipes rise\nhere, beside the chase", PVC, False),
+                    ((V["F-2"]["kit"][0] - .15, V["F-2"]["kit"][1]), "F-2's two pipes rise\nhere, beside Apt A's", PVC, False),
                     ((V["WH-2"]["kit"][0] - .18, V["WH-2"]["kit"][1]), "WH-2's two pipes rise\nhere. Dashed rings:\nthe kits on the roof", PVC, False),
                     ((pr.RB[0] - .03, pr.RB[1]), "Cold riser CW-B, 1 in.,\nfrom the main valve below:\nApt B's VALVE on its stub\n(bow-tie), inside the doors", CWC, True),
                     ((xw - .45, a0 + .5), "Bifold doors, 4'-5\"\nwide, shown open", "#6b4f22", False),
@@ -433,15 +431,15 @@ def closets_sheet(pdf, m):
     yk -= 4 * .19 + .14; yh = yk
     m.h2(bg, xk, yk, "HOW THE TWO CLOSETS WORK", 6.0); yk -= .2
     for t in ["CLOSET 1 (Apt A). F-1 stands on its cooling coil and blows DOWN through the floor into a plenum on the basement ceiling. Its return box on top takes A1-RET (the grille over the "
-              "doors) and AL-RET's two stacks in the south wall. Its two PVC pipes and WH-1's two enter the chase and rise.",
+              "doors) and AL-RET's two stacks in the south wall. Its two PVC pipes and WH-1's two cross to the back corner and rise there, exposed (no chase).",
               "CLOSET 2 (Apt B). F-2 stands on a 16 in. platform that reaches the doors; B-RET is the filter grille in the platform's face, under the shortened door leaves. Its supply rises "
-              "between two ceiling joists into the attic. Its two pipes and WH-2's rise in the closet beside the chase.",
-              "THE CHASE takes Apt A's four pipes through Apt B's closet without opening into it: closed and gypsum-lined on the second floor, a listed firestop at each pipe where it "
+              "between two ceiling joists into the attic. Its two pipes and WH-2's rise in the closet beside Apt A's four.",
+              "NO CHASE (owner, 11 Dec 2026): Apt A's four pipes rise exposed, straight up through Apt B's closet; a listed firestop at each pipe where it "
               "passes the 1-hour floor. All four kits come out on the north slope of the south roof (MB-402).",
-              "SMALL PIPES. Gas rises in the chase (one riser per apartment) to each furnace and heater: a shutoff, a union and a sediment trap at each. "
-              "Condensate (a trap at each, a neutralizer) and each pan's drain run in 1 in. pipes to ONE 2 in. drain stack in the chase, oversized on purpose, "
+              "SMALL PIPES. Gas rises exposed in the back corner (one riser per apartment) to each furnace and heater: a shutoff, a union and a sediment trap at each. "
+              "Condensate (a trap at each, a neutralizer) and each pan's drain run in 1 in. pipes to ONE 2 in. drain stack in the back corner (exposed), oversized on purpose, "
               "down to its own trapped receptor in the basement (PB-201). WATER: the service rises just inside closet 1's doors with the MAIN VALVE OF THE HOUSE "
-              "4 ft up; each apartment's 1 in. valve is on its stub there. A listed firestop at each pipe in the 1-hour floor; holes in the chase's gypsum sealed."]:
+              "4 ft up; each apartment's 1 in. valve is on its stub there. A listed firestop at each pipe in the 1-hour floor. No chase: every pipe in the closets is exposed."]:
         yk = m.para(bg, xk, yk, t, 118, fs=5.0, lh=.135) - .06
     # ---- the checklist: every connection each appliance needs, and whether the model joins it
     xt = 7.35; yt2 = yh
@@ -486,7 +484,7 @@ def section_sheet(pdf, m):
     lab(fy, sum(Z1["ret"]) / 2 + .2, "return\nbox", col=RET, fs=3.8); lab(wh[1] + .38, 3.9, "WH-1", fs=5.0, bold=True)
     lab(fy, F2Z + sum(Z2["furn"]) / 2 + .24, "F-2", col=SUP, fs=5.0, bold=True); lab(fy, F2Z + Z2["coil"][0] + .3, "CC-2", col="#2b5c8f", fs=4.0, bold=True)
     lab(wh[1] + .38, F2Z + 3.9, "WH-2", fs=5.0, bold=True)
-    lab((ch[1] + ch[3]) / 2 + .32, 2.2, "VENT CHASE", col="#55606a", fs=3.6, rot=90); lab((ch[1] + ch[3]) / 2 + .47, F2Z + 2.3, "VENT CHASE", col="#55606a", fs=3.6, rot=90)
+    lab((ch[1] + ch[3]) / 2 + .32, 2.2, "RISERS, EXPOSED", col="#55606a", fs=3.6, rot=90); lab((ch[1] + ch[3]) / 2 + .47, F2Z + 2.3, "RISERS, EXPOSED", col="#55606a", fs=3.6, rot=90)
     lab(21.5, 4.2, "BEDROOM 2", col=GREY, fs=3.7, rot=90); lab(21.5, F2Z + 4.2, "BEDROOM 2", col=GREY, fs=3.7, rot=90)
     lab(14.2, 3.6, "KITCHEN", col=GREY, fs=3.7, rot=90); lab(14.2, F2Z + 3.6, "KITCHEN", col=GREY, fs=3.7, rot=90)
     lab(21.7, G["C2z"] + 1.3, "ATTIC", col="#8a7420", fs=3.7); lab(15.6, -1.5, "BASEMENT", col=GREY, fs=3.7)
@@ -500,10 +498,10 @@ def section_sheet(pdf, m):
              ((c[1] + .05, F2Z + 5.35), "120 V receptacle for the\nblower (electrical set)", ELC, False),
              ((gyw, F2Z + H["gas_wh"] + .55), "Gas, 1/2 in.: shutoff, union and\nsediment trap, into the valve\non the hall side", GASC, False),
              ((wh[1] - mr.WH_R - .045, F2Z + 2.9), "Relief valve pipe, down to\n6 in. over the pan", "#8a5a2b", False),
-             ((wh[1] - 1.0, F2Z + .1), "24 in. pan; its 1 in. drain (brown)\nto the 2 in. drain stack in the chase", CDC, False),
-             ((15.0, 8.5), "1-HOUR FLOOR: in the chase only\nthese pipes pass, each in a listed\nfirestop (red collars). All the\nfloor's crossings: MB-003", RATED, True),
+             ((wh[1] - 1.0, F2Z + .1), "24 in. pan; its 1 in. drain (brown)\nto the 2 in. drain stack at the back", CDC, False),
+             ((15.0, 8.5), "1-HOUR FLOOR: in the back corner\nonly these pipes pass, each in a\nlisted firestop (red collars). All\nthe floor's crossings: MB-003", RATED, True),
              ((YN, mr.LS_WALL_Z), "LS-1 out under the kitchen\nceiling to AC-1", LS, True),
-             ((wh[1] - .1, 6.6), "WH-1's two pipes rise,\nthen into the chase", PVC, False),
+             ((wh[1] - .1, 6.6), "WH-1's two pipes rise,\nthen to the back corner", PVC, False),
              ((pr.RS[1], 4.0), "WATER SERVICE RISER (blue), in\nfront of the tank, just inside the\ndoors: the MAIN VALVE OF THE\nHOUSE, 4 ft up. On up as CW-B\nto Apt B's valve in closet 2", CWC, True),
              ((pr.YCW, H["cw_z"]), "Cold in, hot out, receptacle:\nas on the second floor", CWC, False),
              ((gyw, H["gas_wh"] + .55), "Gas, relief pipe, pan and its\ndrain: as on the second floor", GASC, False),
@@ -519,7 +517,7 @@ def section_sheet(pdf, m):
             ((fy + .7, G["zp"] + .3), "Plenum on the basement\nceiling; the 16 x 8 trunk\nleaves east (toward you)", SUP, True)]
     left += [((f[3] - .14, F2Z + mr.LS_COIL_Z["2"] + .12), "Line set LS-2 onto\nthe coil's two stubs", LS, False),
              ((c[3] - .05, F2Z + 3.45), "Service switch, 120 V\n(electrical set)", ELC, False),
-             ((yF, F2Z + H["gas_f"]["2"] - .3), "Gas, 1/2 in., from the riser\nin the chase: shutoff, union,\nsediment trap", GASC, False),
+             ((yF, F2Z + H["gas_f"]["2"] - .3), "Gas, 1/2 in., from the riser\nat the back: shutoff, union,\nsediment trap", GASC, False),
              ((mr.F_CD[1], F2Z + H["cd_run"]["2"]), "Condensate, 1 in. PVC: coil and\nfurnace, a trap at each, the\nneutralizer, to the 2 in. stack", CDC, False),
              ((c[3] - .05, 4.25), "Service switch, 120 V", ELC, False),
              ((yF, H["gas_f"]["1"] - .3), "Gas: as on the\nsecond floor", GASC, False),

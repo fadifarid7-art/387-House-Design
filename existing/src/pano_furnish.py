@@ -319,6 +319,14 @@ def build_fixtures(B, lv, C):
         elif t == "tub": tub(B, lv, C, f)
         elif t == "bed": bed(B, lv, C, f)
         elif t == "chase": B.rbox("wall", x0, y0, 0, x1, y1, min(h, C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)), r=0.006)
+        elif t == "risers":                                         # 441's mech. closets: exposed pipes, straight up and down (no chase)
+            for pp in f.get("pipes", []):
+                pts = [tuple(q) for q in pp["pts"]]; r_ = pp["r"]
+                B.tube(pp["mat"], pts, r_, 14)
+                (bx_, by_, bz_), (tx_, ty_, tz_) = pts[0], pts[-1]
+                if "bot" in pp.get("collar", []): B.cyl("redh", bx_, by_, 0.0, 0.1, r_ + 0.03, seg=16)           # listed firestop collar at the 1-hr floor
+                if "top" in pp.get("collar", []): B.cyl("redh", tx_, ty_, tz_ - 0.1, tz_, r_ + 0.03, seg=16)
+                if pp.get("cap"): B.cyl(pp["mat"], tx_, ty_, tz_ - 0.02, tz_ + 0.035, r_ + 0.012, seg=14)          # cap / cleanout at the top
         elif t == "wd":
             fr = C.front(b, bk); M, w, d = orient(b, fr)
             B.push(M)

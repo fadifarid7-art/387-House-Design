@@ -39,6 +39,12 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
 - **How it reaches the renderer:** everything is computed at export (`src/services_441.py`) and stored on the level as `svc`; `pano_exposed` only draws it.
   - Before this, the basement pipes came from a live import of `b441_pr`, which needs matplotlib. The Mac's render venv does not have it, so those pipes would have silently dropped out of the final render.
   - The exporter prints `SERVICES: 0` (duct clashes and unroutable cables); it must stay 0.
+- **441 mech. closets, no vent chase (owner, 11 Dec 2026: "that can be exposed and just go straight up or down"):**
+  - the framed, gypsum-lined chase between the furnace and the heater is gone on both floors; the pipes stand exposed in the same spots;
+  - the exporter writes a `risers` fixture per closet (`export3d_441.closet_pipes`, from `b441_mr.VENTS` and `b441_pr.RISERS`):
+    each appliance's two 3 in. PVC pipes, Apt A's four passing Apt B's closet, gas G-A / G-B and the 2 in. condensate stack, with red firestop collars at the 1-hr floor;
+  - `pano_furnish` draws them; `pano_equipment` no longer draws 441's generic vent stubs, and the drains end in a tee on the exposed stack;
+  - previewed from 441_1_07 and 441_2_07 (scratch only).
 - **Tour moves of the trade routes (coordination items for #60, the basement trade round):**
   - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1 west of x 9.5 (it sat on the kitchen light row, over the wall cabinets' fronts), and stays at y 16.75 east of it.
   - **A1-LIV:** its last leg jogs to x 10.15 and back, so it no longer runs inside A1-BA1 (they shared y 16.1 for 3 ft).

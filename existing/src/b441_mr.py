@@ -14,10 +14,10 @@ Layers ("spaces"), each checked for real duct widths (bands):
          room and bedroom), with the basement fans and the basement dryer.
   'Bj' = in the basement's ceiling joists (the first floor's floor): both line sets, the floor registers' boots, the stacks' feet, F-1's
          supply opening.
-  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the chase's firestopped pipes. The two
+  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the risers' firestopped pipes (exposed, no chase). The two
          first-floor bath fans and their ducts hang UNDER it, in each bath's dropped ceiling (BATH_DROP): the joists cross the ducts' way.
   'R1' = in the first floor's rooms (DV-1 behind the W/D, out the recess wall).
-  'C1' = the first floor's mech. closet: F-1 and WH-1's PVC to the chase.     'C2' = the second floor's: F-2 and WH-2's PVC; the chase.
+  'C1' = the first floor's mech. closet: F-1 and WH-1's PVC to the risers.    'C2' = the second floor's: F-2 and WH-2's PVC; Apt A's risers.
   'S2' = below Apt B's ceiling: the soffit (7'-2") along the hall and across its mouth, for the north rooms.
   'R1', 'R2' = in the first / second floor's rooms: the under-counter dryers' ducts (DV-1, DV-2) through the kitchen's corner cabinet.
   'A'  = Apt B's attic over the south part only (the gable's eave is at y 14.46): F-2's trunk and branches, the jump duct, EF-2B, the
@@ -65,8 +65,8 @@ WH = {"1": d.MWH, "2": d.MWH}                     # 50 gal power direct vent, 6 
 WH_R, PAN_R = 11 / 12, 1.0                        # a 22 in. tank, a 24 in. pan
 EQ_FL = {"1": "1", "2": "2"}                      # the level each unit's equipment stands on
 CLOSET = d.MECH_BOX                               # the same box on both floors (the second floor's over the first floor's)
-CHASE = d.MCHASE                                  # the vent chase between the furnace and the heater, at the back; framed and gypsum-lined
-CHASE_WALL = 2.125 / 12                           # 2x2 framing + 5/8 in. gypsum (its back is the closet's back wall)
+CHASE = d.MCHASE                                  # the risers' corner between the furnace and the heater, at the back: OPEN, the pipes exposed (owner, 11 Dec 2026)
+CHASE_WALL = 0.0                                  # no framing or gypsum: the risers stand free, straight up and down (was 2x2 + 5/8 in. gypsum)
 CHASE_IN = (CHASE[0] + CHASE_WALL, CHASE[1] + CHASE_WALL, CHASE[2] - .02, CHASE[3] - CHASE_WALL)
 KSTACK = d.KSTACK                                 # first floor: the kitchen's 4 x 8 in. supply stack in the closet's north-east corner
 MDOOR = d.MDOOR                                   # the bifolds on the hall side (y from, to)
@@ -204,9 +204,9 @@ ELBOW_EQ = 1.75                                 # smooth long-radius 90 (IRC Tab
 STAIR = dict(x=(-3.5, 0.0), y=(14.0, 21.5))     # the outside stair along the east wall: the first-floor landing (north) down to its foot (south)
 WALKS = [box(-3.5, 21.5, 0.0, 33.5), box(0.4, 29.95, 3.3, 33.5)]     # from the street along the east wall to the stair's foot; to the basement door
 # Vent terminals (owner, M8): all four appliances straight up and out the SOUTH part's roof, each through its own concentric kit.
-#   F-1 and WH-1 (first-floor closet): each pair across the closet above the appliances into the chase, up the chase through the 1-hr floor
-#     (a listed firestop system, IRC R302.4.1) and through the second floor's closet INSIDE its chase, the ceiling and the roof.
-#   F-2 and WH-2 (second-floor closet): each pair across the closet under the ceiling to the open front bay beside the chase, up through the roof.
+#   F-1 and WH-1 (first-floor closet): each pair across the closet above the appliances to the risers' corner at the back, straight up through the
+#     1-hr floor (a listed firestop system, IRC R302.4.1), exposed through the second floor's closet's back corner, the ceiling and the roof.
+#   F-2 and WH-2 (second-floor closet): each pair across the closet under the ceiling to the front, beside Apt A's risers, up through the roof.
 # pipes: kind -> plan path in the closet from the appliance to the riser (its last point); 'z0' = the connection's height and 'zrun' = the
 # horizontal run's height over that floor (ft); 'extra90' = elbows not seen in plan (up out of the appliance into the run, and up at the riser).
 F2_OUT = 16 / 12 + 2.5                            # F-2's vent leaves its north side 2'-6" over the platform; its intake 6 in. lower ('zk')
@@ -234,7 +234,7 @@ WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])                                 
 WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
-CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the chase (owner: oversized): condensate and the pans
+CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the risers' corner, exposed (owner: oversized): condensate and the pans
 # Owner, 5 Dec 2026: a basement dehumidifier DH-1 (automatic, humidistat 50 %), ducted into F-1's supply trunk so the basement registers along it deliver its dry air.
 # In the storage (the one exception to "no appliance": owner to confirm), against the wall nearest the plenum; its 6 in. discharge goes straight up into the
 # trunk's underside; its condensate drains by gravity (no pump, owner) to the floor drain FD-B beside it, tied into the building drain under the slab.
@@ -242,10 +242,10 @@ DH = dict(tag="DH-1", box=(18.35, 17.2, 19.65, 19.6), out=(19.0, 18.9), out_d=6,
           say="70-pint/day ducted dehumidifier, about 12 x 30 x 15 in. on a 4 in. stand and drain pan; condensate by gravity to the floor drain FD-B (no pump); humidistat 50 % (adjustable 40-60 %)")
 FD_B = (19.6, 16.4)                                      # FD-B: the floor drain beside DH-1 (its hose ends open over it); its trap arm turns south under the wall line at x 20.0
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
-GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the chase and the furnace
+GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the risers' corner and the furnace
 HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
             cd_coil={"1": .45, "2": 16 / 12 + 2.9 + .35}, cd_furn={"1": 2.3, "2": 16 / 12 + .7}, cd_run={"1": .45, "2": 16 / 12 + .7}, pan_z=.08)
-LINES2 = (22.0, 17.2, 22.21, 17.8)              # Apt B's small lines in the chase, down to the basement: gas (up), condensate and the pan drain (down)
+LINES2 = (22.0, 17.2, 22.21, 17.8)              # Apt B's small lines in the risers' corner, down to the basement: gas (up), condensate and the pan drain (down)
 VENT_EL90 = 5.0                                  # ft per 90 deg elbow, 2.5 per 45 (2 to 4 in. PVC, typical; the maker's figures govern)
 VENT_MAX = {("F", 2): 40, ("F", 3): 90, ("WH", 3): 50, ("WH", 4): 90}   # ft eq., each pipe: typical of current models (assumed: verify)
 OD = {2: 2.375, 3: 3.5, 4: 4.5}                  # PVC outside diameters, in.
@@ -377,7 +377,7 @@ class Grid:
         self.wall = self.mask(wall_shape(space))
         blk = np.zeros_like(self.inside)
         for pb in panel_boxes(space): blk |= self.mask(pb)
-        if space in ("1", "2"): blk |= self.mask(box(*CLOSET).buffer(.1, join_style=2))   # the closets and the chase: nothing routed through them
+        if space in ("1", "2"): blk |= self.mask(box(*CLOSET).buffer(.1, join_style=2))   # the closets and their risers: nothing routed through them
         self.blocked = blk
         self.occ = np.zeros(self.inside.shape)
         sh = {"B": [band(TRUNK["B"], TRUNK_W["B"]), box(*PLEN1)], "2": [band(TRUNK["A"], TRUNK_W["A"]), box(*PLEN2)]}.get(space, [])
@@ -822,17 +822,17 @@ def bands(D=None):
         else: bot = None
         add(lay, tag=x["tag"], kind="exhaust", unit=x["unit"], w=w, depth=w * 12, bot=bot, top=None if bot is None else bot + w,
             ins=INS["exhaust"] if lay == "A" else 0, shape=band(x["path"], w), path=x["path"], end=True)
-    # ---- the closets: PVC from each appliance to its riser; the risers; Apt B's small lines in the chase
+    # ---- the closets: PVC from each appliance to its riser; the risers; Apt B's small lines in the risers' corner
     for v in D["vent"]:
         w = OD[v["dia"]] / 12; lay = v["space"]; who = v["who"]; z = VENTS[who].get("zk", {}).get(v["kind"], VENTS[who]["zrun"])
         add(lay, tag=f"{who} {v['kind']}", kind="pvc", unit=v["unit"], w=w, depth=w * 12, bot=z - w / 2, top=z + w / 2, shape=band(v["path"], w), path=v["path"],
             appl=who, end=True)
         rs = Point(v["riser"]).buffer(w / 2)
         add(lay, tag=f"{who} {v['kind']} riser", kind="riser", unit=v["unit"], w=w, depth=0, bot=z, top=8.0, shape=rs, path=[v["riser"]], obj=f"{who} {v['kind']} riser", appl=who)
-        if v["unit"] == "1":                                                       # on through the 1-hr floor and the second floor's closet, in the chase
+        if v["unit"] == "1":                                                       # on through the 1-hr floor and up the second floor's closet's back corner, exposed
             add("1", tag=f"{who} {v['kind']} (1-hr floor)", kind="riser", unit="1", w=w, depth=0, bot=None, top=None, shape=rs, path=[v["riser"]], appl=who,
                 firestop=bool(VENTS[who].get("firestop")))
-            add("C2", tag=f"{who} {v['kind']} riser (Apt A's, in the chase)", kind="riser", unit="1", w=w, depth=0, bot=0.0, top=8.0, shape=rs, path=[v["riser"]], appl=who,
+            add("C2", tag=f"{who} {v['kind']} riser (Apt A's, exposed in the back corner)", kind="riser", unit="1", w=w, depth=0, bot=0.0, top=8.0, shape=rs, path=[v["riser"]], appl=who,
                 obj=f"{who} {v['kind']} riser")
     for lay in ("C1", "1", "C2"):
         add(lay, tag="Apt B's lines (gas, condensate, pan drain)", kind="line", unit="2", w=0, depth=0, bot=0.0 if lay != "1" else None, top=8.0 if lay != "1" else None,
@@ -915,8 +915,8 @@ def band_clashes(layers=None, D=None):
         runs stay inside the soffit and keep 7'-0" in habitable rooms and the hall, 6'-8" in a bath;
       - the attic: every run sits on the ceiling joists, its top with its jacket 1/2 in. or more under the roof's underside;
       - the basement's joists: a boot, a stack's foot or the supply opening sits between two joists (assumed), 1/2 in. clear, over the basement;
-      - the closets: the PVC stays inside its closet; Apt A's risers pass the 1-hr floor and the second floor's closet inside the chase, each
-        with a listed firestop; Apt B's pipes stay out of that chase; every riser and kit 1/2 in. clear of the joists (assumed);
+      - the closets: the PVC stays inside its closet; Apt A's risers pass the 1-hr floor and the second floor's closet inside the open risers' corner,
+        each with a listed firestop; Apt B's pipes stay out of that corner; every riser and kit 1/2 in. clear of the joists (assumed);
       - nothing over a panel's working space or the solid ground.
     Returns (problems, crossings)."""
     B_ = bands(D); probs, xs = [], []
@@ -1027,21 +1027,21 @@ def band_clashes(layers=None, D=None):
             for it in items:
                 if it["kind"] == "pvc":
                     if it["shape"].difference(cl).area > 1e-4: probs.append(f"{lay}: {it['tag']} leaves the closet")
-                    if lay == "C2" and it["shape"].intersects(ch): probs.append(f"C2: {it['tag']} (Apt B's) enters Apt A's chase")
+                    if lay == "C2" and it["shape"].intersects(ch): probs.append(f"C2: {it['tag']} (Apt B's) enters Apt A's risers' corner")
                 if it["kind"] == "riser" and it["unit"] == "1":
-                    if not chin.buffer(-HANG).contains(it["shape"]): probs.append(f"{lay}: {it['tag']} is not inside the chase (1/2 in. clear of its lining)")
+                    if not chin.buffer(-HANG).contains(it["shape"]): probs.append(f"{lay}: {it['tag']} is not inside the risers' corner")
                 if it["kind"] == "riser" and it["unit"] == "2" and lay == "C2":
-                    if it["shape"].intersects(ch): probs.append(f"C2: {it['tag']} (Apt B's) stands in Apt A's chase")
+                    if it["shape"].intersects(ch): probs.append(f"C2: {it['tag']} (Apt B's) stands in Apt A's risers' corner")
                     if not cl.buffer(-HANG).contains(it["shape"]): probs.append(f"C2: {it['tag']} is not inside the closet")
                 if it["kind"] in ("riser", "line") and joist_gap(it["shape"]) < HANG - 1e-6:
                     probs.append(f"{lay}: {it['tag']} meets a joist above at x {it['shape'].centroid.x:.2f} (joists assumed; 1/2 in. clear needed)")
-                if it["kind"] == "line" and not chin.contains(it["shape"]): probs.append(f"{lay}: Apt B's lines are not inside the chase")
+                if it["kind"] == "line" and not chin.contains(it["shape"]): probs.append(f"{lay}: Apt B's lines are not inside the risers' corner")
         if lay == "1":                                                           # the 1-hr floor: what passes it in the closet
             chin = box(*CHASE_IN)
             for it in items:
                 if it["kind"] not in ("riser", "line"): continue
                 if not it.get("firestop"): probs.append(f"1: {it['tag']} passes the 1-hr floor without a listed firestop system (IRC R302.4.1)")
-                if not chin.contains(it["shape"]): probs.append(f"1: {it['tag']} passes the 1-hr floor outside the chase")
+                if not chin.contains(it["shape"]): probs.append(f"1: {it['tag']} passes the 1-hr floor outside the risers' corner")
                 if joist_gap(it["shape"]) < HANG - 1e-6: probs.append(f"1: {it['tag']} meets a joist of the 1-hr floor at x {it['shape'].centroid.x:.2f} (joists assumed)")
     if layers is None or "A" in layers: probs += kit_checks(D) + drop_checks(D)
     if layers is None or "C1" in layers or "C2" in layers: probs += closet_checks()
@@ -1095,25 +1095,25 @@ def drop_checks(D=None):
 
 
 def closet_checks():
-    """Each mech. closet against IRC M1305.1 and the makers' clearances (M8): the appliances inside it and clear of each other, the chase and the
+    """Each mech. closet against IRC M1305.1 and the makers' clearances (M8): the appliances inside it and clear of each other, the risers' corner and the
     walls; the doors wide enough and in front of both; 30 x 30 in. of level working space in the hall in front of each, doors open."""
     P = []; cx0, cy0, cx1, cy1 = CLOSET; cl = box(*CLOSET); ch = box(*CHASE); a0, a1 = MDOOR
     hall = room_shape("1", "Hall").buffer(.02)
-    if not cl.buffer(.02).contains(ch): P.append("closets: the chase is not inside the closet")
+    if not cl.buffer(.02).contains(ch): P.append("closets: the risers' corner is not inside the closet")
     for k in ("1", "2"):
         f = FURN[k]; fb = box(*f); wh = Point(WH[k]).buffer(WH_R); pan = Point(WH[k]).buffer(PAN_R); nm = f"closet {k}"
         if not cl.contains(fb): P.append(f"{nm}: F-{k} is not inside the closet")
         if f[0] - cx0 < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s front is {12 * (f[0] - cx0):.1f} in. from the doors (3 in. min.)")
         if cx1 - f[2] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s back is {12 * (cx1 - f[2]):.1f} in. from the wall (3 in. min., M1305.1.1)")
         if cy1 - f[3] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * (cy1 - f[3]):.1f} in. from the wall (3 in. min., M1305.1.1)")
-        if fb.distance(ch) < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * fb.distance(ch):.1f} in. from the chase (3 in. min., M1305.1.1)")
+        if fb.distance(ch) < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * fb.distance(ch):.1f} in. from the risers' corner (3 in. min., M1305.1.1)")
         if not cl.buffer(1e-6).contains(pan): P.append(f"{nm}: WH-{k}'s 24 in. pan does not fit in the closet")
-        for other, sh in (("the chase", ch), (f"F-{k}", fb)):
+        for other, sh in (("the risers' corner", ch), (f"F-{k}", fb)):
             if pan.intersection(sh).area > 1e-4: P.append(f"{nm}: WH-{k}'s pan overlaps {other}")
         if k == "1":
             ks = box(*KSTACK)
             if not cl.buffer(.03).contains(ks): P.append(f"{nm}: the kitchen's stack is not inside the closet")
-            for other, sh in ((f"WH-{k}'s pan", pan), ("the chase", ch), (f"F-{k}", fb)):
+            for other, sh in ((f"WH-{k}'s pan", pan), ("the risers' corner", ch), (f"F-{k}", fb)):
                 if ks.intersection(sh).area > 1e-4: P.append(f"{nm}: the kitchen's stack overlaps {other}")
             if KSTACK[3] > a0 - 1e-6: P.append(f"{nm}: the kitchen's stack stands in the doorway")
         if a1 - a0 < max(2.0, 2 * WH_R + 2 / 12) - 1e-6: P.append(f"{nm}: the doors are {12 * (a1 - a0):.0f} in. wide (24 in. min. and the heater's 22 in. + 2, M1305.1)")

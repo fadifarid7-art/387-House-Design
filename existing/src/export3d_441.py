@@ -107,8 +107,8 @@ def level(fl, h, label, entrance):
             fx.append(dict(t="bed", box=bx, head=head))
         else:
             fx.append(dict(t=t, box=[rnd(v) for v in f[1:5]], tag=f[5] if len(f) > 5 and isinstance(f[5], str) else ""))
-    if fl in ("1", "2"):                                            # the vent / drain chase between the heater and the furnace (b441_mr.CHASE): framed,
-        fx.append(dict(t="chase", box=[rnd(v) for v in d.MCHASE], tag=""))     # gypsum-lined, full height; the condensate, pan and T&P lines end at its face
+    if fl in ("1", "2"):                                            # the risers' corner between the heater and the furnace (b441_mr.CHASE): OPEN (owner,
+        fx.append(dict(t="risers", box=[rnd(v) for v in d.MCHASE], tag="", pipes=closet_pipes(fl, h)))   # 11 Dec 2026): the pipes stand exposed, straight up and down
     for f_ in fx:                                                   # which side of a fixture is against a wall (its back)
         b = f_["box"]; strips = {"x-": box(b[0] - .2, b[1] + .1, b[0] - .02, b[3] - .1), "x+": box(b[2] + .02, b[1] + .1, b[2] + .2, b[3] - .1),
                                  "y-": box(b[0] + .1, b[1] - .2, b[2] - .1, b[1] - .02), "y+": box(b[0] + .1, b[3] + .02, b[2] - .1, b[3] + .2)}
@@ -126,6 +126,31 @@ def level(fl, h, label, entrance):
 
 
 KT = ("counter", "sink", "range", "dw", "uw", "ref", "tfill")
+
+
+def closet_pipes(fl, h):
+    """The mech. closet's exposed pipes on one floor, from the mechanical and plumbing models (b441_mr, b441_pr): each appliance's two 3 in. PVC pipes
+    (up out of it, across under the run height, up at its riser), Apt A's four risers passing the second floor's closet, the gas risers and the 2 in.
+    condensate / pan drain stack. Level-local feet. A listed firestop collar where a pipe passes the 1-hr floor."""
+    import b441_mr as mr, b441_pr as pr
+    out = []; rp = mr.OD[3] / 24
+    for who, v in mr.VENTS.items():
+        for kind, path in v["pipes"].items():
+            if v["unit"] == fl:
+                z0, zr = mr.vent_z(who, kind)
+                pts = [(*path[0], z0), (*path[0], zr)] + [(*q, zr) for q in path[1:]] + [(*path[-1], h)]
+                out.append(dict(mat="pvc", r=rp, pts=[[rnd(c) for c in p] for p in pts], collar=["top"] if fl == "1" else []))
+            elif v["unit"] == "1" and fl == "2":                    # Apt A's, on through Apt B's closet to the roof
+                out.append(dict(mat="pvc", r=rp, pts=[[*map(rnd, path[-1]), 0.0], [*map(rnd, path[-1]), rnd(h)]], collar=["bot"]))
+    cl = box(*mr.CLOSET)
+    for r in pr.RISERS:
+        if r["lvl"] != fl or r["sy"] not in ("G", "CD") or not cl.contains(Point(r["p"])): continue
+        through = (fl == "1" and (r["say"] == "G-B" or r["sy"] == "CD"))      # passes the 1-hr floor above
+        top = h if through else (5.0 if r["sy"] == "G" else 5.5)
+        rr = (1.05 / 24) if r["sy"] == "G" else (2.375 / 24)
+        out.append(dict(mat="black" if r["sy"] == "G" else "pvc", r=rnd(rr), pts=[[*map(rnd, r["p"]), 0.0], [*map(rnd, r["p"]), rnd(top)]],
+                        collar=(["top"] if through else []) + (["bot"] if fl == "2" else []), cap=not through, say=r["say"]))
+    return out
 
 
 def kitchen_std(fl, fx):

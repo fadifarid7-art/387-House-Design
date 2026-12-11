@@ -30,8 +30,8 @@ def _targets(lv, f, p):
     best = None
     cands = [g for g in lv["fx"] if g is f or g["t"] in ("fd",)]
     cands = [g for g in lv["fx"] if g is not f and g["t"] == "fd"]
-    if (f.get("eq") or {}).get("bid") == "441" and not cands:                      # 441's closets: the 2 in. CD stack stands in the wall between the heater and the furnace (b441_mr.CHASE)
-        cands = [dict(t="chase", box=[21.19, 16.9, 23.19, 18.11])]
+    if (f.get("eq") or {}).get("bid") == "441" and not cands:                      # 441's closets: the 2 in. CD stack, exposed between the heater and the furnace (b441_mr.CD_STACK)
+        cands = [dict(t="stack", box=[22.11 - 0.1, 17.5 - 0.1, 22.11 + 0.1, 17.5 + 0.1])]
     for g in cands:
         b = g["box"]; qx = min(max(p[0], b[0]), b[2]); qy = min(max(p[1], b[1]), b[3])
         dd = math.hypot(qx - p[0], qy - p[1]) + (0.0 if g["t"] == "fd" else 1.0)          # a funnel drain is preferred to a stack
@@ -42,10 +42,10 @@ def _targets(lv, f, p):
 def drains(B, lv, C, f, e, M, stubs):
     """Owner's review R5: nothing may end in the air. Each stub (furnace + coil condensate CD, water-heater pan PD, T&P relief) is piped in
     3/4 in. PVC (T&P in copper) to the funnel drain beside the heater (the P sheets' FD-A/B/C: air gap above the funnel) or, in 441, through the
-    wall of the chase that carries the 2 in. drain stack. Drawn in the world frame."""
+    side of the exposed 2 in. drain stack (a tee). Drawn in the world frame."""
     import numpy as np
     from shapely.geometry import LineString, box as sbox
-    obst = [sbox(*g["box"]) for g in lv["fx"] if g["t"] not in ("fd", "chase", "panel") and g["box"][2] - g["box"][0] > 0.05 and g["box"][3] - g["box"][1] > 0.05]
+    obst = [sbox(*g["box"]) for g in lv["fx"] if g["t"] not in ("fd", "chase", "panel", "risers") and g["box"][2] - g["box"][0] > 0.05 and g["box"][3] - g["box"][1] > 0.05]
     for kind, lp, zr in stubs:
         p0 = (M @ np.array([lp[0], lp[1], lp[2], 1.0]))[:3]
         tg = _targets(lv, f, p0)
@@ -54,6 +54,10 @@ def drains(B, lv, C, f, e, M, stubs):
         mat, rad = ("copper", PIPE["cu"]) if kind == "tp" else ("pvc", 0.045)
         if tk == "fd":
             tx, ty = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2; tz = 0.42
+        elif tk == "stack":                                                         # into the side of the exposed stack that faces the unit
+            sx_, sy_ = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2; dx_, dy_ = p0[0] - sx_, p0[1] - sy_
+            tx, ty = (sx_ + math.copysign(0.1, dx_), sy_) if abs(dx_) > abs(dy_) else (sx_, sy_ + math.copysign(0.1, dy_))
+            tz = max(zr, 0.4 if kind == "pd" else zr); zr = tz
         else:
             tx = min(max(p0[0], tb[0] + 0.25), tb[2] - 0.25); ty = min(max(p0[1], tb[1] + 0.25), tb[3] - 0.25); tz = max(zr, 0.4 if kind == "pd" else zr)
             if p0[0] < tb[0]: tx = tb[0]                                                    # land on the face that looks at the unit (the hall side)
@@ -73,6 +77,8 @@ def drains(B, lv, C, f, e, M, stubs):
                      not any(LineString([(a[0], a[1]), (b[0], b[1])]).buffer(0.04).intersects(o) for o in obst) for a, b in zip(clean, clean[1:]) if (a[0], a[1]) != (b[0], b[1]))
             if ok: break
         if len(clean) > 1: B.tube(mat, clean, rad, 10)
+        if tk == "stack":
+            B.cyl("pvc", (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2, zr - 0.09, zr + 0.09, 0.118, seg=16)               # the tee on the stack
         if tk == "chase":
             B.cyl("white", tx, ty, zr - 0.012, zr + 0.012, 0.085, seg=14) if False else None
             B.rbox("white", tx - 0.07, ty - 0.07, zr - 0.07, tx + 0.07, ty + 0.07, zr + 0.07, r=0.01)                  # escutcheon on the stack's wall
@@ -151,7 +157,7 @@ def furnace(B, lv, C, f, e):
     side = 1 if _side_free(C, M, X1 + 0.15, Y0 + D / 2) else -1
     sx = X1 + 0.11 if side > 0 else X0 - 0.11
     zt = (plat if e.get("flow") != "down" else coil) + H * 0.72
-    for yy in (Y0 + D * 0.35, Y0 + D * 0.62):           # 2 in. PVC exhaust and intake, out of the cabinet's side and up to the ceiling
+    for yy in ((Y0 + D * 0.35, Y0 + D * 0.62) if e.get("bid") != "441" else ()):   # 2 in. PVC exhaust and intake up to the ceiling (441: its closet's "risers" draws the real runs)
         B.tube("pvc", [(sx - 0.1 * side, yy, zt), (sx, yy, zt), (sx, yy, zc)], PIPE["pvc2"], 12)
         B.cyl("pvc", sx, yy, zt + 0.3, zt + 0.42, PIPE["pvc2"] + 0.015, seg=14)
     gx = X0 - 0.09 if side > 0 else X1 + 0.09           # gas: down the other side, drip leg, shutoff, into the burner compartment
@@ -204,9 +210,10 @@ def water_heater(B, lv, C, f, e):
     B.rbox("steeld", c[0] - bx / 2, c[1] - by / 2, top, c[0] + bx / 2, c[1] + by / 2, top + bz, r=0.02)
     B.rbox("black", c[0] - bx / 2 - 0.004, c[1] - by / 2 + 0.05, top + 0.12, c[0] - bx / 2 + 0.01, c[1] + by / 2 - 0.05, top + bz - 0.1, r=0.004)
     ex = (c[0] + bx / 2 + 0.12, c[1])
-    B.tube("pvc", [(c[0] + bx / 2 - 0.05, c[1], top + bz * 0.55), (ex[0], ex[1], top + bz * 0.55), (ex[0], ex[1], zc)], PIPE["pvc3"], 14)
-    ix = (c[0] - R * 0.55, c[1] - R * 0.1)
-    B.tube("pvc", [(ix[0], ix[1], top - 0.05), (ix[0], ix[1], zc)], PIPE["pvc3"], 14)
+    if e.get("bid") != "441":                                                       # 441: its closet's "risers" draws the real runs
+        B.tube("pvc", [(c[0] + bx / 2 - 0.05, c[1], top + bz * 0.55), (ex[0], ex[1], top + bz * 0.55), (ex[0], ex[1], zc)], PIPE["pvc3"], 14)
+        ix = (c[0] - R * 0.55, c[1] - R * 0.1)
+        B.tube("pvc", [(ix[0], ix[1], top - 0.05), (ix[0], ix[1], zc)], PIPE["pvc3"], 14)
     # cold (with its shutoff, the leak shutoff valve and the expansion tank) and hot, copper, up to the ceiling
     cw, hw = (c[0] + R * 0.45, c[1] - R * 0.35), (c[0] - R * 0.45, c[1] - R * 0.35)
     for p in (cw, hw):

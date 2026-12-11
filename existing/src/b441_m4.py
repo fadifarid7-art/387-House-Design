@@ -568,7 +568,6 @@ def closets(bg, m, x0, y0, x1, y1):
             for i in (0, 1):
                 ya_, yb_ = sorted((ya + sg * (.03 + i * .13), ya + sg * (.13 + i * .13)))
                 sc.box(XD - 1.1, ya_, z0 + (1.33 if z0 else .05), XD, yb_, zh, "#e6d3ac", alpha=.42)
-        sc.box(ch[0], ch[1], z0, ch[2], ch[3], z0 + 8.0, "#d6e4e2", alpha=.22)                                         # the vent chase, glass
     # ---- Apt A's equipment (first floor)
     furnace(sc, "1", 0.0)
     rt = next(r for r in m.D["rets"] if r["name"] == "A1-RET"); a0, a1 = rt["at"] - rt["w"] / 2, rt["at"] + rt["w"] / 2
@@ -638,14 +637,14 @@ def closets(bg, m, x0, y0, x1, y1):
         ((G["X0"], G["Y1"] - .8, F2Z + mr.C2 + .3), "L", "Apt B's ceiling; the attic is above", "#6b4f22", False),
         ((G["X0"] - .9, mr.TRUNK["B"][0][1], G["zp"] + .3), "L", "Plenum and Apt A's supply trunk 16 x 8 in.\non the basement ceiling, to the east", SUP, True),
         ((V["WH-2"]["kit"][0], V["WH-2"]["kit"][1] - .2, rf(V["WH-2"]["kit"][1]) + mr.ROOF_T + .12), "R", "Roof boot at each kit", INK, False),
-        ((ch[0], ch[1], F2Z + 7.0), "R", "VENT CHASE (shown as glass):\nclosed and gypsum-lined up here;\nApt A's four pipes pass inside", INK, True),
+        ((ch[0], ch[1], F2Z + 7.0), "R", "NO CHASE: Apt A's four pipes\nrise exposed through this\ncloset, straight up", INK, True),
         ((20.72, 16.0, F2Z + 7.4), "R", "WH-2's two pipes (3 in. PVC)", PVC, False),
         ((mr.LS_X, G["Y0"] - .5, F2Z + mr.LS_WALL_Z), "R", "Line set LS-2 to the kitchen ceiling,\nthen outside to AC-2", LS, True),
         ((wh[0] - mr.WH_R, wh[1], F2Z + 3.0), "R", "WATER HEATER WH-2\n50 gal, in a pan with a drain", INK, True),
         ((20.72, 17.66, F2Z + 6.0), "R", "F-2's two pipes (3 in. PVC):\nexhaust and air intake", PVC, False),
         ((mr.LS_X, G["Y0"] - .5, mr.LS_WALL_Z), "R", "Line set LS-1 to the kitchen ceiling,\nthen outside to AC-1", LS, True),
         ((rk["p"][0], G["Y0"], 7.25), "R", "A1-KIT: kitchen register,\nfed by a 4 x 8 stack in the corner", SUP, True),
-        ((22.65, 15.9, 6.6), "R", "WH-1's two pipes into the chase", PVC, False),
+        ((22.65, 15.9, 6.6), "R", "WH-1's two pipes to the back corner", PVC, False),
         ((wh[0] - mr.WH_R, wh[1], 3.0), "R", "WATER HEATER WH-1\n50 gal, in a pan with a drain", INK, True),
         ((wh[0] - mr.WH_R - .2, wh[1], 1.2), "R", "Gas valve, on the hall side", INK, False),
         ((G["XD"] - .8, mr.MDOOR[0] + .1, 3.0), "R", "Bifold doors, 4'-5\" wide (open;\nshown as glass)", INK, False),
