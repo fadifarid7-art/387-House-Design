@@ -475,7 +475,7 @@ def plan_notes(fl):
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage and",
                            "bath only (6'-11\"). The solid", "ground stay clear. Storage: only DH-1."]),
-                ("Verify", ["The joists: ASSUMED north-south, 16 in.", "o.c. Exposed now: measure them.", "7'-7\" to the joists; grade at the west-",
+                ("Verify", ["The joists: north-south (owner); 16 in.", "o.c. ASSUMED: measure them.", "7'-7\" to the joists; grade at the west-",
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":
         return [("This sheet", ["Apt A (one zone, T-1 here). F-1 and", "WH-1 in the mech. closet (the old W/D", "and linen spot), doors to the hall. Rooms",
@@ -714,7 +714,7 @@ def keynotes(fl, L):
                  "(north of it the ground is too high: a cap needs 1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
                  "No vent terminal at this level: all four appliances go out the roof (MB-103). No line set in the basement: each runs on its own floor's "
                  "ceiling (MB-102, MB-103).", Point(30.94, 25.4), None, EXH),
-                ("Joists: exposed now (owner, 11 Dec 2026), not yet measured. ASSUMED north-south at 16 in. o.c.; every boot, stack and the supply opening is set "
+                ("Joists: exposed, north-south (owner, 11 Dec 2026), not yet measured. ASSUMED 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Measure them in the basement before ordering.", None, (4.0, 20.0), AMB),
                 (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day, ducted; the storage's one appliance, owner to OK): its own humidistat holds 50 %. Air in from the storage "
                  "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so the registers along it deliver it (the bath's, on the plenum upstream, does not; the room air mixes); "
@@ -816,8 +816,8 @@ def gen():
         "5 ft, stretched tight), every joint sealed with mastic, a balancing damper on each branch; everything drawn to scale. Ducts 8 in. or more between centres "
         "where they run side by side, every run 1/2 in. or more clear of the next; no crossings. The basement ceiling stays open (owner): over its living room and "
         "bedroom nothing deeper than 7 in. hangs below the joists (7'-0\" clear under 7'-7\", IRC R305.1); the trunk, the plenum and the 8 in. branches run over "
-        "the storage and the bath only (6'-11\"). Nothing runs over the solid ground. JOISTS: exposed in the basement (owner, on site 11 Dec 2026); their size, "
-        "direction and spacing are still ASSUMED (2 x 10 north-south at 16 in. o.c. on every level): measure them before any duct is cut. Every boot, stack, riser, drop and opening is set between two assumed "
+        "the storage and the bath only (6'-11\"). Nothing runs over the solid ground. JOISTS: exposed in the basement and running north-south (owner, on site 11 Dec 2026); "
+        "their size and spacing are still ASSUMED (2 x 10 at 16 in. o.c. on every level): measure them before any duct is cut. Every boot, stack, riser, drop and opening is set between two assumed "
         "joists; where they turn out elsewhere, shift it into the bay or head the joist off (structural).",
         "Supply. EVERY REGISTER: BESIDE A WALL, ITS LONG SIDE ALONG IT, NEVER OUT IN A ROOM OR WHERE A BED GOES (owner). Apt A from below: "
         "FLOOR registers in the first-floor rooms over the basement, clear of door swings, tubs, toilets and cabinets: the bedrooms' under the south windows, each fed "

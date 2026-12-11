@@ -46,7 +46,7 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
 - **Trade sets updated (text only):**
   - Finishes: new code CL-3, "basement open joists, sprayed white". IRC R302.13 exception 4: no gypsum membrane under 2x10 or deeper sawn joists; measure them and confirm with the city. The basement rooms use CL-3, and the open question is closed.
   - Electrical general note 6: NM-B in the open ceiling, stapling (334.30), bored holes (300.4(A)(1), IRC R502.8.1), boxes on blocking.
-  - Mechanical: the joists are "exposed, not yet measured" (was "covered; push up a tile").
+  - Mechanical: the joists are exposed and run north-south (owner, 11 Dec 2026), as modelled; size and spacing still to measure (was "covered; push up a tile").
 - **The 1-hr floor is not affected:** the basement is part of Apt A (D-101), and the rated floor is between the first and second floors.
 
 ## Owner decisions
