@@ -1,0 +1,724 @@
+{
+ "https://amazon.com/Condensate-Neutralizer-Kit-Universal-FCN-30/dp/B00HPJPIN8": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://build.com/aprilaire-e070/s1783690": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://build.com/diversitech-cvent-3/s2012798": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://build.com/goodman-capta3022b3/s2033020": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://cambriausa.com/dealer-locator/premier-partners/preferred-surfaces-llc/a0gu0000007tjowma0": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://daikincomfort.com/products/heating-cooling/whole-home-systems/gas-furnaces/dm96vc": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://directory.yext.com/en/koval-building-supply-3580092777": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://faucetdepot.com/product/969829/index.php": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://ferguson.com/product/aprilaire-e-series-re070/9434054.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://ferguson.com/product/honeywell-home-truezone-2-zone-2h%2F2c-zoning-control-panel-kit-hhz221k/3643458.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://gotductless.com/products/goodman-capta2422a3-2-ton-evaporator-coil-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-capta2422a3-2-ton-evaporator-coil-r32",
+  "final": "https://gotductless.com/products/goodman-capta2422a3-2-ton-evaporator-coil-r32",
+  "name": "Goodman CAPTA2422A3 2 Ton Cased Evaporator Coil w/ Internal TXV -R32 (A Cabinet)",
+  "price": 770.0,
+  "avail": "InStock"
+ },
+ "https://gotductless.com/products/goodman-capta3022b3-2-5-ton-evaporator-coil-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-capta3022b3-2-5-ton-evaporator-coil-r32",
+  "final": "https://gotductless.com/products/goodman-capta3022b3-2-5-ton-evaporator-coil-r32",
+  "name": "Goodman CAPTA3022B3 2.5 Ton Cased Evaporator Coil w/ Internal TXV -R32 (B Cabinet)",
+  "price": 902.0,
+  "avail": "InStock"
+ },
+ "https://gotductless.com/products/goodman-gr9t960403an-40-000-btu-96-afue-gas-furnace-upflow-horizontal": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-gr9t960403an-40-000-btu-96-afue-gas-furnace-upflow-horizontal",
+  "final": "https://gotductless.com/products/goodman-gr9t960403an-40-000-btu-96-afue-gas-furnace-upflow-horizontal",
+  "name": "Goodman GR9T960403AN Two Stage Multi-Speed 40,000 BTU 96% Efficiency Upflow/Horizontal Gas Furnace",
+  "price": 1972.0,
+  "avail": "InStock"
+ },
+ "https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32",
+  "final": "https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32",
+  "name": "Goodman GXV6SS1810 1.5 Ton 16 SEER2 Side Discharge Communicating Moderate Climate Air Conditioner R32",
+  "price": 2324.0,
+  "avail": "InStock"
+ },
+ "https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32",
+  "final": "https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32",
+  "name": "Goodman GXV6SS2410 2 Ton 16 SEER2 Side Discharge Communicating Moderate Climate Air Conditioner R32",
+  "price": 2433.0,
+  "avail": "InStock"
+ },
+ "https://hdsupplysolutions.com/p/a-o-smith-50-gal-power-direct-vent-gas-water-heater-p754163": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hdsupplysolutions.com/p/coils-00-65-15-15/goodman-capta-alumafin7-cased-evaporator-coil-upflow-downflow-2-ton-14-in-cabinet-with-txv-expansion-r-32-p399145": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hdsupplysolutions.com/p/goodman-capta-alumafin7-cased-evaporator-coil-upflow-downflow-25-ton-17-1-2-in-cabinet-with-txv-expansion-r-32-p399151": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://homedepot.com/p/Dryer-Exhaust-Kit-Includes-4-in-Exhaust-Pipe-with-Louvered-Vent-and-Pest-Guard-8-ft-Flex-Duct-and-Clamps-ATGVHX48WK/313301341": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/313301341",
+  "final": "https://www.homedepot.com/p/Airtight-Dryer-Exhaust-Kit-4-in-Dia-Exhaust-Pipe-Louvered-Vent-Pest-Guard-ATGVHX48WK/313301341",
+  "name": "Airtight Dryer Exhaust Kit, 4 in. Dia. Exhaust Pipe, Louvered Vent, Pest Guard ATGVHX48WK",
+  "price": 36.97,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Pine-Interior-Barn-Door-with-Stainless-Sliding-Door-Hardware-Kit-P3220-36-15/206937046": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206937046",
+  "final": "https://www.homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Pine-Wood-Interior-Sliding-Barn-Door-with-Satin-Nickel-Hardware-Kit-P3220-36-15/206937046",
+  "name": "Pacific Entries 36 in. x 84 in. Shaker 2-Panel Primed Pine Wood Interior Sliding Barn Door with Satin Nickel Hardware Kit P3220-36-15",
+  "price": 778.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Square-D-Homeline-100-Amp-20-Space-40-Circuit-Indoor-Main-Breaker-Plug-On-Neutral-Load-Center-with-Cover-HOM2040M100PC/204836358": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204836358",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-100-Amp-20-Space-40-Circuit-Indoor-Main-Breaker-Plug-On-Neutral-Load-Center-with-Cover-HOM2040M100PC/204836358",
+  "name": "Square D Homeline 100 Amp 20-Space 40-Circuit Indoor Main Breaker Plug-On Neutral Load Center with Cover HOM2040M100PC",
+  "price": 108.39,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM115DFC4/305301335": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/305301335",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM115DFC4-HOM115DFC4/305301335",
+  "name": "Square D Homeline 15 Amp Single-Pole Dual Function (CAFCI and GFCI) Circuit Breaker 4-Pack (HOM115DFC4) HOM115DFC4",
+  "price": 282.76,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-HOM115DFC/204844650": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204844650",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-HOM115DFC-HOM115DFC/204844650",
+  "name": "Square D Homeline 15-Amp Single-Pole Dual Function CAFCI and GFCI Circuit Breaker (HOM115DFC) HOM115DFC",
+  "price": 79.44,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-GFCI-Circuit-Breaker-HOM120GFICP/100002959": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100002959",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-GFCI-Circuit-Breaker-HOM120GFICP-HOM120GFICP/100002959",
+  "name": "Square D Homeline 20-Amp Single-Pole GFCI Circuit Breaker (HOM120GFICP) HOM120GFICP",
+  "price": 65.94,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://homedepot.com/p/Square-D-Homeline-50-Amp-2-Pole-GFCI-Circuit-Breaker-HOM250GFICP/100169582": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100169582",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-50-Amp-2-Pole-GFCI-Circuit-Breaker-HOM250GFICP-HOM250GFICP/100169582",
+  "name": "Square D Homeline 50-Amp 2-Pole GFCI Circuit Breaker (HOM250GFICP) HOM250GFICP",
+  "price": 173.36,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://hvacdirect.com/2-5-ton-17-5-width-goodman-upflow-downflow-cased-evaporator-coil-txv-r32-capta3022b3.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hvacdirect.com/2-ton-14-width-goodman-upflow-downflow-cased-evaporator-coil-txv-r32-capta2422a3.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hvacdirect.com/3-concentric-vent-kit.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hvacdirect.com/40-000-btu-96-afue-2-stage-goodman-gas-furnace-upflow-horizontal-gr9t960403an.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://hvacdirect.com/40-000-btu-96-afue-single-stage-goodman-gas-furnace-downflow-horizontal-gd9s960403bn.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://m.homeyou.com/wv/soapstone-countertops-morgantown-costs": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://shop.buildwithrise.com/products/santa-fe-compact70-dehumidifier": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://southminisplits.com/products/goodman-40-000-btu-96-afue-two-stage-gas-furnace-14-width-upflow-horizontal": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://us.amazon.com/Everbilt-ft-Louvered-Dryer-Vent/dp/B00OWXAS62": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://us.amazon.com/FloodStop-Automatic-Valve-Water-Heater/dp/B00HYHXBE4": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://veseris.com/default/compact-70-dehumidifier-w-a2l-4044110": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.acdirect.com/goodman-3-concentric-kit.html": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.amazon.com/30-inch-drop-in-kitchen-sink/s?k=30+inch+drop-in+kitchen+sink": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/36-bathroom-vanity-top/s?k=36+in+bathroom+vanity+with+top": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/50ft-Premium-Refrigerant-Lineset-Insulation/dp/B0CTVQSQ61": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/6-3-romex-50ft/s?k=6%2F3+romex+50ft": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/60-Gauge-Galvanized-Duct-Pipe/dp/B0B1N6R8FT": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Centerset-2-Handle-Bathroom-Faucet-Chrome/dp/B09F5MHTDQ": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Cuchiilo-Insulated-Flexible-ducting-Conditioning/dp/B0CZ4BGK5M": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Della-Central-Conditioner-Insulated-Compatible/dp/B0G2L3N1XQ": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/EFIELD-Anti-Siphon-Sillcock-Expansion-Connection/dp/B0C95GLJ93": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Froth-Spray-Foam-Insulation-Hose/dp/B0F6DB975F": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Galvanized-Standard-Register-Boot-30-Gauge/dp/B09N6D757M": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/HALO-Canless-Recessed-Lighting-3000K/dp/B0BSFTSXQY": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Honeywell-TH6220U2000-Programmable-Thermostat-Conventional/dp/B01M6A1GR5": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Imperial-Manufacturing-Register-Boot-Center/dp/B0044URU7I": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Insulated-Resistant-Insulation-Refrigeration-Conditioners/dp/B0GW3WFZV4": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Kohler-K-3999-0-Highline-Comfort-Height/dp/B004PULVOK": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Kwikset-Non-Locking-Reversible-Featuring-Protection/dp/B096CCL3B7": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Mxclimate-Equipment-Ductless-Conditioner-Condenser/dp/B0CBM154HT": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Nineleaf-Electrical-120V-277V-Residential-Commercial/dp/B0BZPXKRMB": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Oatey-38984-Single-Tailpiece-Standard/dp/B0069KHXI2": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Rust-Oleum-365186-EPOXYSHIELD-Garage-Coating/dp/B08V2ZDVGL": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Stainless-Pull-Down-Kitchen-Faucet-Single/dp/B09FXZJBMN": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Two-Component-Polyurethane-Foam-600-Board/dp/B0068A2JPK": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/Wire-Non-Metallic-Connectors-Hook-up-Disconnect-Non-Fused/dp/B0CPSJDFDT": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/clp/B0CNJW6MF9": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/fastCat-Cat6-Ethernet-Cable-1000ft/dp/B07J6NNFSZ": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/lg-stacking-kit-kstk1/s?k=lg+stacking+kit+kstk1": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/schluter-ditra-membrane/s?k=schluter+ditra+membrane": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.amazon.com/towel-bar-toilet-paper-holder-set/s?k=towel+bar+toilet+paper+holder+set": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.auersteel.com/Product/MMP2K": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.budgetheating.com/daikin-one-smart-thermostat-dtst-cwbsa-ni-b/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.budgetheating.com/goodman-96-single-stage-40k-btu-gas-furnace-gd9s960403bn-down-flow/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.budgetheating.com/goodman-96-two-stage-40k-btu-gas-furnace-gr9t960403an/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/.product.4000109768.html?bvroute=Review/227542191": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/Feit-Electric-5-6%22-Integrated-J-Box-Retrofit-Kit-4-pack.product.100474092.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/Whirlpool-Energy-Star-70-pint-Dehumidifier-With-Pump.product.100332279.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/bathroom-faucets.html?faucet+type=Single+Handle&refine=%7C%7CFaucet_Type_attr-Single+Handle": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/bosch-300-series-front-control-recessed-handle-dishwasher.product.4000395232.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/broan-ultra-quiet-humidity-sensing-bath-ventilation-fan-with-led-light.product.4000036443.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/delta-varos-pulldown-kitchen-faucet.product.100682469.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/door-locks-handles-hardware.html?brand=Kwikset&refine=%7C%7CBrand_descriptive-Kwikset&reloaded=true": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/electric-dryers.html?brand=ge-appliances+lg&refine=%7C%7CBrand_attr-LG": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/feit-electric-75w-replacement-5-cct-led-recessed-downlight-8pk.product.4000185969.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/first-alert-hardwired-talking-photoelectric-smoke-and-carbon-monoxide-co-detector,-2-pack.product.100806493.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/ge-30%22-1.6-cu.-ft.-over-the-range-microwave-oven-with-cooktop-lighting,-300-cfm-venting.product.100681438.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/ge-30%22-5.3-cu.-ft.-electric-free-standing-range-with-convection,-no-preheat-air-fry.product.4000255615.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/golden-arowana-landslide-waterproof-6mm-thick-plank-hdpc-flooring-with-1mm-attached-pad-included.product.100745947.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/hisense-70-pint-dehumidifier-with-built-in-pump.product.100494913.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/kohler-clave-30%E2%80%9D-bath-vanity.product.4000261542.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/kohler-tellin-bath-vanity-in-gray.product.4000050379.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/kraus-undermount-single-bowl-stainless-steel-kitchen-sink.product.100509250.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/luminus-led-4%22-disc-light,-2-pack.product.100405237.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/mora-18-cu.-ft.-top-freezer-refrigerator.product.4000181299.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/ove-decors-navata-24%22-bath-vanity.product.100511341.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/1463443": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/Kidde-Smart-Smoke-and-Carbon-Monoxide-Detector-with-Kidde-App,-Hardwired,-2-pack/4201052271": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/ecobee-smart-thermostat-premium-plus-pack-includes-2x-smartsensor/4000178673": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/feit-electric-led-5-6-retrofit-6-pack/100416653": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/kohler-medicine-cabinet/4000404712": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/kohler-solive-bathroom-vanity-with-sink-and-quartz-top-in-white-24-inch/4000405069": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/p/-/ove-decors-dylan-30-bath-vanity/100694224": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/samsung-2.5-cu.-ft.-compact-front-load-washer-with-super-speed-wash-and-4.0-cu.-ft.-electric-dryer-and-ai-smart-dial-with-stacking-kit.product.4000313000.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/toilets-washlets.html?bowl+shape=Elongated&refine=%7C%7CBowl_Shape_attr-Elongated": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/toilets-washlets.html?costcodirect=costco-direct&refine=%7C%7CCostco_Direct_attr-Costco+Direct": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.costco.com/vanities.html?vanitywidth=36-inch&refine=%7C%7CVanity_Width_attr-36+Inch": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.domyown.com/santa-fe-compact-p-9667.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/product/diversitech-3-in-plastic-concentric-vent-divcvent3/4155726.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/product/goodman-capta-series-1.5---2-ton---upflow%2Fdownflow---cased-a-coil---txv---r-32---14-w-gcapta2422a3/10740842.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/product/goodman-capta-series-2.5-ton---upflow%2Fdownflow---cased-a-coil---txv---r-32---17.5-w-gcapta3022b3/10740856.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/product/uponor-aquapex-1%2F2-in.-x-100-ft.-plastic-coil-in-white-and-blue-uf4340500/7000316.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/product/uponor-aquapex-3%2F4-in.-x-100-ft.-pex-a-tubing-coil-in-white-uf1040750/1447169.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.ferguson.com/store/wv/morgantown/hvac-0916": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.globalspec.com/local/3815/C_US/WV/MORGANTOWN": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.homeblue.com/foam-insulation/morgantown-wv-spray-foam-insulation-cost.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.homedepot.com/b/Appliances-Dishwashers-Built-In-Dishwashers/24-In/Bosch-300-Series/N-5yc1vZc3njZ1z0zbkpZ1z1ywoa": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Appliances-Washers-Dryers-Dryers-Electric-Dryers/Compact/Heat-Pump/N-5yc1vZc3q1Z1z1bjysZ1z1dtqi": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Appliances-Washers-Dryers-Dryers-Electric-Dryers/LG/White/N-5yc1vZc3q1Z8qkZ1z141fz": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/30-Inch-Vanities/N-5yc1vZcfw5Z1z0ke6t": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/36-Inch-Vanities/N-5yc1vZcfw5Z1z0ke6o": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/White/24-Inch-Vanities/N-5yc1vZcfw5Z1z0ke71Z1z0pi81": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Building-Materials-Insulation-Foam-Board-Insulation/2-in/N-5yc1vZbaxxZ1z0z6k1": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Building-Materials-Insulation-Spray-Foam-Insulation/FROTH-PAK/N-5yc1vZbaxjZcc1": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Flooring-Tile-Porcelain-Tile/Gray/12x24/N-5yc1vZb97mZ1z0jooaZ1z118bp": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Flooring-Tile-Porcelain-Tile/White/12x24/N-5yc1vZb97mZ1z0jooeZ1z118bp": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Flooring-Tile/Daltile/Gray/12x24/N-5yc1vZar0yZ5ztZ1z0jooaZ1z118bp": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Flooring-Vinyl-Flooring/Lifeproof/N-5yc1vZapwrZnv7": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Hardware-Door-Hardware-Door-Handles-Passage-Door-Handles/Kwikset/N-5yc1vZc2f5Zur": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Kitchen-Countertops-Laminate-Countertops/White/N-5yc1vZc3bgZ1z0vm5f": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Kitchen-Countertops/White/8-ft/N-5yc1vZbmf2Z1z0vm5fZ1z1c3pg": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Kitchen-Kitchen-Cabinets/Sterling-Gray/Shaker/N-5yc1vZas87Z1z0qcueZ1z185pt": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Kitchen-Kitchen-Faucets-Pull-Down-Kitchen-Faucets/Stainless-Steel/N-5yc1vZbdfwZ1z0ukao": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Lighting-Recessed-Lighting/6-in/N-5yc1vZc7niZ1z1zwhp": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Pipe-Fittings-Fittings-PVC-Fittings/2/Elbow/N-5yc1vZ1z18i3xZ1z0u2laZ1z114xe": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Pipe-Fittings-Pipe-PVC-Pipe-PVC-Schedule-40-Pipe/2/10-ft/N-5yc1vZbueoZ1z116t7Z1z1b2uk": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Pipe-Fittings/Black/N-5yc1vZbqpfZ1z0vm5i": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Valves-Ball-Valves/Sweat-x-Sweat/3-4/Brass/N-5yc1vZca1sZ1z0s083Z1z0un01Z1z1drci": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Valves/Natural-Gas/N-5yc1vZbbl6Z1z1b2kz": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/b/Plumbing-Water-Heaters-Water-Heater-Parts-Water-Heater-Accessories/Water-Alarms/N-5yc1vZbqolZ1z0u2ki": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.homedepot.com/p/1-2-in-x-4-ft-x-8-ft-CDX-Ground-Contact-Pressure-Treated-Pine-Plywood-131876/206970940": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206970940",
+  "final": "https://www.homedepot.com/p/1-2-in-x-4-ft-x-8-ft-CDX-Ground-Contact-Pressure-Treated-Pine-Plywood-131876/206970940",
+  "name": "1/2 in. x 4 ft. x 8 ft. CDX Ground Contact Pressure-Treated Pine Plywood 131876",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/1-Light-Black-Dusk-to-Dawn-LED-Outdoor-Wall-Lantern-Sconce-with-Clear-Glass-Shade-CA2108-W/318160109": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/318160109",
+  "final": "https://www.homedepot.com/p/1-Light-Black-Dusk-to-Dawn-LED-Outdoor-Wall-Lantern-Sconce-with-Clear-Glass-Shade-CA2108-W/318160109",
+  "name": "C Cattleya 1-Light Black Dusk to Dawn LED Outdoor Wall Lantern Sconce with Clear Glass Shade CA2108-W",
+  "price": 49.27,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/2-in-x-4-in-x-92-5-8-in-Premium-Kiln-Dried-Douglas-Fir-Stud-5790/308542715": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/308542715",
+  "final": "https://www.homedepot.com/p/2-in-x-4-in-x-92-5-8-in-Premium-Douglas-Fir-Stud-5790/308542715",
+  "name": "2 in. x 4 in. x 92-5/8 in. Premium Douglas Fir Stud 5790",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/204844652": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204844652",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-HOM120DFC-HOM120DFC/204844652",
+  "name": "Square D Homeline 20-Amp Single-Pole Dual Function CAFCI and GFCI Circuit Breaker (HOM120DFC) HOM120DFC",
+  "price": 79.44,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/3-in-PVC-DWV-90-Degree-Spigot-x-Hub-Street-Elbow-C48072HD3/100347226": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/100347226",
+  "final": "https://www.homedepot.com/p/NIBCO-3-in-PVC-DWV-90-Degree-Spigot-x-Hub-Street-Elbow-C48072HD3/100347226",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/30-in-Drop-In-Single-Bowl-16-Gauge-Stainless-Steel-Kitchen-Sink-AP495/335711676": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/335711676",
+  "final": "https://www.homedepot.com/p/30-in-Drop-In-Single-Bowl-16-Gauge-Stainless-Steel-Kitchen-Sink-AP495/335711676",
+  "name": "30 in. Drop-In Single Bowl 16-Gauge Stainless Steel Kitchen Sink AP495",
+  "price": 498.29,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/317387205": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/317387205",
+  "final": "https://www.homedepot.com/p/AprilAire-E070-70-pt-2-200-sq-ft-Bucketless-Dehumidifier-in-Gray-with-Compact-Size-for-Crawl-Space-Installation-E070/317387205",
+  "name": "AprilAire E070 70 pt. 2,200 sq. ft. Bucketless Dehumidifier in Gray with Compact Size for Crawl Space Installation E070",
+  "price": 1760.91,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/331786467": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/331786467",
+  "final": "https://www.homedepot.com/p/Uponor-AquaPEX-3-4-in-x-100-ft-White-PEX-A-Expansion-Pipe-F1040750R/331786467",
+  "name": "Uponor AquaPEX 3/4 in. x 100 ft. White PEX-A Expansion Pipe F1040750R",
+  "price": 89.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ }
+}
