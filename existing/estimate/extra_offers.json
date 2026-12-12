@@ -1,0 +1,54 @@
+{
+ "F09": [
+  {
+   "store": "Home Depot",
+   "product": "JELD-WEN 30 x 80 in. 5-Panel Shaker Primed Solid Core Prehung Interior Door JW253000013",
+   "price_per_unit": 233.0,
+   "url": "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551"
+  }
+ ],
+ "P01": [
+  {
+   "store": "Lowe's",
+   "product": "A.O. Smith Signature 500 50-Gal Tall 45,000 Btu Power Direct Vent NG G6-PDT5045NV",
+   "price_per_unit": 1499.0,
+   "url": "https://www.lowes.com/pd/A-O-Smith-Signature-Premier-50-Gallon-Tall-6-Year-Limited-Natural-Gas-Water-Heater/1000213625"
+  },
+  {
+   "store": "Home Depot",
+   "product": "Richmond 50 gal. Tall 40,000 Btu Natural Gas Power Direct Vent 6G50PDV40",
+   "price_per_unit": 855.79,
+   "url": "https://www.homedepot.com/p/Richmond-50-gal-Tall-6-Year-40-000-BTU-Natural-Gas-Powered-Direct-Vent-Water-Heater-6G50PDV40/205593727"
+  }
+ ],
+ "M06": [
+  {
+   "store": "Got Ductless (online)",
+   "product": "Goodman GXV6SS1810 1.5 ton side discharge inverter AC, R-32",
+   "price_per_unit": 2223.0,
+   "url": "https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32"
+  }
+ ],
+ "M07": [
+  {
+   "store": "Got Ductless (online)",
+   "product": "Goodman GXV6SS2410 2 ton side discharge inverter AC, R-32",
+   "price_per_unit": 2328.0,
+   "url": "https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32"
+  }
+ ],
+ "M24": [
+  {
+   "store": "Home Depot",
+   "product": "AprilAire E070 70 pt. crawl space / basement dehumidifier (ducted, hangs)",
+   "price_per_unit": 1649.99,
+   "url": "https://www.homedepot.com/p/317387205"
+  },
+  {
+   "store": "Lowe's",
+   "product": "Aprilaire E070 70 Pint In-Line Dehumidifier",
+   "price_per_unit": 1715.99,
+   "url": "https://www.lowes.com/pd/Aprilaire-E070-13-Inch-Wide-70-Pint-In-Line-Dehumidifier-with-EZ-Kleen-Washable-Filter/8620332"
+  }
+ ]
+}

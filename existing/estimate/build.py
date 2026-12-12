@@ -25,21 +25,7 @@ for g in ("mech", "plumb", "elec", "ida", "fin", "costco"):
     LOCAL += d.get("local_suppliers", []) or []
     MEN = MEN or d.get("menards")
 # offers found after the first round (owner's relaxed specs, 12 Dec 2026)
-EXTRA = {
- "F09": [dict(store="Home Depot", product="JELD-WEN 30 x 80 in. 5-Panel Shaker Primed Solid Core Prehung Interior Door JW253000013", price_per_unit=233.0,
-              url="https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551")],
- "P01": [dict(store="Lowe's", product="A.O. Smith Signature 500 50-Gal Tall 45,000 Btu Power Direct Vent NG G6-PDT5045NV", price_per_unit=1499.0,
-              url="https://www.lowes.com/pd/A-O-Smith-Signature-Premier-50-Gallon-Tall-6-Year-Limited-Natural-Gas-Water-Heater/1000213625"),
-         dict(store="Home Depot", product="Richmond 50 gal. Tall 40,000 Btu Natural Gas Power Direct Vent 6G50PDV40", price_per_unit=855.79,
-              url="https://www.homedepot.com/p/Richmond-50-gal-Tall-6-Year-40-000-BTU-Natural-Gas-Powered-Direct-Vent-Water-Heater-6G50PDV40/205593727")],
- "M06": [dict(store="Got Ductless (online)", product="Goodman GXV6SS1810 1.5 ton side discharge inverter AC, R-32", price_per_unit=2223.0,
-              url="https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32")],
- "M07": [dict(store="Got Ductless (online)", product="Goodman GXV6SS2410 2 ton side discharge inverter AC, R-32", price_per_unit=2328.0,
-              url="https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32")],
- "M24": [dict(store="Home Depot", product="AprilAire E070 70 pt. crawl space / basement dehumidifier (ducted, hangs)", price_per_unit=1649.99, url="https://www.homedepot.com/p/317387205"),
-         dict(store="Lowe's", product="Aprilaire E070 70 Pint In-Line Dehumidifier", price_per_unit=1715.99,
-              url="https://www.lowes.com/pd/Aprilaire-E070-13-Inch-Wide-70-Pint-In-Line-Dehumidifier-with-EZ-Kleen-Washable-Filter/8620332")],
-}
+EXTRA = json.load(open(os.path.join(HERE, "extra_offers.json")))
 for k, v in EXTRA.items():
     P.setdefault(k, {"offers": [], "notes": ""})["offers"] += [dict(o, found=True, usable=True) for o in v]
 LOCALKEY = ("ferguson", "koval", "local", "84 lumber", "preferred surfaces", "air service", "state electric", "mayer", "ced ", "hughart", "sherwin", "daikin dealer")
@@ -106,6 +92,29 @@ FIT = {
 }
 OWNER = {"F09": "Solid core on bedrooms and baths (sound).", "E22": "Fan / light combo in each bath.", "F01": "Rigid-core waterproof LVP with pad.",
          "E20": "About 900 lm, 3000 K (the lighting layouts use it).", "F16": "White counters (priced as laminate; quartz is an upgrade)."}
+LIVE = json.load(open(os.path.join(HERE, "live.json"))) if os.path.exists(os.path.join(HERE, "live.json")) else {}
+HANDCHECK = {"www.lowes.com": "Lowe's", "lowes.com": "Lowe's", "www.menards.com": "Menards", "www.amazon.com": "Amazon", "us.amazon.com": "Amazon",
+             "www.costco.com": "Costco", "hvacdirect.com": "HVACDirect", "www.supplyhouse.com": "SupplyHouse", "build.com": "Build.com", "hdsupplysolutions.com": "HD Supply"}
+def live_of(o, pr):
+    """(price per unit to use or None to drop the offer, check text). Uses live.json from price_check.py."""
+    u = o.get("url") or ""; lv = LIVE.get(u)
+    if not lv or not lv.get("checkable"):
+        h = u.split("/")[2] if "//" in u else ""
+        if lv and lv.get("why", "").startswith("category"): return pr, None
+        return pr, (f"{HANDCHECK[h]} blocks automatic checks - check by hand" if h in HANDCHECK else None)
+    day = (lv.get("checked") or "")[:10]
+    if lv.get("dead") or lv.get("http") != 200: return None, f"Link dead when checked {day} - find the current product"
+    if lv.get("discontinued"): return None, f"Discontinued (checked {day}) - dropped; find a replacement"
+    if lv.get("buyable") is False: return None, f"Not buyable online (checked {day}) - dropped; check the store"
+    lp = lv.get("price")
+    if not lp: return pr, f"Checked {day}: page read but no price shown - check by hand"
+    base = o.get("price") if isinstance(o.get("price"), (int, float)) and o.get("price") else None
+    new = lp * (pr / base) if base else lp                                   # keep the pack-to-unit ratio
+    if new > pr * 3 or new < pr / 3:
+        return pr, f"Checked {day}: live page shows ${lp:,.2f}, far from the list price - check it's the same item"
+    stock = "" if lv.get("avail", "InStock") in ("", "InStock") and not lv.get("online_oos") else ", OUT OF STOCK online"
+    moved = "" if abs(new - pr) < 0.01 else f" (was ${pr:,.2f})"
+    return new, f"Checked live {day}: ${lp:,.2f}{moved}{stock}"
 def table(iid, big):
     cols = {}; budget = None
     if iid in ALLOW: return cols, budget             # allowance / combined lines: single-part prices found don't price the whole line
@@ -114,7 +123,9 @@ def table(iid, big):
         if pr is None or o.get("found") is False: continue
         k = kind(o.get("store"))
         if k is None or (iid in SKIP and SKIP[iid](o)): continue
-        rec = (pr, o.get("url", ""), o.get("store", ""), o.get("product", ""), " ".join(str(o.get(k) or "") for k in ("note", "product")))
+        pr, lchk = live_of(o, pr)
+        if pr is None: continue
+        rec = (pr, o.get("url", ""), o.get("store", ""), o.get("product", ""), " ".join(str(o.get(k) or "") for k in ("note", "product")), lchk)
         if o.get("usable", True) is False or (big and k == "Amazon"):
             if budget is None or pr < budget[0]: budget = rec
             continue
@@ -126,10 +137,11 @@ CHK = [(r"discontinu|phas\w* out|no longer", "Possibly discontinued - find the c
        (r"expired|ended|clearance|valid (thru|to)|promo|rebate|sale", "Sale or rebate price - may have ended"),
        (r"estimate|split|sum of|category page|collection|search page", "Approximate - check the exact product")]
 def check_of(rec):
+    if rec and len(rec) > 5 and rec[5] and (rec[5].startswith("Checked") or "dead" in rec[5]): return rec[5]
     t = (rec[4] if rec and len(rec) > 4 else "") or ""
     for pat, msg in CHK:
-        if re.search(pat, t, re.I): return msg
-    return "Seen in search results Dec 2026 - confirm at checkout"
+        if re.search(pat, t, re.I): return msg + ("; " + rec[5] if rec and len(rec) > 5 and rec[5] else "")
+    return (rec[5] if rec and len(rec) > 5 and rec[5] else "Seen in search results Dec 2026 - confirm at checkout")
 def best_py(cols, big):
     st = [(cols[k][0], k) for k in ("Home Depot", "Lowe's", "Menards", "Local") if k in cols]
     on = [(cols[k][0], k) for k in (("Costco", "Online") if big else ("Amazon", "Costco", "Online")) if k in cols]
@@ -242,6 +254,7 @@ ST = CL["Price status"]
 for txt, fill in (("Allowance - get quote", ORG), ("Budget - get quote", ORG), ("No price - get quote", YEL), ("Order online", GRN)):
     M.conditional_formatting.add(f"{ST}2:{ST}{LAST}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=fill))
 PC = CL["Price check"]
+M.conditional_formatting.add(f"{PC}2:{PC}{LAST}", FormulaRule(formula=[f'AND(LEFT(${PC}2,12)="Checked live",ISERROR(SEARCH("OUT OF STOCK",${PC}2)))'], fill=GRN, stopIfTrue=True))
 M.conditional_formatting.add(f"{PC}2:{PC}{LAST}", FormulaRule(formula=[f'AND(${PC}2<>"",LEFT(${PC}2,4)<>"Seen")'], fill=ORG))
 EXT = CL["Extended cost"]
 def total_rows(ws, last, label_col, ext_col, first=2):
@@ -292,6 +305,7 @@ for title, key in PLACES:
     ws.auto_filter.ref = f"A1:{L(len(sc))}{last}"
     ws.conditional_formatting.add(f"N2:N{last}", FormulaRule(formula=['LEFT($N2,4)="Now:"'], fill=YEL))
     ws.conditional_formatting.add(f"F2:F{last}", CellIsRule(operator="equal", formula=['"Must fit / code"'], fill=FITF))
+    ws.conditional_formatting.add(f"O2:O{last}", FormulaRule(formula=['AND(LEFT($O2,12)="Checked live",ISERROR(SEARCH("OUT OF STOCK",$O2)))'], fill=GRN, stopIfTrue=True))
     ws.conditional_formatting.add(f"O2:O{last}", FormulaRule(formula=['AND($O2<>"",LEFT($O2,4)<>"Seen")'], fill=ORG))
     t = total_rows(ws, last, 4, 11)
     # by-trade block (all rows of this sheet)
@@ -358,6 +372,21 @@ def small(r0, title, heads, labels, crit_col, cnt=True):
     return r0 + 2 + len(labels)
 nr = small(RT + 7, "How firm are these numbers?", ["Price status", "441 Baird", "390 Forest", "Both houses", "Lines"],
            ["In store", "Order online", "Local supplier", "Budget - get quote", "Allowance - get quote", "No price - get quote"], "Price status")
+S.cell(row=nr + 1, column=1, value="Live price check (price_check.py; Home Depot + online HVAC sellers)").font = F(True)
+for i, h in enumerate(["Price check", "441 Baird", "390 Forest", "Both houses", "Lines"], 1):
+    cl = S.cell(row=nr + 2, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
+for j, (lab, crit) in enumerate([("Checked live, in stock", "Checked live*"), ("Checked live, out of stock online", "*OUT OF STOCK*"),
+                                  ("Store blocks automatic checks: check by hand", "*blocks automatic*"), ("Estimates / allowances", "Estimate*"),
+                                  ("Search-result price only", "Seen in search*")]):
+    R = nr + 3 + j
+    S.cell(row=R, column=1, value=lab)
+    S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"441",{RNG("Price check")},"{crit}")')
+    S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"390",{RNG("Price check")},"{crit}")')
+    S.cell(row=R, column=4, value=f"=B{R}+C{R}"); S.cell(row=R, column=5, value=f'=COUNTIF({RNG("Price check")},"{crit}")')
+    for i in range(1, 6): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F()
+    for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
+S.cell(row=nr + 8, column=1, value="('Checked live' includes any marked out of stock; the rest are older search-result prices: check those by hand.)").font = F(italic=True, size=9)
+nr = nr + 8
 others = sorted({x for c in catalog.C for k in ("Local", "Online") for x in [table(c[0], c[6])[0].get(k, (0, 0, None))[2]] if x})
 nr = small(nr + 2, "Where to buy (cheapest place per line, after the online margin)", ["Buy at", "441 Baird", "390 Forest", "Both houses", "Lines"],
            ["Home Depot", "Lowe's", "Menards", "Amazon", "Costco"] + others, "Buy at")
@@ -406,6 +435,7 @@ notes = [
  ("441 dryers vent outside (M sets), so a cheaper vented 24 in. dryer works as well as the heat-pump model priced. Countertops are priced as laminate; white quartz from a local fabricator is about $70-100 per sq ft installed.", False),
  ("", False),
  ("PRICES", True),
+ ("Live check: price_check.py reads the Home Depot and online HVAC seller pages (the stores that answer an ordinary request) and records today's price, stock and 'discontinued' flags in live.json; build.py then uses those prices. Lowe's, Menards, Amazon, Costco and some HVAC sellers block automated checks, so those lines say 'check by hand'. Re-run before buying: python3 price_check.py, then python3 build.py Material_List_441_390.xlsx (or ask Claude to do it). Home Depot's page shows its online price; the Morgantown store's shelf price can differ slightly.", False),
  ("Found with web searches in December 2026, read from search-result text, not live product pages. Some are older snapshots or sale prices; Costco's are member prices, many delivered. Check the live price before buying.", False),
 ]
 for i, (t, b) in enumerate(notes, 1):
