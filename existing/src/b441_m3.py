@@ -2,7 +2,7 @@
 
 MB-401  the two stacked mech. closets drawn as built: a plan of each
 MB-402  the section through both closets, and the same thing in 3D (cut open)
-MB-501  3D: the two condensers under the deck
+MB-501  3D: the two condensers in the open notch
 
 The 3D pictures themselves are modelled in b441_m4.py and rendered by r3d.py. Everything is drawn from the same numbers as the plans
 (b441_mr.py): nothing here is placed by eye. Drawn frame: x west, y south, z up (ft over the first floor)."""
@@ -28,24 +28,23 @@ def rf(y):
     return F2Z + mr.roof2(y)
 
 
-# ---------------------------------------------------------------------------------------------- the condensers under the deck
+# ---------------------------------------------------------------------------------------------- the condensers in the open notch
 def iso_sheet(pdf, m):
     B = m.bay(); u1 = B["units"]["1"]
-    notes = [("This sheet", ["The two condensers under the deck in", "3D, for the installer. Drawn from the", "same numbers as MB-201 and MB-202:", "measure from those."]),
+    notes = [("This sheet", ["The two condensers in the open notch in", "3D, for the installer. Drawn from the", "same numbers as MB-201 and MB-202:", "measure from those."]),
              ("The view", ["The yard between 441 and 390, seen", "from over 390's roof, looking south-east.", "390 itself is left out. The deck is drawn", "as glass so the units show."]),
              ("The ground", ["From the county's LiDAR: good to", "about a foot. Survey before setting the", "pads."]),
-             ("No grate", ["Two units move about 4,700 CFM. The", "bay's two open ends pass that at a slow", "drift (MB-201). Keep both ends open:", "no skirting, no lattice, and gapped",
-                           "deck boards, not a solid surface."])]
-    fig, bg = m.sheet("MB-501", "3D: the condensers under the deck", "North yard · under the deck, between 441 and 390", notes, scale="3D view: not to scale · measure from MB-201")
-    m.head(bg, "The two condensers under the deck, in 3D", "North side of 441, between 441 and 390. AC-1 serves Apt A (first floor + basement); AC-2 serves Apt B (second floor).")
+             ("Open sky", ["The notch has nothing over it, so the", "fans blow straight up. Keep it open:", "no roof, deck or awning over the units."])]
+    fig, bg = m.sheet("MB-501", "3D: the condensers in the open notch", "North side · the notch behind the kitchens, between 441 and 390", notes, scale="3D view: not to scale · measure from MB-201")
+    m.head(bg, "The two condensers in the open notch, in 3D", "The notch behind the kitchens' north wall, between 441 and 390. AC-1 serves Apt A (first floor + basement); AC-2 serves Apt B (second floor).")
     import b441_m4
     b441_m4.bay(bg, m, .7, 2.5, 13.2, 9.85)
     y = 2.2; x = .7
     m.h2(bg, x, y, "WHAT TO TAKE FROM THIS VIEW", 6.2); y -= .2
-    for t in [f"The deck is at the second floor, so its framing is about {u1['clear']:.0f} ft over the ground at the wall: the units fit under it with no digging.",
-              "No grate or slat panel over the units: their fans blow north and the warm air drifts out of the bay's two open ends. Keep both ends open (no skirting, no lattice).",
-              "Each line set leaves its kitchen's north wall, drops down the recess wall and runs in one cover along the foot of the walls. Nothing crosses the yard.",
-              "The shutoffs D-1 and D-2 are on the recess wall in the open pocket, in sight of both units. 390's three units stay in the pocket, 12 ft away."]:
+    for t in [f"The notch behind the kitchens is open to the sky (the deck stops at 441's north wall): ordinary top-discharge units, {u1['sky']:.0f} ft or more of open air over them.",
+              "Each unit sits on a 3 in. pad 12 in. off the recess wall, 18 in. between them; keep 24 in. clear in front (north) for service.",
+              "Each line set leaves its kitchen's north wall, drops down the recess wall into the notch and runs along its foot, behind AC-2, to each unit. Nothing crosses the yard.",
+              "The shutoffs D-1 and D-2 are on the recess wall just west of AC-1, in sight of both units. 390's AC-A sits about a foot beyond AC-1, at the notch's west end."]:
         y = m.para(bg, x, y, "• " + t, 200, fs=5.0, lh=.135) - .04
     m.sx.save(fig, "MB-501", pdf, dpi=b441_m4.r3d.DPI)
 

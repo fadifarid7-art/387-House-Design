@@ -343,7 +343,7 @@ def hookups():
     gas_r, cw_r, cd_r = {"1": GA, "2": GB}, {"1": RA, "2": RB}, {"1": mr.CD_STACK, "2": mr.CD_STACK}
     def ls_ok(f):                                                             # the line set: starts at the coil, runs unbroken out of the closet and the house, and its length to the condenser is within the limit
         pth = mr.LS_PATH[f]
-        return (box(*mr.FURN[f]).distance(Point(pth[0])) < .25 and math.dist(pth[-1], mr.LS_OUT[0]) < .02 and abs(mr.LS_OUT[-1][1]) < .02
+        return (box(*mr.FURN[f]).distance(Point(pth[0])) < .25 and math.dist(pth[-1], mr.LS_OUT[0]) < .02 and abs(mr.LS_OUT[-1][1] - 5.09) < .02
                 and mr.lineset_lengths()[f]["total"] <= mr.LS_LIMIT["length"])
     def hot_ok(f):                                                            # hot: from the heater's nipple, unbroken, as far as a tub and the kitchen sink
         return {"TUB", "KS"} <= {q.get("fx") for q in joined("HW", f, mr.WH_HOT)}
@@ -361,7 +361,7 @@ def hookups():
     out.append(("", "Gas", "1/2 in. from its riser at the back: shutoff valve, union and sediment trap at the furnace", st(lambda f: reach("G", f, mr.F_GAS, gas_r)), "MB-401, 402; PB-401"))
     out.append(("", "Condensate", "1 in. PVC from the coil's pan and the furnace: trap, cleanout, neutralizer, to the 2 in. stack at the back",
                 st(lambda f: reach("CD", f, mr.F_CD, cd_r)), "MB-401, 402; PB-201 to 203"))
-    out.append(("", "Refrigerant line set", "3/8 + 3/4 in. from the coil's stubs to its condenser under the deck",
+    out.append(("", "Refrigerant line set", "3/8 + 3/4 in. from the coil's stubs to its condenser in the open notch",
                 st(ls_ok), "MB-202, 401, 402"))
     out.append(("", "Power and controls", "120 V, 15 A circuit with a service switch at the furnace; thermostat cable; float switch in the coil's pan", {"1": "elec. set", "2": "elec. set"}, "electrical set (to come)"))
     out.append(("Water heater", "Cold water in", "3/4 in. with a shutoff valve, from the riser and the apartment's 1 in. valve just inside the closet's doors", st(lambda f: reach("CW", f, mr.WH_COLD, cw_r)), "MB-401, 402; PB-102, 103"))

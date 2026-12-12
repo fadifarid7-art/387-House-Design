@@ -510,7 +510,7 @@ def flat_devices(fl):
     dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "FUR"), tag="SS")                              # furnace: service switch on the hall-side jamb
     # ---- outdoors (NEC 210.52(E); the back one also serves the condensers, 210.63)
     if one:
-        dev(fl, "WP", (10.7, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                           # back: under the deck, between the condensers
+        dev(fl, "WP", (10.7, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                           # back: under the deck, within 25 ft of the condensers in the notch (210.63)
     else:
         dev(fl, "WP", (5.0, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                            # on the deck
     # ---- low voltage

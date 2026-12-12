@@ -399,36 +399,28 @@ def second_floor(bg, m, x0, y0, x1, y1):
 
 
 # ---------------------------------------------------------------------------------------------- the sheets
-# ---------------------------------------------------------------------------------------------- MB-501: the condensers under the deck
+# ---------------------------------------------------------------------------------------------- MB-501: the condensers in the open notch
 def condenser(sc, u, zg):
-    """One side-discharge condenser on its pad: the fan behind its round guard on the north face, the coil round the back, the valves."""
+    """One top-discharge condenser on its pad: the coil on four sides, the fan under its round guard on top, the service panel and valves (west)."""
     U = mq.UNIT; xa, xb, ya, yb = u["x0"], u["x1"], u["y0"], u["y1"]; zp = zg + .25; zt = zp + U["H"] / 12
     sc.box(xa - 2 / 12, ya - 2 / 12, zg - .4, xb + 2 / 12, yb + 2 / 12, zp, "#c9ccd0", mat=CONCRETE)                 # the pad
     o = sc.obj(key=True)
     sc.box(xa, ya, zp + .04, xb, yb, zt, "#eef0f2", obj=o, mat=METAL)
-    sc.box(xa - .02, ya - .02, zt - .07, xb + .02, yb + .02, zt + .02, "#e2e5e9", obj=o, mat=METAL)                 # the top's rim
     sc.box(xa + .03, ya + .03, zp, xb - .03, yb - .03, zp + .04, "#6d737b", obj=o, mat=METAL)                       # the base rail
-    cx = xa + (xb - xa) * .40; cz = (zp + zt) / 2 + .02; R = min(zt - zp, xb - xa) * .41
-    ring = lambda r_, n=40: [(cx + math.cos(t) * r_, ya - .012, cz + math.sin(t) * r_) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)]
-    sc.poly(ring(R * 1.06)[::-1], "#d5d9de", obj=o, mat=METAL); og = sc.obj()
-    sc.poly([(p[0], ya - .02, p[2]) for p in ring(R)][::-1], "#31363d", obj=og)                                      # the fan's opening
-    for k in range(5):                                                                                              # the blades
-        t0 = 2 * math.pi * k / 5 + .3; pts = [(cx, ya - .026, cz)] + [(cx + math.cos(t0 + dt) * R * .9, ya - .026, cz + math.sin(t0 + dt) * R * .9) for dt in np.linspace(0, .75, 6)]
-        sc.poly(pts[::-1], "#565c65", obj=og, fam=("blade", og, k))
-    sc.poly([(cx + math.cos(t) * R * .2, ya - .03, cz + math.sin(t) * R * .2) for t in np.linspace(0, 2 * math.pi, 20, endpoint=False)][::-1], "#aab0b8", obj=og, fam=("hub", og))
-    for rr in np.linspace(R * .3, R, 6):                                                                             # the guard's rings and spokes
-        sc.line([(p[0], ya - .04, p[2]) for p in ring(rr, 48)] + [(cx + rr, ya - .04, cz)], "#e8ebee", lw=.45, bias=.03)
-    for t in np.linspace(0, math.pi, 4, endpoint=False):
-        sc.line([(cx - math.cos(t) * R, ya - .04, cz - math.sin(t) * R), (cx + math.cos(t) * R, ya - .04, cz + math.sin(t) * R)], "#e8ebee", lw=.45, bias=.03)
-    for zz in np.arange(zp + .14, zt - .1, .07):                                                                     # the coil's fins, round the control side
-        sc.line([(xb + .006, ya + .08, zz), (xb + .006, yb - .08, zz)], "#8f969e", lw=.3, bias=.02)
-    sc.box(xb - (xb - xa) * .17, ya - .012, zp + .1, xb - .04, ya, zt - .12, "#e6e9ec", obj=o, mat=METAL)             # the service panel
+    for zz in np.arange(zp + .14, zt - .12, .07):                                                                    # the coil's fins, all round
+        sc.line([(xa - .006, ya + .06, zz), (xa - .006, yb - .06, zz)], "#8f969e", lw=.3, bias=.02)
+        sc.line([(xa + .06, ya - .006, zz), (xb - .06, ya - .006, zz)], "#8f969e", lw=.3, bias=.02)
+    cx, cy = (xa + xb) / 2, (ya + yb) / 2; R = (xb - xa) * .4
+    ring = lambda r_, n=40: [(cx + math.cos(t) * r_, cy + math.sin(t) * r_, zt + .012) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    og = sc.obj(); sc.poly(ring(R), "#31363d", obj=og)                                                                # the fan's opening, on top
+    for rr in np.linspace(R * .3, R, 5): sc.line(ring(rr, 48) + [ring(rr, 48)[0]], "#e8ebee", lw=.45, bias=.03)        # the guard
+    sc.box(xb - .04, ya + .2, zp + .15, xb + .01, yb - .2, zt - .12, "#e6e9ec", obj=o, mat=METAL)                       # the service panel (west)
     sc.box(xb, ya + .22, zp + .22, xb + .13, ya + .62, zp + .62, "#aeb4bc", obj=o, mat=METAL)                         # the service valves
     return o
 
 
 def bay(bg, m, x0, y0, x1, y1):
-    """The bay under the deck from the north-west and above: 441's wall behind, the ground from LiDAR, the deck as glass."""
+    """The open notch behind the kitchens from the north-west and above: 441's walls, the ground from LiDAR, the deck (north of the wall) as glass."""
     B = m.bay(); ff = mr.els()["ff1"]; SUP, LS, EXH = m.SUP, m.LS, m.EXH; F2Z = 9.0
     g = lambda x, y: B["gnd"](x, y) - ff
     sc = R3(bg, az=-62, el=30); tags = []
@@ -466,29 +458,28 @@ def bay(bg, m, x0, y0, x1, y1):
         xs_ = np.linspace(xa, xb, n + 1)
         for a, b in zip(xs_[:-1], xs_[1:]):
             sc.poly([(a, y3(a), zd), (b, y3(b), zd), (b, yf, zd), (a, yf, zd)], DK, alpha=.20, obj=od, fam=("deck", 1))
-    strip(e_, RX, 0.0, 7); strip(RX, w_, RY, 3)
-    for xa, xb in ((e_, RX), (RX, w_)): sc.poly([(xa, y3(xa), zu), (xb, y3(xb), zu), (xb, y3(xb), zd), (xa, y3(xa), zd)], DK, alpha=.42, obj=od, fam=("rim", 1))
+    strip(e_, w_, 0.0, 10)
+    sc.poly([(e_, y3(e_), zu), (w_, y3(w_), zu), (w_, y3(w_), zd), (e_, y3(e_), zd)], DK, alpha=.42, obj=od, fam=("rim", 1))
     sc.poly([(e_, y3(e_), zu), (e_, 0.0, zu), (e_, 0.0, zd), (e_, y3(e_), zd)], DK, alpha=.42, obj=od, fam=("rim", 2))
-    sc.poly([(w_, y3(w_), zu), (w_, RY, zu), (w_, RY, zd), (w_, y3(w_), zd)], DK, alpha=.42, obj=od, fam=("rim", 3))
+    sc.poly([(w_, y3(w_), zu), (w_, 0.0, zu), (w_, 0.0, zd), (w_, y3(w_), zd)], DK, alpha=.42, obj=od, fam=("rim", 3))
     for x in np.arange(e_ + 1.33, w_, 1.33):                                                                          # its joists, 16 in. apart, as glass too
-        yf = 0.0 if x < RX else RY
+        yf = 0.0
         sc.poly([(x, y3(x), zu), (x, yf, zu), (x, yf, zd - .08), (x, y3(x), zd - .08)], DK, alpha=.13, obj=od, fam=("dj", round(x, 2)))
     for y in np.arange(-.46, YN, -.46):                                                                               # the boards' gaps
         xa = e_ ; xb = w_
         pts = [(x, y, zd + .01) for x in np.linspace(xa, xb, 12) if y3(x) < y]
         if len(pts) > 1: sc.line(pts, "#a48a5e", lw=.25, alpha=.55, test=False)
-    for xa, xb, yf in ((e_, RX, 0.0), (RX, w_, RY)):
-        sc.line([(xa, y3(xa), zd), (xb, y3(xb), zd)], "#7d6436", lw=.7, test=False)
-    sc.line([(e_, y3(e_), zd), (e_, 0.0, zd)], "#7d6436", lw=.7, test=False); sc.line([(w_, y3(w_), zd), (w_, RY, zd)], "#7d6436", lw=.7, test=False)
+    sc.line([(e_, y3(e_), zd), (w_, y3(w_), zd)], "#7d6436", lw=.7, test=False)
+    sc.line([(e_, y3(e_), zd), (e_, 0.0, zd)], "#7d6436", lw=.7, test=False); sc.line([(w_, y3(w_), zd), (w_, 0.0, zd)], "#7d6436", lw=.7, test=False)
     # ---- the two condensers
     u1, u2 = B["units"]["1"], B["units"]["2"]
     for k, u in B["units"].items(): condenser(sc, u, u["ground"] - ff)
-    # ---- the line sets: out of the recess wall under each ceiling, down it, along the walls' foot to each unit
+    # ---- the line sets: out of the recess wall under each kitchen's ceiling, down it into the notch, along its foot to each unit
     lx = mr.LS_ROOM[-1]
-    for k, off, u, zo in (("1", .35, u1, mr.LS_WALL_Z), ("2", .7, u2, F2Z + mr.LS_WALL_Z)):
-        xa = RX + off; yf = -.4 - (off - .35); zf = lambda x, y: g(x, y) + .35; xl = lx[0] + (off - .5) * .5
-        pts = [(xl, RY + .05, zo), (xl, RY - .14, zo), (xl, RY - .14, zf(lx[0], RY - 1)), (xa, RY - .14, zf(xa, RY - 1)), (xa, yf, zf(xa, yf)),
-               (u["x1"] + .2, yf, zf(u["x1"], yf)), (u["x1"] + .2, u["y0"] + .42, zf(u["x1"], yf)), (u["x1"] + .13, u["y0"] + .42, zf(u["x1"], yf))]
+    for k, off, u, zo in (("1", .14, u1, mr.LS_WALL_Z), ("2", .3, u2, F2Z + mr.LS_WALL_Z)):
+        zf = lambda x, y: g(x, y) + .35; xl = lx[0] + (off - .2) * .8; ym_ = (u["y0"] + u["y1"]) / 2
+        pts = [(xl, RY + .05, zo), (xl, RY - off, zo), (xl, RY - off, zf(xl, RY - .5)), (u["x1"] + .2, RY - off, zf(u["x1"], RY - .5)),
+               (u["x1"] + .2, ym_, zf(u["x1"], ym_)), (u["x1"] + .13, ym_, zf(u["x1"], ym_))]
         sc.pipe(pts, .085, "#e9e9e6", n=14, obj=sc.obj(key=True), mat=PLAIN, bend=1.6, gores=3)
     ds = B["disc"]; ods = sc.obj(key=True)
     for i in range(2):                                                                                                # the shutoffs, in the open pocket
@@ -505,28 +496,22 @@ def bay(bg, m, x0, y0, x1, y1):
         if max(p[1] for p in pp) < YN: continue
         sc.line([(p[0], max(p[1], YN), g(p[0], max(p[1], YN)) + .08) for p in pp], SUP, lw=.8, dash=(2.5, 1.8), test=False)
     sc.fit(x0, y0, x1, y1); sc.render(); sc.draw()
-    # ---- the air: out of each fan to the north, then out the two open ends
+    # ---- the air: straight up out of each fan, into open sky
     for k, u in B["units"].items():
-        zc_ = u["ground"] - ff + 1.4
-        for t in (.25, .55):
-            xa = u["x0"] + (u["x1"] - u["x0"]) * t; sc.arrow((xa, u["y0"] - .5, zc_), (xa, u["y0"] - 3.3, zc_ + .3), EXH, lw=1.1)
+        zt_ = u["top"] - ff; cx_, cy_ = (u["x0"] + u["x1"]) / 2, (u["y0"] + u["y1"]) / 2
+        for dx in (-.35, .35): sc.arrow((cx_ + dx, cy_, zt_ + .2), (cx_ + dx, cy_, zt_ + 3.6), EXH, lw=1.1)
     ym = y3(e_) * .55
-    sc.arrow((e_ + 2.6, ym, g(e_ + 2.6, ym) + 3.0), (e_ - 1.4, ym, g(e_ - 1.0, ym) + 3.0), EXH, lw=1.4, head=.5)
-    sc.arrow((w_ - 4.6, ym, g(w_ - 4.6, ym) + 3.2), (w_ + 1.0, ym, g(w_ - .2, ym) + 3.2), EXH, lw=1.4, head=.5)
     tags = [
-        ((e_ + 4.0, y3(e_ + 4.0) * .5, zd), f"DECK at the second floor (drawn as glass):\nits framing is {u1['clear']:.1f} ft over the ground at AC-1", "#6b4f22", True),
+        ((e_ + 4.0, y3(e_ + 4.0) * .5, zd), "DECK at the second floor (drawn as glass):\nnorth of 441's wall only, not over the notch", "#6b4f22", True),
         ((4.9, -.06, 5.6), "Apt A's window, at grade", INK, False),
         ((10.5, -.07, F2Z + 2.0), "Apt B's door onto the deck", INK, False),
-        ((RX + .3, dv["cap"][1], zc), "DV-1: Apt A's dryer cap", EXH, False),
         ((lx[0] + .1, RY - .14, F2Z + mr.LS_WALL_Z - 1.5), "LS-2 out of Apt B's kitchen wall,\nthen down the wall", LS, True),
-        ((lx[0] - .08, RY - .14, mr.LS_WALL_Z - .6), "LS-1 out of Apt A's kitchen wall,\nunder the deck", LS, True),
-        ((ds["x"][0] + .5, RY - .3, g(29.0, RY - .5) + 4.5), "Shutoffs D-1, D-2 on the recess wall,\nin sight of both units", INK, True),
-        ((e_ - 1.2, ym, g(e_ - 1.0, ym) + 3.0), "WARM AIR OUT the open east end:\nno skirting, no lattice", EXH, True),
-        ((u1["x0"] + .5, u1["y0"], u1["ground"] - ff + 2.3), "AC-1 (Apt A, 2 ton): low side-discharge\nunit on a 3 in. pad, 12 in. off the wall", SUP, True),
-        ((u1["x0"] + 1.4, u1["y0"] - 2.6, u1["ground"] - ff + 1.65), "Fans blow north, toward 390:\nkeep 70 in. clear in front", EXH, False),
-        ((u2["x0"] + 1.9, u2["y0"], u2["ground"] - ff + 2.3), "AC-2 (Apt B, 1.5 ton):\nthe same cabinet", SUP, True),
-        ((16.6, -.4, g(16.6, -.4) + .4), "Both line sets in one cover along the foot\nof the walls, behind AC-2 to AC-1", LS, False),
-        ((w_ + .7, ym, g(w_ - .2, ym) + 3.2), "WARM AIR OUT the open west end,\ninto the pocket", EXH, True),
+        ((lx[0] - .08, RY - .14, mr.LS_WALL_Z - .6), "LS-1 out of Apt A's kitchen wall,\ninto the open notch", LS, True),
+        ((ds["x"][0] + .5, RY - .3, g(ds["x"][0], RY - .5) + 4.5), "Shutoffs D-1, D-2 on the recess wall,\nin sight of both units", INK, True),
+        ((u1["x0"] + .5, u1["y0"], u1["ground"] - ff + 2.3), "AC-1 (Apt A, 2 ton): top-discharge\nunit on a 3 in. pad, 12 in. off the wall", SUP, True),
+        (((u1["x0"] + u1["x1"]) / 2, (u1["y0"] + u1["y1"]) / 2, u1["top"] - ff + 3.6), "Fans blow straight up:\nopen sky over the notch", EXH, False),
+        ((u2["x0"] + 1.0, u2["y0"], u2["ground"] - ff + 2.3), "AC-2 (Apt B, 1.5 ton)", SUP, True),
+        ((u2["x1"] + .4, RY - .2, g(u2["x1"], RY - .5) + .4), "Both line sets along the recess wall's\nfoot, behind AC-2 to AC-1", LS, False),
         ((28.6, max(YN, -4.0), g(28.6, max(YN, -4.0)) + .1), "390's three units are in the\nopen pocket (390's M-201)", SUP, False),
         ((6.0, max(y3(6.0), YN), g(6.0, max(y3(6.0), YN) + .3) + .08), "390's south wall stands on this\ndashed line (390 is not drawn)", "#4f4a3c", False),
     ]

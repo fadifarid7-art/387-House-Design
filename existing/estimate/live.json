@@ -2464,5 +2464,37 @@
   "avail": "",
   "discontinued": false,
   "buyable": true
+ },
+ "https://gotductless.com/products/goodman-glxs4ba1810-1-5-ton-air-conditioner-condenser-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T23:28:05+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-glxs4ba1810-1-5-ton-air-conditioner-condenser-r32",
+  "final": "https://gotductless.com/products/goodman-glxs4ba1810-1-5-ton-air-conditioner-condenser-r32",
+  "name": "Goodman GLXS4BA1810 1.5 Ton 14.5 SEER2 Single Stage Air Conditioner Condenser R32",
+  "price": 1877.0,
+  "avail": "InStock"
+ },
+ "https://gotductless.com/products/goodman-glxs4ba2410-2-ton-air-conditioner-condenser-r32": {
+  "checkable": true,
+  "checked": "2026-12-12T23:28:05+00:00",
+  "http": 200,
+  "page": "https://gotductless.com/products/goodman-glxs4ba2410-2-ton-air-conditioner-condenser-r32",
+  "final": "https://gotductless.com/products/goodman-glxs4ba2410-2-ton-air-conditioner-condenser-r32",
+  "name": "Goodman GLXS4BA2410 2 Ton Air 14.5 SEER2 Single Stage Air Conditioner Condenser R32",
+  "price": 2031.0,
+  "avail": "InStock"
+ },
+ "https://www.lowes.com/pd/Goodman-Residential-Air-Handler/5015728405": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.supplyhouse.com/Goodman-GLXS4BA1810-1-5-Ton-14-3-SEER2-Energy-Efficient-Standard-Split-System-R-32-Air-Conditioner": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.webstaurantstore.com/goodman-2-ton-single-stage-psc-split-system-air-conditioner-cooling-only-glxs4ba2410-14-3-seer2-22-600-btu-208-240v/71BXS4BA2410.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
  }
 }

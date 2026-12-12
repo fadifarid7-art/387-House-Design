@@ -175,7 +175,7 @@ DRY_CAP = (30.94, 14.2)                                    # the west wall, wher
 DRYERS = [dict(tag="DV-1B", unit="1", fl="B", fp=(28.23, 15.0, 30.38, 17.3), space="B", rise=3.6, behind=True, src=(29.3, 15.1)),
           dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
           dict(tag="DV-2", unit="2", fl="2", fp=KDRY, space="2", layer="R2", rise=0.0, el90=1, src=DRY_SRC, cap_z=0.5, owner=True)]     # straight through the corner cabinet, out
-HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=27.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall past the deck's end
+HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall at its west end, clear of AC-1 (13 Dec 2026)
          dict(tag="RH-1B", unit="1", fl="B", x=7.8, ducted=False),
          dict(tag="RH-2", unit="2", fl="2", x=25.85, cap_x=28.75, ducted=True, up=6.0)]   # in the wall cabinets, 6'-0" up
 # Exhausts laid out by hand, each to its NEAREST usable outside wall (owner, 3 Dec 2026: "same goes for the other vents"). EF-1B straight out
@@ -271,11 +271,15 @@ LS_CLOSET = [(20.345, 19.655), (20.345, 16.1), (21.0, 15.4), (LS_X, 15.4), (LS_X
 LS_ROOM = [(LS_X, 14.7), (LS_X, 5.09)]                                           # through the closet's north wall, across the kitchen ceiling, out
 LS_PATH = {k: LS_CLOSET + LS_ROOM[1:] for k in ("1", "2")}
 LS_COIL_Z = {"1": 1.0, "2": (FURN_Z["2"]["coil"][0] + FURN_Z["2"]["coil"][1]) / 2}   # the coils' stubs over each floor: CC-1 under F-1, CC-2 on F-2
-LS_OUT = [(LS_X, 5.09), (19.64, 5.09), (19.64, 0.0)]                             # outside, at the walls' foot: the recess wall, its corner, to the north wall
+LS_OUT = None                                                                    # set below: outside, down the recess wall and along its foot, behind AC-2, to AC-1's control side
 LS_LIMIT = dict(length=100.0, lift=30.0, free=15.0)    # ASSUMED from the Fit's published limits (total length, height difference, factory charge): verify the R-32 manual
-COND_X = {"1": (6.2, 9.25), "2": (12.2, 15.25)}           # under the deck, along 441's north wall; control side (valves) west, assumed
-COND_Y = (-1.0 - mq.UNIT["D"] / 12, -1.0)                 # 12 in. off the wall, fronts (fan air) north toward 390
-DISC = dict(x=(29.0, 30.0), ws=(28.25, 2.09, 30.75, 5.09))  # D-1, D-2 on the recess wall in the open pocket, 30 x 36 in. in front (north)
+# Owner, 13 Dec 2026: both condensers in the open notch behind the kitchens' north (recess) wall, top-discharge, side by side along the wall:
+# AC-2 12 in. from the notch's east wall (x 19.64), 18 in. between, AC-1 west of it, about a foot clear of 390's AC-A (M-201); 12 in. off the recess wall.
+COND_X = {"2": (19.64 + 1.0, 19.64 + 1.0 + mq.UNIT["W"] / 12)}
+COND_X["1"] = (COND_X["2"][1] + mq.UNIT["gap"], COND_X["2"][1] + mq.UNIT["gap"] + mq.UNIT["W"] / 12)
+COND_Y = (5.09 - mq.UNIT["rear"] - mq.UNIT["D"] / 12, 5.09 - mq.UNIT["rear"])     # control side (valves) west, assumed
+LS_OUT = [(LS_X, 5.09), (COND_X["1"][1] + .3, 5.09)]
+DISC = dict(x=(27.35, 28.15), ws=(26.6, 2.09, 29.1, 5.09))  # D-1, D-2 on the recess wall just west of AC-1, in sight of both, 30 x 36 in. in front (north)
 CROSS = set()                                    # declared crossings below the basement's joists: none (M8)
 
 
@@ -289,7 +293,7 @@ def lineset_lengths():
         up = LS_Z - LS_COIL_Z[k]                                                  # up the closet's corner from the coil's stubs to the ceiling
         g_ex = ground(x["exit"][0], x["exit"][1] - .6); foot = g_ex + .5
         drop = ex - foot                                                          # down the recess wall to 6 in. above the ground
-        along = plen(LS_OUT) + (LS_OUT[-1][0] - vx) + 1.0 + abs(valves - foot)    # the walls' foot to the unit's control side, out to its valves
+        along = abs(vx - LS_X) + mq.UNIT["rear"] + .5 + abs(valves - foot)       # along the recess wall's foot to the unit's control side, out to its valves
         out[k] = dict(coil=up, inside=x["len_in"] + .5 + 3 * (LS_Z - LS_WALL_Z), drop=drop, along=along, slack=3.0, lift=coil - valves, out_el=ex, valves=valves, coil_el=coil, foot=foot,
                       high=f0 + LS_Z - min(coil, valves))
         L_ = out[k]; L_["total"] = L_["coil"] + L_["inside"] + L_["drop"] + L_["along"] + L_["slack"]
@@ -504,12 +508,12 @@ def deck_shape():
     """The deck at the second floor (SK-204 through the fit): 441's north wall to 390's, east end to west end (x about 1.6 to 26.3), and
     into the recess as far as its west end."""
     e = from_bay(0.0, 5.0)[0]; w = from_bay(24.7, 5.0)[0]
-    return box(min(e, 0.0), -8.0, w, 5.09).difference(box(-9, 0.0, 19.9, 30))
+    return box(min(e, 0.0), -8.0, w, 0.0)                     # stops at 441's north wall line: the notch is open (site photo, 13 Dec 2026)
 
 
 def cond_boxes():
-    """The two condensers under the deck with the air they need: 12 in. behind, 70 in. in front (north), 30 in. on the control side (west)."""
-    return [box(x0 - 1.0, COND_Y[0] - mq.UNIT["front"], x1 + 2.5, COND_Y[1] + 1.0) for x0, x1 in COND_X.values()]
+    """The two condensers with the air they need: 12 in. all round (the wall behind), 24 in. service on the open (north) side, the plume straight up."""
+    return [box(x0 - 1.0, COND_Y[0] - mq.UNIT["front"], x1 + 1.0, COND_Y[1] + 1.0) for x0, x1 in COND_X.values()]
 
 
 def plume(p, side, depth=3.0, half=1.5):
@@ -583,7 +587,7 @@ def side_of_cap(p):
     if abs(x) < .3: return "E"
     if abs(x - 30.94) < .3: return "W"
     if abs(y - 29.95) < .3: return "S"
-    if abs(x - 19.64) < .2 and y < 5.2: return "W"                                # the recess's wall (faces west, into the pocket under the deck)
+    if abs(x - 19.64) < .2 and y < 5.2: return "W"                                # the notch's east wall (faces west, into the open notch)
     if y < .3 or abs(y - 5.09) < .3: return "N"
     return "R"
 

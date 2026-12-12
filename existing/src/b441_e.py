@@ -303,7 +303,7 @@ def service_marks(ax, fl):
         g0, g1 = pr.GM[0][0] - .25, pr.GM[1][0] + .43                          # the gas meters (plumbing set PB-401), for reference
         ax.add_patch(Rectangle((g0, 30.0), g1 - g0, .55, fc="#ececec", ec=GREY, lw=.5, zorder=12)); out.append(box(g0 - .1, 29.9, g1 + .1, 30.65))
     if fl == "1":
-        for k, (c0, c1) in mr.COND_X.items():                                       # condensers under the deck
+        for k, (c0, c1) in mr.COND_X.items():                                       # condensers in the open notch
             y0, y1 = mr.COND_Y; ax.add_patch(Rectangle((c0, y0), c1 - c0, y1 - y0, fc="white", ec=FD, lw=.7, zorder=11))
             ax.add_patch(Circle(((c0 + c1) / 2, (y0 + y1) / 2), min(c1 - c0, y1 - y0) * .36, fc="none", ec=FD, lw=.5, zorder=11.1)); out.append(box(c0, y0, c1, y1).buffer(.1))
         for i, xx in enumerate(mr.DISC["x"]):                                       # D-1, D-2 on the recess wall, facing north into the pocket
@@ -311,7 +311,7 @@ def service_marks(ax, fl):
         rt = [(d.LS_COVER_X, 14.4), (d.LS_COVER_X, 5.25), (29.0, 5.25)]
         ax.plot(*zip(*([ed.P1_AT, (13.4, 14.4)] + rt)), color=FD, lw=.9, ls=AC_LS, zorder=9.7); out.append(LineString([ed.P1_AT, (13.4, 14.4)] + rt).buffer(.12))
         for k, (c0, c1) in mr.COND_X.items():
-            xx = mr.DISC["x"][int(k) - 1]; pts = [(xx, 4.55), (xx, 4.2 - .25 * int(k)), (19.9 - .25 * int(k), 4.2 - .25 * int(k)), (19.9 - .25 * int(k), -.5 - .2 * int(k)), (c1, -.5 - .2 * int(k)), (c1, mr.COND_Y[1])]
+            xx = mr.DISC["x"][int(k) - 1]; yy_ = 4.6 - .18 * int(k); pts = [(xx, 4.55), (xx, yy_), (c1 + .15, yy_), (c1 + .15, (mr.COND_Y[0] + mr.COND_Y[1]) / 2), (c1, (mr.COND_Y[0] + mr.COND_Y[1]) / 2)]
             ax.plot(*zip(*pts), color=FD, lw=.9, ls=AC_LS, zorder=9.7); out.append(LineString(pts).buffer(.12))
     if fl == "2":
         rt = [ed.P2_AT, (1.2, 13.9), (d.LS_COVER_X + .25, 13.9), (d.LS_COVER_X + .25, 5.25), (30.0, 5.25)]
@@ -321,8 +321,8 @@ def service_marks(ax, fl):
 
 def service_labels(P, fl):
     if fl == "1":
-        for k, (c0, c1) in mr.COND_X.items(): P.label(((c0 + c1) / 2, mr.COND_Y[0]), f"AC-{k} (under the deck)", FD, r0=.6, fs=3.2, lead=1.0)
-        P.label((29.5, 4.8), "D-1, D-2 shutoffs", FD, r0=.7, fs=3.2, lead=1.0)
+        for k, (c0, c1) in mr.COND_X.items(): P.label(((c0 + c1) / 2, mr.COND_Y[0]), f"AC-{k} (open notch)", FD, r0=.6, fs=3.2, lead=1.0)
+        P.label(((mr.DISC["x"][0] + mr.DISC["x"][1]) / 2, 4.8), "D-1, D-2 shutoffs", FD, r0=.7, fs=3.2, lead=1.0)
         P.label((d.LS_COVER_X, 9.0), "AC-1 circuit with line set LS-1 (cover)", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
         P.label((12.95, 15.0), "FA up from the basement", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
     if fl == "2":
@@ -383,7 +383,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "every 4 ft along the counters (checked).",
        "Outdoors: GFCI receptacles in in-use covers, front and back of Apt A at grade and on Apt B's deck (210.52(E)); the back one also serves the condensers (210.63). 390 had these "
        "left out by agreement with the city: that does not carry to 441, so they are drawn. Each entrance: an outdoor light and a doorbell.",
-       "Condensers AC-1, AC-2 under the deck (MB-201): GFCI 2-pole breakers (210.8(F)), shutoffs D-1, D-2 in sight on the recess wall, the circuits run with the line sets.",
+       "Condensers AC-1, AC-2 in the open notch behind the kitchens (MB-201): GFCI 2-pole breakers (210.8(F)), shutoffs D-1, D-2 in sight on the recess wall, the circuits run with the line sets.",
        "Grounding: two ground rods 6 ft apart (#6 Cu), the water service is plastic (not an electrode). Bond the gas piping at each apartment (250.104(B)) and any CSST as its maker "
        "requires. Intersystem bonding bar at the meters (250.94).",
        "Smoke / CO alarms hardwired with battery backup, interconnected within each apartment (Apt A: the basement and first floor on one circuit, P-1). "
@@ -394,7 +394,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
 def notes_sheet(pdf):
     sw_ok = switch_check()
     notes = [("Read with", ["EB-002 loads, EB-004 riser, EB-005 to", "007 panels, EB-008 feeders. Plans:", "EB-101 to 113. Layout D-101 to D-103;", "mechanical MB set; plumbing PB set."]),
-             ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B: the basement's own panel.", "Condensers under the deck. Furnace,", "heater: the mech. closets."]),
+             ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B: the basement's own panel.", "Condensers in the open notch. Furnace,", "heater: the mech. closets."]),
              ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath."]),
              ("Utility and city", ["The new meter socket where the old one", "is (the utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
     fig, bg = sheet("EB-001", "Electrical notes and legend", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
@@ -690,7 +690,7 @@ def equipment_rows():
         a = q.ac(k); pn = "P-1" if k == "A" else "P-2"
         rows.append([f"F-{f}", "Gas furnace, ECM blower", f"mech. closet, {'first' if f == '1' else 'second'} floor", "120 V", f"about {q.BLOWER + 1:g} A", q.tag((pn, "FUR")), "15 A, 1 P, AFCI",
                      "service switch at the unit", "24 V for its thermostat"])
-        rows.append([a["tag"], f"Condenser, {a['tons']:g} ton, inverter", "under the deck", "240 V", f"MCA {a['mca']:g} A", q.tag((pn, "AC")), f"{a['mocp']} A, 2 P, GFCI",
+        rows.append([a["tag"], f"Condenser, {a['tons']:g} ton, inverter", "open notch", "240 V", f"MCA {a['mca']:g} A", q.tag((pn, "AC")), f"{a['mocp']} A, 2 P, GFCI",
                      f"D-{f}, 30 A non-fused", "size to the nameplate bought"])
         rows.append([f"WH-{f}", "Gas water heater, power vent", "mech. closet", "120 V", "about 2 A", q.tag((pn, "MECH")), "20 A, 1 P, DF", "cord and plug", "heater + leak shutoff"])
     rows += [["RH", "Range hoods RH-1, RH-2 ducted; RH-1B recirc.", "kitchens", "120 V", "360 / 150 VA", "HD circuits", "15 A, AFCI / DF", "its own switch", "junction box above"],

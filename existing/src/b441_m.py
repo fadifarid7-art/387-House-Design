@@ -4,7 +4,7 @@ spot; layout draft 14: bath 1 moved, the laundry out, W/D under the kitchen coun
   MB-001  notes, equipment, fan / dryer / hood schedules      MB-101  basement (and Apt A's floor framing): HVAC plan
   MB-002  heating and cooling loads, room by room              MB-102  first-floor flat: HVAC plan
   MB-003  air distribution, venting, the closets enlarged     MB-103  second-floor flat and its attic: HVAC plan
-  MB-201  condensers under the deck                            MB-202  line sets: riser, routes, the north side, lengths
+  MB-201  condensers in the open notch                          MB-202  line sets: riser, routes, the north side, lengths
 
 Frame (QC M3): the drawings' +x is TRUE WEST and +y is TRUE SOUTH; true north points down the sheet, about 8 deg toward +x (every north arrow).
 
@@ -579,9 +579,9 @@ def plan_sheet(pdf, fl):
         poly(ax, x_["path"], color=LS, lw=1.2, ls=(0, (1, 1.3)), zorder=9.25); block.append(LineString(x_["path"]).buffer(.1))
         ax.add_patch(Circle(x_["exit"], .2, fc="white", ec=LS, lw=.9, zorder=9.4)); block.append(Point(x_["exit"]).buffer(.26))
     if fl == "1" and L["ls"]:                                             # outside, at the foot of the recess wall and the north wall, to the condensers
-        ex = L["ls"][0]["exit"]; out_ = [(ex[0], ex[1] - .35), (20.25, ex[1] - .35), (20.25, -.45), (mr.COND_X["1"][1] + .3, -.45)]
+        ex = L["ls"][0]["exit"]; out_ = [(ex[0], ex[1] - .35), (mr.COND_X["1"][1] + .3, ex[1] - .35)]
         poly(ax, out_, color=LS, lw=1.0, ls=(0, (1, 2.2)), zorder=9.05); block.append(LineString(out_).buffer(.1))
-        t_ = ax.text(14.6, -.95, "LS-1 and LS-2 outside, at the walls' foot, to AC-1 and AC-2 under the deck (MB-201)", fontsize=3.4, color=LS, ha="center", va="center", zorder=14,
+        t_ = ax.text(14.6, -.95, "LS-1 and LS-2 outside, down the recess wall, to AC-1 and AC-2 in the open notch (MB-201)", fontsize=3.4, color=LS, ha="center", va="center", zorder=14,
                      fontweight="bold", path_effects=HALO); ls_txt = t_
     tpos = {}
     for t in L["tstat"]: sh, c_ = tstat_sym(ax, t); block.append(sh); tpos[t["tag"]] = c_
@@ -797,8 +797,8 @@ def gen():
         "north (the deck, 390) and x = 0 faces east; true north is down the sheet (EX-202 / EX-203 have it turned 180 deg). The basement is only the scanned south "
         "half: the north half is solid ground, not dug (owner). Design intent to the IRC 2018 / IMC as adopted in West Virginia (confirm the edition Morgantown "
         "enforces), ACCA Manual J / S / D methods (simplified, written out on MB-002 and MB-003) and the equipment instructions.",
-        "One system per apartment: direct-vent condensing gas furnace (96 % AFUE, 2-stage, 14 in. cabinet), cased cooling coil, outdoor condenser (inverter, low "
-        "side-discharge, under the deck). ROOM SWAP (owner): each apartment's furnace and water heater stand in a mech. closet where the W/D and linen were, one closet "
+        "One system per apartment: direct-vent condensing gas furnace (96 % AFUE, 2-stage, 14 in. cabinet), cased cooling coil, outdoor condenser (top-discharge, "
+        "in the open notch behind the kitchens). ROOM SWAP (owner): each apartment's furnace and water heater stand in a mech. closet where the W/D and linen were, one closet "
         "over the other and both over the basement, doors to the hall, the kitchen side closed. LAYOUT DRAFT 14 (owner): bath 1 in bedroom 1's north-east corner; no laundry room: a 24 in. washer "
         "and vented dryer under each kitchen's south counter. The pantry is gone; the basement storage is one full room with only the dehumidifier DH-1 in it. F-1 is DOWNFLOW on its coil into a plenum on "
         "the basement ceiling; F-2 is UPFLOW on a return platform, its coil on top, into the attic. Apt A is ONE zone (owner): thermostat T-1 on the first floor, "
@@ -865,10 +865,10 @@ def gen():
         "Ducts and leakage (IRC N1103.3): Apt A's ducts are all inside the envelope (the basement and the closet), so no leakage test is required (do one at "
         "start-up anyway). Apt B's soffit duct is inside the envelope; its attic runs (the plenum, the trunk, B-BR1, B-BA1, B-BR2, B-BA2, the jump duct, EF-2A, EF-2B) are "
         "outside it: R-8 insulation, sealed, and a total leakage test at rough-in or final (N1103.3.3).",
-        "Condensers: two low side-discharge inverter units under the deck on the north side, between 441 and 390, east of 390's three units in the open pocket; "
-        "30 x 30 in. of service space on each control side (IRC M1305.1). Shutoffs D-1, D-2 on the recess wall in the open pocket, in sight of both. Line sets: "
+        "Condensers: two top-discharge units in the open notch behind the kitchens' north (recess) wall, open sky over them, beside 390's three units (MB-201); "
+        "24 in. of service space in front of each (IRC M1305.1). Shutoffs D-1, D-2 on the recess wall just west of AC-1, in sight of both. Line sets: "
         "each stays in its own apartment. From the coil up to the closet's ceiling, in a 3 x 3 in. cover on the kitchen ceiling to the recess wall, out, down the wall "
-        "in a UV-rated cover (LS-2 past the deck) and along the walls' foot to its condenser: "
+        "in a UV-rated cover into the notch and along its foot to its condenser: "
         f"about {LL['1']['total']:.0f} ft (LS-1) and {LL['2']['total']:.0f} ft (LS-2), LS-2 with {LL['2']['lift']:.0f} ft of lift, inside the "
         f"{mr.LS_LIMIT['length']:.0f} ft and {mr.LS_LIMIT['lift']:.0f} ft assumed for the Fit (verify its manual; charge is added per ft over "
         f"{mr.LS_LIMIT['free']:.0f}). MB-201, MB-202.",
@@ -906,7 +906,7 @@ def exhaust_rows():
 def notes_sheet(pdf):
     notes = [("Read with", ["MB-002 loads, MB-003 schedules, MB-101", "to 103 plans, MB-201 / 202 condensers,", "MB-401 / 402 closets. 3D views: on hold.", "Layout D-101 to D-103; plumbing PB set."]),
              ("Owner's decisions", ["2 units (IRC); Apt A = first floor +", "basement, one zone. North half: solid", "ground. Furnace and heater in the old",
-                                    "W/D + linen spot. Fans and dryers out", "the nearest wall; appliance vents through", "the roof. Registers beside a wall, never", "at a bed. Condensers under the deck.", "First-floor baths 7'-4\". Apt B's soffit", "3 in. wider at the hall's mouth. Water", "main valve in closet 1; 2 in. drain stack."]),
+                                    "W/D + linen spot. Fans and dryers out", "the nearest wall; appliance vents through", "the roof. Registers beside a wall, never", "at a bed. Condensers in the open notch.", "First-floor baths 7'-4\". Apt B's soffit", "3 in. wider at the hall's mouth. Water", "main valve in closet 1; 2 in. drain stack."]),
              ("Owner to approve", ["Bath 2's east wall moves 5-1/4 in.", "west on both floors: its vanity is", "24 in. Line-set covers on both kitchen",
                                    "ceilings. The baths' 6 in. pipe chases", "(PB-202)."]),
              ("Open questions", ["The joists; ceiling heights (8'-0\" second", "floor, 7'-7\" basement); the attic; the", "models' clearances and vent tables; the",
@@ -931,8 +931,8 @@ def notes_sheet(pdf):
                   f"{s['cfm']} CFM cool", "120 V, 15 A circuit, about 7 A", loc],
                  [f"CC-{k}", "", "Cased cooling coil " + ("under F-1 (downflow)" if k == "1" else "on top of F-2") + ", float switch in its drain pan"
                   + (" (over Apt A)" if k == "2" else "") + f", AHRI match for AC-{k}, factory A2L leak detector", f"{s['tons']:g} ton", "", "", f"{'under' if k == '1' else 'on'} F-{k}"],
-                 [f"AC-{k}", "", f"Condenser, inverter, LOW side-discharge, R-32, a deck over it allowed by its maker (e.g. {U['name'].split(' (')[0]} {U['models'][s['tons']]})",
-                  f"{s['tons']:g} ton", "", f"240 V, MCA {mca} A, {br} A breaker (that unit)", "under the deck, MB-201"]]
+                 [f"AC-{k}", "", f"Condenser, top-discharge, R-32 / R-454B, up to {U['W']:g} x {U['D']:g} in. (e.g. Goodman {U['models'][s['tons']]})",
+                  f"{s['tons']:g} ton", "", f"240 V, MCA {mca} A, {br} A breaker (that unit)", "open notch, MB-201"]]
         if k == "1":
             rows += [["T-1", UNITNAME[k], "Thermostat, first-floor hall: one zone for all of Apt A (owner: the main floor has priority)", "", "", "thermostat cable", "MB-102"],
                      ["BD", "", "Manual balancing dampers with locking quadrants on every basement-ceiling branch (all A1- and AL- branches); AL-KIT and AL-BA at their registers", "",
@@ -1128,9 +1128,8 @@ def dist_sheet(pdf):
     yy -= .14
     h2(bg, x0, yy, "OUTDOOR UNITS AND LINE SETS (MB-201, MB-202)", 5.9); yy -= .13
     B = bay(); Ls = mr.lineset_lengths(); lim = mr.LS_LIMIT
-    for t in wrap(f"Two low side-discharge inverter condensers (R-32) under the deck on the north side, east of 390's units in the open pocket; the deck at the "
-                  f"second floor leaves {B['clear_min']:.1f} to {B['clear_max']:.1f} ft over the ground there, so no dig. No unit taller or deeper than "
-                  f"{mq.UNIT['H']:g} x {mq.UNIT['D']:g} in. fits. Line-set limits ASSUMED for the Fit: {lim['length']:.0f} ft long, {lim['lift']:.0f} ft of lift, "
+    for t in wrap(f"Two top-discharge condensers in the open notch behind the kitchens' north (recess) wall, beside 390's units; open sky over them (the deck stops "
+                  f"at 441's north wall line). Any maker's 1.5 / 2 ton unit up to {mq.UNIT['W']:g} x {mq.UNIT['D']:g} in. fits. Line-set limits ASSUMED (typical): {lim['length']:.0f} ft long, {lim['lift']:.0f} ft of lift, "
                   f"charge added per ft over {lim['free']:.0f} ft: verify its manual before buying.", 150):
         bg.text(x0, yy, t, fontsize=4.55, color=INK, va="center"); yy -= .112
     yy -= .04
@@ -1163,216 +1162,171 @@ def throw(r):
     return max(g_.length for g_ in seg.geoms) if hasattr(seg, "geoms") else seg.length
 
 
-# ---------------------------------------------------------------------------------------------- the bay under the deck (MB-201)
+# ---------------------------------------------------------------------------------------------- the condensers in the open notch (MB-201)
 _BAY = {}
-
-
 def bay():
-    """The bay under the deck on 441's north side, in the drawn frame (x west, y south; 441's north wall at y 0, its recess wall at y 5.09),
-    from 390's studies (b390_m.deck_geom, pocket) through the QC M3 fit."""
+    """441's two condensers in the open notch behind the kitchens' north (recess) wall (owner, 13 Dec 2026; site photo: no deck over it),
+    in the drawn frame (x west, y south; 441's north wall at y 0, the recess wall at y 5.09, the notch's east wall at x 19.64)."""
     if _BAY: return _BAY
     import b390_m as m3
-    import b390_site as st
-    G = m3.deck_geom(); PK = m3.pocket(); U = mq.UNIT; E = mr.els()
-    under = E["deck_under"]; zdk = E["deck"]
-    y390 = lambda x: mr.from_bay(mr.to_bay(x, 0.0)[0], -1.0)[1]                 # 390's wall: 1 ft behind its roof edge (v = 0)
+    PK = m3.pocket(); U = mq.UNIT; E = mr.els(); gnd = mr.ground
+    y390 = lambda x: mr.from_bay(mr.to_bay(x, 0.0)[0], -1.0)[1]
     yroof = lambda x: mr.from_bay(mr.to_bay(x, 0.0)[0], 0.0)[1]
-    east = mr.from_bay(0.0, 5.0)[0]; west = mr.from_bay(24.7, 5.0)[0]            # the deck's ends (u 0, u 24.7)
-    gnd = mr.ground
+    east = mr.from_bay(0.0, 5.0)[0]; west = mr.from_bay(24.7, 5.0)[0]            # the deck's ends, along 441's north wall only
     y0u, y1u = mr.COND_Y; front = y0u - U["front"]
-    need = 3 / 12 + U["H"] / 12 + U["above"]
     units = {}
     for k, (x0, x1) in mr.COND_X.items():
-        xc = (x0 + x1) / 2; gw = gnd(xc, (y0u + y1u) / 2); gf = gnd(xc, front)
-        units[k] = dict(x0=x0, x1=x1, y0=y0u, y1=y1u, ground=gw, ground_front=gf, clear=under - gw, spare=under - gw - need,
-                        dig390=max(0.0, gw + need - G["under"]), dig390_front=max(0.0, gf + need - G["under"]))
-    pan = G["pan"]; (sx0, sy0), (sx1, sy1) = mr.from_bay(pan["u0"], pan["v0"]), mr.from_bay(pan["u1"], pan["v1"])
-    slat = (min(sx0, sx1), min(sy0, sy1), max(sx0, sx1), max(sy0, sy1))
+        xc = (x0 + x1) / 2; gw = gnd(xc, (y0u + y1u) / 2)
+        units[k] = dict(x0=x0, x1=x1, y0=y0u, y1=y1u, ground=gw, top=gw + .25 + U["H"] / 12, sky=E["c2"] - (gw + .25 + U["H"] / 12))
     u390 = []
     for u in PK["units"]:
         c = [mr.from_bay(a, b_) for a, b_ in ((u["u0"], u["v0"]), (u["u1"], u["v0"]), (u["u1"], u["v1"]), (u["u0"], u["v1"]))]
         u390.append(dict(tag=u["tag"], poly=c, x0=min(p[0] for p in c), x1=max(p[0] for p in c), y0=min(p[1] for p in c), y1=max(p[1] for p in c), pad=u["pad"]))
-    gl = [(x, gnd(x, -.6)) for x in np.arange(-1.0, 31.5, .5)]
-    ys = np.linspace(y390(east + .3), 0.0, 40)
-    wopen = float(np.trapezoid([max(0.0, under - gnd(east + .3, yv)) for yv in ys], ys) * -1) if ys[0] > ys[-1] else \
-        float(np.trapezoid([max(0.0, under - gnd(east + .3, yv)) for yv in ys], ys))
-    ce = [under - gnd(x, -1.6) for x in (mr.COND_X["1"][0], mr.COND_X["2"][1])]
-    _BAY.update(G=G, PK=PK, y390=y390, yroof=yroof, gnd=gnd, under=under, zdk=zdk, units=units, ground=gl, slat=slat, west=west, east=east, st=st,
-                front=front, need=need, u390=u390, wopen=abs(wopen), clear_min=min(u["clear"] for u in units.values()), clear_max=max(u["clear"] for u in units.values()),
-                disc=mr.DISC, deck390=G["zdk"], under390=G["under"])
+    _BAY.update(PK=PK, y390=y390, yroof=yroof, gnd=gnd, under=E["deck_under"], zdk=E["deck"], units=units, west=west, east=east, front=front, u390=u390, disc=mr.DISC)
     return _BAY
 
 
 def mb201(pdf):
     B = bay(); U = mq.UNIT; E = mr.els(); u1, u2 = B["units"]["1"], B["units"]["2"]; front = B["front"]
-    notes = [("This sheet", ["Where 441's two condensers go under", "the deck on 441's north side, between", "441 and 390: plan, schedule, checks", "and a section."]),
-             ("Measure from", ["441's north wall (outside face) and its", "north-east corner. The deck, 390's wall,", "the lot line and the ground come from",
-                               "county data and LiDAR through the QC M3", "fit: a foot or so. Survey first."]),
-             ("Owner to settle", ["The deck's height (at this second floor,", f"EL {E['deck']:.1f}, or 390's EL {B['deck390']:.1f}). Deck", "boards gapped, both ends left open (no", "grate needed). The units' control side.",
-                                  "390's pocket and RH-1's cap (MB-102)."])]
-    fig, bg = sheet("MB-201", "Condensers under the deck", "North yard · under the deck, between 441 and 390", notes,
-                    scale="Plan 1/4 in. = 1 ft; section 3/16 in. = 1 ft · on 11 x 17 · north down")
-    head(bg, "441's two condensers under the deck on its north side, east of 390's units in the open pocket",
-         "Low side-discharge inverter units: the deck is over them (SK-204). Plan in 441's frame: true north is DOWN the sheet; 441 is at the top, 390 at the bottom.")
-    # ---- 1 plan, 1/4 in. = 1 ft
-    fpi = 4.0; X0, X1, Y0, Y1 = -2.0, 34.0, -13.4, 6.4
-    bg.text(.7, 9.82, "1  PLAN OF THE BAY (1/4 in. = 1 ft)", fontsize=6.4, fontweight="bold", color=INK, va="center")
+    hood = next(h for h in D["hood"] if h["tag"] == "RH-1")
+    aca = next(u for u in B["u390"] if u["tag"] == "AC-A")
+    notes = [("This sheet", ["Where 441's two condensers go: in the", "open notch behind the kitchens' north", "(recess) wall, west of the deck, with", "open sky over them. Plan, schedule,", "checks and a section."]),
+             ("Measure from", ["The recess wall (outside face) and the", "notch's east wall. 390's units, the lot", "line and the ground come from county", "data and LiDAR: a foot or so. Survey."]),
+             ("Owner, 13 Dec 2026", ["The deck stops at 441's north wall line", "(site photo): nothing over the notch, so", "ordinary top-discharge units. Earlier", "sheets put low side-discharge units", "under the deck: superseded."])]
+    fig, bg = sheet("MB-201", "Condensers in the open notch", "North side · the notch behind the kitchens, between 441 and 390", notes,
+                    scale="Plan 3/8 in. = 1 ft; section 3/16 in. = 1 ft · on 11 x 17 · north down")
+    head(bg, "441's two condensers in the open notch behind the kitchens' north wall, beside 390's units",
+         "Ordinary top-discharge units (fan on top), open sky over them. Plan in 441's frame: true north is DOWN the sheet; 441 at the top, 390 at the bottom.")
+    # ---- 1 plan, 1/2 in. = 1 ft
+    fpi = 1 / .375; X0, X1, Y0, Y1 = 17.0, 34.5, -3.6, 7.0
+    bg.text(.7, 9.82, "1  PLAN OF THE NOTCH (3/8 in. = 1 ft)", fontsize=6.4, fontweight="bold", color=INK, va="center")
     ax = sx.axes(fig, .7, 9.72 - (Y1 - Y0) / fpi, (X0, X1), (Y0, Y1), fpi)
     xs = np.arange(X0, X1 + .01, .25)
-    ax.add_patch(MPoly([(x, B["y390"](x)) for x in xs] + [(X1, Y0), (X0, Y0)], closed=True, fc="#e7e2d3", ec="#6b6555", lw=.7, zorder=2))
-    poly(ax, [(x, B["yroof"](x)) for x in xs], color="#6b6555", lw=.4, ls=(0, (3, 2)), zorder=2.1)
-    ax.add_patch(MPoly([(0.0, Y1), (0.0, 0.0), (19.64, 0.0), (19.64, 5.09), (30.94, 5.09), (30.94, Y1)], closed=True, fc="#eef0f2", ec="#6b7480", lw=.7, zorder=2))
-    w_, e_ = B["west"], B["east"]
-    deck = Polygon([(e_, 0.0), (19.64, 0.0), (19.64, 5.09), (w_, 5.09), (w_, B["y390"](w_)), (e_, B["y390"](e_))])
-    patch(ax, deck, fc="#efe3c9", ec="#8a6a3a", lw=.7, zorder=2.5, alpha=.55)
+    ax.add_patch(MPoly([(x, B["y390"](x)) for x in xs] + [(X1, Y0 - 5), (X0, Y0 - 5)], closed=True, fc="#e7e2d3", ec="#6b6555", lw=.7, zorder=2))
+    ax.add_patch(MPoly([(X0, Y1), (X0, 0.0), (19.64, 0.0), (19.64, 5.09), (30.94, 5.09), (30.94, Y1)], closed=True, fc="#eef0f2", ec="#6b7480", lw=.9, zorder=2))
+    w_ = B["west"]
+    patch(ax, box(X0, Y0, w_, 0.0).intersection(Polygon([(x, B["y390"](x)) for x in xs] + [(X1, 0.0), (X0, 0.0)]).buffer(0)), fc="#efe3c9", ec="#8a6a3a", lw=.7, zorder=2.5, alpha=.6)
     lot = mr.lot_line().intersection(box(X0, Y0, X1, Y1))
     for g_ in (lot.geoms if hasattr(lot, "geoms") else [lot]):
         if g_.length > .5: poly(ax, list(g_.coords), color=RATED, lw=.8, ls=(0, (6, 2, 1, 2)), zorder=7.6)
-    sl = B["slat"]                                                        # 390's study's slat panel: not needed for these two units (the air check below)
-    ax.add_patch(Rectangle((3.875, -.17), 2.09, .34, fc="#cfe0ee", ec="#4a5866", lw=.5, zorder=4.1))           # the first floor's north window (at grade)
-    ax.add_patch(Rectangle((9.3, -.17), 2.4, .34, fc="#9c8063", ec="#4a3a2a", lw=.5, zorder=4.1))               # the second floor's door (onto the deck)
-    for u in B["u390"]: ax.add_patch(MPoly(u["poly"], closed=True, fc="none", ec=SUP, lw=.7, ls=(0, (2, 1.5)), zorder=4.2))
+    for u in B["u390"]: ax.add_patch(MPoly(u["poly"], closed=True, fc="#f7f7f7", ec=SUP, lw=.7, ls=(0, (2, 1.5)), zorder=4.2))
     for k, u in B["units"].items():
+        ax.add_patch(Rectangle((u["x0"] - 1.0, u["y0"] - U["front"]), (u["x1"] - u["x0"]) + 2.0, (u["y1"] - u["y0"]) + 1.0 + U["front"], fc="none", ec=SUP, lw=.4, ls=(0, (2, 2)), zorder=5.5, alpha=.7))
         ax.add_patch(Rectangle((u["x0"] - 2 / 12, u["y0"] - 2 / 12), (u["x1"] - u["x0"]) + 4 / 12, (u["y1"] - u["y0"]) + 4 / 12, fc="#d3d7dc", ec="#6b7480", lw=.4, zorder=5))
         ax.add_patch(Rectangle((u["x0"], u["y0"]), u["x1"] - u["x0"], u["y1"] - u["y0"], fc="white", ec=SUP, lw=1.0, zorder=6))
-        ax.add_patch(Rectangle((u["x0"], front), u["x1"] - u["x0"], u["y0"] - 2 / 12 - front, fc="none", ec=SUP, lw=.4, ls=(0, (2, 2)), zorder=5.5, alpha=.6))
-        ym = (u["y0"] + u["y1"]) / 2; ax.add_patch(Rectangle((u["x1"] + 2 / 12, ym - 1.25), 2.5, 2.5, fc="none", ec=GREY, lw=.5, ls=(0, (1, 1.5)), zorder=5.5))
-        for t_ in np.linspace(.25, .75, 3): ax.annotate("", xy=(u["x0"] + (u["x1"] - u["x0"]) * t_, u["y0"] - 1.6), xytext=(u["x0"] + (u["x1"] - u["x0"]) * t_, u["y0"] - .3),
-                                                       arrowprops=dict(arrowstyle="-|>,head_length=0.35,head_width=0.16", color=EXH, lw=.7), zorder=6.5)
-        ax.text((u["x0"] + u["x1"]) / 2, ym, f"AC-{k}", fontsize=4.4, color=SUP, ha="center", va="center", fontweight="bold", zorder=7)
-    ds = B["disc"]; ax.add_patch(Rectangle((ds["x"][0], 5.09 - .3), ds["x"][1] - ds["x"][0], .3, fc="#3a3f45", ec="none", zorder=6.6))
+        xc, yc = (u["x0"] + u["x1"]) / 2, (u["y0"] + u["y1"]) / 2
+        ax.add_patch(Circle((xc, yc), (u["x1"] - u["x0"]) * .38, fc="none", ec=SUP, lw=.6, zorder=6.1))
+        ax.text(xc, yc, f"AC-{k}", fontsize=5.0, color=SUP, ha="center", va="center", fontweight="bold", zorder=7)
+    ds = B["disc"]; ax.add_patch(Rectangle((ds["x"][0] - .2, 5.09 - .25), ds["x"][1] - ds["x"][0] + .45, .25, fc="#3a3f45", ec="none", zorder=6.6))
     ws = ds["ws"]; ax.add_patch(Rectangle(ws[:2], ws[2] - ws[0], ws[3] - ws[1], fill=False, ec=PANEL, lw=.6, ls=(0, (2, 1.5)), zorder=6.6))
-    v1 = (u1["x1"] + .15, (u1["y0"] + u1["y1"]) / 2); v2 = (u2["x1"] + .15, (u2["y0"] + u2["y1"]) / 2)
-    lx = mr.LS_ROOM[-1]                                                     # both sets leave the recess wall here (LS-1 under the deck, LS-2 above it)
-    l1 = [lx, (lx[0], lx[1] - .35), (19.99, lx[1] - .35), (19.99, -.4), (u1["x1"] + .15, -.4), v1]
-    poly(ax, l1, color=LS, lw=1.3, ls=(0, (1, 1.2)), zorder=6.8)
-    poly(ax, [lx, (lx[0], lx[1] - .7), (20.34, lx[1] - .7), (20.34, -.75), (v2[0], -.75), v2], color=LS, lw=1.3, ls=(0, (1, 1.2)), zorder=6.8)
-    ax.add_patch(Circle(lx, .2, fc="white", ec=LS, lw=.9, zorder=6.9))
-    def T(x, y, t, fs=4.2, col=INK, rot=0, bold=False, ha="center"):
+    cx_ = hood["cap"][0]; ax.add_patch(Rectangle((cx_ - .3, 5.09 - .3), .6, .3, fc="#f4f4f1", ec=EXH, lw=.7, zorder=6.7))
+    lx = mr.LS_ROOM[-1]
+    for k, off, c_ in (("1", .32, LS), ("2", .55, "#e07a5f")):
+        u = B["units"][k]; vx = u["x1"] + .3
+        poly(ax, [(lx[0], 5.09), (lx[0], 5.09 - off), (vx, 5.09 - off), (vx, (u["y0"] + u["y1"]) / 2), (u["x1"], (u["y0"] + u["y1"]) / 2)], color=c_, lw=1.3, ls=(0, (1, 1.2)), zorder=6.8)
+    ax.add_patch(Circle((lx[0], 5.09), .18, fc="white", ec=LS, lw=.9, zorder=6.9))
+    def T(x, y, t, fs=4.4, col=INK, rot=0, bold=False, ha="center"):
         ax.text(x, y, t, fontsize=fs, color=col, ha=ha, va="center", rotation=rot, fontweight="bold" if bold else "normal", zorder=8, path_effects=HALO, linespacing=1.1)
-    T(2.0, 3.2, "441 BAIRD ST: north wall (the first floor half below this grade; the second floor's door onto the deck)", fs=4.6, bold=True, ha="left")
-    T(14.0, B["y390"](14.0) - .9, "390 FOREST AVE: south wall (county outline, 1 ft eave)", fs=4.6, bold=True)
-    T(27.0, 5.75, "recess (set back 5'-1\")", fs=3.8, col=GREY)
-    T(28.75, -5.4, "390's AC-A\nto AC-C\n(M-201)", fs=3.6, col=SUP)
-    T(4.0, -7.3, "warm air leaves by the deck's\ntwo open ends and the board gaps:\nno grate, no skirting", fs=3.7, col="#5b4426")
-    T(w_ - .8, -8.6, "deck's\nwest end", fs=3.9); T(e_ + 1.7, -9.9, "deck's\neast end", fs=3.9)
-    T((ws[0] + ws[2]) / 2, 3.6, "D-1, D-2", fs=3.8, col="#3a3f45", bold=True)
-    T(10.5, .55, "2nd-floor door (on the deck)", fs=3.5, col="#4a3a2a"); T(4.9, .55, "1st-floor window", fs=3.5, col="#4a5866")
-    T(-1.45, -6.0, "lot line (county)", fs=3.6, col=RATED, rot=90)
-    T(lx[0] + .45, lx[1] - 1.5, "LS-1, LS-2: out of the recess wall,\ndown it, along the walls' foot", fs=3.7, col=LS, bold=True, ha="left")
-    def dimh(x0_, x1_, y_, txt, fs=3.8, at=.5):
+    T(24.5, 6.2, "441: the kitchens' north (recess) wall, both floors", fs=4.8, bold=True)
+    T(18.2, 2.5, "441", fs=4.8, bold=True); T(18.3, -2.6, "deck (2nd floor),\nnorth of 441's wall", fs=4.0, col="#6b5235")
+    T(22.5, -3.1, f"390 Forest Ave's south wall: about {-B['y390'](24.0):.0f} ft north (off this plan)", fs=4.2, bold=True)
+    T((aca["x0"] + aca["x1"]) / 2, aca["y0"] - .6, "390's AC-A (M-201)", fs=4.0, col=SUP)
+    T((ws[0] + ws[2]) / 2, 2.55, "D-1, D-2", fs=4.0, col="#3a3f45", bold=True)
+    T(cx_, 5.6, "RH-1 cap", fs=3.8, col=EXH)
+    T(lx[0] - .2, 5.6, "line sets out", fs=3.8, col=LS)
+    T(33.4, 1.5, "lot line\n(county)", fs=3.8, col=RATED)
+    def dimh(x0_, x1_, y_, txt, fs=4.0):
         ax.plot([x0_, x1_], [y_, y_], color="#333", lw=.4, zorder=8)
-        for a in (x0_, x1_): ax.plot([a - .15, a + .15], [y_ - .15, y_ + .15], color="#333", lw=.6, zorder=8)
-        ax.text(x0_ + (x1_ - x0_) * at, y_ - .32, txt, fontsize=fs, ha="center", va="center", color=INK, zorder=8.1, path_effects=HALO)
-    pts = [0.0, u1["x0"], u1["x1"], u2["x0"], u2["x1"]]
-    for a, c in zip(pts[:-1], pts[1:]): dimh(a, c, -11.0 if False else front - .9, ftin(c - a))
-    T(8.0, front - 1.75, "along 441's north wall, from its north-east corner (left)", fs=3.6, col=GREY)
-    def dimv(x_, y0_, y1_, txt, dx=-.35):
+        for a in (x0_, x1_): ax.plot([a - .12, a + .12], [y_ - .12, y_ + .12], color="#333", lw=.6, zorder=8)
+        ax.text((x0_ + x1_) / 2, y_ - .28, txt, fontsize=fs, ha="center", va="center", color=INK, zorder=8.1, path_effects=HALO)
+    pts = [19.64, u2["x0"], u2["x1"], u1["x0"], u1["x1"], aca["x0"]]
+    for a, c in zip(pts[:-1], pts[1:]): dimh(a, c, -.9, ftin(c - a))
+    def dimv(x_, y0_, y1_, txt, dx=-.3):
         ax.plot([x_, x_], [y0_, y1_], color="#333", lw=.4, zorder=8)
-        for b_ in (y0_, y1_): ax.plot([x_ - .15, x_ + .15], [b_ - .15, b_ + .15], color="#333", lw=.6, zorder=8)
-        ax.text(x_ + dx, (y0_ + y1_) / 2, txt, fontsize=3.8, ha="center", va="center", rotation=90, color=INK, zorder=8.1, path_effects=HALO)
-    dimv(10.75, 0.0, front, ftin(-front) + " (unit + 70 in.)")
-    north_arrow(ax, 23.6, -7.6)
-    # plan key, right of the plan
-    kx = 10.15; ky = 9.6
+        for b_ in (y0_, y1_): ax.plot([x_ - .12, x_ + .12], [b_ - .12, b_ + .12], color="#333", lw=.6, zorder=8)
+        ax.text(x_ + dx, (y0_ + y1_) / 2, txt, fontsize=4.0, ha="center", va="center", rotation=90, color=INK, zorder=8.1, path_effects=HALO)
+    dimv(20.2, u2["y1"], 5.09, ftin(5.09 - u2["y1"])); dimv(20.2, u2["y0"], u2["y1"], ftin(u2["y1"] - u2["y0"]))
+    dimv(19.9, 0.0, 5.09, "notch " + ftin(5.09), dx=-.32)
+    north_arrow(ax, 33.4, 4.5, L=1.4)
+    # plan key and why, right of the plan
+    kx = 9.6; ky = 9.6
     h2(bg, kx, ky, "IN THE PLAN", 6.2); ky -= .19
-    for col, ls_, t in ((SUP, "-", "AC-1, AC-2 on 41 x 18 x 3 in. pads"), (SUP, (0, (2, 2)), "70 in. clear in front (fan air, north)"),
-                        (GREY, (0, (1, 1.5)), "30 x 30 in. service, control side (M1305.1)"), (LS, (0, (1, 1.2)), "Line sets, in a cover at the wall's foot"),
-                        (PANEL, (0, (2, 1.5)), "Shutoffs' 30 x 36 in. working space"),
+    for col, ls_, t in ((SUP, "-", f"AC-1, AC-2, up to {U['W']:g} x {U['D']:g} in., on 30 x 30 x 3 in. pads"), (SUP, (0, (2, 2)), "12 in. clear round each, 24 in. service in front (north)"),
+                        (LS, (0, (1, 1.2)), "Line sets: down the recess wall, at its foot"), (PANEL, (0, (2, 1.5)), "Shutoffs' 30 x 36 in. working space"),
+                        (EXH, "-", "RH-1's cap (Apt A's range hood), moved west"), ("#8a6a3a", "-", "Deck: north of 441's wall only"),
                         (SUP, (0, (2, 1.5)), "390's units (M-201), dashed"), (RATED, (0, (6, 2, 1, 2)), "Lot line (county GIS): survey")):
         bg.plot([kx, kx + .3], [ky, ky], color=col, lw=1.1, ls=ls_); bg.text(kx + .4, ky, t, fontsize=4.7, color=INK, va="center"); ky -= .158
     ky -= .08
     h2(bg, kx, ky, "WHY HERE", 6.2); ky -= .17
-    for t in ["The north side is the only yard: 441's west and", "east walls are 1.5 to 7 ft from the lot lines and", "the south faces Baird St. Under the deck at the",
-              "second floor the ground is lowest by 441's wall", "(the units need no dig). Both line sets come", "down the recess wall and along the walls' foot:",
-              "AC-2 first, AC-1 next to it. Both clear of", "390's pocket units by 12 ft."]:
+    for t in ["Open sky over the notch (site photo): any", "ordinary top-discharge unit works, no deck", "clearance, no grate. Right where both line",
+              "sets leave the kitchens: about 40 ft each,", "12 ft shorter than under the deck. Next to", "390's three units, so all five share one",
+              "service area, the conduits and the pads.", "Nothing else of 441's is in the notch now:", "RH-1's cap moved to its west end."]:
         bg.text(kx, ky, t, fontsize=4.8, color=INK, va="center"); ky -= .125
     # ---- 2 schedule
-    y = 4.55
+    y = 3.55
     h2(bg, .7, y, "2  THE UNITS AND WHERE EACH GOES", 6.4); y -= .14
-    rows = [["Tag", "Serves", "Unit (its maker allows a deck over it)", "Size", "From 441's NE corner", "Pad", "Ground", "Clear to the deck", "Spare over 20 in.",
-             "Line set", "Electrical (electrical set)"]]
+    rows = [["Tag", "Serves", "Unit (any maker, top-discharge)", "Size", "From the notch's east wall", "Off the recess wall", "Pad", "Ground", "Open air above", "Line set", "Electrical (electrical set)"]]
     for k in ("1", "2"):
-        u = B["units"][k]; s = SYS[k]; mca, br = U["mca"][s["tons"]]
-        rows.append([f"AC-{k}", f"F-{k}, {UNITNAME[k]}", f"{U['name'].split(' (')[0]} {U['models'][s['tons']]}, R-32, {U['W']:g} x {U['H']:g} x {U['D']:g} in.",
-                     f"{s['tons']:g} ton", f"{ftin(u['x0'])} to {ftin(u['x1'])}", "41 x 18 x 3 in.", f"EL {u['ground']:.1f}", f"{u['clear']:.1f} ft",
-                     f"{u['spare'] * 12:.0f} in.", f"LS-{k}, MB-202", f"MCA {mca} A, {br} A breaker, D-{k}"])
-    y = table(bg, .7, y, [.4, 1.45, 2.6, .45, 1.1, .75, .6, .8, .8, .75, 1.35], rows, fs=4.5, rh=.13) - .13
+        u = B["units"][k]; s_ = SYS[k]; mca, br = U["mca"][s_["tons"]]
+        rows.append([f"AC-{k}", f"F-{k}, {UNITNAME[k]}", f"up to {U['W']:g} x {U['D']:g} x {U['H']:g} in., R-32 / R-454B (e.g. Goodman {U['models'][s_['tons']]})",
+                     f"{s_['tons']:g} ton", f"{ftin(u['x0'] - 19.64)} to {ftin(u['x1'] - 19.64)}", ftin(5.09 - u["y1"]), "30 x 30 x 3 in.", f"EL {u['ground']:.1f}",
+                     f"{u['sky']:.0f} ft to the eave", f"LS-{k}, MB-202", f"MCA {mca} A, {br} A breaker, D-{k}"])
+    y = table(bg, .7, y, [.38, 1.3, 2.05, .4, .95, .7, .65, .55, .75, .65, 1.15], rows, fs=4.4, rh=.13) - .13
     h2(bg, .7, y, "3  CHECKS", 6.4); y -= .15
-    cfm = sum(1342 * SYS[k]["tons"] for k in ("1", "2"))
-    def end_area(x):                                                      # the open end of the bay at x: between the ground and the deck's framing
-        ys = np.linspace(B["y390"](x), 0.0, 60); return abs(float(np.trapezoid([max(0.0, B["under"] - B["gnd"](x, yv)) for yv in ys], ys)))
-    ends = (end_area(B["east"] + .3), end_area(B["west"] - .3))
-    gaps = (B["west"] - B["east"]) * abs(B["y390"]((B["west"] + B["east"]) / 2)) * .1875 / 5.6875
-    dd = [math.dist(((ws[0] + ws[2]) / 2, ws[3]), ((u["x0"] + u["x1"]) / 2, u["y0"])) for u in (u1, u2)]
-    a_ = min(u["y1"] for u in B["u390"]) if False else max(u["y1"] for u in B["u390"])
-    chk = [f"Height: the deck at the second floor (owner), EL {E['deck']:.1f}, framing at EL {B['under']:.1f}; the ground by 441's wall is EL {u1['ground']:.1f} (AC-1) "
-           f"and {u2['ground']:.1f} (AC-2): {u1['clear']:.1f} / {u2['clear']:.1f} ft clear. Each unit needs a 3 in. pad + {U['H']:g} in. + {U['above'] * 12:.0f} in. above it (its "
-           f"maker's minimum under a deck) = {B['need']:.1f} ft: no dig. If the deck is built at 390's EL {B['deck390']:.1f} instead (SK-204), dig {u1['dig390']:.1f} / "
-           f"{u2['dig390']:.1f} ft at the units and {u1['dig390_front']:.1f} / {u2['dig390_front']:.1f} ft at the far side of the clear zone, with a retaining wall (engineer).",
-           f"Water: the ground falls toward 441 (EL {B['gnd'](8.0, -8.0):.1f} near 390 to {u1['ground']:.1f} at the wall) and 441's first floor (EL {E['ff1']:.1f}) is below it: "
-           "pads on 4 in. of compacted gravel, 2 in. above grade; a swale or a drain along the wall's foot to daylight east of the corner; check the wall's waterproofing.",
-           f"Air: NO GRATE OR SLAT PANEL NEEDED for two units. Both at the most fan air found (1,342 CFM per ton, SK-203) = {cfm:,.0f} CFM. The bay's two open ends are "
-           f"about {ends[0]:.0f} sf (east) and {ends[1]:.0f} sf (west): {cfm / sum(ends):.0f} ft/min through them, a slow drift, and ordinary deck boards with 3/16 in. gaps add about "
-           f"{gaps:.0f} sf. Conditions: both ends stay open (no skirting, no lattice) and the deck is gapped boards, not a solid or waterproof surface. If either changes, "
-           "add a slat panel over the units (SK-204).",
-           f"Service and shutoffs: 30 x 30 in. on each control side (IRC M1305.1; west assumed, verify, mirror if east). D-1, D-2 on 441's recess wall in the open pocket, in "
-           f"sight of both units (NEC 440.14: about {dd[0]:.0f} and {dd[1]:.0f} ft; keep the deck's west end open, no lattice), 30 x 36 in. of working space open to the sky "
-           f"(110.26), {ws[1] - a_:.1f} ft clear of 390's AC-A. NEC 210.63 asks a receptacle within 25 ft: the owner's 'no outdoor outlets' needs Code Enforcement's OK, as at 390.",
-           f"390's units: AC-A to AC-C stay in the pocket west of the deck (M-201), {min(u['x0'] for u in B['u390']) - u2['x1']:.0f} ft from AC-2; their top discharge does "
-           "not reach 441's units. RH-1's cap is about 4 ft south of AC-A (MB-102): owner. 441's basement door and its steps are on the south side: no conflict.",
-           f"The second-floor door opens onto the deck over the units (nothing of theirs above the deck). The outside stair is on the east wall south of this bay: nothing of this "
-           f"work is near it. The line sets come down the recess wall and run in a cover at the walls' foot, behind AC-2 to AC-1 (MB-202). No dryer vents into this bay: DV-1 and DV-2 leave by the west wall (MB-102, MB-103).",
-           f"Lot line: the east lot line is about 1.2 to 1.5 ft east of 441's east wall here (county): the units are {u1['x0'] + 1.3:.0f} ft or more inside it, the line sets "
-           f"{u1['x1'] + 1.3:.0f} ft or more: nothing of this work is near it. No dig, so no 1:1 footing limit; deck footings clear of the pads, clear zones and service spaces."]
-    for t in chk: y = para(bg, .78, y, "• " + t, 140, fs=4.55, lh=.107) - .025
-    # ---- 4 section across the bay at AC-1, looking east (north on the left)
-    bg.text(8.95, 3.0, "4  SECTION AT AC-1, LOOKING EAST (3/16 in. = 1 ft)", fontsize=6.2, fontweight="bold", color=INK, va="center")
-    xc = (u1["x0"] + u1["x1"]) / 2; Y3 = B["y390"](xc)
-    ox, oy = 9.1, .62; zb = min(u1["ground"], E["ff1"]) - 1.0; zt = E["deck"] + 1.4; sc = .1875
-    S = lambda yv, z: (ox + (yv - (Y3 - 1.2)) * sc, oy + (z - zb) * sc)
+    d_aca = box(u1["x0"], u1["y0"], u1["x1"], u1["y1"]).distance(box(aca["x0"], aca["y0"], aca["x1"], aca["y1"]))
+    d_hood = hood["cap"][0] - u1["x1"]
+    chk = [f"Air: top discharge into open sky ({min(u1['sky'], u2['sky']):.0f} ft or more to the roof's eave; makers ask 5 ft). 12 in. round each unit (the recess wall "
+           f"behind, 18 in. between them); 24 in. clear in front (north) for service. AC-1 is {d_aca * 12:.0f} in. from 390's AC-A, diagonally: keep the makers' "
+           "spacing between units; a smaller cabinet (Rheem WSA14, 23-5/8 in.) gives more.",
+           f"RH-1 (Apt A's range hood) now leaves the recess wall at its west end, {d_hood:.1f} ft west of AC-1 and {hood['above']:.1f} ft above the ground, "
+           f"{hood.get('lot', 0):.1f} ft from the county lot line (3 ft, M1504.3: survey). The duct runs {hood['cap'][0] - hood['x']:.1f} ft along the wall cabinets.",
+           f"Shutoffs D-1, D-2 on the recess wall just west of AC-1, in sight of both units (NEC 440.14), 30 x 36 in. of working space open to the sky (110.26), "
+           "clear of both units and of 390's AC-A. The weatherproof receptacle under the deck is within 25 ft (210.63).",
+           f"Ground and water: the notch's ground is EL {u2['ground']:.1f} to {u1['ground']:.1f}, about {u2['ground'] - E['ff1']:.0f} ft ABOVE Apt A's first floor "
+           f"(EL {E['ff1']:.1f}): pads on 4 in. of compacted gravel, sloped away from the wall; keep the wall's waterproofing; drain the notch north to daylight.",
+           "Noise: the units sit against the kitchens' wall (no bedroom on it). Line sets: out of the recess wall under each kitchen's top plates, down it in a "
+           "UV-rated cover, along its foot behind AC-2 to each unit's valves (MB-202). Lot line: the units are about 6 ft or more inside it."]
+    for t in chk: y = para(bg, .78, y, "• " + t, 118, fs=4.55, lh=.107) - .025
+    # ---- 4 section through AC-1, looking west (north on the right)
+    bg.text(9.6, 6.55, "4  SECTION THROUGH AC-1, LOOKING WEST (3/16 in. = 1 ft)", fontsize=6.2, fontweight="bold", color=INK, va="center")
+    sc_ = .1875; zb = E["ff1"] - 1.0; zt = E["c2"] + 1.5
+    ox = 10.9; oy = 6.3 - (zt - zb) * sc_
+    S = lambda yv, z: (ox + (5.6 - yv) * sc_, oy + (z - zb) * sc_)          # y south to the left: the recess wall on the left, north on the right
     def R(y0_, z0_, y1_, z1_, **kw):
         (a, b_), (c, d_) = S(y0_, z0_), S(y1_, z1_); bg.add_patch(Rectangle((min(a, c), min(b_, d_)), abs(c - a), abs(d_ - b_), **kw))
-    R(0.0, zb, 1.0, zt, fc="#eef0f2", ec="#6b7480", lw=.6)
-    R(Y3 - 1.0, zb, Y3, zt, fc="#e7e2d3", ec="#6b6555", lw=.6)
-    R(Y3, B["under"], 0.0, B["zdk"], fc="#d9c7a7", ec="#8a6a3a", lw=.5)
-    gy = lambda yv: B["gnd"](xc, yv)
-    nat = [(yv, gy(yv)) for yv in np.arange(Y3, 0.01, .5)]
-    bg.add_patch(MPoly([S(Y3, zb)] + [S(yv, z) for yv, z in nat] + [S(0.0, zb)], closed=True, fc="#e4dccb", ec="#7a5c36", lw=.5))
-    for z_, t_ in ((E["ff1"], "441 first floor"), (E["ff2"], "441 second floor = deck")):
-        bg.plot([S(0.0, z_)[0], S(1.0, z_)[0]], [S(0, z_)[1]] * 2, color=INK, lw=.6)
+    R(5.09, zb, 5.6, E["c2"], fc="#eef0f2", ec="#6b7480", lw=.6)
+    for z_, t_ in ((E["ff1"], "Apt A floor"), (E["ff2"], "Apt B floor")):
+        bg.plot([S(5.6, z_)[0], S(5.09, z_)[0]], [S(5.6, z_)[1]] * 2, color=INK, lw=.6)
+    gy = lambda yv: B["gnd"]((u1["x0"] + u1["x1"]) / 2, yv)
+    nat = [(yv, gy(yv)) for yv in np.arange(5.09, -1.51, -.25)]
+    bg.add_patch(MPoly([S(5.09, zb)] + [S(yv, z) for yv, z in nat] + [S(-1.5, zb)], closed=True, fc="#e4dccb", ec="#7a5c36", lw=.5))
     pz = u1["ground"]
     R(u1["y0"] - 2 / 12, pz, u1["y1"] + 2 / 12, pz + .25, fc="#d3d7dc", ec="#6b7480", lw=.4)
-    R(u1["y0"], pz + .25, u1["y1"], pz + .25 + U["H"] / 12, fc="white", ec=SUP, lw=.9)
-    bg.annotate("", xy=S(u1["y0"] - 3.4, pz + 1.3), xytext=S(u1["y0"] - .9, pz + 1.3), arrowprops=dict(arrowstyle="-|>,head_length=0.3,head_width=0.14", color=EXH, lw=.8))
-    def st_(yv, z, t, fs=3.9, col=INK, ha="center"): bg.text(*S(yv, z), t, fontsize=fs, color=col, ha=ha, va="center", path_effects=HALO, linespacing=1.1)
-    st_(.5, zt - .45, "441", fs=4.4); st_(Y3 - .5, zt - .45, "390", fs=4.4)
-    st_(Y3 + 2.2, B["zdk"] + .5, f"deck EL {B['zdk']:.1f} (owner)", fs=3.8)
-    st_(u1["y0"] - 4.6, pz + 2.75, "fan air north, then out\nthe deck's open ends", fs=3.6, col=EXH)
-    st_((u1["y0"] + u1["y1"]) / 2, pz + 1.15, "AC-1", fs=3.8, col=SUP)
-    st_(Y3 + 2.5, gy(Y3 + 2.5) - .55, "ground (LiDAR)", fs=3.7, col="#7a5c36")
-    st_(1.05, E["ff1"] + .35, "1st fl.", fs=3.4, col=INK, ha="left"); st_(1.05, E["ff2"] - .35, "2nd fl. = deck", fs=3.4, col=INK, ha="left")
-    def vd(yv, z0_, z1_, t, dx=.1):
-        (a, b_), (c, d_) = S(yv, z0_), S(yv, z1_); bg.plot([a, c], [b_, d_], color="#333", lw=.4)
-        for e_ in (b_, d_): bg.plot([a - .03, a + .03], [e_ - .03, e_ + .03], color="#333", lw=.6)
-        bg.text(a + dx, (b_ + d_) / 2, t, fontsize=3.6, rotation=90, ha="center", va="center", color=INK, path_effects=HALO)
-    vd(u1["y0"] - .5, pz + .25 + U["H"] / 12, B["under"], f"{(B['under'] - pz - .25 - U['H'] / 12) * 12:.0f} in.")
-    vd(u1["y1"] + .45, pz, B["under"], f"{u1['clear']:.1f} ft", dx=-.1)
+    R(u1["y0"], pz + .25, u1["y1"], u1["top"], fc="white", ec=SUP, lw=.9)
+    R(-1.5, B["under"], 0.0, B["zdk"], fc="#d9c7a7", ec="#8a6a3a", lw=.5)
+    R(4.0, E["c2"] + .3, 5.6, E["c2"] + .7, fc="#d8dce1", ec="#6b7480", lw=.4)
+    yc = (u1["y0"] + u1["y1"]) / 2
+    for dx in (-.5, .5): bg.annotate("", xy=S(yc + dx, u1["top"] + 4.0), xytext=S(yc + dx, u1["top"] + .2), arrowprops=dict(arrowstyle="-|>,head_length=0.35,head_width=0.16", color=EXH, lw=.8))
+    def st_(yv, z, t, fs=4.0, col=INK, ha="center"): bg.text(*S(yv, z), t, fontsize=fs, color=col, ha=ha, va="center", path_effects=HALO, linespacing=1.1)
+    st_(yc, pz + 1.3, "AC-1", fs=4.2, col=SUP); st_(yc - 1.5, u1["top"] + 4.6, "fan air straight up:\nopen sky", fs=3.9, col=EXH)
+    st_(-.75, B["zdk"] + .55, "deck (north\nof the notch)", fs=3.7, col="#6b5235"); st_(4.8, E["c2"] + 1.05, "eave", fs=3.7, col=GREY)
+    st_(5.35, E["ff1"] + 1.2, "Apt A\nkitchen", fs=3.6, col=GREY); st_(5.35, E["ff2"] + 1.2, "Apt B\nkitchen", fs=3.6, col=GREY)
+    st_(1.0, gy(1.0) - .7, "ground (LiDAR)", fs=3.7, col="#7a5c36")
     sx.save(fig, "MB-201", pdf)
 
 
 # ---------------------------------------------------------------------------------------------- MB-202 line sets
 def mb202(pdf):
     B = bay(); E = mr.els(); Ls = mr.lineset_lengths(); U = mq.UNIT; lim = mr.LS_LIMIT; C2_ = "#e07a5f"
-    notes = [("This sheet", ["How each refrigerant line set runs from", "its coil in the stacked closets to its", "condenser under the deck, with the",
+    notes = [("This sheet", ["How each refrigerant line set runs from", "its coil in the stacked closets to its", "condenser in the open notch, with the",
                              "lengths, lifts and sizes."]),
              ("Routes", ["Each set stays in its own apartment: up to", "the closet's ceiling, across the kitchen", "ceiling in a cover, out the recess wall,",
-                         "down it and along the walls' foot. None", "crosses the 1-hr floor, the basement or", "the solid ground."]),
+                         "down it and along its foot. None", "crosses the 1-hr floor, the basement or", "the solid ground."]),
              ("Levels (assumed)", [f"Basement EL {E['base']:.1f} (its door at grade),", f"first floor {E['ff1']:.1f}, second floor and deck", f"{E['ff2']:.1f}; ceilings 8'-0\". Verify."]),
-             ("Limits (assumed)", [f"The Fit: {lim['length']:.0f} ft of line, {lim['lift']:.0f} ft of lift,", f"charge added over {lim['free']:.0f} ft. Its manual", "governs: verify before buying."]),
-             ("Owner to approve", ["A 3 x 3 in. cover about 9 ft long on each", "kitchen's ceiling (paintable), and one", "down the recess wall by the deck."])]
+             ("Limits (assumed)", [f"Typical: {lim['length']:.0f} ft of line, {lim['lift']:.0f} ft of lift,", f"charge added over {lim['free']:.0f} ft. Its manual", "governs: verify before buying."]),
+             ("Owner to approve", ["A 3 x 3 in. cover about 9 ft long on each", "kitchen's ceiling (paintable), and one", "down the recess wall into the notch."])]
     fig, bg = sheet("MB-202", "Line sets: routes and lengths", "Front building · both apartments", notes, scale="Plan and elevation 1/8 in. = 1 ft; riser not to scale · on 11 x 17")
-    head(bg, "Refrigerant line sets: from each coil to its condenser under the deck")
+    head(bg, "Refrigerant line sets: from each coil to its condenser in the open notch")
     # ---- 1 riser
     bg.text(.7, 9.82, "1  RISER (not to scale; looking west)", fontsize=6.4, fontweight="bold", color=INK, va="center")
     y1, y2, ya = 6.35, 7.75, 9.15; x0, wx = .8, 3.3; gz = y1 + .32
@@ -1383,7 +1337,6 @@ def mb202(pdf):
     bg.add_patch(Rectangle((wx, y1 - .1), .12, ya - y1 + .3, fc="#e6e8eb", ec="#6b7480", lw=.5))
     bg.text(wx + .06, ya + .34, "441's recess wall\n(faces north)", fontsize=4.2, ha="center", va="center", color=INK, linespacing=1.1)
     bg.plot([wx + .12, 4.9], [gz, gz], color="#7a5c36", lw=.8); bg.text(4.9, gz - .13, "ground (above the first floor)", fontsize=3.9, color="#7a5c36", va="center", ha="right")
-    bg.plot([wx + .12, 4.9], [y2 - .03, y2 - .03], color="#8a6a3a", lw=2.0); bg.text(4.9, y2 + .1, "deck", fontsize=4.3, color="#6b5235", va="center", ha="right")
     bg.add_patch(Rectangle((1.2, y1 + .05), .55, .26, fc="white", ec=SUP, lw=.6)); bg.add_patch(Rectangle((1.2, y1 + .31), .55, .45, fc=SUPF, ec=SUP, lw=.6))
     bg.text(1.475, y1 + .18, "CC-1", fontsize=4.2, ha="center", va="center", color=SUP); bg.text(1.475, y1 + .53, "F-1", fontsize=4.4, ha="center", va="center", color=SUP)
     bg.add_patch(Rectangle((1.2, y2 + .11), .55, .45, fc=SUPF, ec=SUP, lw=.6)); bg.add_patch(Rectangle((1.2, y2 + .56), .55, .26, fc="white", ec=SUP, lw=.6))
@@ -1398,14 +1351,14 @@ def mb202(pdf):
     for p_, c_ in ((p1, LS), (p2, C2_)): bg.plot([q[0] for q in p_], [q[1] for q in p_], color=c_, lw=1.2, ls=(0, (1, 1.2)))
     bg.text(2.62, c1z - .1, "LS-1: cover on the kitchen ceiling", fontsize=4.0, color=LS, ha="center", va="center")
     bg.text(2.62, c2z - .1, "LS-2: cover on the kitchen ceiling", fontsize=4.0, color=C2_, ha="center", va="center")
-    bg.text(wx + .5, (c2z + y2) / 2 + .1, "LS-2 down the wall in a cover,\npast the deck (a notched deck\nboard; not the ledger or a joist)", fontsize=3.9, color=C2_, va="center", linespacing=1.1)
-    bg.text(wx + .5, y2 - .32, "LS-1 out under the deck;\nboth down to the walls' foot", fontsize=3.9, color=LS, va="center", linespacing=1.1)
+    bg.text(wx + .5, (c2z + y2) / 2 + .1, "LS-2 down the wall in a cover,\nstraight into the open notch\n(no deck over it)", fontsize=3.9, color=C2_, va="center", linespacing=1.1)
+    bg.text(wx + .5, y2 - .32, "LS-1 out under Apt A's ceiling;\nboth down to the wall's foot", fontsize=3.9, color=LS, va="center", linespacing=1.1)
     bg.text(2.05, y1 + .62, f"up {Ls['1']['coil']:.1f} ft", fontsize=3.9, color=LS, va="center"); bg.text(2.05, y2 + 1.0, f"up {Ls['2']['coil']:.1f} ft", fontsize=3.9, color=C2_, va="center")
     # ---- 2 plan of both routes (1/8 in.)
     bg.text(5.0, 9.82, "2  THE ROUTES IN PLAN (1/8 in. = 1 ft; true north down)", fontsize=6.4, fontweight="bold", color=INK, va="center")
     ax = sx.axes(fig, 5.0, 9.7 - 36.0 / 8, (-2.0, 33.0), (-4.5, 31.5), 8.0)
     w_, e_ = B["west"], B["east"]
-    deck = Polygon([(e_, 0.0), (19.64, 0.0), (19.64, 5.09), (w_, 5.09), (w_, -4.5), (e_, -4.5)])
+    deck = Polygon([(e_, 0.0), (w_, 0.0), (w_, -4.5), (e_, -4.5)])
     patch(ax, deck, fc="#efe3c9", ec="#8a6a3a", lw=.5, zorder=.8, alpha=.6)
     ax.add_patch(MPoly(d.SHELL["1"], closed=True, fc="#f6f6f4", ec="#6b7480", lw=.7, zorder=1))
     for nm, kd, sh in mq.rooms("1"):
@@ -1415,8 +1368,8 @@ def mb202(pdf):
     l_ = D["ls"][0]; lx = l_["exit"]
     poly(ax, l_["path"], color=LS, lw=1.3, ls=(0, (1, 1.1)), zorder=4); ax.add_patch(Circle(lx, .3, fc="white", ec=LS, lw=.9, zorder=5))
     u1, u2 = B["units"]["1"], B["units"]["2"]
-    poly(ax, [(lx[0], lx[1] - .3), (lx[0], lx[1] - .45), (19.99, lx[1] - .45), (19.99, -.4), (u1["x1"] + .15, -.4), (u1["x1"] + .15, -1.5)], color=LS, lw=1.3, ls=(0, (1, 2.0)), zorder=4)
-    poly(ax, [(lx[0] + .35, lx[1] - .3), (lx[0] + .35, lx[1] - .8), (20.34, lx[1] - .8), (20.34, -.75), (u2["x1"] + .15, -.75), (u2["x1"] + .15, -1.5)], color=C2_, lw=1.3, ls=(0, (1, 2.0)), zorder=4)
+    poly(ax, [(lx[0], lx[1] - .3), (lx[0], lx[1] - .35), (u1["x1"] + .3, lx[1] - .35), (u1["x1"] + .3, (u1["y0"] + u1["y1"]) / 2)], color=LS, lw=1.3, ls=(0, (1, 2.0)), zorder=4)
+    poly(ax, [(lx[0] + .2, lx[1] - .3), (lx[0] + .2, lx[1] - .6), (u2["x1"] + .3, lx[1] - .6), (u2["x1"] + .3, (u2["y0"] + u2["y1"]) / 2)], color=C2_, lw=1.3, ls=(0, (1, 2.0)), zorder=4)
     for k, u in B["units"].items():
         ax.add_patch(Rectangle((u["x0"], u["y0"]), u["x1"] - u["x0"], u["y1"] - u["y0"], fc="white", ec=SUP, lw=.8, zorder=5))
         ax.text((u["x0"] + u["x1"]) / 2, u["y0"] - 1.0, f"AC-{k}", fontsize=4.2, color=SUP, ha="center", va="center", zorder=6)
@@ -1424,9 +1377,9 @@ def mb202(pdf):
     ax.text(lx[0] + .6, 11.2, "LS-1 on the first floor's ceiling,\nLS-2 on the second floor's:\nthe same route, one over\nthe other (3 x 3 in. covers)", fontsize=4.0, color=LS, ha="left", va="center",
             fontweight="bold", zorder=6, path_effects=HALO, linespacing=1.1)
     ax.text((rf[1] + rf[3]) / 2 - .75, (rf[2] + rf[4]) / 2, "ref.", fontsize=3.6, color=GREY, ha="center", va="center", zorder=6)
-    ax.text(lx[0] + 1.1, lx[1] - 2.2, "out of the recess wall and down it,\nthen at the walls' foot (LS-1 red, LS-2 orange)", fontsize=4.0, color=LS, ha="left", va="center", zorder=6, path_effects=HALO, linespacing=1.1)
+    ax.text(lx[0] + 1.1, lx[1] - 6.2, "out of the recess wall into the open notch,\ndown it and along its foot (LS-1 red, LS-2 orange)", fontsize=4.0, color=LS, ha="left", va="center", zorder=6, path_effects=HALO, linespacing=1.1)
     ax.text(9.8, 6.0, "first floor (the second floor\nis the same here)", fontsize=4.0, color=GREY, ha="center", va="center", zorder=6, linespacing=1.1)
-    ax.text(4.0, -3.4, "deck over (second floor)", fontsize=4.0, color="#6b5235", ha="center", va="center", zorder=6)
+    ax.text(4.0, -3.4, "deck (second floor), north of the wall", fontsize=4.0, color="#6b5235", ha="center", va="center", zorder=6)
     ax.text(15.5, 30.6, "441 (south, Baird St, at the top); the deck and 390 below", fontsize=4.2, color=GREY, ha="center", va="center", zorder=6)
     north_arrow(ax, 31.5, 23.0)
     # ---- route notes, right of the plan
@@ -1434,11 +1387,10 @@ def mb202(pdf):
     h2(bg, rx, ry, "HOW EACH RUNS", 6.4); ry -= .2
     steps = [("LS-1 (Apt A)", LS, ["From CC-1 under F-1 (first-floor closet) up", f"the closet's front corner {Ls['1']['coil']:.1f} ft to the ceiling;", "along it over F-1's return box and WH-1;",
                                     f"under the top plate ({ftin(mr.LS_WALL_Z)}) through the", "closet's north wall; in a 3 x 3 in. cover on", "the kitchen ceiling to the recess wall, the last",
-                                    "2.6 ft over the refrigerator's cabinet; out", "under the top plates, just below the deck;", "down the wall in a UV-rated cover; at the",
-                                    "walls' foot round the recess corner, behind", "AC-2, to AC-1's valves (control side)."]),
-             ("LS-2 (Apt B)", C2_, ["From CC-2 on top of F-2 (second-floor", f"closet) up {Ls['2']['coil']:.1f} ft to the ceiling, then the same", "route one floor up. Out above the deck;",
-                                     "down the wall in the cover; past the deck", "through a notch in one deck board beside", "the wall (not in the ledger or a joist); on",
-                                     "down beside LS-1 and along the walls' foot", "to AC-2's valves."]),
+                                    "2.6 ft over the refrigerator's cabinet; out", "under the top plates into the open notch;", "down the wall in a UV-rated cover; along",
+                                    "its foot behind AC-2 to AC-1's valves", "(control side, west)."]),
+             ("LS-2 (Apt B)", C2_, ["From CC-2 on top of F-2 (second-floor", f"closet) up {Ls['2']['coil']:.1f} ft to the ceiling, then the same", "route one floor up. Out of the recess wall;",
+                                     "down it in the cover beside LS-1 (no deck", "over the notch) and along its foot to", "AC-2's valves."]),
              ("Not chosen", GREY, ["Both sets through the basement's joists and", "out the east wall: about 59 and 80 ft, LS-2", "through the 1-hr floor, a sleeve under the",
                                    "outside stair, 1.2 to 1.5 ft from the east", "lot line."])]
     for nm, col, ls_ in steps:
@@ -1467,17 +1419,16 @@ def mb202(pdf):
     xo = {"1": lx[0] - .2, "2": lx[0] + .2}; vx = {k: mr.COND_X[k][1] + .3 for k in ("1", "2")}; dz = {"1": .5, "2": .85}
     for k, c_ in (("2", C2_), ("1", LS)):
         oz = Ls[k]["out_el"]
-        run = [(xo[k], oz), (xo[k], gR(xo[k]) + dz[k])] + [(xv, gR(xv) + dz[k]) for xv in np.arange(xo[k] - .4, 19.64, -.4)] + [(19.64, gR(19.64) + dz[k]), (19.64, gN(19.64) + dz[k])] \
-            + [(xv, gN(xv) + dz[k]) for xv in np.arange(19.2, vx[k], -.4)] + [(vx[k], gN(vx[k]) + dz[k]), (vx[k], Ls[k]["valves"])]
+        run = [(xo[k], oz), (xo[k], gR(xo[k]) + dz[k])] + [(xv, gR(xv) + dz[k]) for xv in np.arange(xo[k] + .4, vx[k], .4)] + [(vx[k], gR(vx[k]) + dz[k]), (vx[k], Ls[k]["valves"])]
         q = [Ee(*p_) for p_ in run]; bg.plot([p_[0] for p_ in q], [p_[1] for p_ in q], color=c_, lw=1.1, ls=(0, (1, 1.2)), zorder=5)
         bg.add_patch(Circle(Ee(xo[k], oz), .035, fc="white", ec=c_, lw=.8, zorder=6))
     lab = lambda xv, z, t, fs=3.8, col=INK, ha="center": bg.text(*Ee(xv, z), t, fontsize=fs, color=col, ha=ha, va="center", path_effects=HALO, linespacing=1.1, zorder=7)
     lab(xo["2"] + .5, Ls["2"]["out_el"] - .1, f"LS-2 out, EL {Ls['2']['out_el']:.1f}", col=C2_, ha="left")
-    lab(xo["2"] + .5, Ls["1"]["out_el"] - .9, f"LS-1 out, EL {Ls['1']['out_el']:.1f},\nunder the deck", col=LS, ha="left")
+    lab(xo["2"] + .5, Ls["1"]["out_el"] - .9, f"LS-1 out, EL {Ls['1']['out_el']:.1f}", col=LS, ha="left")
     lab(xo["2"] + .5, (Ls["2"]["out_el"] + E["ff2"]) / 2 - .6, "cover down the wall", col=C2_, ha="left")
-    lab(14.0, B["zdk"] + .75, "deck", col="#6b5235")
+    lab(14.0, B["zdk"] + .75, "deck (in front of the north wall)", col="#6b5235")
     lab(10.5, E["ff2"] + 3.3, "2nd-floor\ndoor", fs=3.4, col=GREY); lab(4.92, E["ff1"] + 4.7, "window", fs=3.4, col=GREY)
-    lab(25.0, E["ff1"] + .45, "ground (LiDAR)", fs=3.6, col="#7a5c36"); lab(9.5, E["ff1"] + .7, "both sets in a cover 6 in. over the ground, behind AC-2, to the valves", col=LS)
+    lab(25.0, E["ff1"] + .45, "ground (LiDAR)", fs=3.6, col="#7a5c36"); lab(25.0, E["ff1"] - .4, "both sets in a cover 6 in. over the ground, behind AC-2, to the valves", col=LS)
     lab(9.8, ztop + .7, "north wall", fs=4.0, col=GREY); lab(25.3, ztop + .7, "recess wall (5'-1\" back)", fs=4.0, col=GREY)
     lab(-.2, ztop + .7, "E", fs=4.2, col=GREY); lab(30.3, ztop + .7, "W", fs=4.2, col=GREY)
     # ---- 4 lengths
@@ -1490,7 +1441,7 @@ def mb202(pdf):
                      f"about {L_['total']:.0f}", f"{L_['lift']:+.0f}", liq, suc + " insulated"])
     yy = table(bg, tx, ty - .14, [.85, .85, .8, .7, .7, .45, .7, .85, .45, .9], rows, fs=4.6, rh=.14) - .16
     for t in wrap("Sizes are the usual ones for 1.5 to 2 ton; the maker's tables govern. MAKER'S LIMITS: the total length and the lift allowed (coil above or below the "
-                  f"unit) are in the unit's installation manual (Daikin Fit DC6VSS): ASSUMED here as {lim['length']:.0f} ft and {lim['lift']:.0f} ft, with charge added "
+                  f"unit) are in the unit's installation manual: ASSUMED here as {lim['length']:.0f} ft and {lim['lift']:.0f} ft, with charge added "
                   f"per ft over {lim['free']:.0f} ft; verify before ordering. LS-1 is about {Ls['1']['total']:.0f} ft with the coil about {-Ls['1']['lift']:.0f} ft "
                   f"BELOW AC-1's valves ({Ls['1']['total'] / lim['length'] * 100:.0f} % of the assumed length); LS-2 about {Ls['2']['total']:.0f} ft with the coil about "
                   f"{Ls['2']['lift']:.0f} ft above AC-2's ({Ls['2']['total'] / lim['length'] * 100:.0f} % and {Ls['2']['lift'] / lim['lift'] * 100:.0f} %). Both need "

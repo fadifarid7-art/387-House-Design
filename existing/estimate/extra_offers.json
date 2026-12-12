@@ -24,17 +24,37 @@
  "M06": [
   {
    "store": "Got Ductless (online)",
-   "product": "Goodman GXV6SS1810 1.5 ton side discharge inverter AC, R-32",
-   "price_per_unit": 2223.0,
-   "url": "https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32"
+   "product": "Goodman GLXS4BA1810 1.5 ton top-discharge AC condenser, R-32, 26 x 26 x 27 in.",
+   "price_per_unit": 1797.0,
+   "url": "https://gotductless.com/products/goodman-glxs4ba1810-1-5-ton-air-conditioner-condenser-r32"
+  },
+  {
+   "store": "SupplyHouse (online)",
+   "product": "Goodman GLXS4BA1810 1.5 ton 14.3 SEER2 R-32 AC",
+   "price_per_unit": 1797.0,
+   "url": "https://www.supplyhouse.com/Goodman-GLXS4BA1810-1-5-Ton-14-3-SEER2-Energy-Efficient-Standard-Split-System-R-32-Air-Conditioner"
   }
  ],
  "M07": [
   {
+   "store": "WebstaurantStore (online)",
+   "product": "Goodman GLXS4BA2410 2 ton top-discharge AC condenser, R-32, 26 x 26 x 27 in.",
+   "price_per_unit": 1889.0,
+   "url": "https://www.webstaurantstore.com/goodman-2-ton-single-stage-psc-split-system-air-conditioner-cooling-only-glxs4ba2410-14-3-seer2-22-600-btu-208-240v/71BXS4BA2410.html"
+  },
+  {
    "store": "Got Ductless (online)",
-   "product": "Goodman GXV6SS2410 2 ton side discharge inverter AC, R-32",
-   "price_per_unit": 2328.0,
-   "url": "https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32"
+   "product": "Goodman GLXS4BA2410 2 ton AC condenser, R-32",
+   "price_per_unit": null,
+   "livefill": true,
+   "url": "https://gotductless.com/products/goodman-glxs4ba2410-2-ton-air-conditioner-condenser-r32"
+  },
+  {
+   "store": "Lowe's",
+   "product": "Goodman GLXS4B 2-ton 14.3 SEER2 central air conditioner (check price in store)",
+   "price_per_unit": null,
+   "livefill": true,
+   "url": "https://www.lowes.com/pd/Goodman-Residential-Air-Handler/5015728405"
   }
  ],
  "M24": [

@@ -307,10 +307,12 @@ def basement_vent():
     return dict(area=a, need=need, have=f["rates"][2] + f["rates"][3])
 
 
-# ---------------------------------------------------------------------------------------------- outdoor units (low side-discharge, under the deck)
-UNIT = dict(name="Daikin Fit (or Goodman GXV6SS, the same cabinet)", ref="R-32", W=36.625, D=13.75, H=27.375,
-            models={1.5: "DC6VSS1810A", 2.0: "DC6VSS2410A"}, mca={1.5: (12.8, 15), 2.0: (16.8, 20)}, rear=12 / 12, gap=24 / 12, above=20 / 12,
-            front=70 / 12, eer2=12.0, tmax=115)
+# ---------------------------------------------------------------------------------------------- outdoor units (owner, 13 Dec 2026: ordinary TOP-DISCHARGE units in the open
+# notch behind the kitchens' north (recess) wall, west of the deck: the deck stops at 441's north wall line (site photo), so there is open sky over them.
+# Envelope: any 1.5-2 ton top-discharge unit up to 26 x 26 in. and 32 in. tall (e.g. Goodman GLXS4BA1810 / 2410 R-32, 26 x 26 x 27 in.; Rheem WSA14 R-454B, 23-5/8 in.).
+UNIT = dict(name="Top-discharge AC, up to 26 x 26 in. (e.g. Goodman GLXS4B)", ref="R-32 / R-454B", W=26.0, D=26.0, H=32.0,
+            models={1.5: "GLXS4BA1810", 2.0: "GLXS4BA2410"}, mca={1.5: (12.8, 15), 2.0: (16.8, 20)}, rear=12 / 12, gap=18 / 12, above=60 / 12,
+            front=24 / 12, eer2=11.7, tmax=115)
 
 
 if __name__ == "__main__":
