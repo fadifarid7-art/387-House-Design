@@ -50,5 +50,60 @@
    "price_per_unit": 1715.99,
    "url": "https://www.lowes.com/pd/Aprilaire-E070-13-Inch-Wide-70-Pint-In-Line-Dehumidifier-with-EZ-Kleen-Washable-Filter/8620332"
   }
+ ],
+ "P05": [
+  {
+   "store": "Home Depot",
+   "product": "American Standard Princeton PRO 60 x 30 in. steel soaking tub, right drain 1391202.020",
+   "url": "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-Soaking-Bathtub-with-Right-Drain-in-White-1391202-020/341780565",
+   "price_per_unit": null,
+   "livefill": true
+  },
+  {
+   "store": "Home Depot",
+   "product": "American Standard 60 x 30 in. soaking tub, right drain, Arctic White 2647.112.011",
+   "url": "https://www.homedepot.com/p/American-Standard-60-in-x-30-in-Soaking-Bathtub-with-Right-Drain-in-Arctic-White-2647-112-011/203978350",
+   "price_per_unit": null,
+   "livefill": true
+  }
+ ],
+ "A02": [
+  {
+   "store": "Home Depot",
+   "product": "GE 30 in. 5.3 cu ft freestanding electric range, self-clean, stainless JB258RTSS",
+   "url": "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Free-Standing-Electric-Range-in-Stainless-Steel-with-Self-Clean-JB258RTSS/321035878",
+   "price_per_unit": null,
+   "livefill": true
+  },
+  {
+   "store": "Home Depot",
+   "product": "GE 30 in. 5.3 cu ft freestanding electric range, stainless JBS60RKSS",
+   "url": "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Freestanding-Electric-Range-in-Stainless-Steel-JBS60RKSS/206942877",
+   "price_per_unit": null,
+   "livefill": true
+  }
+ ],
+ "P04": [
+  {
+   "store": "Home Depot",
+   "product": "Glacier Bay 12 in. rough-in 2-piece 1.28 gpf elongated toilet, seat included N2428E",
+   "url": "https://www.homedepot.com/p/Glacier-Bay-12-inch-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E/204074796",
+   "price_per_unit": null,
+   "livefill": true
+  },
+  {
+   "store": "Home Depot",
+   "product": "KOHLER Highline 12 in. rough-in 2-piece 1.28 gpf elongated toilet 25224-0 (seat not included)",
+   "url": "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Not-Included-25224-0/312207934",
+   "price_per_unit": null,
+   "livefill": true
+  },
+  {
+   "store": "Home Depot",
+   "product": "TOTO Entrada 12 in. rough-in 2-piece 1.28 gpf elongated toilet (seat not included)",
+   "url": "https://www.homedepot.com/p/TOTO-Entrada-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-Cotton-White-Seat-Not-Included-cst244ef-01/205613679",
+   "price_per_unit": null,
+   "livefill": true
+  }
  ]
 }

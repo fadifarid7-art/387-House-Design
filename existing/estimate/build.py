@@ -120,6 +120,7 @@ def table(iid, big):
     if iid in ALLOW: return cols, budget             # allowance / combined lines: single-part prices found don't price the whole line
     for o in (P.get(iid, {}).get("offers") or []):
         pr = ppu(o)
+        if pr is None and o.get("livefill"): pr = (LIVE.get(o.get("url") or "") or {}).get("price")       # added from a live check only
         if pr is None or o.get("found") is False: continue
         k = kind(o.get("store"))
         if k is None or (iid in SKIP and SKIP[iid](o)): continue
@@ -375,7 +376,7 @@ nr = small(RT + 7, "How firm are these numbers?", ["Price status", "441 Baird", 
 S.cell(row=nr + 1, column=1, value="Live price check (price_check.py; Home Depot + online HVAC sellers)").font = F(True)
 for i, h in enumerate(["Price check", "441 Baird", "390 Forest", "Both houses", "Lines"], 1):
     cl = S.cell(row=nr + 2, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
-for j, (lab, crit) in enumerate([("Checked live, in stock", "Checked live*"), ("Checked live, out of stock online", "*OUT OF STOCK*"),
+for j, (lab, crit) in enumerate([("Checked live, in stock", "Checked live*"), ("Not re-checked: was out of stock when found", "Was out of stock*"),
                                   ("Store blocks automatic checks: check by hand", "*blocks automatic*"), ("Estimates / allowances", "Estimate*"),
                                   ("Search-result price only", "Seen in search*")]):
     R = nr + 3 + j

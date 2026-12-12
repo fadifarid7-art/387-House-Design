@@ -720,5 +720,1749 @@
   "avail": "",
   "discontinued": false,
   "buyable": true
+ },
+ "https://www.homedepot.com/p/36-in-x-84-in-2-Panel-Shaker-Primed-Wood-Sliding-Barn-Door-with-Hardware-Kit-3387585/307396804": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/307396804",
+  "final": "https://www.homedepot.com/p/36-in-x-84-in-2-Panel-Shaker-Primed-Wood-Sliding-Barn-Door-with-Hardware-Kit-3387585/307396804",
+  "name": "36 in. x 84 in. 2 Panel Shaker Primed Wood Sliding Barn Door with Hardware Kit 3387585",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/4-in-x-10-in-White-Steel-Register-704038/202935752": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202935752",
+  "final": "https://www.homedepot.com/p/4-in-x-10-in-White-Steel-Register-704038/202935752",
+  "name": "4 in. x 10 in. White Steel Register 704038",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/American-Standard-Princeton-60-in-x-30-in-Soaking-Bathtub-with-Right-Hand-Drain-in-White-2393-202-020/100417160": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/100417160",
+  "final": "https://www.homedepot.com/p/American-Standard-Princeton-60-in-x-30-in-Soaking-Bathtub-with-Right-Hand-Drain-in-White-2393-202-020/100417160",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-AFR-Soaking-Bathtub-with-Right-Drain-in-White-1393202-020/332204004": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/332204004",
+  "final": "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-AFR-Soaking-Bathtub-with-Right-Drain-in-White-1393202-020/332204004",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/BEHR-PREMIUM-PLUS-5-gal-Ultra-Pure-White-Eggshell-Enamel-Low-Odor-Interior-Paint-Primer-205005/202761693": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202761693",
+  "final": "https://www.homedepot.com/p/BEHR-PREMIUM-PLUS-5-gal-Ultra-Pure-White-Eggshell-Enamel-Low-Odor-Interior-Paint-Primer-205005/202761693",
+  "name": "BEHR PREMIUM PLUS 5 gal. Ultra Pure White Eggshell Enamel Low Odor Interior Paint & Primer 205005",
+  "price": 168.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/BEHR-PRO-5-gal-i100-White-Base-Eggshell-Interior-Paint-PR13005/205853478": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205853478",
+  "final": "https://www.homedepot.com/p/BEHR-PRO-5-gal-i100-White-Base-Eggshell-Interior-Paint-PR13005/205853478",
+  "name": "BEHR PRO 5 gal. i100 White Base Eggshell Interior Paint PR13005",
+  "price": 108.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/BEHR-PRO-5-gal-i300-White-Eggshell-Interior-Paint-PR33005/205853483": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205853483",
+  "final": "https://www.homedepot.com/p/BEHR-PRO-5-gal-i300-White-Eggshell-Interior-Paint-PR33005/205853483",
+  "name": "BEHR PRO 5 gal. i300 White Eggshell Interior Paint PR33005",
+  "price": 109.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/BrassCraft-1-2-in-OD-Flare-x-1-2-in-FIP-Gas-Ball-Valve-PSSD-41/100132413": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100132413",
+  "final": "https://www.homedepot.com/p/BrassCraft-1-2-in-OD-Flare-x-1-2-in-FIP-Gas-Ball-Valve-PSSD-41/100132413",
+  "name": "BrassCraft 1/2 in. OD Flare x 1/2 in. FIP Gas Ball Valve PSSD-41",
+  "price": 10.28,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Broan-NuTone-80-CFM-Ceiling-Bathroom-Exhaust-Fan-with-CCT-LED-Light-CleanCover-Grille-ENERGY-STAR-AER80CCTK/317431411": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/317431411",
+  "final": "https://www.homedepot.com/p/Broan-NuTone-80-CFM-Ceiling-Bathroom-Exhaust-Fan-with-CCT-LED-Light-CleanCover-Grille-ENERGY-STAR-AER80CCTK/317431411",
+  "name": "Broan-NuTone 80 CFM Ceiling Bathroom Exhaust Fan with CCT LED Light CleanCover Grille, ENERGY STAR AER80CCTK",
+  "price": 137.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/CODEL-DOORS-36-in-x-80-in-Solid-Wood-Primed-White-Unfinished-MDF-3-Panel-Shaker-Bi-Fold-Door-with-Hardware-3068pri8433BF/316316164": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/316316164",
+  "final": "https://www.homedepot.com/p/CODEL-DOORS-36-in-x-80-in-Solid-Wood-Primed-White-Unfinished-MDF-3-Panel-Shaker-Bi-Fold-Door-with-Hardware-3068pri8433BF/316316164",
+  "name": "CODEL DOORS 36 in. x 80 in. Solid Wood Primed White Unfinished MDF 3-Panel Shaker Bi-Fold Door with Hardware 3068pri8433BF",
+  "price": 428.32,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Carlon-1-Gang-18-cu-in-Blue-Electrical-PVC-New-Work-Electrical-Switch-and-Outlet-Box-B118A-B118A/202546986": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202546986",
+  "final": "https://www.homedepot.com/p/Carlon-1-Gang-18-cu-in-Blue-Electrical-PVC-New-Work-Electrical-Switch-and-Outlet-Box-B118A-B118A/202546986",
+  "name": "Carlon 1-Gang 18 cu. in. Blue Electrical PVC New Work Electrical Switch and Outlet Box (B118A) B118A",
+  "price": 0.92,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Charlotte-Pipe-1-1-2-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC071120600/100348474": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100348474",
+  "final": "https://www.homedepot.com/p/Charlotte-Pipe-1-1-2-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC071120600/100348474",
+  "name": "Charlotte Pipe 1-1/2 in. x 10 ft. PVC Schedule 40 DWV Pipe PVC071120600",
+  "price": 20.69,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC073000600/100348476": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100348476",
+  "final": "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC073000600/100348476",
+  "name": "Charlotte Pipe 3 in. x 10 ft. PVC Schedule 40 DWV Pipe PVC073000600",
+  "price": 56.67,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-Foam-Core-DWV-Pipe-PVC-04300-0600/100348479": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100348479",
+  "final": "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-Foam-Core-DWV-Pipe-PVC-04300-0600/100348479",
+  "name": "Charlotte Pipe 3 in. x 10 ft. PVC Schedule 40 Foam-Core DWV Pipe PVC 04300  0600",
+  "price": 32.78,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Charlotte-Pipe-4-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC074000600/100348477": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100348477",
+  "final": "https://www.homedepot.com/p/Charlotte-Pipe-4-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC074000600/100348477",
+  "name": "Charlotte Pipe 4 in. x 10 ft. PVC Schedule 40 DWV Pipe PVC074000600",
+  "price": 77.13,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/ClosetMaid-Shelf-and-Rod-6-ft-x-12-in-Ventilated-Wire-Shelf-1361/100196402": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100196402",
+  "final": "https://www.homedepot.com/p/ClosetMaid-Shelf-and-Rod-6-ft-x-12-in-Ventilated-Wire-Shelf-1361/100196402",
+  "name": "ClosetMaid Shelf and Rod 6 ft. x 12 in. Ventilated Wire Shelf 1361",
+  "price": 19.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/ClosetMaid-SuperSlide-72-in-W-x-12-in-D-White-Steel-Wire-Closet-Shelf-Kit-with-Closet-Rod-5632/100153370": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100153370",
+  "final": "https://www.homedepot.com/p/ClosetMaid-SuperSlide-72-in-W-x-12-in-D-White-Steel-Wire-Closet-Shelf-Kit-with-Closet-Rod-5632/100153370",
+  "name": "ClosetMaid SuperSlide 72 in. W x 12 in. D White Steel Wire Closet Shelf Kit with Closet Rod 5632",
+  "price": 47.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/DRICORE-Subfloor-Membrane-Panel-3-4-in-x-2-ft-x-2-ft-Oriented-Strand-Board-FG10006/202268752": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202268752",
+  "final": "https://www.homedepot.com/p/DRICORE-Subfloor-Membrane-Panel-3-4-in-x-2-ft-x-2-ft-Oriented-Strand-Board-FG10006/202268752",
+  "name": "DRICORE Subfloor Membrane Panel 3/4 in. x 2 ft. x 2 ft. Oriented Strand Board FG10006",
+  "price": 8.66,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/ELEGRP-Decor-15-Amp-120-Volt-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-1004A-WH10/317604094": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/317604094",
+  "final": "https://www.homedepot.com/p/ELEGRP-Decor-15-Amp-120-Volt-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-1004A-WH10/317604094",
+  "name": "ELEGRP Decor 15 Amp 120-Volt Single Pole Rocker AC Quiet Light Switch, White (10-Pack) 1004A-WH10",
+  "price": 18.92,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/EZ-FLO-20-in-x-20-in-Steel-Return-Filter-Grille-61632/205674899": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205674899",
+  "final": "https://www.homedepot.com/p/EZ-FLO-20-in-x-20-in-Steel-Return-Filter-Grille-61632/205674899",
+  "name": "EZ-FLO 20 in. x 20 in. Steel Return Filter Grille 61632",
+  "price": 34.09,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Eastman-2-Gal-Thermal-Expansion-Tank-60022/205364872": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205364872",
+  "final": "https://www.homedepot.com/p/EASTMAN-2-Gal-Thermal-Expansion-Tank-60022/205364872",
+  "name": "EASTMAN 2 Gal. Thermal Expansion Tank 60022",
+  "price": 33.39,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Everbilt-10-in-x-4-in-1-Way-Steel-Adjustable-Wall-Ceiling-Register-in-White-E210VM10X04/300539465": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/300539465",
+  "final": "https://www.homedepot.com/p/Everbilt-10-in-x-4-in-1-Way-Steel-Adjustable-Wall-Ceiling-Register-in-White-E210VM10X04/300539465",
+  "name": "Everbilt 10 in. x 4 in. 1-Way Steel Adjustable Wall/Ceiling Register in White E210VM10X04",
+  "price": 17.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Everbilt-2-0-Gal-Thermal-Expansion-Tank-HDET2G/330866982": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/330866982",
+  "final": "https://www.homedepot.com/p/Everbilt-2-gal-Carbon-Steel-Thermal-Water-Heater-Expansion-Tank-HDET2G/330866982",
+  "name": "Everbilt 2 gal. Carbon Steel Thermal Water Heater Expansion Tank HDET2G",
+  "price": 34.42,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/GE-1-6-cu-ft-Over-the-Range-Microwave-in-Stainless-Steel-JVM3160RFSS/204394354": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204394354",
+  "final": "https://www.homedepot.com/p/GE-1-6-cu-ft-Over-the-Range-Microwave-in-Stainless-Steel-JVM3160RFSS/204394354",
+  "name": "GE 1.6 cu. ft. Over-the-Range Microwave in Stainless Steel JVM3160RFSS",
+  "price": 239.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Freestanding-Electric-Range-in-Stainless-Steel-JB645RKSS/206942923": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206942923",
+  "final": "https://www.homedepot.com/p/GE-30-in-4-Burner-Element-Free-Standing-Electric-Range-in-Stainless-Steel-JB645RKSS/206942923",
+  "name": "GE 30 in. 4 Burner Element Free-Standing Electric Range in Stainless Steel JB645RKSS",
+  "price": null,
+  "avail": "",
+  "discontinued": true,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/GREAT-STUFF-Smart-Dispenser-12-oz-Fireblock-Insulating-Spray-Foam-Sealant-99112831/312450329": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/312450329",
+  "final": "https://www.homedepot.com/p/GREAT-STUFF-Smart-Dispenser-12-oz-Fireblock-Insulating-Spray-Foam-Sealant-99112831/312450329",
+  "name": "GREAT STUFF Smart Dispenser 12 oz. Fireblock Insulating Spray Foam Sealant 99112831",
+  "price": 11.31,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Glidden-PVA-5-gal-Drywall-Interior-Primer-GPD-0000-05/100091142": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100091142",
+  "final": "https://www.homedepot.com/p/Glidden-PVA-5-gal-Drywall-Interior-Primer-GPD-0000-05/100091142",
+  "name": "Glidden PVA 5 gal. Drywall Interior Primer GPD-0000-05",
+  "price": 68.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Gold-Bond-PURPLE-XP-1-2-in-x-4-ft-x-8-ft-Mold-Resistant-Moisture-Resistant-Drywall-Sheet-50001464/202090534": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202090534",
+  "final": "https://www.homedepot.com/p/Gold-Bond-PURPLE-XP-1-2-in-x-4-ft-x-8-ft-Mold-Resistant-Moisture-Resistant-Drywall-Sheet-50001464/202090534",
+  "name": "Gold Bond PURPLE XP 1/2 in. x 4 ft. x 8 ft. Mold-Resistant Moisture-Resistant Drywall Sheet 50001464",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Greenfiber-25-lbs-Cellulose-Blown-In-Insulation-or-Spray-Applied-Insulation-INSSANC/311574454": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/311574454",
+  "final": "https://www.homedepot.com/p/Greenfiber-25-lbs-Cellulose-Blown-In-Insulation-or-Spray-Applied-Insulation-INSSANC/311574454",
+  "name": "Greenfiber 25 lbs. Cellulose Blown-In Insulation or Spray Applied Insulation INSSANC",
+  "price": 16.97,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/HALO-12-Pack-HLBE-4-in-Ultra-Thin-Downlight-3000K-Fixed-CCT-New-Construction-Remodel-Integrated-LED-Recessed-Light-Kit-HLBE4069301EMWR-12PK/325603265": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/325603265",
+  "final": "https://www.homedepot.com/p/HALO-HLBE-4-in-Ultra-Thin-Dimmable-Downlight-3000K-Fixed-CCT-New-Construction-Remodel-Integrated-LED-Recessed-Light-Kit-12PK-HLBE4069301EMWR-12PK/325603265",
+  "name": "HALO HLBE 4 in. Ultra-Thin Dimmable Downlight 3000K Fixed CCT New Construction/Remodel Integrated LED Recessed Light Kit 12PK HLBE4069301EMWR-12PK",
+  "price": 139.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/HOMEWERKS-4-in-Centerset-2-Handle-Bathroom-Faucet-in-Chrome-10-B42WYCH1B-Z/203873344": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/203873344",
+  "final": "https://www.homedepot.com/p/HOMEWERKS-4-in-Centerset-2-Handle-Bathroom-Faucet-in-Chrome-10-B42WYCH1B-Z/203873344",
+  "name": "HOMEWERKS 4 in. Centerset 2-Handle Bathroom Faucet in Chrome 10-B42WYCH1B-Z",
+  "price": null,
+  "avail": "",
+  "discontinued": true,
+  "buyable": false
+ },
+ "https://www.homedepot.com/p/Halex-60-Amp-Non-Fusible-Metallic-AC-Disconnect-HNF60R/205785642": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205785642",
+  "final": "https://www.homedepot.com/p/Halex-60-Amp-Non-Fusible-Metallic-AC-Disconnect-HNF60R/205785642",
+  "name": "Halex 60 Amp Non-Fusible Metallic AC Disconnect HNF60R",
+  "price": 19.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Hampton-Bay-Edson-Shaker-Assembled-30x30x12-in-Wall-Cabinet-in-Gray-CM3030W-KG/304522131": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/304522131",
+  "final": "https://www.homedepot.com/p/Hampton-Bay-Edson-Shaker-Assembled-30x30x12-in-Wall-Cabinet-in-Gray-CM3030W-KG/304522131",
+  "name": "Hampton Bay Edson Shaker Assembled 30x30x12 in. Wall Cabinet in Gray CM3030W-KG",
+  "price": 168.3,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Hampton-Bay-Shaker-36-in-W-x-24-in-D-x-34.5-in-H-Assembled-Base-Cabinet-in-Dove-Gray-KB36-SDV/301449227": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/301449227",
+  "final": "https://www.homedepot.com/p/Hampton-Bay-Shaker-36-in-W-x-24-in-D-x-34-5-in-H-Assembled-Base-Kitchen-Cabinet-in-Dove-Gray-KB36-SDV/301449227",
+  "name": "Hampton Bay Shaker 36 in. W x 24 in. D x 34.5 in. H Assembled Base Kitchen Cabinet in Dove Gray KB36-SDV",
+  "price": 284.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Hampton-Bay-Shaker-Dove-Gray-Stock-Assembled-Wall-Kitchen-Cabinet-30-in-x-30-in-x-12-in-KW3030-SDV/301451208": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/301451208",
+  "final": "https://www.homedepot.com/p/Hampton-Bay-Shaker-30-in-W-x-12-in-D-x-30-in-H-Assembled-Wall-Kitchen-Cabinet-in-Dove-Gray-KW3030-SDV/301451208",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-1-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-THDJW226600046/312600279": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/312600279",
+  "final": "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-1-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-THDJW226600046/312600279",
+  "name": "JELD-WEN 30 in. x 80 in. 1-Panel Shaker Right-Hand Primed White Solid Core Wood Single Prehung Interior Door w/ Bore Hole THDJW226600046",
+  "price": 435.01,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/327962551",
+  "final": "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551",
+  "name": "JELD-WEN 30 in. x 80 in. 5-Panel Shaker Right-Hand Primed White Solid Core Wood Single Prehung Interior Door w/ Bore Hole JW253000013",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/JM-EAGLE-3-in-x-10-ft-PVC-Schedule-40-DWV-Plain-End-Pipe-531095/100161921": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100161921",
+  "final": "https://www.homedepot.com/p/JM-EAGLE-3-in-x-10-ft-PVC-Schedule-40-DWV-Plain-End-Pipe-531095/100161921",
+  "name": "JM EAGLE 3 in. x 10 ft. PVC Schedule 40 DWV Plain-End Pipe 531095",
+  "price": 56.67,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/KILZ-PVA-5-Gal-White-Interior-Drywall-Primer-PX01005/202665645": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202665645",
+  "final": "https://www.homedepot.com/p/KILZ-PVA-5-Gal-White-Interior-Drywall-Primer-PX01005/202665645",
+  "name": "KILZ PVA 5 Gal. White Interior Drywall Primer PX01005",
+  "price": 74.3,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Not-Included-K-3999-0/205065698": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/205065698",
+  "final": "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GFP-Single-Flush-Elongated-Chair-Height-Toilet-in-White-Seat-Not-Included-K-3999-0/205065698",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/Kelleher-LWM356-5-8-in-x-2-1-4-in-x-7-ft-Primed-Wood-Colonial-MDF-Casing-MDF239A-1/202071610": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202071610",
+  "final": "https://www.homedepot.com/p/LWM-356-5-8-in-x-2-1-4-in-x-84-in-Primed-MDF-Colonial-Casing-MDF239A-1/202071610",
+  "name": "Kelleher LWM 356 5/8 in. x 2-1/4 in. x 84 in. Primed MDF Colonial Casing MDF239A-1",
+  "price": 8.68,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Kidde-Code-One-Hardwired-Interconnectable-Smoke-and-Carbon-Monoxide-Detector-AA-Battery-Backup-21032251-21032251/322936394": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/322936394",
+  "final": "https://www.homedepot.com/p/Kidde-Code-One-Hardwired-Interconnectable-Smoke-and-Carbon-Monoxide-Detector-AA-Battery-Backup-900-CUAR-21032251/322936394",
+  "name": "Kidde Code One Hardwired Interconnectable Smoke and Carbon Monoxide Detector, AA Battery Backup, 900-CUAR 21032251",
+  "price": 57.99,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Kidde-Hardwired-Combination-Smoke-and-Carbon-Monoxide-Detector-with-Interconnected-Alarm-and-LED-Warning-Lights-21031529/328175571": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/328175571",
+  "final": "https://www.homedepot.com/p/Kidde-Hardwired-Smoke-and-Carbon-Monoxide-Detector-with-AA-Backup-Battery-and-Interconnect-Capability-30CUAR-21031529/328175571",
+  "name": "Kidde Hardwired Smoke and Carbon Monoxide Detector with AA Backup Battery and Interconnect Capability, 30CUAR 21031529",
+  "price": 64.97,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Krosswood-Doors-30-in-x-80-in-Shaker-1-Panel-Primed-Solid-Core-MDF-Right-Hand-Single-Prehung-Interior-Door-KW-SH111-2668-RH/206316420": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206316420",
+  "final": "https://www.homedepot.com/p/Krosswood-Doors-30-in-x-80-in-Shaker-1-Panel-Primed-Solid-Core-MDF-Right-Hand-Single-Prehung-Interior-Door-KW-SH111-2668-RH/206316420",
+  "name": "Krosswood Doors 30 in. x 80 in. Shaker 1-Panel Primed Solid Core MDF Right-Hand Single Prehung Interior Door KW-SH111-2668-RH",
+  "price": 431.8,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-1-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-111BF-30-68-138/329049550": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/329049550",
+  "final": "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-1-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-111BF-30-68-138/329049550",
+  "name": "Krosswood Doors 36 in. x 80 in. Shaker 1-Panel Solid Core Primed Wood MDF Interior Bifold Door with Hardware SH.111BF.30.68.138",
+  "price": 407.41,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-2-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-121BF-30-68-138/329062198": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/329062198",
+  "final": "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-2-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-121BF-30-68-138/329062198",
+  "name": "Krosswood Doors 36 in. x 80 in. Shaker 2-Panel Solid Core Primed Wood MDF Interior Bifold Door with Hardware SH.121BF.30.68.138",
+  "price": 428.32,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Kwikset-Balboa-Satin-Nickel-Privacy-Door-Handle-with-Lock-for-Bedroom-or-Bathroom-featuring-Microban-Technology-300BL15CPV1/300772175": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/300772175",
+  "final": "https://www.homedepot.com/p/Kwikset-Balboa-Satin-Nickel-Privacy-Door-Handle-with-Lock-for-Bedroom-or-Bathroom-featuring-Microban-Technology-300BL15CPV1/300772175",
+  "name": "Kwikset Balboa Satin Nickel Privacy Door Handle with Lock for Bedroom or Bathroom featuring Microban Technology 300BL15CPV1",
+  "price": 24.97,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/LG-24-in-W-2-4-Cu-Ft-Compact-Stackable-SMART-Front-Load-Washer-in-White-with-Steam-and-AI-Fabric-Sensor-Smart-Pairing-WM1455HWA/316226646": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/316226646",
+  "final": "https://www.homedepot.com/p/LG-24-in-W-2-4-Cu-Ft-Compact-Stackable-SMART-Front-Load-Washer-in-White-with-Steam-and-AI-Fabric-Sensor-Smart-Pairing-WM1455HWA/316226646",
+  "name": "LG 24 in. W 2.4 Cu. Ft. Compact Stackable SMART Front Load Washer in White with Steam and AI Fabric Sensor / Smart Pairing WM1455HWA",
+  "price": 1199.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/LG-4-5-Cu-Ft-Stackable-Front-Load-Washer-in-White-with-Coldwash-Technology-WM3400CW/312399923": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/312399923",
+  "final": "https://www.homedepot.com/p/LG-4-5-Cu-Ft-Stackable-Front-Load-Washer-in-White-with-Coldwash-Technology-WM3400CW/312399923",
+  "name": "LG 4.5 Cu. Ft. Stackable Front Load Washer in White with Coldwash Technology WM3400CW",
+  "price": 749.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/LG-Electronics-27-in-3-Piece-Washer-and-Dryer-Laundry-Stacking-Kit-KSTK1/203225420": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/203225420",
+  "final": "https://www.homedepot.com/p/LG-27-in-3-Piece-Washer-and-Dryer-Laundry-Stacking-Kit-KSTK1/203225420",
+  "name": "LG 27 in. 3-Piece Washer and Dryer Laundry Stacking Kit KSTK1",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-1-Gang-White-Decora-Rocker-Plastic-Standard-Wall-Plate-10-Pack-80401-WMP-M24-80401-WMP/100032853": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100032853",
+  "final": "https://www.homedepot.com/p/Leviton-1-Gang-White-Decora-Rocker-Plastic-Standard-Wall-Plate-10-Pack-80401-WMP-M24-80401-WMP/100032853",
+  "name": "Leviton 1-Gang White Decora/Rocker Plastic Standard Wall Plate (10-Pack) 80401-WMP M24-80401-WMP",
+  "price": 7.58,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-Duplex-Self-Test-Tamper-Resistant-Weather-Resistant-GFCI-Outlet-White-GFWT2-KW-R92-GFWT2-0KW/205997283": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205997283",
+  "final": "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-Duplex-Self-Test-Tamper-Resistant-Weather-Resistant-GFCI-Outlet-White-GFWT2-KW-R92-GFWT2-0KW/205997283",
+  "name": "Leviton 20 Amp 125-Volt Duplex Self-Test Tamper Resistant/Weather Resistant GFCI Outlet, White GFWT2-KW R92-GFWT2-0KW",
+  "price": 34.24,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-NEMA-5-20R-SmartlockPro-Weather-and-Tamper-Resistant-Duplex-GFCI-Outlet-with-LED-White-GFWT2-W-GFWT2-W/300314512": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/300314512",
+  "final": "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-NEMA-5-20R-SmartlockPro-Weather-and-Tamper-Resistant-Duplex-GFCI-Outlet-with-LED-White-GFWT2-W-GFWT2-W/300314512",
+  "name": "Leviton 20 Amp 125-Volt NEMA 5-20R SmartlockPro Weather and Tamper-Resistant Duplex GFCI Outlet with LED, White GFWT2-W GFWT2-W",
+  "price": 27.04,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-Decora-15-Amp-125-V-Tamper-Resistant-Duplex-Outlet-Receptacle-White-10-Pack-T5325-WMP-M22-T5325-WMP/100684055": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100684055",
+  "final": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-125-V-Tamper-Resistant-Duplex-Outlet-Receptacle-White-10-Pack-T5325-WMP-M22-T5325-WMP/100684055",
+  "name": "Leviton Decora 15 Amp 125 V Tamper Resistant Duplex Outlet/Receptacle, White (10-Pack) T5325-WMP M22-T5325-WMP",
+  "price": 24.58,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-M32-05601-2WM/202204204": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202204204",
+  "final": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-M32-05601-2WM/202204204",
+  "name": "Leviton Decora 15 Amp Single Pole Rocker AC Quiet Light Switch, White (10-Pack) M32-05601-2WM",
+  "price": 19.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Tamper-Resistant-Duplex-Outlet-Receptacle-and-1-Gang-Plastic-Standard-Wall-Plate-White-10-pack-T5325-M02-PPDRW-0MW/342881062": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/342881062",
+  "final": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Tamper-Resistant-Duplex-Outlet-Receptacle-and-1-Gang-Plastic-Standard-Wall-Plate-White-10-pack-T5325-M02-PPDRW-0MW/342881062",
+  "name": "Leviton Decora 15 Amp Tamper-Resistant Duplex Outlet/Receptacle and 1-Gang Plastic Standard Wall Plate, White (10-pack) T5325 M02-PPDRW-0MW",
+  "price": 21.88,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/MOEN-Align-Single-Handle-Posi-Temp-Valve-Trim-Kit-in-Chrome-Valve-Included-T2191-2520/206758227": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206758227",
+  "final": "https://www.homedepot.com/p/MOEN-Align-Single-Handle-Posi-Temp-Valve-Trim-Kit-in-Chrome-Valve-Included-T2191-2520/206758227",
+  "name": "MOEN Align Single-Handle Posi-Temp Valve Trim Kit in Chrome (Valve Included) T2191-2520",
+  "price": 211.02,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/MOEN-Chateau-Lever-Posi-Temp-1-Handle-Shower-Valve-Trim-Kit-in-Chrome-Valve-Not-Included-181119/316606664": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/316606664",
+  "final": "https://www.homedepot.com/p/MOEN-Chateau-Lever-Posi-Temp-1-Handle-Shower-Valve-Trim-Kit-in-Chrome-Valve-Not-Included-181119/316606664",
+  "name": "MOEN Chateau Lever Posi-Temp 1-Handle Shower Valve Trim Kit in Chrome (Valve Not Included) 181119",
+  "price": 40.48,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Master-Flow-4-in-x-25-ft-Insulated-Flexible-Duct-R6-Silver-Jacket-F6IFD4X300/100396934": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100396934",
+  "final": "https://www.homedepot.com/p/Master-Flow-4-in-x-25-ft-Insulated-Flexible-Duct-R6-Silver-Jacket-F6IFD4X300/100396934",
+  "name": "Master Flow 4 in. x 25 ft. Insulated Flexible Duct R6 Silver Jacket F6IFD4X300",
+  "price": 34.08,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Master-Flow-6-in-x-25-ft-Insulated-Flexible-Duct-R8-Silver-Jacket-F8IFD6X300/202562740": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202562740",
+  "final": "https://www.homedepot.com/p/Master-Flow-6-in-x-25-ft-Insulated-Flexible-Duct-R8-Silver-Jacket-F8IFD6X300/202562740",
+  "name": "Master Flow 6 in. x 25 ft. Insulated Flexible Duct R8 Silver Jacket F8IFD6X300",
+  "price": 89.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Master-Flow-6-in-x-5-ft-Round-Metal-Duct-Pipe-CP6X60/100125106": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100125106",
+  "final": "https://www.homedepot.com/p/Master-Flow-6-in-x-5-ft-Round-Metal-Duct-Pipe-CP6X60/100125106",
+  "name": "Master Flow 6 in. x 5 ft. Round Metal Duct Pipe CP6X60",
+  "price": 16.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Maxxima-1-Light-Black-LED-Outdoor-Wall-Lantern-Sconce-with-Dusk-to-Dawn-Sensor-MEL-6150W/313085496": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/313085496",
+  "final": "https://www.homedepot.com/p/Maxxima-1-Light-Black-LED-Outdoor-Wall-Lantern-Sconce-with-Dusk-to-Dawn-Sensor-MEL-6150W/313085496",
+  "name": "Maxxima 1-Light Black LED Outdoor Wall Lantern Sconce with Dusk to Dawn Sensor MEL-6150W",
+  "price": 39.99,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Newhouse-Hardware-2-Note-Wired-Doorbell-Chime-Kit-with-2-Push-Buttons-and-1-16-Volt-Transformer-CKIT1/206973658": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206973658",
+  "final": "https://www.homedepot.com/p/Newhouse-Hardware-2-Note-Wired-Doorbell-Chime-Kit-with-2-Push-Buttons-and-1-16-Volt-Transformer-CKIT1/206973658",
+  "name": "Newhouse Hardware 2-Note Wired Doorbell Chime Kit with 2 Push Buttons and 1 16-Volt Transformer CKIT1",
+  "price": 25.01,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Newhouse-Hardware-Hardwired-Chime-Kit-with-16-Volt-30VA-Transformer-and-Surface-Mount-White-Button-CKIT8/330887874": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/330887874",
+  "final": "https://www.homedepot.com/p/Newhouse-Hardware-Hardwired-Chime-Kit-with-16-Volt-30VA-Transformer-and-Surface-Mount-White-Button-CKIT8/330887874",
+  "name": "Newhouse Hardware Hardwired Chime Kit with 16-Volt/30VA Transformer and Surface-Mount White Button CKIT8",
+  "price": 23.34,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Oatey-Quadtro-1-4-in-Turn-PEX-Washing-Machine-Outlet-Box-with-Water-Hammer-Arrestor-38586/320641697": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/320641697",
+  "final": "https://www.homedepot.com/p/Oatey-Quadtro-1-2-in-PEX-x-3-4-in-MHT-Washing-Machine-Valves-1-4-Turn-with-Outlet-Box-and-Water-Hammer-Arrestor-38586/320641697",
+  "name": "Oatey Quadtro 1/2 in. PEX x 3/4 in. MHT Washing Machine Valves (1/4 Turn) with Outlet Box and Water Hammer Arrestor 38586",
+  "price": 66.99,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Oatey-Quadtro-2-in-Copper-Sweat-Connection-Washing-Machine-Outlet-Box-with-1-4-Turn-Brass-Screw-On-Ball-Valves-38529/205062252": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205062252",
+  "final": "https://www.homedepot.com/p/Oatey-Quadtro-1-2-in-Copper-Sweat-x-3-4-in-MHT-Washing-Machine-Valves-w-Outlet-Box-and-1-4-Turn-Brass-Screw-On-Ball-Valves-1000001530/205062252",
+  "name": "Oatey Quadtro 1/2 in. Copper Sweat x 3/4 in. MHT Washing Machine Valves w/ Outlet Box and 1/4 Turn Brass Screw-On Ball Valves 1000001530",
+  "price": 35.22,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Oatey-Round-White-PVC-Floor-Drain-with-P-Trap-Cleanout-and-Screw-In-Drain-Cover-427242/305248412": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/305248412",
+  "final": "https://www.homedepot.com/p/Oatey-Round-White-PVC-Floor-Drain-with-P-Trap-Cleanout-and-Screw-In-Drain-Cover-427242/305248412",
+  "name": "Oatey Round White PVC Floor Drain with P-Trap, Cleanout and Screw-In Drain Cover 427242",
+  "price": 27.65,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Owens-Corning-FOAMULAR-NGX-F-250-2-in-x-4-ft-x-8-ft-SSE-R-10-XPS-Rigid-Foam-Board-Insulation-52DDNGX/315197962": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/315197962",
+  "final": "https://www.homedepot.com/p/Owens-Corning-FOAMULAR-NGX-F-250-2-in-x-4-ft-x-8-ft-SSE-R-10-XPS-Rigid-Foam-Board-Insulation-52DDNGX/315197962",
+  "name": "Owens Corning FOAMULAR NGX F-250 2 in. x 4 ft. x 8 ft. SSE R-10 XPS Rigid Foam Board Insulation 52DDNGX",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/PLUMBFLEX-3-4-in-Full-Port-PEX-Barb-Ball-Valve-Water-Shut-Off-34600PV/308301106": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/308301106",
+  "final": "https://www.homedepot.com/p/PLUMBFLEX-3-4-in-Full-Port-PEX-Barb-Ball-Valve-Water-Shut-Off-34600PV/308301106",
+  "name": "PLUMBFLEX 3/4 in. Full Port PEX Barb Ball Valve Water Shut Off 34600PV",
+  "price": 10.51,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Wood-Interior-Sliding-Barn-Door-with-Bronze-Hardware-Kit-P3220-36-10B/206937033": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206937033",
+  "final": "https://www.homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Wood-Interior-Sliding-Barn-Door-with-Bronze-Hardware-Kit-P3220-36-10B/206937033",
+  "name": "Pacific Entries 36 in. x 84 in. Shaker 2-Panel Primed Wood Interior Sliding Barn Door with Bronze Hardware Kit P3220-36-10B",
+  "price": 568.54,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/ROCKWOOL-Safe-n-Sound-3-in-x-15-1-4-in-x-47-in-Soundproofing-and-Fire-Resistant-Stone-Wool-Insulation-Batt-59-7-sq-ft-RXSS31525/202531875": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202531875",
+  "final": "https://www.homedepot.com/p/ROCKWOOL-Safe-n-Sound-3-in-x-15-1-4-in-x-47-in-Soundproofing-and-Fire-Resistant-Stone-Wool-Insulation-Batt-59-7-sq-ft-RXSS31525/202531875",
+  "name": "ROCKWOOL Safe 'n' Sound 3 in. x 15-1/4 in. x 47 in. Soundproofing and Fire Resistant Stone Wool Insulation Batt (59.7 sq. ft.) RXSS31525",
+  "price": 83.98,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Richmond-50-gal-Tall-6-Year-40-000-BTU-Natural-Gas-Powered-Direct-Vent-Water-Heater-6G50PDV40/205593727": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/205593727",
+  "final": "https://www.homedepot.com/p/205593727",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/Rust-Oleum-EpoxyShield-240-oz-Dark-Gray-Gloss-2-5-Car-Garage-Floor-Kit-365186/314107181": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/314107181",
+  "final": "https://www.homedepot.com/p/Rust-Oleum-EpoxyShield-240-oz-Dark-Gray-Gloss-2-5-Car-Garage-Floor-Kit-365186/314107181",
+  "name": "Rust-Oleum EpoxyShield 240 oz. Dark Gray Gloss 2.5-Car Garage Floor Kit 365186",
+  "price": 185.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Rust-Oleum-EpoxyShield-240-oz-Gray-High-Gloss-2-5-Car-Garage-Floor-Kit-301355/206479008": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/206479008",
+  "final": "https://www.homedepot.com/p/206479008",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/STYROFOAM-EXTRUDED-2-in-x-4-ft-x-8-ft-R-10-Scoreboard-XPS-Foam-Insulation-1578/202899754": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 404,
+  "page": "https://www.homedepot.com/p/202899754",
+  "final": "https://www.homedepot.com/p/STYROFOAM-2-in-x-4-ft-x-8-ft-R-10-Scoreboard-XPS-Rigid-Foam-Board-Insulation-1578/202899754",
+  "dead": true
+ },
+ "https://www.homedepot.com/p/Schluter-Ditra-54-sq-ft-3-ft-3-in-x-16-ft-5-in-x-1-8-in-Thick-Uncoupling-Membrane-DITRA5M/100143471": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100143471",
+  "final": "https://www.homedepot.com/p/Schluter-Ditra-54-sq-ft-3-ft-3-in-x-16-ft-5-in-x-1-8-in-Thick-Uncoupling-Membrane-DITRA5M/100143471",
+  "name": "Schluter Ditra 54 sq. ft. 3 ft. 3 in. x 16 ft. 5 in. x 1/8 in. Thick Uncoupling Membrane DITRA5M",
+  "price": 123.95,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southland-3-4-in-x-10-ft-Black-Steel-Pipe-584-1200HC/100540481": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100540481",
+  "final": "https://www.homedepot.com/p/Southland-3-4-in-x-10-ft-Black-Steel-Pipe-584-1200HC/100540481",
+  "name": "Southland 3/4 in. x 10 ft. Black Steel Pipe 584-1200HC",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southwire-1-000-ft-23-4-Solid-CU-CAT6-CMR-Riser-Data-Cable-in-Blue-56918949/202316391": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202316391",
+  "final": "https://www.homedepot.com/p/Southwire-1-000-ft-23-4-Solid-CU-CAT6-CMR-Riser-Data-Cable-in-Blue-56918949/202316391",
+  "name": "Southwire 1,000 ft. 23/4 Solid CU CAT6 CMR (Riser) Data Cable in Blue 56918949",
+  "price": 195.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southwire-250-ft-12-2-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-28828269/202019375": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202019375",
+  "final": "https://www.homedepot.com/p/Southwire-250-ft-12-2-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-28828269/202019375",
+  "name": "Southwire 250 ft. 12/2 Solid Romex SIMpull CU NM-B W/G Wire 28828269",
+  "price": 182.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southwire-250-ft-14-2-Romex-SIMpull-Solid-NM-B-W-G-Wire-28827469/202019377": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202019377",
+  "final": "https://www.homedepot.com/p/Southwire-250-ft-14-2-Romex-SIMpull-Solid-NM-B-W-G-Wire-28827469/202019377",
+  "name": "Southwire 250 ft. 14/2 Romex SIMpull Solid NM-B W/G Wire 28827469",
+  "price": 125.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southwire-50-ft-10-3-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-Pink-Coil-63948522/329918572": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/329918572",
+  "final": "https://www.homedepot.com/p/Southwire-50-ft-10-3-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-Pink-Coil-63948522/329918572",
+  "name": "Southwire 50 ft. 10/3 Solid Romex SIMpull CU NM-B W/G Wire Pink Coil 63948522",
+  "price": 224.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Southwire-50-ft-6-3-Stranded-Romex-SIMpull-CU-NM-B-W-G-Wire-63950032/204765156": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204765156",
+  "final": "https://www.homedepot.com/p/Southwire-50-ft-6-3-Stranded-Romex-SIMpull-CU-NM-B-W-G-Wire-63950032/204765156",
+  "name": "Southwire 50 ft. 6/3 Stranded Romex SIMpull CU NM-B W/G Wire 63950032",
+  "price": 290.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-6-Pack-HOM115CAFIC6/206474135": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206474135",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-6-Pack-HOM115CAFIC6-HOM115CAFIC6/206474135",
+  "name": "Square D Homeline 15 Amp Single-Pole Combination Arc Fault Circuit Breaker 6-Pack (HOM115CAFIC6) HOM115CAFIC6",
+  "price": 379.14,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-HOM115CAFIC-HOM115CAFIC/202353305": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202353305",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-HOM115CAFIC-HOM115CAFIC/202353305",
+  "name": "Square D Homeline 15-Amp Single-Pole Combination Arc Fault Circuit Breaker (HOM115CAFIC) HOM115CAFIC",
+  "price": 68.51,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-2-Pole-GFCI-Circuit-Breaker-HOM220GFIC/204355351": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204355351",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-2-Pole-GFCI-Circuit-Breaker-HOM220GFIC-HOM220GFIC/204355351",
+  "name": "Square D Homeline 20-Amp 2-Pole GFCI Circuit Breaker (HOM220GFIC) HOM220GFIC",
+  "price": 125.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM120DFC4/305301332": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/305301332",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM120DFC4-HOM120DFC4/305301332",
+  "name": "Square D Homeline 20 Amp Single-Pole Dual Function (CAFCI and GFCI) Circuit Breaker 4-Pack (HOM120DFC4) HOM120DFC4",
+  "price": 282.04,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-200-Amp-40-Space-80-Circuit-Indoor-Main-Breaker-Load-Center-with-Cover-HOM4080M200PC/204836375": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204836375",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-200-Amp-40-Space-80-Circuit-Indoor-Main-Breaker-Electrical-Panel-with-Cover-HOM4080M200PC/204836375",
+  "name": "Square D Homeline 200 Amp 40-Space 80-Circuit Indoor Main Breaker Electrical Panel with Cover HOM4080M200PC",
+  "price": 268.21,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Square-D-Homeline-30-Amp-2-Pole-GFCI-Circuit-Breaker-HOM230GFIC/204355352": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204355352",
+  "final": "https://www.homedepot.com/p/Square-D-Homeline-30-Amp-2-Pole-GFCI-Circuit-Breaker-HOM230GFIC-HOM230GFIC/204355352",
+  "name": "Square D Homeline 30-Amp 2-Pole GFCI Circuit Breaker (HOM230GFIC) HOM230GFIC",
+  "price": 173.36,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Steves-Sons-30-in-x-80-in-1-Panel-White-Primed-Shaker-Solid-Core-Wood-Single-Prehung-Interior-Door-Right-Hand-with-Nickel-Hinges-M64M1NNNLERHN/306164688": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/306164688",
+  "final": "https://www.homedepot.com/p/Steves-Sons-30-in-x-80-in-1-Panel-Primed-Shaker-Fiberglass-Single-Prehung-Interior-Door-Right-Hand-with-Nickel-Hinges-M64M1NNNLERHN/306164688",
+  "name": "Steves & Sons 30 in. x 80 in. 1-Panel Primed Shaker Fiberglass Single Prehung Interior Door Right Hand with Nickel Hinges M64M1NNNLERHN",
+  "price": 657.54,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/The-Plumber-s-Choice-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-MIP-Sweat-Connection-and-3-4-in-Hose-Bib-SILL12/309992654": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/309992654",
+  "final": "https://www.homedepot.com/p/PLUMBFLEX-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-MIP-Sweat-Connection-and-3-4-in-Hose-Bib-SILL12/309992654",
+  "name": "PLUMBFLEX 12 in. L Sillcock Frost Free Outdoor Faucet with 1/2 in. MIP/Sweat Connection and 3/4 in. Hose Bib SILL12",
+  "price": 38.44,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/The-Plumber-s-Choice-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-PEX-Connection-and-3-4-in-Hose-Bib-SILLPEX12/309991029": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/309991029",
+  "final": "https://www.homedepot.com/p/PLUMBFLEX-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-PEX-Connection-and-3-4-in-Hose-Bib-SILLPEX12/309991029",
+  "name": "PLUMBFLEX 12 in. L Sillcock Frost Free Outdoor Faucet, with 1/2 in. PEX Connection and 3/4 in. Hose Bib SILLPEX12",
+  "price": 29.77,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/USG-Durock-Brand-1-2-in-x-3-ft-x-5-ft-Cement-Board-with-EdgeGuard-172954/304163165": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/304163165",
+  "final": "https://www.homedepot.com/p/USG-Durock-Brand-1-2-in-x-3-ft-x-5-ft-Cement-Board-with-EdgeGuard-172954/304163165",
+  "name": "USG Durock Brand 1/2 in. x 3 ft. x 5 ft. Cement Board with EdgeGuard 172954",
+  "price": 15.85,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/USG-Sheetrock-Brand-1-2-in-x-4-ft-x-8-ft-UltraLight-Drywall-14113411708/202530243": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/202530243",
+  "final": "https://www.homedepot.com/p/USG-Sheetrock-Brand-1-2-in-x-4-ft-x-8-ft-USG-Sheetrock-Brand-UltraLight-Drywall-Panels-14113411708/202530243",
+  "name": "USG Sheetrock Brand 1/2 in. x 4 ft. x 8 ft. USG Sheetrock Brand UltraLight Drywall Panels 14113411708",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/USG-Sheetrock-Brand-4-5-gal-All-Purpose-Ready-Mixed-Joint-Compound-380501/100321605": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/100321605",
+  "final": "https://www.homedepot.com/p/USG-Sheetrock-Brand-4-5-gal-All-Purpose-Ready-Mixed-Joint-Compound-380501/100321605",
+  "name": "USG Sheetrock Brand 4.5 gal. All Purpose Ready-Mixed Joint Compound 380501",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Uponor-AquaPEX-1-2-in-x-100-ft-White-with-Blue-Print-PEX-A-Expansion-Pipe-F4340500R/332966965": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/332966965",
+  "final": "https://www.homedepot.com/p/Uponor-AquaPEX-1-2-in-x-100-ft-White-with-Blue-Print-PEX-A-Expansion-Pipe-F4340500R/332966965",
+  "name": "Uponor AquaPEX 1/2 in. x 100 ft. White with Blue Print PEX-A Expansion Pipe F4340500R",
+  "price": 62.68,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Uponor-ProPEX-1-2-in-PEX-A-Expansion-Barb-Ring-Sleeve-with-Stop-10-Pack-Q4690512R10/331822743": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/331822743",
+  "final": "https://www.homedepot.com/p/Uponor-ProPEX-1-2-in-PEX-A-Expansion-Barb-Ring-Sleeve-with-Stop-10-Pack-Q4690512R10/331822743",
+  "name": "Uponor ProPEX 1/2 in. PEX-A Expansion Barb Ring/Sleeve with Stop (10-Pack) Q4690512R10",
+  "price": 2.78,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/VEVOR-Kitchen-Sink-304-Stainless-Steel-Drop-in-Sinks-30-in-Undermount-Single-Bowl-Basin-with-Ledge-and-Accessories-QRSSCTXPDCY30BG7NV0/326817016": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/326817016",
+  "final": "https://www.homedepot.com/p/VEVOR-Kitchen-Sink-304-Stainless-Steel-Drop-In-Sinks-33-in-Undermount-Single-Bowl-Basin-with-Ledge-and-Accessories-QRSSCTXPDCY30BG7NV0/326817016",
+  "name": "VEVOR Kitchen Sink 304 Stainless Steel Drop-In Sinks 33 in. Undermount Single Bowl Basin with Ledge and Accessories QRSSCTXPDCY30BG7NV0",
+  "price": 161.91,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Venti-Air-20-in-x-20-in-Square-Return-Air-Filter-Grille-of-Steel-in-White-HFG2020/304951719": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/304951719",
+  "final": "https://www.homedepot.com/p/Venti-Air-20-in-x-20-in-Square-Return-Air-Filter-Grille-of-Steel-in-White-HFG2020/304951719",
+  "name": "Venti Air 20 in. x 20 in. Square Return Air Filter Grille of Steel in White HFG2020",
+  "price": 46.44,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Venti-Air-3-in-PVC-Concentric-Vent-Kit-for-Category-IV-Furnaces-HPVK03/313461897": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/313461897",
+  "final": "https://www.homedepot.com/p/Venti-Air-3-in-PVC-Concentric-Vent-Kit-for-Category-IV-Furnaces-HPVK03/313461897",
+  "name": "Venti Air 3 in. PVC Concentric Vent Kit for Category IV Furnaces HPVK03",
+  "price": 72.63,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/WAGO-221-Lever-Nut-Combo-Kit-40-pack-887-0408/336511597": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/336511597",
+  "final": "https://www.homedepot.com/p/WAGO-221-Series-Lever-Nuts-Wire-Splicing-Connector-Combo-Kit-24-12-AWG-40-Piece-887-0408/336511597",
+  "name": "WAGO 221 Series Lever-Nuts Wire Splicing Connector Combo Kit, 24-12 AWG. (40-Piece) 887-0408",
+  "price": 31.47,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Water-Heater-Auto-Shutoff-Valve-FS3-4NPT-V4-Controller-Water-Damage-Prevention-20001/317000415": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/317000415",
+  "final": "https://www.homedepot.com/p/Water-Heater-Auto-Shutoff-Valve-FS3-4NPT-V4-Controller-Water-Damage-Prevention-20001/317000415",
+  "name": "FloodStop Water Heater Auto-Shutoff Valve, FS3/4NPT, V4 Controller, Water Damage Prevention 20001",
+  "price": 202.85,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Whirlpool-18-2-cu-ft-Top-Freezer-Refrigerator-in-Monochromatic-Stainless-Steel-WRT318FZDM/205730331": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205730331",
+  "final": "https://www.homedepot.com/p/Whirlpool-18-2-cu-ft-Top-Freezer-Refrigerator-in-Monochromatic-Stainless-Steel-WRT318FZDM/205730331",
+  "name": "Whirlpool 18.2 cu. ft. Top Freezer Refrigerator in Monochromatic Stainless Steel WRT318FZDM",
+  "price": 999.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": false
+ },
+ "https://www.homedepot.com/p/Woodgrain-Millwork-623-1-2-in-x-3-1-4-in-x-96-in-Primed-MDF-Baseboard-Moulding-1-Piece-8-Total-Linear-Feet-10001007/203209370": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/203209370",
+  "final": "https://www.homedepot.com/p/Woodgrain-Millwork-623-1-2-in-x-3-1-4-in-x-96-in-Primed-MDF-Baseboard-Moulding-10001007/203209370",
+  "name": "Woodgrain Millwork 623 1/2 in. x 3-1/4 in. x 96 in. Primed MDF Baseboard Moulding 10001007",
+  "price": 11.95,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Zurn-3-in-Round-PVC-Small-Area-Floor-Drain-FD2200-PV3/306302314": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/306302314",
+  "final": "https://www.homedepot.com/p/Zurn-3-in-Round-PVC-Small-Area-Floor-Drain-FD2200-PV3/306302314",
+  "name": "Zurn 3 in. Round PVC Small Area Floor Drain FD2200-PV3",
+  "price": 22.99,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/questions/Cambridge-36-in-x-36-in-x-3-in-Plastic-Central-Air-Conditioner-Condenser-Pad-Black-203094/332368131/1": {
+  "checkable": true,
+  "checked": "2026-12-12T19:56:42+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/332368131",
+  "final": "https://www.homedepot.com/p/Cambridge-36-in-x-36-in-x-3-in-Plastic-Central-Air-Conditioner-Condenser-Pad-Black-203094/332368131",
+  "name": "Cambridge 36 in. x 36 in. x 3 in. Plastic Central Air Conditioner Condenser Pad Black 203094",
+  "price": 87.99,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/sets/HardieBacker-1-2-in-x-3-ft-x-5-ft-Cement-Board-and-9-x-1-5-8-in-Cement-Board-Screw-575-Pack-Combo/337487233": {
+  "checkable": false,
+  "why": "category or search page, not a product"
+ },
+ "https://www.lowes.com/collections/Moen-Gibson-Single-Handle-Posi-Temp-Tub-and-Shower-Faucet-Trim-Kit-in-Chrome-with-Valve/GR_3488": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/collections/Project-Source-6-ft-x-12-in-White-Universal-Wire-Shelf-with-Rod-Closet-Kit/GR_12091": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/2-1-4-in-x-7-ft-Interior-MDF-Casing-Actual-2-25-in-x-7-ft/1084321": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/A-O-Smith-Signature-Premier-50-Gallon-Tall-6-Year-Limited-Natural-Gas-Water-Heater/1000213625": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/American-Building-Supply-Shaker-Primed-White-1-Panel-Square-Solid-Core-MDF-Pine-Pre-Hung-Door-Common-30-in-x-80-in-Actual-31-375-in-x-81-688-in/1000861428": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/American-Standard-Princeton-30-in-W-x-60-in-L-White-Porcelain-Enameled-Steel-Rectangular-Left-Hand-Drain/3454232": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Aprilaire-E070-13-Inch-Wide-70-Pint-In-Line-Dehumidifier-with-EZ-Kleen-Washable-Filter/8620332": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Broan-80-CFM-Bathroom-Exhaust-Fan-with-CCT-LED-Light-CleanCover-8482-Grille-ENERGY-STAR/5001993665": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Charlotte-Pipe-1-1-2-in-x-10-ft-330-Sch-40-PVC-DWV-Pipe/3133037": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Charlotte-Pipe-2-in-x-10-ft-280-Sch-40-Solidcore-PVC-DWV-Pipe/3133041": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Charlotte-Pipe-3-in-dia-x-10-ft-L-260-PSI-PVC-Pipe/3135451": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Charlotte-Pipe-3-in-x-3-in-dia-90-Degree-PVC-Schedule-40-Hub-Elbow-Fitting/3132777": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/ClosetMaid-6-ft-x-12-in-White-Wire-Shelf/1091037": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/DUROCK-Brand-0-5-in-x-36-in-x-60-in-Cement-Backer-Board/1000383889": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Door-Harbor-30-in-x-80-in-Prehung-Interior-Wood-Door-1-Panel-Shaker-Right-Handing-Solid-Core-White-Primed-with-Pre-Drilled-Holes-Frame-Jambs-Kit-and-Black-Hinges-for-Closet-Pantry-and-Bedroom-Use/8292144": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Dow-FROTH-PAK-620-Sealant-Foam-Insulation-Kit/999972978": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/EASTMAN-Thermal-Expansion-Tank-2-Gallon-Universal-Steel-Water-Heater-Pressure-Regulator/5000087243": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/ELEGRP-30-Amps-125250V-Dryer-Outlet-Flush-Mounting-Power-Outlet-NEMA-14-30R-Straight-Blade-Heavy-Duty-Dryer-Receptacle-Grounding-3-Pole-4-Wire-UL-Listed-1-Pack/9752669": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/EZ-FLO-Return-Filter-Grille-20-x-20/1002753572": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/EverTrue-2-1-4-in-x-7-ft-Interior-MDF-Casing-Actual-2-25-in-x-7-ft/1000445589": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/GE-1-6-cu-ft-Over-the-Range-Microwave-Stainless-Steel/50059199": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/GE-Smooth-Surface-5-3-cu-ft-Self-Cleaning-Freestanding-Electric-Range-Stainless-Steel-Common-30-in-Actual-29-875-in/1000014256": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/GREAT-STUFF-Smart-Fireblock12oz-12-oz-Spray-Foam-Insulation/1000645183": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Gold-Bond-Common-1-2-in-x-4-ft-x-8-ft-Actual-0-5-in-x-4-ft-x-8-ft-PURPLE-XP-Drywall-Panel/1002062128": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/HGTV-HOME-by-Sherwin-Williams-HGSW-Drywall-PVA-Primer-5G/5014537513": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Honeywell-T6-Selectable-Flexible-Touch-Screen-Programmable-Thermostat/1002471346": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/IMPERIAL-6-in-x-60-in-Galvanized-Steel-Round-Duct-Pipe/3482053": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Interfor-2-in-x-4-in-x-8-ft-Euro-Spruce-Kiln-dried-Lumber/5001997955": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/KOHLER-Highline-White-WaterSense-Elongated-Comfort-Height-2-Piece-Toilet-12-in-Rough-In-Size/1000573849": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/LG-4-5-cu-ft-High-Efficiency-Stackable-Front-Load-Washer-White-ENERGY-STAR/1002544016": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/LG-Laundry-Stacking-Kit-Chrome/5013371989": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Project-Source-Chrome-2-handle-4-in-Centerset-WaterSense-Bathroom-Sink-Faucet-with-Drain/1000969822": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Project-Source-White-24-in-White-Undermount-Single-Sink-Bathroom-Vanity-with-White-Cultured-Marble-Top/5001952377": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/RELIABILT-1-2-in-x-3-1-4-in-x-8-ft-Colonial-Primed-MDF-Baseboard-Moulding/1000443963": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/RELIABILT-1-2-in-x-3-25-in-x-8-ft-Primed-MDF-Baseboard-Moulding/5013990287": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/ROCKWOOL-SAFE-n-SOUND-R-Stone-Wool-Batt-Insulation-with-Sound-Barrier-15-25-in-W-x-47-in-L/3394032": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Rust-Oleum-Epoxyshield-2-Part-Gray-Gloss-Garage-Floor-Epoxy-Kit-Actual-Net-Contents-240-fl-oz/1000201235": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Schluter-Systems-Ditra-54-sq-ft-Orange-Plastic-Waterproofing-Tile-Membrane/3580144": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Severe-Weather-1-2-in-Common-Douglas-Fir-Plywood-Sheathing-Application-as-4-x-8/50113178": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/SharkBite-Brass-3-4-in-PEX-Barb-Ball-Valve/1000183107": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Southland-3-4-in-x-10-ft-Black-Pipe/5003568229": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Southwire-10-3-CU-NM-B-W-G-50-FT/5015169567": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Southwire-Romex-SIMpull-250-ft-12-2-Non-Metallic-Wire-By-the-Roll/1193433": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Southwire-Romex-SIMpull-250-ft-14-2-Non-Metallic-Wire-By-the-Roll/1193437": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Southwire-Romex-SIMpull-50-ft-6-3-Non-Metallic-Wire-By-the-Roll/50188983": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Square-D-Homeline-30-Amp-2-Pole-Ground-Fault-Circuit-Breaker/3469035": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/Whirlpool-18-2-cu-ft-Top-Freezer-Refrigerator-Monochromatic-Stainless-Steel/50285241": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pd/greenfiber-r-19-blown-in-insulation-sound-barrier/3227256": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/bathroom-accessories-hardware/decorative-bathroom-hardware-sets/toilet-paper-holder/4294639618-4294414173": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/bathroom-accessories-hardware/decorative-bathroom-hardware-sets/towel-bar/4294639618-4294410304": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/bathroom-vanities-vanity-tops/bathroom-vanities/36-in/4294684461-1222018159828": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/insulation-accessories/blown-in-insulation/us-greenfiber/cellulose/4294858108-4294961176-4294510139": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/kitchen-faucets-water-dispensers/kitchen-faucets/stainless-steel/pull-down/4294735696-4294390914-4294768589": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/pipe-fittings/pvc-dwv-pipe-fittings/pipe/1534626900-4294702368": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/valves-valve-repair/sillcocks-hose-bibbs/frost-resistant/2056014184-1020310793341": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.lowes.com/pl/vinyl-flooring/rigid-core/4294856531-1120440909631": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/bath/bathroom-fans-ventilators/broan-nutone-reg-roomside-series-80-cfm-bathroom-exhaust-fan-with-led-light/bel8/p-1642874332618364-c-5869.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/bath/bathroom-faucets/bathroom-sink-faucets/plumb-works-reg-two-handle-4-centerset-chrome-bathroom-faucet-with-push-pop-up/011pw42112cp/p-1563517861271-c-5909.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/bath/bathroom-faucets/bathtub-shower-faucets/moen-posi-temp-reg-valve-trim-kit/181119/p-1511854187940-c-5906.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/building-materials/drywall/joint-compound/sheetrock-trade-premixed-all-purpose-joint-compound/380501/p-1444445401611-c-13060.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/building-materials/lumber-boards/dimensional-lumber/2-x-4-construction-framing-lumber/1021101/p-1444451086852-c-13125.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/building-materials/panel-products/underlayment/plastic-underlayment/2-x-2-dri-core-panel/p-1444437291277.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/building-materials/plywood-panel-products/tile-backer-board/durock-reg-1-2-x-3-x-5-cement-board/172954/p-1444445401131-c-5704.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/doors-windows-millwork/moulding/all-unfinished-trims/mastercraft-reg-9-16-x-2-1-4-primed-mdf-craftsman-mull-casings-e2e/4179480/p-1507789721407-c-7607.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/doors-windows-millwork/moulding/baseboard-mouldings/mastercraft-reg-1-2-x-3-1-4-primed-mdf-craftsman-base-mouldings-e1e/4170226/p-1462879488848-c-13428.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/electrical/circuit-protection-power-distribution/safety-switches-disconnects/ntec-60-amp-ac-disconnect/pds-60an/p-1642874277741658-c-6435.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/electrical/electrical-boxes-covers/electrical-boxes/carlon-reg-1-gang-18-cu-in-pvc-shallow-electrical-outlet-box/sno18-6r/p-1469416820262-c-6425.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/electrical/electrical-wire-cable/indoor-electrical-cable/6-3-type-nm-b-cable-with-ground-wire/sku3691526/p-1474478926950-c-6441.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/electrical/light-switches-dimmers-outlets/electrical-outlets/legrand-reg-pass-seymour-reg-50-amp-125-250-volt-4-wire-black-flush-range-outlet/3894/p-1444451148520-c-9526.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/flooring-rugs/vinyl-flooring/vinyl-plank-flooring/cushiontech-monaco-7-x-48-floating-rigid-core-vinyl-plank-flooring-18-9-sq-ft-ctn/81802/p-1642874287845988-c-6617.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/flooring-rugs/vinyl-flooring/vinyl-plank-flooring/designers-image-trade-rigid-core-bryant-7-17-x-48-03-floating-vinyl-plank-flooring-19-12-sq-ft-ctn/1070275008748mn/p-1642874255135266-c-6617.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/heating-cooling/ductwork/ductwork-pipe/6-x-60-round-pipe-each/p-1444432223178.htm?cm_vc=PDPZ1": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/heating-cooling/ductwork/ductwork-tools-installation/ipg-2-88-x-100-mastic-aluminum-foil-tape/99724mf3100/p-1541662152286-c-6833.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/heating-cooling/registers-grilles/altus-reg-white-ceiling-wall-register/sku6398282/p-1444423550424-c-6879.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/heating-cooling/registers-grilles/ameriflow-reg-white-return-air-filter-grille/326w20x20r/p-1444432076142-c-6879.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/kitchen/kitchen-cabinets/all-kitchen-cabinets/concepts-butt-door-kitchen-base-cabinet/b36b-ltn-gr/p-1642874254369002-c-14242.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/kitchen/kitchen-cabinets/all-kitchen-cabinets/kl-eumlarve-cabinetry-reg-24-d-base-cabinet/4920620/p-5239772154417835.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/lighting-ceiling-fans/indoor-lighting/recessed-lights/juno-reg-4-led-flat-wafer-trade-canless-downlight/wf4sww590crimwm6/p-12148367798209849-c-7499.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/lighting-ceiling-fans/indoor-lighting/recessed-lights/juno-reg-6-led-flat-wafer-trade-canless-downlight-12-pack/wf6sww590crimwmndcp12/p-4317427662612604-c-7499.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/paint/caulks-sealants/spray-foam-rubberized-sealant/froth-pak-trade-630-foam-system-a-iso/12115832/p-1642874365329654-c-7937.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/paint/interior-paint-stain/floor-coatings/rust-oleum-reg-epoxyshield-reg-gloss-dark-gray-2-5-car-garage-floor-coating-kit-240-oz/365186/p-1642874304312263-c-8022.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/paint/interior-paint-stain/primers-sealers/interior-latex-white-pva-primer-5-gal/40-0060-5/p-1444427301487-c-8028.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/cellular-core-dwv-pvc-pipe/pvc044000600/p-1444426393930-c-8571.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/cellular-core-dwv-schedule-40-pvc-pipe/pvc042000600/p-1444426390609-c-8571.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/solid-core-schedule-40-pvc-pressure-pipe/pvc07300b0600/p-1444426390607-c-8571.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/plumbing-installation-repair/appliance-installation-part/oatey-reg-quadtro-reg-washing-machine-outlet-box/385297/p-1444449933120-c-9414.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/plumbing-installation-repair/shower-floor-drains/sioux-chief-3-x-4-adjustable-floor-drain/842-3pnr/p-1569997605652-c-9430.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.menards.com/main/plumbing/valves/ball-valves/watts-reg-pex-crimp-lead-free-brass-full-port-ball-valve/0959399/p-1444446186743-c-9425.htm": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.platt.com/p/0928135/3m/fire-barrier-ultra-plastic-pipe-device-for-3-pipe/051115083808/mmmultrappd3": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.standardelectricsupply.com/Square-D-HOM230GFI-Homeline-Miniature-Circuit-Breaker": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.standardelectricsupply.com/Square-D-HOM4080M200PC-Homeline-Main-Breaker-Loadcenter": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.steinerelectric.com/Product/Square-D-HOM220GFI-Type-HOM-Ground-Fault-Miniature-Circuit-Breaker120-240-VAC20-A10-kA-Interrupt2-Poles-32911": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.supplyhouse.com/AO-Smith-GPDX-50L-NG-50-Gallon-ProLine-Power-Direct-Vent-Water-Heater-w-Side-Connections-NG": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.supplyhouse.com/Wirsbo-Uponor-F1040500-1-2-AQUAPEX-100-ft-coil-2173000-p": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.supplyhouse.com/Wirsbo-Uponor-Q4690512-ProPEX-Ring-with-Stop-1-2-blue-print-2298000-p": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.sydist.com/Product/SQD-HOM115DF-4169013": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.sylvane.com/daikin-one-smart-thermostat-dtst-one-ada-a-ductless-split-system.html": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.sylvane.com/products/santa-fe-compact70-dehumidifier": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.testequity.com/product/10073450-7000006375": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.zoro.com/square-d-homeline-100a-20-space-40-circuit-indoor-main-breaker-plug-on-neutral-load-center-hom2040m100pc/i/G821860811": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.zoro.com/square-d-homeline-2-pole-50a-gfci-circuit-breaker-hom250gfi/i/G322798040/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.zoro.com/square-d-miniature-circuit-breaker-hom-series-15a-1-pole-120v-ac-10ka-hom115cafic/i/G8665460": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.zoro.com/square-d-miniature-circuit-breaker-homeline-series-20a-1-pole-120v-ac-10ka-at-120v-ac-a-curve-hom120gfi/i/G1282251/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.zoro.com/square-d-miniature-circuit-breaker-homeline-series-20a-1-pole-120v-ac-10ka-at-120v-ac-hom120df/i/G4564220/": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://zoro.com/io-hvac-controls-zone-panel-kit-2-zone-1h1c-zp2-hc-kit/i/G1224104": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://zoro.com/sti-pipe-collar-3-in-for-plastic-pipe-lcc300/i/G1443486": {
+  "checkable": false,
+  "why": "store blocks automated checks"
+ },
+ "https://www.homedepot.com/p/American-Standard-60-in-x-30-in-Soaking-Bathtub-with-Right-Drain-in-Arctic-White-2647-112-011/203978350": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/203978350",
+  "final": "https://www.homedepot.com/p/American-Standard-Ovation-60-in-x-30-in-Soaking-Bathtub-with-Right-Hand-Drain-in-Arctic-White-2647-112-011/203978350",
+  "name": "American Standard Ovation 60 in. x 30 in. Soaking Bathtub with Right Hand Drain in Arctic White 2647.112.011",
+  "price": 320.78,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-Soaking-Bathtub-with-Right-Drain-in-White-1391202-020/341780565": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/341780565",
+  "final": "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-Soaking-Bathtub-with-Right-Drain-in-White-1391202-020/341780565",
+  "name": "American Standard Princeton PRO 60 in. x 30 in. Soaking Bathtub with Right Drain in White 1391202.020",
+  "price": 246.17,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Free-Standing-Electric-Range-in-Stainless-Steel-with-Self-Clean-JB258RTSS/321035878": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/321035878",
+  "final": "https://www.homedepot.com/p/GE-30-in-4-Burner-Element-Free-Standing-Electric-Range-in-Stainless-Steel-with-Self-Clean-JB258RTSS/321035878",
+  "name": "GE 30 in. 4 Burner Element Free-Standing Electric Range in Stainless Steel with Self Clean JB258RTSS",
+  "price": null,
+  "avail": "",
+  "discontinued": true,
+  "buyable": false
+ },
+ "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Freestanding-Electric-Range-in-Stainless-Steel-JBS60RKSS/206942877": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/206942877",
+  "final": "https://www.homedepot.com/p/GE-30-in-4-Burner-Element-Free-Standing-Electric-Range-in-Stainless-Steel-JBS60RKSS/206942877",
+  "name": "GE 30 in. 4 Burner Element Free-Standing Electric Range in Stainless Steel JBS60RKSS",
+  "price": null,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/Glacier-Bay-12-inch-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E/204074796": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/204074796",
+  "final": "https://www.homedepot.com/p/Glacier-Bay-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E-17/336961030",
+  "name": "Glacier Bay 12 in. Rough In 2-Piece 1.28 GPF Single Flush Elongated Toilet in White, Seat Included N2428E-17",
+  "price": 99.0,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Not-Included-25224-0/312207934": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/312207934",
+  "final": "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Not-Included-25224-0/312207934",
+  "name": "KOHLER Highline 12 in. Rough In 2-Piece 1.28 GPF Single Flush Elongated Toilet in White Seat Not Included 25224-0",
+  "price": 418.57,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
+ },
+ "https://www.homedepot.com/p/TOTO-Entrada-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-Cotton-White-Seat-Not-Included-cst244ef-01/205613679": {
+  "checkable": true,
+  "checked": "2026-12-12T20:04:18+00:00",
+  "http": 200,
+  "page": "https://www.homedepot.com/p/205613679",
+  "final": "https://www.homedepot.com/p/TOTO-Entrada-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-Cotton-White-Seat-Not-Included-cst244ef-01/205613679",
+  "name": "TOTO Entrada 12 in. Rough In Two-Piece 1.28 GPF Single Flush Elongated Toilet in Cotton White, Seat Not Included cst244ef#01",
+  "price": 292.95,
+  "avail": "",
+  "discontinued": false,
+  "buyable": true
  }
 }
