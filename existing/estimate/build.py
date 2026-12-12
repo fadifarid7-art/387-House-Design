@@ -1,26 +1,53 @@
+"""Material list workbook for 441 Baird St and 390 Forest Ave.
+python3 build.py <out.xlsx>
+Inputs: catalog.py (items), qty.py (quantities per house), prices_*.json (offers found by web search, Dec 2026)."""
 import json, os, sys, re
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter as L
-from openpyxl.formatting.rule import FormulaRule, CellIsRule
+from openpyxl.formatting.rule import CellIsRule, FormulaRule
 from openpyxl.chart import BarChart, Reference
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import catalog, qty
 OUT = sys.argv[1]
+MARGIN = 0.15                                   # default: an online price must beat the stores by this much (input on Summary)
+
+# ------------------------------------------------------------------ offers
 P = {}; LOCAL = []; MEN = None
-for g in ("mech", "plumb", "elec", "ida", "fin"):
-    d = json.load(open(os.path.join(HERE, f"prices_{g}.json")))
-    for it in d.get("items", []): P[it["id"]] = it
+for g in ("mech", "plumb", "elec", "ida", "fin", "costco"):
+    f = os.path.join(HERE, f"prices_{g}.json")
+    if not os.path.exists(f): continue
+    d = json.load(open(f))
+    for it in d.get("items", []):
+        P.setdefault(it["id"], {"offers": [], "notes": ""})
+        P[it["id"]]["offers"] += it.get("offers") or []
+        if it.get("notes"): P[it["id"]]["notes"] = (P[it["id"]]["notes"] + " " + it["notes"]).strip()
     LOCAL += d.get("local_suppliers", []) or []
     MEN = MEN or d.get("menards")
+# offers found after the first round (owner's relaxed specs, 12 Dec 2026)
+EXTRA = {
+ "F09": [dict(store="Home Depot", product="JELD-WEN 30 x 80 in. 5-Panel Shaker Primed Solid Core Prehung Interior Door JW253000013", price_per_unit=233.0,
+              url="https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551")],
+ "P01": [dict(store="Lowe's", product="A.O. Smith Signature 500 50-Gal Tall 45,000 Btu Power Direct Vent NG G6-PDT5045NV", price_per_unit=1499.0,
+              url="https://www.lowes.com/pd/A-O-Smith-Signature-Premier-50-Gallon-Tall-6-Year-Limited-Natural-Gas-Water-Heater/1000213625"),
+         dict(store="Home Depot", product="Richmond 50 gal. Tall 40,000 Btu Natural Gas Power Direct Vent 6G50PDV40", price_per_unit=855.79,
+              url="https://www.homedepot.com/p/Richmond-50-gal-Tall-6-Year-40-000-BTU-Natural-Gas-Powered-Direct-Vent-Water-Heater-6G50PDV40/205593727")],
+ "M06": [dict(store="Got Ductless (online)", product="Goodman GXV6SS1810 1.5 ton side discharge inverter AC, R-32", price_per_unit=2223.0,
+              url="https://gotductless.com/products/goodman-gxv6ss1810-1-5-ton-side-discharge-air-conditioner-r32")],
+ "M07": [dict(store="Got Ductless (online)", product="Goodman GXV6SS2410 2 ton side discharge inverter AC, R-32", price_per_unit=2328.0,
+              url="https://gotductless.com/products/goodman-gxv6ss2410-2-ton-side-discharge-air-conditioner-r32")],
+ "M24": [dict(store="Home Depot", product="AprilAire E070 70 pt. crawl space / basement dehumidifier (ducted, hangs)", price_per_unit=1649.99, url="https://www.homedepot.com/p/317387205"),
+         dict(store="Lowe's", product="Aprilaire E070 70 Pint In-Line Dehumidifier", price_per_unit=1715.99,
+              url="https://www.lowes.com/pd/Aprilaire-E070-13-Inch-Wide-70-Pint-In-Line-Dehumidifier-with-EZ-Kleen-Washable-Filter/8620332")],
+}
+for k, v in EXTRA.items():
+    P.setdefault(k, {"offers": [], "notes": ""})["offers"] += [dict(o, found=True, usable=True) for o in v]
 LOCALKEY = ("ferguson", "koval", "local", "84 lumber", "preferred surfaces", "air service", "state electric", "mayer", "ced ", "hughart", "sherwin", "daikin dealer")
 def kind(s):
     t = (s or "").lower()
-    if "home depot" in t and "/" not in t: return "Home Depot"
-    if "lowe" in t and "/" not in t: return "Lowe's"
-    if "menard" in t and "/" not in t: return "Menards"
-    if "amazon" in t and "/" not in t: return "Amazon"
-    if "/" in t and ("home depot" in t or "lowe" in t): return None            # combined labels: not one store
+    if "/" in t and ("home depot" in t or "lowe" in t): return None
+    for k, n in (("home depot", "Home Depot"), ("lowe", "Lowe's"), ("menard", "Menards"), ("amazon", "Amazon"), ("costco", "Costco")):
+        if k in t: return n
     if any(k in t for k in LOCALKEY): return "Local"
     return "Online"
 def ppu(o):
@@ -28,21 +55,15 @@ def ppu(o):
         v = o.get(k)
         if isinstance(v, (int, float)) and v > 0: return float(v)
     return None
-# items where some offers price a different thing than the line (excluded from the columns)
 SKIP = {"P06": lambda o: "trim only" in (o.get("pack") or "").lower(),
-        "I01": lambda o: "a side" in (o.get("pack") or "").lower(),
+        "I01": lambda o: "a side" in (o.get("pack") or "").lower() or "estimate" in (o.get("store") or "").lower(),
         "E14": lambda o: kind(o.get("store")) == "Menards",
-        }
-SKIP_I01 = SKIP["I01"]; SKIP["I01"] = lambda o: SKIP_I01(o) or "estimate" in (o.get("store") or "").lower()             # Menards price is a multi-pack, not per box
-# Allowances / combined estimates where no single store price fits the line (shown orange; replace with quotes)
+        "M24": lambda o: kind(o.get("store")) == "Costco"}                    # Costco's is a portable unit, not ducted
 ALLOW = {
- "M01D": (2200, "Allowance: Carrier 59TP6 is dealer-only, no price online. Get a Carrier dealer quote (or another 14 in. multipoise 96 % furnace)."),
- "M02": (2000, "Allowance: Daikin DM96VC is dealer-only; the only prices seen were for a Goodman downflow unit (not this spec)."),
- "M03": (3000, "Allowance: Daikin DM97MC modulating is dealer-only. Get a Daikin dealer / Ferguson quote."),
- "M06": (2800, "Allowance: Daikin Fit 1.5 ton is dealer-only (no store price). Get a Daikin Comfort Pro quote; Daikin advertises a $500 instant rebate on full Fit systems."),
- "M07": (3200, "Allowance: Daikin Fit 2 ton is dealer-only (no store price). Get a Daikin Comfort Pro quote."),
- "M08": (250, "Allowance: copper 3/8 x 3/4 line set, 50 ft, from the HVAC supply house (the only big-box 3/8 x 3/4 set is a $722 pre-charged MRCOOL kit, not for Daikin)."),
- "M11": (120, "Allowance: Honeywell T6 Pro class programmable thermostat."),
+ "M01D": (2200, "Allowance: a 14 in. multipoise 96 % furnace that installs downflow (e.g. Carrier 59TP6 040, dealer-only). Get a quote."),
+ "M08": (250, "Allowance: copper 3/8 x 3/4 line set, 50 ft, HVAC supply house (the big-box 3/8 x 3/4 set is a $722 pre-charged MRCOOL kit, not for these units)."),
+ "M11": (120, "Allowance: programmable / smart thermostat (Honeywell T6 Pro class). Costco's ecobee pack is in the Costco column."),
+ "M12": (420, "Combined: 2-zone panel (~$165 online) + 3 motorized 8 in. dampers (~$85 each, estimate)."),
  "M14": (8, "Allowance per 3 in. PVC fitting incl. primer and cement."),
  "M18": (40, "Allowance per 5 ft of trunk / plenum from a local sheet-metal shop."),
  "M19": (9, "Allowance per 4 x 10 x 6 boot."),
@@ -58,31 +79,58 @@ ALLOW = {
  "I06": (120, "Allowance per apartment: fire-block foam (~$11 per can), acoustic sealant, fire caulk."),
  "P02": (228, "Combined: leak shutoff valve (Home Depot $202.85) + 24 in. pan (~$25, not priced)."),
 }
-EXTRA = {"F09": [dict(store="Home Depot", product="JELD-WEN 30 in. x 80 in. 5-Panel Shaker Primed Solid Core Prehung Interior Door JW253000013", price=233.0,
-                     price_per_unit=233.0, url="https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-5-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-JW253000013/327962551",
-                     found=True, usable=True, note="search snapshot; 1-panel versions listed $220-235")]}
+# spec level (owner, 12 Dec 2026: be less strict; only what has to fit or pass code is fixed)
+FIT = {
+ "M01D": "14 in. wide (closet), 96 % 2-pipe direct vent, 40k; must install DOWNFLOW (sits on the coil, blows down to the basement plenum). Any brand.",
+ "M01": "14 in. wide or up to 17-1/2 in. in the 390 closets, 96 % 2-pipe direct vent, 40k, upflow. Any brand (Goodman GR9T priced).",
+ "M04": "Same width as the furnace (14 in.), 1.5 / 2 ton, matched to the condenser's refrigerant.",
+ "M06": "SIDE-DISCHARGE low cabinet (about 37 x 14 x 28 in.): the bays and the deck over them are drawn for it. Any brand (Daikin Fit, Goodman GXV6SS...).",
+ "M07": "SIDE-DISCHARGE low cabinet, as the 1.5 ton.",
+ "M12": "2 zones on one furnace (390 upper flat + attic).",
+ "M13": "Vent pipe as the furnace / heater manual says (3 in. solid-core PVC here).",
+ "M15": "The furnace maker's listed kit.",
+ "M24": "Ducted and hung in a 14-1/2 in. joist bay (12-1/2 in. wide max.): Santa Fe Compact70 or AprilAire E070.",
+ "P01": "50 gal, POWER DIRECT VENT (sealed, 2 pipes), 22 in. max. diameter for the closet. 40-45k is fine (owner). Any brand.",
+ "P04": "Elongated, 29-3/4 in. deep or less (24 in. must stay clear in front).",
+ "P05": "60 x 30 alcove: the baths are sized to it.",
+ "P07": "24 in. wide.", "P08": "30 in. wide.", "P09": "33-36 in. wide.",
+ "P22": "A listed firestop for that pipe and floor (code, between apartments).",
+ "E01": "200 A, 40 spaces, fits a 14-1/4 x 39-3/8 in. box. Any brand, but then all breakers must be that brand.",
+ "E02": "100 A, 20 spaces.",
+ "E03": "Same brand as the panel (Square D Homeline priced).", "E04": "Same brand as the panel.", "E05": "Same brand as the panel.",
+ "E06": "Same brand as the panel.", "E07": "Same brand as the panel.", "E08": "Same brand as the panel.", "E09": "Same brand as the panel.",
+ "E19": "Hardwired and interconnected (code).",
+ "A01": "29-3/4 in. wide max. (30 in. opening).", "A02": "Electric (no gas at the ranges).",
+ "A05": "24 in. wide, fits under the counter (33-1/2 in. tall).", "A06": "24 in. wide, under the counter, 30 A electric.",
+ "A07": "27 in., stackable front-load.", "A08": "27 in. electric, stackable.",
+}
+OWNER = {"F09": "Solid core on bedrooms and baths (sound).", "E22": "Fan / light combo in each bath.", "F01": "Rigid-core waterproof LVP with pad.",
+         "E20": "About 900 lm, 3000 K (the lighting layouts use it).", "F16": "White counters (priced as laminate; quartz is an upgrade)."}
 def table(iid, big):
-    """store columns (best usable per store), local, online, budget reference."""
     cols = {}; budget = None
-    offs = list(P.get(iid, {}).get("offers") or []) + EXTRA.get(iid, [])
-    for o in offs:
+    if iid in ALLOW: return cols, budget             # allowance / combined lines: single-part prices found don't price the whole line
+    for o in (P.get(iid, {}).get("offers") or []):
         pr = ppu(o)
         if pr is None or o.get("found") is False: continue
         k = kind(o.get("store"))
-        if k is None: continue
-        if iid in SKIP and SKIP[iid](o): continue
+        if k is None or (iid in SKIP and SKIP[iid](o)): continue
         rec = (pr, o.get("url", ""), o.get("store", ""), o.get("product", ""))
-        ok = o.get("usable", True) is not False and not (big and k in ("Amazon", "Online"))
-        if not ok:
+        if o.get("usable", True) is False or (big and k == "Amazon"):
             if budget is None or pr < budget[0]: budget = rec
             continue
         if k not in cols or pr < cols[k][0]: cols[k] = rec
     return cols, budget
+def best_py(cols, big):
+    st = [(cols[k][0], k) for k in ("Home Depot", "Lowe's", "Menards", "Local") if k in cols]
+    on = [(cols[k][0], k) for k in (("Costco", "Online") if big else ("Amazon", "Costco", "Online")) if k in cols]
+    s = min(st) if st else None; o = min(on) if on else None
+    if s and o: return o if o[0] <= s[0] * (1 - MARGIN) else s
+    return s or o
 
 FONT = "Arial"
 def F(bold=False, color="000000", size=10, italic=False, u=None): return Font(name=FONT, bold=bold, color=color, size=size, italic=italic, underline=u)
-HDR = PatternFill("solid", fgColor="1F3A5F"); SUB = PatternFill("solid", fgColor="D9E1F2")
-DES = PatternFill("solid", fgColor="FCE4E4"); YEL = PatternFill("solid", fgColor="FFF2CC"); GRY = PatternFill("solid", fgColor="E7E6E6"); ORG = PatternFill("solid", fgColor="FBE5D6")
+HDR = PatternFill("solid", fgColor="1F3A5F"); TOT = PatternFill("solid", fgColor="D9E1F2")
+FITF = PatternFill("solid", fgColor="FCE4E4"); OWNF = PatternFill("solid", fgColor="EDE7F6"); YEL = PatternFill("solid", fgColor="FFF2CC"); GRY = PatternFill("solid", fgColor="E7E6E6"); ORG = PatternFill("solid", fgColor="FBE5D6"); GRN = PatternFill("solid", fgColor="E2F0D9")
 thin = Side(style="thin", color="BFBFBF"); BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
 BLUE = "0000FF"; GREEN = "008000"
 MONEY = '$#,##0.00;($#,##0.00);"-"'; MONEY0 = '$#,##0;($#,##0);"-"'; PCT = '0.0%;(0.0%);"-"'
@@ -91,119 +139,176 @@ def hdr(ws, row, names, widths=None):
         cl = ws.cell(row=row, column=i, value=c); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
         cl.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
         if widths: ws.column_dimensions[L(i)].width = widths[i - 1]
+    ws.row_dimensions[row].height = 34
 
 wb = Workbook(); S = wb.active; S.title = "Summary"
-M = wb.create_sheet("Materials")
-cols = ["ID", "House", "Trade", "Item", "Buy this (spec / model)", "Design-specific?", "Why it can't change", "Unit", "Qty", "Qty basis",
-        "Home Depot", "Lowe's", "Menards", "Amazon", "Local store (Morgantown)", "Local $", "Online store", "Online $", "Large item (buy local)?",
-        "Best price", "Best at", "Budget / allowance $", "Budget basis", "Price used", "Extended cost", "Price status", "Link",
-        "HD link", "Lowe's link", "Menards link", "Amazon link", "Local link", "Online link", "Budget link", "Notes"]
-W = [6, 7, 13, 34, 36, 13, 40, 8, 7, 34, 10, 10, 10, 10, 20, 10, 18, 10, 9, 11, 15, 11, 40, 11, 12, 18, 7, 8, 8, 8, 8, 8, 8, 8, 50]
-hdr(M, 1, cols, W); M.row_dimensions[1].height = 34; M.freeze_panes = "E2"
-STORECOL = {"Home Depot": 11, "Lowe's": 12, "Menards": 13, "Amazon": 14}
-LINKCOL = {"Home Depot": 28, "Lowe's": 29, "Menards": 30, "Amazon": 31, "Local": 32, "Online": 33}
+MARG = "Summary!$B$7"
+# ------------------------------------------------------------------ Materials (master)
+M = wb.create_sheet("All materials")
+cols = ["ID", "House", "Trade", "Item", "Buy this (spec / model)", "Spec level", "What has to match", "Unit", "Qty", "Qty basis",
+        "Home Depot", "Lowe's", "Menards", "Local supplier", "Local $", "Amazon", "Costco", "Online supplier", "Online $", "Large item?",
+        "Best in a store", "Best online", "Best price", "Buy at", "Budget / allowance $", "Budget basis", "Price used", "Extended cost", "Price status", "Link",
+        "HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link", "Notes"]
+W = [6, 7, 13, 34, 38, 14, 40, 8, 7, 30, 10, 10, 10, 18, 10, 10, 10, 18, 10, 8, 10, 10, 11, 15, 11, 40, 11, 12, 18, 7, 8, 8, 8, 8, 8, 8, 8, 8, 50]
+hdr(M, 1, cols, W); M.freeze_panes = "E2"
+CI = {c: i + 1 for i, c in enumerate(cols)}; CL = {c: L(i + 1) for i, c in enumerate(cols)}
+PRICECOL = {"Home Depot": "Home Depot", "Lowe's": "Lowe's", "Menards": "Menards", "Amazon": "Amazon", "Costco": "Costco", "Local": "Local $", "Online": "Online $"}
+LINKCOL = {"Home Depot": "HD link", "Lowe's": "Lowe's link", "Menards": "Menards link", "Local": "Local link", "Amazon": "Amazon link", "Costco": "Costco link", "Online": "Online link"}
+ORDER = ["Mechanical", "Plumbing", "Electrical", "Insulation", "Drywall & framing", "Finishes", "Appliances"]
+rows = []                                        # (sheet row, iid, house, trade, buy_at)
 r = 2
-for c in catalog.C:
+for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
     iid, trade, item, spec, unit, design, big = c
     q441, q390, basis = qty.Q[iid]
     cols_, budget = table(iid, big)
     note = (P.get(iid, {}).get("notes") or "").strip()
+    lvl = "Must fit / code" if iid in FIT else ("Owner's pick" if iid in OWNER else "Any brand")
     for house, q in (("441", q441), ("390", q390)):
         if not q: continue
-        R = r
-        vals = [iid, house, trade, item, spec, "DESIGN - do not substitute" if design else "Any equivalent",
-                design.replace("DESIGN: ", "") if design else "", unit, q, basis]
-        for i, x in enumerate(vals, 1): M.cell(row=R, column=i, value=x)
+        R = r; v = lambda k: f"{CL[k]}{R}"
+        vals = {"ID": iid, "House": house, "Trade": trade, "Item": item, "Buy this (spec / model)": spec, "Spec level": lvl,
+                "What has to match": FIT.get(iid) or OWNER.get(iid) or "", "Unit": unit, "Qty": q, "Qty basis": basis, "Large item?": "Yes" if big else "No"}
+        for k, x in vals.items(): M.cell(row=R, column=CI[k], value=x)
         for k, rec in cols_.items():
-            if k in STORECOL: M.cell(row=R, column=STORECOL[k], value=round(rec[0], 2))
-            elif k == "Local": M.cell(row=R, column=15, value=rec[2]); M.cell(row=R, column=16, value=round(rec[0], 2))
-            else: M.cell(row=R, column=17, value=rec[2]); M.cell(row=R, column=18, value=round(rec[0], 2))
-            if rec[1]: M.cell(row=R, column=LINKCOL[k], value=rec[1])
+            M.cell(row=R, column=CI[PRICECOL[k]], value=round(rec[0], 2))
+            if k == "Local": M.cell(row=R, column=CI["Local supplier"], value=rec[2])
+            if k == "Online": M.cell(row=R, column=CI["Online supplier"], value=rec[2])
+            if rec[1]: M.cell(row=R, column=CI[LINKCOL[k]], value=rec[1])
         if "Local" not in cols_:
             loc = [o.get("store") for o in (P.get(iid, {}).get("offers") or []) if kind(o.get("store")) == "Local"]
-            if loc: M.cell(row=R, column=15, value=loc[0] + " - call for quote")
-        M.cell(row=R, column=19, value="Yes" if big else "No")
+            if loc: M.cell(row=R, column=CI["Local supplier"], value=loc[0] + " - call for quote")
         if iid in ALLOW:
-            M.cell(row=R, column=22, value=ALLOW[iid][0]); M.cell(row=R, column=23, value=ALLOW[iid][1])
+            M.cell(row=R, column=CI["Budget / allowance $"], value=ALLOW[iid][0]); M.cell(row=R, column=CI["Budget basis"], value=ALLOW[iid][1])
         elif budget and not cols_:
-            M.cell(row=R, column=22, value=round(budget[0], 2))
-            why = "online only (large item: buy local)" if big else "reference only (spec or listing not a match)"
-            M.cell(row=R, column=23, value=f"Reference price, {why}: {budget[2]} - {budget[3]}"[:300])
-            if budget[1]: M.cell(row=R, column=34, value=budget[1])
-        # formulas
-        cand_all = f"K{R},L{R},M{R},N{R},P{R},R{R}"; cand_big = f"K{R},L{R},M{R},P{R}"
-        M.cell(row=R, column=20, value=f'=IF(S{R}="Yes",IF(COUNT({cand_big})=0,"",MIN({cand_big})),IF(COUNT({cand_all})=0,"",MIN({cand_all})))')
-        M.cell(row=R, column=21, value=f'=IF(T{R}="","",IF(K{R}=T{R},"Home Depot",IF(L{R}=T{R},"Lowe\'s",IF(M{R}=T{R},"Menards",IF(P{R}=T{R},O{R},IF(AND(S{R}="No",N{R}=T{R}),"Amazon",IF(AND(S{R}="No",R{R}=T{R}),Q{R},"")))))))')
-        M.cell(row=R, column=24, value=f'=IF(T{R}<>"",T{R},IF(ISNUMBER(V{R}),V{R},""))')
-        M.cell(row=R, column=25, value=f'=IF(X{R}="",0,I{R}*X{R})')
-        M.cell(row=R, column=26, value=f'=IF(T{R}<>"","Store price",IF(ISNUMBER(V{R}),IF(LEFT(W{R},9)="Reference","Budget - buy local","Allowance - get quote"),"No price - get quote"))')
-        M.cell(row=R, column=27, value=(f'=IF(T{R}="",IF(AH{R}="","",HYPERLINK(AH{R},"ref")),IF(U{R}="Home Depot",IF(AB{R}="","",HYPERLINK(AB{R},"open")),IF(U{R}="Lowe\'s",IF(AC{R}="","",HYPERLINK(AC{R},"open")),'
-                                        f'IF(U{R}="Menards",IF(AD{R}="","",HYPERLINK(AD{R},"open")),IF(U{R}="Amazon",IF(AE{R}="","",HYPERLINK(AE{R},"open")),IF(U{R}=O{R},IF(AF{R}="","",HYPERLINK(AF{R},"open")),IF(AG{R}="","",HYPERLINK(AG{R},"open"))))))))'))
+            M.cell(row=R, column=CI["Budget / allowance $"], value=round(budget[0], 2))
+            M.cell(row=R, column=CI["Budget basis"], value=f"Reference price only (wrong spec or not for purchase): {budget[2]} - {budget[3]}"[:300])
+            if budget[1]: M.cell(row=R, column=CI["Budget link"], value=budget[1])
+        K_, L_, M_, O_, P_, Q_, S_ = v("Home Depot"), v("Lowe's"), v("Menards"), v("Local $"), v("Amazon"), v("Costco"), v("Online $")
+        big_ = v("Large item?"); U_, V_, W_, X_ = v("Best in a store"), v("Best online"), v("Best price"), v("Buy at")
+        M[U_] = f'=IF(COUNT({K_},{L_},{M_},{O_})=0,"",MIN({K_},{L_},{M_},{O_}))'
+        M[V_] = f'=IF({big_}="Yes",IF(COUNT({Q_},{S_})=0,"",MIN({Q_},{S_})),IF(COUNT({P_},{Q_},{S_})=0,"",MIN({P_},{Q_},{S_})))'
+        M[W_] = f'=IF(AND({U_}="",{V_}=""),"",IF({U_}="",{V_},IF({V_}="",{U_},IF({V_}<={U_}*(1-{MARG}),{V_},{U_}))))'
+        M[X_] = (f'=IF({W_}="","",IF({W_}={U_},IF({K_}={W_},"Home Depot",IF({L_}={W_},"Lowe\'s",IF({M_}={W_},"Menards",{v("Local supplier")}))),'
+                 f'IF(AND({big_}<>"Yes",{P_}={W_}),"Amazon",IF({Q_}={W_},"Costco",{v("Online supplier")}))))')
+        Y_, Z_, AA_ = v("Budget / allowance $"), v("Budget basis"), v("Price used")
+        M[AA_] = f'=IF({W_}<>"",{W_},IF(ISNUMBER({Y_}),{Y_},""))'
+        M[v("Extended cost")] = f'=IF({AA_}="",0,{v("Qty")}*{AA_})'
+        M[v("Price status")] = (f'=IF({W_}<>"",IF({W_}={U_},IF({X_}={v("Local supplier")},"Local supplier","In store"),"Order online"),'
+                                f'IF(ISNUMBER({Y_}),IF(LEFT({Z_},9)="Reference","Budget - get quote","Allowance - get quote"),"No price - get quote"))')
+        hl = lambda col: f'IF({v(col)}="","",HYPERLINK({v(col)},"open"))'
+        M[v("Link")] = (f'=IF({W_}="",IF({v("Budget link")}="","",HYPERLINK({v("Budget link")},"ref")),IF({X_}="Home Depot",{hl("HD link")},IF({X_}="Lowe\'s",{hl("Lowe\'s link")},'
+                        f'IF({X_}="Menards",{hl("Menards link")},IF({X_}="Amazon",{hl("Amazon link")},IF({X_}="Costco",{hl("Costco link")},IF({W_}={U_},{hl("Local link")},{hl("Online link")})))))))')
         extra = []
-        if big: extra.append("Large item: buy from a Morgantown store or local supplier, not Amazon or an online shipper.")
+        if big: extra.append("Large item: a Morgantown store, local supplier, or an online HVAC / appliance seller (order ahead); not Amazon.")
         if note: extra.append(note)
-        M.cell(row=R, column=35, value=" ".join(extra)[:1500])
+        M.cell(row=R, column=CI["Notes"], value=" ".join(extra)[:1500])
         for i in range(1, len(cols) + 1):
             cl = M.cell(row=R, column=i); cl.font = F(); cl.border = BOX
-            cl.alignment = Alignment(vertical="top", wrap_text=i in (4, 5, 7, 10, 15, 17, 23, 35))
-        for i in (11, 12, 13, 14, 16, 18, 22): M.cell(row=R, column=i).font = F(color=BLUE); M.cell(row=R, column=i).number_format = MONEY
-        M.cell(row=R, column=9).font = F(color=BLUE)
-        for i in (20, 24): M.cell(row=R, column=i).number_format = MONEY
-        M.cell(row=R, column=20).font = F(True); M.cell(row=R, column=25).number_format = MONEY0; M.cell(row=R, column=25).font = F(True)
-        M.cell(row=R, column=27).font = F(color="0563C1", u="single")
-        if design: M.cell(row=R, column=6).fill = DES; M.cell(row=R, column=6).font = F(True, "9C0006")
-        if big: M.cell(row=R, column=14).fill = GRY; M.cell(row=R, column=18).fill = GRY
+            cl.alignment = Alignment(vertical="top", wrap_text=cols[i - 1] in ("Item", "Buy this (spec / model)", "What has to match", "Qty basis", "Local supplier", "Online supplier", "Budget basis", "Notes"))
+        for k in ("Home Depot", "Lowe's", "Menards", "Local $", "Amazon", "Costco", "Online $", "Budget / allowance $"):
+            M[v(k)].font = F(color=BLUE); M[v(k)].number_format = MONEY
+        M[v("Qty")].font = F(color=BLUE)
+        for k in ("Best in a store", "Best online", "Best price", "Price used"): M[v(k)].number_format = MONEY
+        M[W_].font = F(True); M[v("Extended cost")].number_format = MONEY0; M[v("Extended cost")].font = F(True)
+        M[v("Link")].font = F(color="0563C1", u="single")
+        if lvl == "Must fit / code": M[v("Spec level")].fill = FITF; M[v("Spec level")].font = F(True, "9C0006")
+        elif lvl == "Owner's pick": M[v("Spec level")].fill = OWNF
+        if big: M[P_].fill = GRY
+        b = best_py(cols_, big)
+        buy = None if b is None else (b[1] if b[1] in ("Home Depot", "Lowe's", "Menards", "Amazon", "Costco") else ("Local" if b[1] == "Local" else "Online"))
+        prod = "" if b is None else (cols_[b[1]][3] or "")
+        if b is None and iid in ALLOW: prod = ALLOW[iid][1]
+        rows.append(dict(row=R, iid=iid, house=house, trade=trade, buy=buy, unit=unit, prod=prod))
         r += 1
 LAST = r - 1
-for i in range(28, 35): M.column_dimensions[L(i)].hidden = True
+for k in ("HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link"): M.column_dimensions[CL[k]].hidden = True
 M.auto_filter.ref = f"A1:{L(len(cols))}{LAST}"
-M.conditional_formatting.add(f"Z2:Z{LAST}", CellIsRule(operator="equal", formula=['"Allowance - get quote"'], fill=ORG))
-M.conditional_formatting.add(f"Z2:Z{LAST}", CellIsRule(operator="equal", formula=['"Budget - buy local"'], fill=ORG))
-M.conditional_formatting.add(f"Z2:Z{LAST}", CellIsRule(operator="equal", formula=['"No price - get quote"'], fill=YEL))
-T = LAST + 2
-M.cell(row=T, column=4, value="TOTAL, materials before tax").font = F(True)
-M.cell(row=T, column=25, value=f"=SUM(Y2:Y{LAST})").font = F(True); M.cell(row=T, column=25).number_format = MONEY0
-M.cell(row=T + 1, column=4, value=("Blue numbers are inputs (prices found online, Dec 2026; quantities from the drawings): overwrite them with quotes and everything recalculates. "
-                                   "Pink 'DESIGN' = buy exactly this or an approved equal. Grey Amazon / online cells = large item, not bought there. "
-                                   "Orange status = allowance or budget figure, get a local quote. Yellow = no price yet.")).font = F(italic=True, size=9)
-M.cell(row=T + 1, column=4).alignment = Alignment(wrap_text=True); M.merge_cells(start_row=T + 1, start_column=4, end_row=T + 1, end_column=10); M.row_dimensions[T + 1].height = 60
-RNG = lambda col: f"Materials!${col}$2:${col}${LAST}"
+ST = CL["Price status"]
+for txt, fill in (("Allowance - get quote", ORG), ("Budget - get quote", ORG), ("No price - get quote", YEL), ("Order online", GRN)):
+    M.conditional_formatting.add(f"{ST}2:{ST}{LAST}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=fill))
+EXT = CL["Extended cost"]
+def total_rows(ws, last, label_col, ext_col, first=2):
+    t = last + 2
+    ws.cell(row=t, column=label_col, value="TOTAL of the rows shown (follows your filters)").font = F(True)
+    ws.cell(row=t, column=ext_col, value=f"=SUBTOTAL(109,{L(ext_col)}{first}:{L(ext_col)}{last})")
+    ws.cell(row=t + 1, column=label_col, value="Total of all rows (no filter)").font = F(italic=True)
+    ws.cell(row=t + 1, column=ext_col, value=f"=SUM({L(ext_col)}{first}:{L(ext_col)}{last})")
+    for rr in (t, t + 1):
+        ws.cell(row=rr, column=ext_col).number_format = MONEY0; ws.cell(row=rr, column=ext_col).font = F(rr == t)
+        for i in range(1, ext_col + 1): ws.cell(row=rr, column=i).fill = TOT
+    return t
+total_rows(M, LAST, CI["Item"], CI["Extended cost"])
+M.cell(row=LAST + 5, column=CI["Item"], value=("Blue = inputs (prices found online Dec 2026, quantities from the drawings): type a quote over any of them. Best price = the cheapest store "
+    "(Home Depot, Lowe's, Menards, local supplier) unless an online price (Amazon, Costco, other online seller) beats it by the margin on the Summary sheet. "
+    "Spec level: red = must fit / code, purple = owner's pick (OK to change), plain = any brand. Grey Amazon cell = large item, not from Amazon.")).font = F(italic=True, size=9)
+M.cell(row=LAST + 5, column=CI["Item"]).alignment = Alignment(wrap_text=True); M.merge_cells(start_row=LAST + 5, start_column=CI["Item"], end_row=LAST + 5, end_column=CI["Qty basis"]); M.row_dimensions[LAST + 5].height = 60
+RNG = lambda col: f"'All materials'!${CL[col]}$2:${CL[col]}${LAST}"
+
+# ------------------------------------------------------------------ one sheet per place
+PLACES = [("Home Depot", "Home Depot"), ("Lowe's", "Lowe's"), ("Menards", "Menards"), ("Amazon", "Amazon"), ("Costco", "Costco"),
+          ("Online suppliers", "Online"), ("Local suppliers + quotes", "Local")]
+sc = ["Trade", "House", "ID", "Item", "Product listed there (as found)", "Spec level", "What has to match", "Qty", "Unit", "Unit price", "Extended", "Store / supplier", "Link", "Still cheapest here?", "Notes"]
+sw = [14, 7, 6, 34, 44, 13, 34, 7, 8, 11, 12, 22, 7, 16, 40]
+placesheets = []
+for title, key in PLACES:
+    sel = [x for x in rows if (x["buy"] == key) or (key == "Local" and x["buy"] in (None, "Local"))]
+    ws = wb.create_sheet(title[:31]); placesheets.append(ws.title)
+    hdr(ws, 1, sc, sw); ws.freeze_panes = "E2"
+    rr = 2
+    for x in sorted(sel, key=lambda x: (ORDER.index(x["trade"]), x["iid"], x["house"] != "441")):
+        R = x["row"]; ref = lambda col: f"'All materials'!{CL[col]}{R}"
+        vals = [f"={ref('Trade')}", f"={ref('House')}", f"={ref('ID')}", f"={ref('Item')}", (x["prod"] or "(see 'Buy this' on All materials)")[:250], f"={ref('Spec level')}",
+                f'=IF({ref("What has to match")}="","",{ref("What has to match")})', f"={ref('Qty')}", f"={ref('Unit')}", f'={ref("Price used")}', f"={ref('Extended cost')}",
+                f'=IF({ref("Buy at")}="",{ref("Price status")},{ref("Buy at")})', f"={ref('Link')}",
+                (f'=IF({ref("Buy at")}="",{ref("Price status")},"Yes")' if key == "Local" else f'=IF({ref("Buy at")}="{title if key != "Online" else ""}","Yes","Now: "&{ref("Buy at")})') if key not in ("Online",) else f'=IF({ref("Price status")}="Order online","Yes","Now: "&{ref("Buy at")})',
+                f'=IF({ref("Notes")}="","",{ref("Notes")})']
+        if key == "Local": vals[13] = f'=IF({ref("Buy at")}="",{ref("Price status")},IF({ref("Price status")}="Local supplier","Yes","Now: "&{ref("Buy at")}))'
+        for i, val in enumerate(vals, 1):
+            cl = ws.cell(row=rr, column=i, value=val); cl.font = F(); cl.border = BOX
+            cl.alignment = Alignment(vertical="top", wrap_text=i in (4, 5, 7, 12, 15))
+        ws.cell(row=rr, column=10).number_format = MONEY; ws.cell(row=rr, column=11).number_format = MONEY0; ws.cell(row=rr, column=11).font = F(True)
+        ws.cell(row=rr, column=8).font = F(color=GREEN); ws.cell(row=rr, column=13).font = F(color="0563C1", u="single")
+        rr += 1
+    last = max(rr - 1, 2)
+    ws.auto_filter.ref = f"A1:{L(len(sc))}{last}"
+    ws.conditional_formatting.add(f"N2:N{last}", FormulaRule(formula=['LEFT($N2,4)="Now:"'], fill=YEL))
+    ws.conditional_formatting.add(f"F2:F{last}", CellIsRule(operator="equal", formula=['"Must fit / code"'], fill=FITF))
+    t = total_rows(ws, last, 4, 11)
+    # by-trade block (all rows of this sheet)
+    ws.cell(row=t + 3, column=4, value="By trade (all rows on this sheet)").font = F(True)
+    for j, tr in enumerate(ORDER):
+        ws.cell(row=t + 4 + j, column=4, value=tr).font = F()
+        ws.cell(row=t + 4 + j, column=11, value=f'=SUMIFS(K2:K{last},A2:A{last},D{t + 4 + j})').number_format = MONEY0
+    ws.cell(row=t + 4 + len(ORDER), column=4, value="Note: 'Still cheapest here?' turns yellow if a price you typed moved this line to another place.").font = F(italic=True, size=9)
 
 # ------------------------------------------------------------------ Summary
 S.column_dimensions["A"].width = 44
 for col in "BCDEFG": S.column_dimensions[col].width = 15
 S["A1"] = "Material list: 441 Baird St and 390 Forest Ave"; S["A1"].font = F(True, size=14)
-S["A2"] = "Interior gut, materials only (no labor except where a line says installed). Prices are online snapshots from Dec 2026: check before buying."; S["A2"].font = F(italic=True, size=9)
+S["A2"] = "Interior gut, materials only (no labor). Prices are online snapshots from Dec 2026: check before buying."; S["A2"].font = F(italic=True, size=9)
 S["A4"] = "Inputs"; S["A4"].font = F(True)
-S["A5"] = "Sales tax (WV 6 % + Morgantown 1 %)"; S["B5"] = 0.07
-S["A6"] = "Contingency (quantities ± 10-15 %, price changes)"; S["B6"] = 0.10
-S["A7"] = "441 Baird: finished floor area (sf)"; S["B7"] = 2106
-S["A8"] = "390 Forest: finished floor area (sf)"; S["B8"] = 3058
-for a in ("B5", "B6"): S[a].number_format = "0.0%"
-for a in ("B5", "B6", "B7", "B8"): S[a].font = F(color=BLUE); S[a].fill = YEL
-S["C5"] = "Assumption: WV state 6 % plus Morgantown's 1 % municipal sales tax. Confirm with the city."
-S["C6"] = "Assumption: 10 % for missed items, waste and price moves."
-S["C7"] = "From the drawing model (rooms of all three levels)."
-S["C8"] = "From the drawing model (four levels incl. the attic)."
-for a in ("C5", "C6", "C7", "C8"): S[a].font = F(italic=True, size=9)
-for a in ("A4", "A5", "A6", "A7", "A8"): S[a].font = F(bold=(a == "A4"))
-TR = ["Mechanical", "Plumbing", "Electrical", "Insulation", "Drywall & framing", "Finishes", "Appliances"]
-row0 = 10
-for i, h in enumerate(["Trade", "441 Baird", "390 Forest", "Both houses", "441 share of trade", "390 share of trade", "Cost per sf 441 / 390"], 1):
+inp = [("A5", "Sales tax (WV 6 % + Morgantown 1 %)", 0.07, "0.0%", "Assumption: WV state 6 % plus Morgantown's 1 % municipal sales tax. Confirm with the city."),
+       ("A6", "Contingency (quantities ± 10-15 %, price changes)", 0.10, "0.0%", "Assumption: 10 % for missed items, waste and price moves."),
+       ("A7", "Online must beat the stores by at least", MARGIN, "0.0%", "Owner: buy from Home Depot / Lowe's / Menards unless an online price clearly wins (shipping wait is OK)."),
+       ("A8", "441 Baird: finished floor area (sf)", 2106, "#,##0", "From the drawing model (three levels)."),
+       ("A9", "390 Forest: finished floor area (sf)", 3058, "#,##0", "From the drawing model (four levels incl. the attic).")]
+for a, lab, val, fmt, why in inp:
+    rw = int(a[1:]); S[a] = lab; S[a].font = F(); S[f"B{rw}"] = val; S[f"B{rw}"].number_format = fmt; S[f"B{rw}"].font = F(color=BLUE); S[f"B{rw}"].fill = YEL
+    S[f"C{rw}"] = why; S[f"C{rw}"].font = F(italic=True, size=9)
+row0 = 11
+for i, h in enumerate(["Trade", "441 Baird", "390 Forest", "Both houses", "441 share", "390 share", "Per sf 441 / 390"], 1):
     cl = S.cell(row=row0, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.alignment = Alignment(wrap_text=True, horizontal="center"); cl.border = BOX
-S.row_dimensions[row0].height = 30
-for j, t in enumerate(TR):
+for j, t in enumerate(ORDER):
     R = row0 + 1 + j
     S.cell(row=R, column=1, value=t)
-    S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"441",{RNG("C")},$A{R})')
-    S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"390",{RNG("C")},$A{R})')
-    S.cell(row=R, column=4, value=f"=B{R}+C{R}")
-    S.cell(row=R, column=5, value=f"=IF(D{R}=0,0,B{R}/D{R})"); S.cell(row=R, column=6, value=f"=IF(D{R}=0,0,C{R}/D{R})")
-    S.cell(row=R, column=7, value=f'=TEXT(B{R}/$B$7,"$0.00")&" / "&TEXT(C{R}/$B$8,"$0.00")')
-RT = row0 + 1 + len(TR)
+    S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"441",{RNG("Trade")},$A{R})')
+    S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"390",{RNG("Trade")},$A{R})')
+    S.cell(row=R, column=4, value=f"=B{R}+C{R}"); S.cell(row=R, column=5, value=f"=IF(D{R}=0,0,B{R}/D{R})"); S.cell(row=R, column=6, value=f"=IF(D{R}=0,0,C{R}/D{R})")
+    S.cell(row=R, column=7, value=f'=TEXT(B{R}/$B$8,"$0.00")&" / "&TEXT(C{R}/$B$9,"$0.00")')
+RT = row0 + 1 + len(ORDER)
 S.cell(row=RT, column=1, value="Materials subtotal")
 for col in "BCD": S[f"{col}{RT}"] = f"=SUM({col}{row0 + 1}:{col}{RT - 1})"
-S[f"E{RT}"] = f"=IF(D{RT}=0,0,B{RT}/D{RT})"; S[f"F{RT}"] = f"=IF(D{RT}=0,0,C{RT}/D{RT})"; S[f"G{RT}"] = f'=TEXT(B{RT}/$B$7,"$0.00")&" / "&TEXT(C{RT}/$B$8,"$0.00")'
+S[f"E{RT}"] = f"=IF(D{RT}=0,0,B{RT}/D{RT})"; S[f"F{RT}"] = f"=IF(D{RT}=0,0,C{RT}/D{RT})"; S[f"G{RT}"] = f'=TEXT(B{RT}/$B$8,"$0.00")&" / "&TEXT(C{RT}/$B$9,"$0.00")'
 S.cell(row=RT + 1, column=1, value="Sales tax")
 for col in "BC": S[f"{col}{RT + 1}"] = f"={col}{RT}*$B$5"
 S[f"D{RT + 1}"] = f"=B{RT + 1}+C{RT + 1}"
@@ -215,95 +320,74 @@ for col in "BCD": S[f"{col}{RT + 3}"] = f"=SUM({col}{RT}:{col}{RT + 2})"
 S.cell(row=RT + 4, column=1, value="Per apartment (3 in each house)")
 for col in "BC": S[f"{col}{RT + 4}"] = f"={col}{RT + 3}/3"
 for R in range(row0 + 1, RT + 5):
-    for i in range(1, 8):
-        cl = S.cell(row=R, column=i); cl.border = BOX
-        if cl.font is None or not cl.font.bold: cl.font = F(bold=R in (RT, RT + 3))
+    for i in range(1, 8): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F(bold=R in (RT, RT + 3))
     for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
     for col in "EF": S[f"{col}{R}"].number_format = PCT
-# where the money is not firm yet
-R2 = RT + 7
-S.cell(row=R2, column=1, value="How firm are these numbers?").font = F(True)
-for i, h in enumerate(["Price status", "441 Baird", "390 Forest", "Both houses", "Lines"], 1):
-    cl = S.cell(row=R2 + 1, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
-for j, stt in enumerate(["Store price", "Budget - buy local", "Allowance - get quote", "No price - get quote"]):
-    R = R2 + 2 + j
-    S.cell(row=R, column=1, value=stt)
-    S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"441",{RNG("Z")},$A{R})')
-    S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"390",{RNG("Z")},$A{R})')
-    S.cell(row=R, column=4, value=f"=B{R}+C{R}")
-    S.cell(row=R, column=5, value=f'=COUNTIF({RNG("Z")},$A{R})')
-    for i in range(1, 6): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F()
-    for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
-# where to buy
-R3 = R2 + 8
-S.cell(row=R3, column=1, value="Where the cheapest price is (store-priced lines)").font = F(True)
-for i, h in enumerate(["Store", "441 Baird", "390 Forest", "Both houses", "Lines"], 1):
-    cl = S.cell(row=R3 + 1, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
-stores = ["Home Depot", "Lowe's", "Menards", "Amazon"]
-others = sorted({x for c in catalog.C for x in [table(c[0], c[6])[0].get(k, (0, 0, None))[2] for k in ("Local", "Online")] if x})
-for j, stn in enumerate(stores + others):
-    R = R3 + 2 + j
-    S.cell(row=R, column=1, value=stn)
-    S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"441",{RNG("U")},$A{R})')
-    S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Y")},{RNG("B")},"390",{RNG("U")},$A{R})')
-    S.cell(row=R, column=4, value=f"=B{R}+C{R}"); S.cell(row=R, column=5, value=f'=COUNTIF({RNG("U")},$A{R})')
-    for i in range(1, 6): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F()
-    for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
-# chart
+def small(r0, title, heads, labels, crit_col, cnt=True):
+    S.cell(row=r0, column=1, value=title).font = F(True)
+    for i, h in enumerate(heads, 1):
+        cl = S.cell(row=r0 + 1, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.border = BOX
+    for j, lab in enumerate(labels):
+        R = r0 + 2 + j
+        S.cell(row=R, column=1, value=lab)
+        S.cell(row=R, column=2, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"441",{RNG(crit_col)},$A{R})')
+        S.cell(row=R, column=3, value=f'=SUMIFS({RNG("Extended cost")},{RNG("House")},"390",{RNG(crit_col)},$A{R})')
+        S.cell(row=R, column=4, value=f"=B{R}+C{R}"); S.cell(row=R, column=5, value=f'=COUNTIF({RNG(crit_col)},$A{R})')
+        for i in range(1, 6): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F()
+        for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
+    return r0 + 2 + len(labels)
+nr = small(RT + 7, "How firm are these numbers?", ["Price status", "441 Baird", "390 Forest", "Both houses", "Lines"],
+           ["In store", "Order online", "Local supplier", "Budget - get quote", "Allowance - get quote", "No price - get quote"], "Price status")
+others = sorted({x for c in catalog.C for k in ("Local", "Online") for x in [table(c[0], c[6])[0].get(k, (0, 0, None))[2]] if x})
+nr = small(nr + 2, "Where to buy (cheapest place per line, after the online margin)", ["Buy at", "441 Baird", "390 Forest", "Both houses", "Lines"],
+           ["Home Depot", "Lowe's", "Menards", "Amazon", "Costco"] + others, "Buy at")
 ch = BarChart(); ch.type = "bar"; ch.grouping = "clustered"; ch.title = "Materials by trade (before tax)"
-data = Reference(S, min_col=2, max_col=3, min_row=row0, max_row=RT - 1); cats = Reference(S, min_col=1, min_row=row0 + 1, max_row=RT - 1)
-ch.add_data(data, titles_from_data=True); ch.set_categories(cats); ch.height = 9; ch.width = 18
-ch.roundedCorners = False; ch.legend.overlay = False; ch.title.overlay = False; ch.x_axis.delete = False; ch.y_axis.delete = False
+ch.add_data(Reference(S, min_col=2, max_col=3, min_row=row0, max_row=RT - 1), titles_from_data=True); ch.set_categories(Reference(S, min_col=1, min_row=row0 + 1, max_row=RT - 1))
+ch.height = 9; ch.width = 18; ch.roundedCorners = False; ch.legend.overlay = False; ch.title.overlay = False; ch.x_axis.delete = False; ch.y_axis.delete = False
 ch.y_axis.numFmt = '$#,##0'; ch.y_axis.majorGridlines = None
 S.add_chart(ch, "I4")
-S.freeze_panes = "A4"
 
-# ------------------------------------------------------------------ Local suppliers
-LS = wb.create_sheet("Local suppliers")
+# ------------------------------------------------------------------ supplier directory
+LS = wb.create_sheet("Supplier directory")
 hdr(LS, 1, ["Name", "Trade", "Address", "Phone", "Website", "Carries", "Sells to", "Note"], [32, 16, 34, 16, 34, 40, 20, 50])
 seen = set(); r = 2
-for s_ in LOCAL:
-    nm = (s_.get("name") or "").strip()
-    key = re.sub(r"[^a-z]", "", nm.lower())[:18]
+dirrows = [dict(name="Menards (nearest store)", trade="All trades", address=(MEN or {}).get("nearest_store", "351 Brattice Dr, Westover, WV 26501"), phone="304-983-7400",
+                url=(MEN or {}).get("url", ""), carries="Lumber, drywall, plumbing, electrical, flooring, appliances", sells_to="Public", note=f"Delivery line 304-983-7417. {(MEN or {}).get('note', '')}")] + LOCAL
+for s_ in dirrows:
+    nm = (s_.get("name") or "").strip(); key = re.sub(r"[^a-z]", "", nm.lower())[:18]
     if not nm or key in seen: continue
     seen.add(key)
-    vals = [nm, s_.get("trade", ""), s_.get("address", ""), s_.get("phone", ""), s_.get("url", ""), s_.get("carries", ""), s_.get("sells_to", ""), s_.get("note", "")]
-    for i, v in enumerate(vals, 1):
-        cl = LS.cell(row=r, column=i, value=v); cl.font = F(); cl.border = BOX; cl.alignment = Alignment(wrap_text=True, vertical="top")
+    for i, k in enumerate(("name", "trade", "address", "phone", "url", "carries", "sells_to", "note"), 1):
+        cl = LS.cell(row=r, column=i, value=s_.get(k, "")); cl.font = F(); cl.border = BOX; cl.alignment = Alignment(wrap_text=True, vertical="top")
     r += 1
-if MEN:
-    vals = ["Menards (nearest store)", "All trades", MEN.get("nearest_store", ""), "", MEN.get("url", ""), "Lumber, drywall, plumbing, electrical, flooring, appliances", "Public",
-            f"Delivers to Morgantown: {MEN.get('delivers_to_morgantown')}. {MEN.get('note', '')}"]
-    for i, v in enumerate(vals, 1):
-        cl = LS.cell(row=r, column=i, value=v); cl.font = F(); cl.border = BOX; cl.alignment = Alignment(wrap_text=True, vertical="top")
 LS.freeze_panes = "A2"
 
 # ------------------------------------------------------------------ Notes
-N = wb.create_sheet("Notes")
-N.column_dimensions["A"].width = 120
+N = wb.create_sheet("Notes"); N.column_dimensions["A"].width = 120
 notes = [
  ("HOW TO USE", True),
- ("Materials: one line per item per house. Filter by House or Trade (the header row has filters). Blue cells are inputs: replace any price with a quote and the totals update.", False),
- ("Best price = the lowest store price seen for that line. For large items (furnaces, condensers, coils, water heaters, appliances, panels, dehumidifier) only Morgantown-area stores and local suppliers count; Amazon and online shippers are shown greyed for reference only.", False),
- ("Price status: 'Store price' = a listed price. 'Budget - buy local' = only an online/reference price exists; buy the item locally and expect a similar price. 'Allowance - get quote' = no listed price (dealer-only equipment or a mix of small parts); the figure is an estimate. 'No price - get quote' = not priced; it adds $0 to the totals.", False),
- ("DESIGN - do not substitute: the drawings depend on this exact type or size (cabinet width, venting type, side-discharge condenser, breaker brand, door core, appliance width). An equal is only OK if it meets every point in 'Why it can't change'.", False),
+ ("'All materials' has every line (one per item per house). Each store / place has its own sheet with the lines that are cheapest there, sorted by trade. Every sheet has filters on its header row; the TOTAL under each list adds only the rows you can see, so filter by trade, house or anything else and the total follows.", False),
+ ("Blue cells on 'All materials' are inputs. Type a quote over any price and every total and store sheet updates. If that moves a line to another store, its 'Still cheapest here?' cell turns yellow on the old store's sheet.", False),
+ ("Buying rule (owner, 12 Dec 2026): Home Depot, Lowe's, Menards or a local supplier by default. An online price (Amazon, Costco, an online HVAC / appliance seller) only wins when it is cheaper by at least the margin on the Summary sheet (15 %), since it has to be ordered and waited for. Large items (furnaces, condensers, heaters, appliances, panels) never come from Amazon.", False),
+ ("Spec level: 'Must fit / code' = it has to match the size, type or code point in 'What has to match' (any brand that does is fine). 'Owner's pick' = your earlier choice, OK to change. 'Any brand' = buy whatever is cheapest.", False),
+ ("Price status: In store / Local supplier / Order online = a listed price. 'Allowance - get quote' = no store lists it (or a mix of small parts); the figure is an estimate. 'Budget - get quote' = only a reference price for a different spec was found.", False),
+ ("", False),
+ ("CHANGES 12 DEC 2026 (owner: be less strict)", True),
+ ("Water heaters: a store model (A.O. Smith Signature 500 at Lowe's, or Richmond power direct vent at Home Depot), 50 gal power direct vent, 40-45k. The M and P sets are updated. Confirm the tank is 22 in. across or less.", False),
+ ("390 furnaces: one standard type for all three (a 14 in. 96 % 2-stage upflow, Goodman GR9T priced) instead of two Daikin models; Apt C keeps its two zones with a zone panel. Thermostats: ordinary programmable ones. 441 F-1 still has to install downflow.", False),
+ ("Condensers: any side-discharge unit (Goodman GXV6SS priced online, about $2,200-2,300) instead of only Daikin Fit.", False),
+ ("Dehumidifier: AprilAire E070 at Home Depot / Lowe's is an approved equal of the Santa Fe.", False),
  ("", False),
  ("SCOPE AND QUANTITIES", True),
- ("Interior gut only: windows, entry doors, siding, roof and foundation stay (DM-001). Labor is not included, except the spray-foam line, which is priced installed (a sub does it).", False),
- ("Quantities come from the drawing models (rooms, fixtures, devices, circuits, registers, F-001 / I-001 for 441). Pipe, wire and duct lengths are estimates per fixture / circuit / register: about ±15 %. 390 has no insulation or finish set yet, so its insulation and wall areas are measured from the model with stated assumptions.", False),
- ("390 attic baths are counted as tubs until you decide on the walk-in showers.", False),
- ("441 F-1 must be a downflow-capable 14 in. furnace (Carrier 59TP6 class). The Goodman GR9T priced for F-2 and 390 F-B is upflow/horizontal only.", False),
- ("Panels are Square D Homeline, so every breaker must be Homeline (retail 'C'/'CP' packages are the same breaker). Dual-function / GFCI types are what the E sets call for.", False),
- ("Spray foam (I01) is priced as DIY kits (materials only, about $1.57 per board ft). Installed by a Morgantown sub it runs about $1.00-1.60 per board ft including labor, so a sub is likely cheaper than doing it yourself: Ultra Seal (Morgantown) and Ameri-Foam (Albright) quote it.", False),
- ("441 dryers: the M sets give each one a 4 in. vent to the outside, so a cheaper vented 24 in. dryer works as well as the heat-pump model priced.", False),
- ("Countertops: priced as laminate (budget). White quartz from a local fabricator runs roughly $70-100 per sq ft installed: get a quote (Preferred Surfaces, Morgantown).", False),
+ ("Interior gut only: windows, entry doors, siding, roof and foundation stay (DM-001). Labor is not included.", False),
+ ("Quantities come from the drawing models (rooms, fixtures, devices, circuits, registers; F-001 / I-001 for 441). Pipe, wire and duct lengths are estimates per fixture / circuit / register, about ±15 %. 390 has no insulation or finish set yet, so its areas are measured from the model with stated assumptions. 390 attic baths are counted as tubs until you decide on the showers.", False),
+ ("Spray foam is priced as DIY kits (about $1.57 per board ft). A Morgantown installer quotes about $1.00-1.60 per board ft with labor, likely cheaper: Ultra Seal (Morgantown), Ameri-Foam (Albright).", False),
+ ("441 dryers vent outside (M sets), so a cheaper vented 24 in. dryer works as well as the heat-pump model priced. Countertops are priced as laminate; white quartz from a local fabricator is about $70-100 per sq ft installed.", False),
  ("", False),
  ("PRICES", True),
- ("Found with web searches in December 2026 and read from search-result text, not from live product pages. Some listings are older snapshots or sale prices. Treat them as a comparison, and check the live price and stock before buying.", False),
- ("Menards' nearest store is in Westover (borders Morgantown). Home Depot and Lowe's have Morgantown stores. Local supply houses (Ferguson, State Electric, CED, Koval, 84 Lumber...) don't post prices: call them with this list for a quote; contractor pricing there is often lower than retail for pipe, wire and HVAC parts.", False),
- ("Sales tax and contingency are inputs on the Summary sheet.", False),
+ ("Found with web searches in December 2026, read from search-result text, not live product pages. Some are older snapshots or sale prices; Costco's are member prices, many delivered. Check the live price before buying.", False),
 ]
 for i, (t, b) in enumerate(notes, 1):
     cl = N.cell(row=i, column=1, value=t); cl.font = F(bold=b, size=11 if b else 10); cl.alignment = Alignment(wrap_text=True, vertical="top")
-wb.move_sheet("Notes", offset=-2)
-wb.save(OUT); print("saved", OUT, "lines", LAST - 1)
+wb.move_sheet("Notes", offset=-(len(wb.sheetnames) - 2))
+wb.save(OUT); print("saved", OUT, "lines", LAST - 1, "place sheets", placesheets)

@@ -413,13 +413,13 @@ def gas(pdf):
     rows = [["Apt", "Pipe section", "Load kBtu/h", "Longest run", "Size", "Table"]]
     for k, a in (("1", "A"), ("2", "B")):
         r = R[k]; c = r["cap"]
-        rows += [[a, f"Meter to closet {k}", "102", f"{r['run']:.0f} ft (use {r['col']})", "3/4 in.", f"{c[1]}"], ["", f"To F-{k} (40k)", "40", "", "1/2 in.", f"{c[0]}"], ["", f"To WH-{k} (62k)", "62", "", "1/2 in.", f"{c[0]}"]]
+        rows += [[a, f"Meter to closet {k}", "85", f"{r['run']:.0f} ft (use {r['col']})", "3/4 in.", f"{c[1]}"], ["", f"To F-{k} (40k)", "40", "", "1/2 in.", f"{c[0]}"], ["", f"To WH-{k} (45k)", "45", "", "1/2 in.", f"{c[0]}"]]
     lk.tbl(bg, C, 3.6, 3.08, "Gas sizing · longest-run method, IFGC Table 402.4(2)", [.4, 1.35, .85, 1.25, .6, .55], rows, fs=4.6, rh=.165)
     # the two closets as a small diagram
     x0, y0 = 9.2, 2.95; lk.txt(bg, C, x0, y0 + .05, "In each closet", fs=6.2, ha="left", bold=True, halo=False)
     for j, (k, yy) in enumerate((("2", y0 - .55), ("1", y0 - 1.55))):
         lk.pipe(bg, C, "G", "3/4", [(x0 + .2, yy - .6), (x0 + .2, yy), (x0 + 1.2, yy)], k=.6)
-        for xx, nm in ((x0 + 1.2, f"WH-{k}\n62k"), (x0 + 2.4, f"F-{k}\n40k")):
+        for xx, nm in ((x0 + 1.2, f"WH-{k}\n45k"), (x0 + 2.4, f"F-{k}\n40k")):
             lk.pipe(bg, C, "G", "1/2", ([(x0 + 1.2, yy)] if nm[0] == "F" else []) + [(xx, yy), (xx, yy - .33)], k=.6)
             lk.valve(bg, C, (xx, yy - .13), vert=True, k=.5); bg.add_patch(Rectangle((xx - .2, yy - .62), .4, .28, fc="#f3e9f7", ec="#7d6a93", lw=.6))
             lk.txt(bg, C, xx + .28, yy - .47, nm, fs=4.2, ha="left", halo=False)

@@ -350,7 +350,7 @@ def gas(pdf, look):
     updown(ax, look, GR, "G", "3/4", up=True, k=k * 1.1); vf, vw = ((GR[0] + pf[0]) / 2, pf[1]), ((GR[0] + pw[0]) / 2, pw[1])
     valve(ax, look, vf, k=k * .8); valve(ax, look, vw, k=k * .8)
     L = (lambda s: s) if look != "C" else (lambda s: s.capitalize())
-    txt(ax, look, (FU[0] + FU[2]) / 2, (FU[1] + FU[3]) / 2, "F-1\n40 MBH" if look != "C" else "F-1 furnace\n40,000 Btu/h", fs=6, bold=True); txt(ax, look, WH[0] + .1, WH[1] - .15, "WH-1\n62 MBH" if look != "C" else "WH-1\n62,000 Btu/h", fs=6, bold=True)
+    txt(ax, look, (FU[0] + FU[2]) / 2, (FU[1] + FU[3]) / 2, "F-1\n40 MBH" if look != "C" else "F-1 furnace\n40,000 Btu/h", fs=6, bold=True); txt(ax, look, WH[0] + .1, WH[1] - .15, "WH-1\n45 MBH" if look != "C" else "WH-1\n45,000 Btu/h", fs=6, bold=True)
     note(ax, look, GR, (21.75, 17.55), '3/4" G UP FROM BASEMENT\n102 MBH' if look != "C" else '3/4" black steel riser\nfrom basement · 102,000 Btu/h', fs=5.4, sy="G", ha="center")
     note(ax, look, vf, (22.0, 18.0), '1/2" G, GAS COCK,\nUNION, DRIP LEG' if look != "C" else '1/2" · gas cock, union,\ndrip leg', fs=5.4, sy="G")
     note(ax, look, vw, (22.1, 17.1), '1/2" G, GAS COCK,\nUNION, DRIP LEG' if look != "C" else '1/2" · gas cock, union,\ndrip leg', fs=5.4, sy="G")

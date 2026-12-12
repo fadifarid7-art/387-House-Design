@@ -291,7 +291,7 @@ def x3(pdf):
         if not (18.6 < x_ < 24.6 and 13.7 < y_ < 21.2): t.remove()
     h, lab = gas(ax, k=.45); P = Tags(fig, ax, hard, h)
     for p, t, col in lab: P.put(p, t, col, fs=5.4, r0=.3, rmax=3.0, near=.1)
-    P.label((FU[0] + 1.2, FU[1] + .6), "FURNACE F-1\n40,000 Btu/h", PAN, r0=0, fs=5.2, bold=True); P.label((WH[0] + .1, WH[1] - .1), "WH-1\n62,000 Btu/h", PAN, r0=0, fs=5.2, bold=True)
+    P.label((FU[0] + 1.2, FU[1] + .6), "FURNACE F-1\n40,000 Btu/h", PAN, r0=0, fs=5.2, bold=True); P.label((WH[0] + .1, WH[1] - .1), "WH-1\n45,000 Btu/h", PAN, r0=0, fs=5.2, bold=True)
     # ---- the diagram
     X0 = 7.6; Y0 = 9.62; m.h2(bg, X0, Y0, "2  DIAGRAM: BOTH APARTMENTS (NOT TO SCALE)", 6.4)
     def pipe(pts, lw=1.3): bg.plot([p[0] for p in pts], [p[1] for p in pts], color=GAS, lw=lw, ls=(0, (5, 1.4, 1, 1.4)), solid_capstyle="round")

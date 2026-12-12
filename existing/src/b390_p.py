@@ -21,7 +21,7 @@ DV = {"x+": (1, 0), "x-": (-1, 0), "y+": (0, 1), "y-": (0, -1)}
 TUBEND = {3: ("x-", "x-"), 4: ("y+", "y+"), 5: ("x-",), 6: ("x-", "x+")}      # valve end of each tub in L["fx"] order (the access panels on the A sheets)
 GASCAP = {40: (81, 170, 320), 50: (72, 151, 284), 70: (60, 126, 237)}        # IFGC Table 402.4(2): cfh for 1/2, 3/4, 1 in. Sch. 40 pipe, 0.5 in. w.c. drop
 GASRUN = {3: ("Lower", 40, 40), 4: ("Middle", 50, 40), 5: ("Upper", 70, 40)}  # kitchen level: (flat, ASSUMED longest run in ft, furnace input in 1000 Btu/h: M-001)
-WHIN = 62                                                                    # 50 gal high-input power direct vent, about 62,000 Btu/h
+WHIN = 45                                                                    # 50 gal power direct vent, 40-45k Btu/h (owner, 12 Dec 2026: store model, e.g. A.O. Smith Signature 500)
 RANGE_FUEL = {**b.RANGE_FUEL, 5: "electric"}                                  # every range is electric (E sheets, design basis); build390 records the old gas range upstairs
 
 
@@ -615,11 +615,11 @@ def notes_sheet(pdf):
             row("DW", "Dishwasher hookup", "Hot off the sink stop; drain hose to the sink tailpiece above the trap, with a high loop", "dw"),
             row("WB", "Washer box", "1/2 in. hot + cold, hammer arrestors; 2 in. standpipe 18 to 42 in. above its trap weir (IPC 802.4.3), trap accessible, vented", ("washer", "wdstack")),
             row("FD", "Funnel drain", "At each heater: 2 in. trapped, vented hub with a strainer, rim 2 in. up, air gap (IPC 802), trap primer; PD, T&P, CD, DV hose", "wh"),
-            row("WH", "Water heater", "50 gal gas, high input, power direct vent (PDV): 22 in. max. across, 118-125 gal first hour; pan + leak shutoff", "wh")]
+            row("WH", "Water heater", "50 gal gas, power direct vent (PDV), 40-45k Btu/h: 22 in. max. across; pan + leak shutoff", "wh")]
     H(0.5, 9.82, "Fixture schedule"); y = table(bg, 0.5, 9.66, [0.4, 1.1, 5.15, 0.5, 0.55, 0.5, 0.45], rows, fs=5.4, rh=0.18)
     H(0.5, y - 0.19, "Water heater schedule")
     wr = [["Tag", "Where", "Serves", "Heater", "Gas input", "With each"]] + [
-        [f"WH-{k}", w, f"{fl} flat" + (", levels 5 + 6" if len(lv) > 1 else ""), "50 gal PDV (e.g. GPDX-50L)", "about 62,000 Btu/h", f"6 in. stand, 24 in. pan, LS + ASV, DV, ET, T&P to FD-{k}: detail 1"]
+        [f"WH-{k}", w, f"{fl} flat" + (", levels 5 + 6" if len(lv) > 1 else ""), "50 gal PDV (e.g. Signature 500 G6-PDT5045NV)", "about 45,000 Btu/h", f"6 in. stand, 24 in. pan, LS + ASV, DV, ET, T&P to FD-{k}: detail 1"]
         for k, w, (fl, lv) in zip("ABC", ("Laundry / mech. 105", "Mech. closet 208", "Mech. closet 307"), FLATS)]
     y = table(bg, 0.5, y - 0.33, [0.5, 1.3, 1.4, 1.65, 0.9, 3.2], wr, fs=5.2, rh=0.18)
     H(0.5, y - 0.2, "Drain and vent riser: stacks S1 to S4 (not to scale)"); riser(bg, 0.5, 2.3)
@@ -633,7 +633,7 @@ def notes_sheet(pdf):
     yg = TB(yg - 0.2, "How the gas table was made", [
         "Natural gas, one meter per flat, under 2 psi. Longest-run", "method, IFGC Table 402.4(2): Sch. 40 steel, 0.5 in. w.c. drop,", "1,000 Btu per cu ft; every section at the flat's longest run.",
         "Runs ASSUMED: lower 40 ft, middle 50 ft, upper 70 ft. The", "meters exist but their place is not recorded: measure, then", "re-check. Loads: furnaces 40,000 (M-001); water heaters about",
-        "62,000 (50 gal high input). Every range and dryer is", "electric (E sheets): no gas to them."])
+        "45,000 (50 gal PDV, store model). Every range and dryer is", "electric (E sheets): no gas to them."])
     yg = TB(yg - 0.03, "Basis of design: to confirm", [
         "IPC / IFGC (a 3-unit building), design intent, to be confirmed", "by the licensed plumber and gas fitter. Drains PVC, wet-vented", "bath groups (IPC 912). S1 (stack S, chase): attic baths, middle",
         "bath 2, its washer, FD-B and FD-C. Lower bath 1, washer, FD-A:", "the building drain by S1's base (IPC 704.3). S2 (old box: if it", "is a flue, S2 moves; 45s in the lower ceiling to the pier box,",

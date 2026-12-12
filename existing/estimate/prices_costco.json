@@ -1,0 +1,586 @@
+{
+ "items": [
+  {
+   "id": "A01",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Mora 18 cu. ft. Top Freezer Refrigerator",
+     "model": "MRT180N6AWD",
+     "price": 649.99,
+     "pack": "each",
+     "price_per_unit": 649.99,
+     "url": "https://www.costco.com/mora-18-cu.-ft.-top-freezer-refrigerator.product.4000181299.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Main product page $649.99; a category page showed $579.99 sale valid thru 3/23/26 (expired). Listed under 28-30 in wide category; one listing showed out of stock for delivery. Delivery only item, install not stated."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A02",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "GE 30\" 5.3 cu. ft. ELECTRIC Free-standing Range with Convection, No Preheat Air Fry",
+     "model": "GRF600AVSS",
+     "price": 799.99,
+     "pack": "each",
+     "price_per_unit": 799.99,
+     "url": "https://www.costco.com/ge-30%22-5.3-cu.-ft.-electric-free-standing-range-with-convection,-no-preheat-air-fry.product.4000255615.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Costco Direct, online-only, members-only promo (includes $170 savings valid thru 12/23/26 per another listing). Range seen $800-$900. Install not included."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A03",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Bosch 300 Series Front Control Pocket Handle Dishwasher, Stainless Tub, 3rd Rack, 46 dBA",
+     "model": "SHE53B75UC",
+     "price": 899.99,
+     "pack": "each",
+     "price_per_unit": 899.99,
+     "url": "https://www.costco.com/.product.4000109768.html?bvroute=Review/227542191",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Marked out of stock on page seen. 24 in."
+    },
+    {
+     "store": "Costco",
+     "product": "Bosch 300 Series Front Control Recessed Handle Dishwasher",
+     "model": "SHE43DM5N",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.costco.com/bosch-300-series-front-control-recessed-handle-dishwasher.product.4000395232.html",
+     "found": true,
+     "usable": false,
+     "note": "24 in fit; promo with $170 savings (stainless) but base price not seen in results; out of stock on one page."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A04",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "GE 30\" 1.6 cu. ft. Over-the-range Microwave with Cooktop Lighting, 300-CFM",
+     "model": "JVM3160DFBB",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.costco.com/ge-30%22-1.6-cu.-ft.-over-the-range-microwave-oven-with-cooktop-lighting,-300-cfm-venting.product.100681438.html",
+     "found": true,
+     "usable": false,
+     "note": "Costco carries it (item 1515785) but no price appeared in search results."
+    }
+   ],
+   "notes": "Other 30 in OTR models exist (GE 1.9, Profile 2.1) but no prices seen."
+  },
+  {
+   "id": "A05",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Samsung 2.5 cu. ft. Compact Front Load Washer + 4.0 cu. ft. ELECTRIC Dryer, AI Smart Dial, Wi-Fi, Stacking Kit",
+     "model": "DV25B6900EW",
+     "price": 2244.97,
+     "pack": "set of washer+dryer",
+     "price_per_unit": 1122.49,
+     "url": "https://www.costco.com/samsung-2.5-cu.-ft.-compact-front-load-washer-with-super-speed-wash-and-4.0-cu.-ft.-electric-dryer-and-ai-smart-dial-with-stacking-kit.product.4000313000.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Bundle only (washer+vented electric dryer+stack kit); per-unit is a 50/50 split estimate. Snippet indexed ~29 days old."
+    }
+   ],
+   "notes": "Alternative: LG 2.4 cu ft all-in-one washer/dryer combo $1,599.99-$1,699.99, member-only, out of stock (https://www.costco.com/p/-/lg-24-cu-ft-wi-fi-enabled-compact-front-load-all-in-one-washerdryer-combo-with-built-in-intelligence-white/100780016). Samsung heat pump set ~$2,349.98."
+  },
+  {
+   "id": "A06",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Samsung 2.5 cu. ft. Compact Front Load Washer + 4.0 cu. ft. ELECTRIC Dryer, AI Smart Dial, Wi-Fi, Stacking Kit",
+     "model": "DV25B6900EW",
+     "price": 2244.97,
+     "pack": "set of washer+dryer",
+     "price_per_unit": 1122.49,
+     "url": "https://www.costco.com/samsung-2.5-cu.-ft.-compact-front-load-washer-with-super-speed-wash-and-4.0-cu.-ft.-electric-dryer-and-ai-smart-dial-with-stacking-kit.product.4000313000.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Bundle only (washer+vented electric dryer+stack kit); per-unit is a 50/50 split estimate. Snippet indexed ~29 days old. Same bundle as A05 (dryer half)."
+    }
+   ],
+   "notes": "Bundle sold together; vented electric dryer is included in the Samsung set."
+  },
+  {
+   "id": "A07",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "LG 4.5 cu. ft. Ultra Large Capacity Wi-Fi Front Load Washer with TurboWash 360",
+     "model": "WM4000HWA",
+     "price": 899.99,
+     "pack": "each",
+     "price_per_unit": 899.99,
+     "url": "https://www.costco.com/p/-/1463443",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Not WM3400CW (Costco does not appear to list it); equivalent 27 in. LG front loader. Older compare page showed $949.99 (expired 12/31/25)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A08",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "LG 7.4 cu. ft. Capacity Smart ELECTRIC Dryer with AI Sensor Dry and TurboSteam",
+     "model": "DLEX4000W",
+     "price": 949.99,
+     "pack": "each",
+     "price_per_unit": 949.99,
+     "url": "https://www.costco.com/electric-dryers.html?brand=ge-appliances+lg&refine=%7C%7CBrand_attr-LG",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Price from snippet for model DLEX4000W ($300 savings noted, date unknown); URL is LG electric dryer category page. DLE3400W not listed at Costco. Another model DLEX6700B $1,249.99 promo expired 4/8/26."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E20",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Feit Electric 5-6in Integrated J-Box Retrofit Kit LED, 4-pack",
+     "model": "",
+     "price": 54.99,
+     "pack": "4-pack",
+     "price_per_unit": 13.75,
+     "url": "https://www.costco.com/Feit-Electric-5-6%22-Integrated-J-Box-Retrofit-Kit-4-pack.product.100474092.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. 3000K, ~800 lm, fits 5-6 in. Canless retrofit."
+    },
+    {
+     "store": "Costco",
+     "product": "Feit Electric 75W Replacement 5-CCT LED Recessed Downlight 8PK",
+     "model": "",
+     "price": 49.99,
+     "pack": "8-pack",
+     "price_per_unit": 6.25,
+     "url": "https://www.costco.com/feit-electric-75w-replacement-5-cct-led-recessed-downlight-8pk.product.4000185969.html",
+     "found": true,
+     "usable": false,
+     "note": "850 lm, selectable CCT incl 3000K. Listing ~2.5 yrs old; size not confirmed as 6 in.; may be discontinued."
+    },
+    {
+     "store": "Costco",
+     "product": "Feit Electric LED 5in-6in Retrofit, 6-pack",
+     "model": "",
+     "price": 44.99,
+     "pack": "6-pack",
+     "price_per_unit": 7.5,
+     "url": "https://www.costco.com/p/-/feit-electric-led-5-6-retrofit-6-pack/100416653",
+     "found": true,
+     "usable": false,
+     "note": "Fixed 2700K or 5000K only (not 3000K); price varied $39.99-$44.99 across pages."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E21",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Luminus LED 4\" Disc Light, 2-pack",
+     "model": "",
+     "price": 29.99,
+     "pack": "2-pack",
+     "price_per_unit": 15.0,
+     "url": "https://www.costco.com/luminus-led-4%22-disc-light,-2-pack.product.100405237.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. 3000K, 660 lm, 11W, dimmable; out of stock for delivery at location checked."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E19",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "First Alert Hardwired Talking Photoelectric Smoke and Carbon Monoxide Detector, 2-Pack",
+     "model": "",
+     "price": 79.99,
+     "pack": "2-pack",
+     "price_per_unit": 40.0,
+     "url": "https://www.costco.com/first-alert-hardwired-talking-photoelectric-smoke-and-carbon-monoxide-co-detector,-2-pack.product.100806493.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Category page showed $59.99 after $20 off (=$30/alarm). Out of stock for delivery to one ZIP checked. Battery backup."
+    },
+    {
+     "store": "Costco",
+     "product": "Kidde Smart Smoke and CO Detector, Hardwired, 2-pack",
+     "model": "",
+     "price": 119.99,
+     "pack": "2-pack",
+     "price_per_unit": 60.0,
+     "url": "https://www.costco.com/p/-/Kidde-Smart-Smoke-and-Carbon-Monoxide-Detector-with-Kidde-App,-Hardwired,-2-pack/4201052271",
+     "found": true,
+     "usable": false,
+     "note": "Smart/app version; costlier."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E22",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Broan Ultra Quiet Humidity Sensing Bath Ventilation Fan with LED Light",
+     "model": "CST80SL",
+     "price": 124.99,
+     "pack": "each",
+     "price_per_unit": 124.99,
+     "url": "https://www.costco.com/broan-ultra-quiet-humidity-sensing-bath-ventilation-fan-with-led-light.product.4000036443.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. 80 CFM, 0.7 sone, 3500K LED, room-side install. Other listings show $119.99."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M11",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "ecobee Smart Thermostat Premium Plus Pack (includes 2x SmartSensor)",
+     "model": "",
+     "price": 199.99,
+     "pack": "each (with 2 sensors)",
+     "price_per_unit": 199.99,
+     "url": "https://www.costco.com/p/-/ecobee-smart-thermostat-premium-plus-pack-includes-2x-smartsensor/4000178673",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Member price; other pages $239.99 or Black Friday $199.99 after $40 off. Includes 2 sensors (inflated vs bare thermostat)."
+    }
+   ],
+   "notes": "Older listings: ecobee SmartThermostat w/ voice control+sensor $179.99; whole-home sensors $169.99 (member only). No Honeywell/Nest price seen."
+  },
+  {
+   "id": "P04",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Gerber Wrightwood Two-Piece Elongated Toilet w/ Soft-Close Seat, 1.1/1.6 gpf",
+     "model": "Wrightwood",
+     "price": 219.99,
+     "pack": "each",
+     "price_per_unit": 219.99,
+     "url": "https://www.costco.com/toilets-washlets.html?bowl+shape=Elongated&refine=%7C%7CBowl_Shape_attr-Elongated",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. URL is elongated toilet category page (product URL not returned). Includes install parts."
+    },
+    {
+     "store": "Costco",
+     "product": "Kohler Calidus 2-piece Elongated Toilet",
+     "model": "Calidus",
+     "price": 249.99,
+     "pack": "each",
+     "price_per_unit": 249.99,
+     "url": "https://www.costco.com/toilets-washlets.html?costcodirect=costco-direct&refine=%7C%7CCostco_Direct_attr-Costco+Direct",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Costco Direct item; category URL."
+    },
+    {
+     "store": "Costco",
+     "product": "TOTO Drake 2-piece Elongated Toilet",
+     "model": "",
+     "price": 329.99,
+     "pack": "each",
+     "price_per_unit": 329.99,
+     "url": "https://www.costco.com/toilets-washlets.html?bowl+shape=Elongated&refine=%7C%7CBowl_Shape_attr-Elongated",
+     "found": true,
+     "usable": false,
+     "note": "Sale price $329.99 in September listing; $399.99-$429.99 otherwise. Comfort height, soft-close seat."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P07",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "OVE Decors Navata 24 in. Bath Vanity (white, ceramic top)",
+     "model": "",
+     "price": 529.99,
+     "pack": "each",
+     "price_per_unit": 529.99,
+     "url": "https://www.costco.com/ove-decors-navata-24%22-bath-vanity.product.100511341.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Includes top and sink."
+    },
+    {
+     "store": "Costco",
+     "product": "Kohler Solive 24 in. Bathroom Vanity with Sink and Quartz Top, White",
+     "model": "",
+     "price": 719.99,
+     "pack": "each",
+     "price_per_unit": 719.99,
+     "url": "https://www.costco.com/p/-/kohler-solive-bathroom-vanity-with-sink-and-quartz-top-in-white-24-inch/4000405069",
+     "found": true,
+     "usable": false,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Oak finish $899.99."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P08",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "OVE Decors Dylan 30 in. Bath Vanity (engineered stone top, ceramic sink)",
+     "model": "",
+     "price": 199.97,
+     "pack": "each",
+     "price_per_unit": 199.97,
+     "url": "https://www.costco.com/p/-/ove-decors-dylan-30-bath-vanity/100694224",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Out of stock at ZIP checked; $x.97 price suggests clearance."
+    },
+    {
+     "store": "Costco",
+     "product": "Kohler Clave 30 in. Bath Vanity (quartz top, vitreous china sink)",
+     "model": "",
+     "price": 399.97,
+     "pack": "each",
+     "price_per_unit": 399.97,
+     "url": "https://www.costco.com/kohler-clave-30%E2%80%9D-bath-vanity.product.4000261542.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Out of stock at ZIP checked."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P09",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Kohler Tellin 36 in. Bath Vanity in Gray (quartz top)",
+     "model": "",
+     "price": 499.97,
+     "pack": "each",
+     "price_per_unit": 499.97,
+     "url": "https://www.costco.com/kohler-tellin-bath-vanity-in-gray.product.4000050379.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Another snippet showed $1,099.99 for a 36 in version; confirm."
+    },
+    {
+     "store": "Costco",
+     "product": "OVE Decors Lakeview 36 in. vanity (white)",
+     "model": "",
+     "price": 849.99,
+     "pack": "each",
+     "price_per_unit": 849.99,
+     "url": "https://www.costco.com/vanities.html?vanitywidth=36-inch&refine=%7C%7CVanity_Width_attr-36+Inch",
+     "found": true,
+     "usable": false,
+     "note": "Online-only; $899.99 after $100 discount on another listing. Category URL."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P10",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Delta Larkin Single Handle Bathroom Faucet",
+     "model": "Larkin",
+     "price": 84.99,
+     "pack": "each",
+     "price_per_unit": 84.99,
+     "url": "https://www.costco.com/bathroom-faucets.html?faucet+type=Single+Handle&refine=%7C%7CFaucet_Type_attr-Single+Handle",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Range $84.99-$94.99; category URL. Kohler Tome single-handle $109.99-$139.99."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P12",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Delta Varos Pull-down Kitchen Faucet (Brushed Nickel, with soap dispenser)",
+     "model": "",
+     "price": 189.99,
+     "pack": "each",
+     "price_per_unit": 189.99,
+     "url": "https://www.costco.com/delta-varos-pulldown-kitchen-faucet.product.100682469.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. "
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P11",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "KRAUS 30 in. Undermount Single Bowl Stainless Kitchen Sink with 18 in. Commercial Faucet",
+     "model": "",
+     "price": 399.99,
+     "pack": "each",
+     "price_per_unit": 399.99,
+     "url": "https://www.costco.com/kraus-undermount-single-bowl-stainless-steel-kitchen-sink.product.100509250.html",
+     "found": true,
+     "usable": false,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Price may be a sink+faucet bundle; Delta 30 in. workstation sink w/ faucet seen $399.99-$699.99 (inconsistent). Sink-only price not seen."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F01",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Golden Arowana Landslide Waterproof 6mm Plank HDPC Flooring with 1mm Attached Pad",
+     "model": "",
+     "price": 49.99,
+     "pack": "carton 15.22 sq ft",
+     "price_per_unit": 3.28,
+     "url": "https://www.costco.com/golden-arowana-landslide-waterproof-6mm-thick-plank-hdpc-flooring-with-1mm-attached-pad-included.product.100745947.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Per sq ft = 49.99/15.22. Another color of same plank seen $36.99/carton (=$2.43/sf). Costco has no 'Golden Select'; Golden Arowana is the line. Likely in-warehouse/delivery varies."
+    }
+   ],
+   "notes": "Cheaper 9.13x48 plank at $36.99/15.22 sf = $2.43/sf (category https://www.costco.com/vinyl-tile.html)."
+  },
+  {
+   "id": "F12",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Kwikset Tustin Lever Door Handle, 4-pack (passage/privacy)",
+     "model": "",
+     "price": 79.99,
+     "pack": "4-pack",
+     "price_per_unit": 20.0,
+     "url": "https://www.costco.com/door-locks-handles-hardware.html?brand=Kwikset&refine=%7C%7CBrand_descriptive-Kwikset&reloaded=true",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Another cached page $99.99 ($25/lever); category URL. No Schlage or 6-pack seen."
+    },
+    {
+     "store": "Costco",
+     "product": "Kwikset Balboa Privacy Lever Door Handle, 4-pack",
+     "model": "",
+     "price": 49.99,
+     "pack": "4-pack",
+     "price_per_unit": 12.5,
+     "url": "https://www.costco.com/door-locks-handles-hardware.html?brand=Kwikset&refine=%7C%7CBrand_descriptive-Kwikset&reloaded=true",
+     "found": true,
+     "usable": false,
+     "note": "Privacy only; older cache."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F18",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Kohler Medicine Cabinet (mirrored door, 2 tempered-glass shelves)",
+     "model": "",
+     "price": 159.99,
+     "pack": "each",
+     "price_per_unit": 159.99,
+     "url": "https://www.costco.com/p/-/kohler-medicine-cabinet/4000404712",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. "
+    }
+   ],
+   "notes": "Also OVE Langa $219.99; Kohler Catalan $479.99."
+  },
+  {
+   "id": "F05",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "No Costco interior paint in 5 gal found in search."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M24",
+   "offers": [
+    {
+     "store": "Costco",
+     "product": "Hisense 70-pint Dehumidifier with Built-in Pump",
+     "model": "DH7019KP1WG",
+     "price": 219.99,
+     "pack": "each",
+     "price_per_unit": 219.99,
+     "url": "https://www.costco.com/hisense-70-pint-dehumidifier-with-built-in-pump.product.100494913.html",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet of Costco page; live page could not be fetched (costco.com not reachable from session), so price date unverified. Portable w/ built-in pump (not ducted/crawlspace type). Page showed Product Not Available for one delivery area."
+    },
+    {
+     "store": "Costco",
+     "product": "Whirlpool Energy Star 70-pint Dehumidifier With Pump",
+     "model": "",
+     "price": 179.99,
+     "pack": "each",
+     "price_per_unit": 179.99,
+     "url": "https://www.costco.com/Whirlpool-Energy-Star-70-pint-Dehumidifier-With-Pump.product.100332279.html",
+     "found": true,
+     "usable": false,
+     "note": "Portable w/ pump, not crawlspace type; marked out of stock."
+    }
+   ],
+   "notes": ""
+  }
+ ]
+}

@@ -597,7 +597,7 @@ def dist_sheet(pdf):
     # venting riser in the chase
     bg.text(x0, yy, "OLD CHIMNEY CHASE: WHAT RUNS IN IT (schematic)", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= .2
     items = [("Drain and vent stack S, 3 in. (plumbing)", PVC), ("F-A, F-B, F-C: 2 in. PVC exhaust + 2 in. intake each, to the roof", PVC),
-             ("Water heaters A, B, C: 50 gal, high input (about 62k Btu/h), power direct vent: 3 or 4 in. PVC to the roof", PVC),
+             ("Water heaters A, B, C: 50 gal, power direct vent, 40-45k Btu/h (e.g. Signature 500): 3 in. PVC to the roof", PVC),
              ("Feeders B and C (electrical, E-004)", INK), ("Line sets LS-B and LS-C, down to the lower flat (M-202)", LS)]
     for t, col in items:
         bg.add_patch(Rectangle((x0, yy - .05), .14, .1, fc=col, ec=col)); bg.text(x0 + .22, yy, t, fontsize=5.0, color=INK, va="center"); yy -= .14

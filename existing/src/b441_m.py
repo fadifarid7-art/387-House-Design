@@ -941,7 +941,7 @@ def notes_sheet(pdf):
                       f"{mr.DH['pints']} pints/day", f"about {mr.DH['cfm']} CFM", f"120 V, {mr.DH['amps']} A, 20 A DF circuit on P-1, not SP-B (leave on)", "basement storage, MB-101"]]
         else:
             rows += [["T-2", UNITNAME[k], "Thermostat, second-floor hall", "", "", "thermostat cable", "MB-103"]]
-        rows += [[f"WH-{k}", UNITNAME[k], "Gas water heater, 50 gal, power direct vent, high input (about 62k Btu/h, as 390): 24 in. pan with 1 in. drain, leak shutoff", "50 gal", "",
+        rows += [[f"WH-{k}", UNITNAME[k], "Gas water heater, 50 gal, power direct vent, 40-45k Btu/h (e.g. A.O. Smith Signature 500 G6-PDT5045NV (Lowe's) or equal): 24 in. pan with 1 in. drain, leak shutoff", "50 gal", "",
                   "120 V receptacle", loc]]
     y = table(bg, .7, y, [.55, 1.75, 5.05, 1.25, .95, 1.75, 1.25], rows, fs=4.5, rh=.108) - .1
     h2(bg, .7, y, "FAN, DRYER AND HOOD SCHEDULE (from the plans)", 6.4); y -= .14
