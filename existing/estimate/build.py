@@ -173,7 +173,9 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
             M.cell(row=R, column=CI[PRICECOL[k]], value=round(rec[0], 2))
             if k == "Local": M.cell(row=R, column=CI["Local supplier"], value=rec[2])
             if k == "Online": M.cell(row=R, column=CI["Online supplier"], value=rec[2])
-            if rec[1]: M.cell(row=R, column=CI[LINKCOL[k]], value=rec[1])
+            if rec[1]:
+                M.cell(row=R, column=CI[LINKCOL[k]], value=rec[1])
+                pc = M.cell(row=R, column=CI[PRICECOL[k]]); pc.hyperlink = rec[1]
         if "Local" not in cols_:
             loc = [o.get("store") for o in (P.get(iid, {}).get("offers") or []) if kind(o.get("store")) == "Local"]
             if loc: M.cell(row=R, column=CI["Local supplier"], value=loc[0] + " - call for quote")
@@ -195,9 +197,10 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
         M[v("Extended cost")] = f'=IF({AA_}="",0,{v("Qty")}*{AA_})'
         M[v("Price status")] = (f'=IF({W_}<>"",IF({W_}={U_},IF({X_}={v("Local supplier")},"Local supplier","In store"),"Order online"),'
                                 f'IF(ISNUMBER({Y_}),IF(LEFT({Z_},9)="Reference","Budget - get quote","Allowance - get quote"),"No price - get quote"))')
-        hl = lambda col: f'IF({v(col)}="","",HYPERLINK({v(col)},"open"))'
-        M[v("Link")] = (f'=IF({W_}="",IF({v("Budget link")}="","",HYPERLINK({v("Budget link")},"ref")),IF({X_}="Home Depot",{hl("HD link")},IF({X_}="Lowe\'s",{hl("Lowe\'s link")},'
-                        f'IF({X_}="Menards",{hl("Menards link")},IF({X_}="Amazon",{hl("Amazon link")},IF({X_}="Costco",{hl("Costco link")},IF({W_}={U_},{hl("Local link")},{hl("Online link")})))))))')
+        b0 = best_py(cols_, big)
+        url0 = (cols_[b0[1]][1] if b0 else "") or (budget[1] if (budget and not cols_) else "")
+        if url0:
+            M[v("Link")] = "open" if b0 else "ref"; M[v("Link")].hyperlink = url0
         extra = []
         if big: extra.append("Large item: a Morgantown store, local supplier, or an online HVAC / appliance seller (order ahead); not Amazon.")
         if note: extra.append(note)
@@ -206,7 +209,7 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
             cl = M.cell(row=R, column=i); cl.font = F(); cl.border = BOX
             cl.alignment = Alignment(vertical="top", wrap_text=cols[i - 1] in ("Item", "Buy this (spec / model)", "What has to match", "Qty basis", "Local supplier", "Online supplier", "Budget basis", "Notes"))
         for k in ("Home Depot", "Lowe's", "Menards", "Local $", "Amazon", "Costco", "Online $", "Budget / allowance $"):
-            M[v(k)].font = F(color=BLUE); M[v(k)].number_format = MONEY
+            M[v(k)].font = F(color=BLUE, u="single" if M[v(k)].hyperlink else None); M[v(k)].number_format = MONEY
         M[v("Qty")].font = F(color=BLUE)
         for k in ("Best in a store", "Best online", "Best price", "Price used"): M[v(k)].number_format = MONEY
         M[W_].font = F(True); M[v("Extended cost")].number_format = MONEY0; M[v("Extended cost")].font = F(True)
@@ -218,7 +221,7 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
         buy = None if b is None else (b[1] if b[1] in ("Home Depot", "Lowe's", "Menards", "Amazon", "Costco") else ("Local" if b[1] == "Local" else "Online"))
         prod = "" if b is None else (cols_[b[1]][3] or "")
         if b is None and iid in ALLOW: prod = ALLOW[iid][1]
-        rows.append(dict(row=R, iid=iid, house=house, trade=trade, buy=buy, unit=unit, prod=prod))
+        rows.append(dict(row=R, iid=iid, house=house, trade=trade, buy=buy, unit=unit, prod=prod, url=url0))
         r += 1
 LAST = r - 1
 for k in ("HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link"): M.column_dimensions[CL[k]].hidden = True
@@ -259,7 +262,7 @@ for title, key in PLACES:
         R = x["row"]; ref = lambda col: f"'All materials'!{CL[col]}{R}"
         vals = [f"={ref('Trade')}", f"={ref('House')}", f"={ref('ID')}", f"={ref('Item')}", (x["prod"] or "(see 'Buy this' on All materials)")[:250], f"={ref('Spec level')}",
                 f'=IF({ref("What has to match")}="","",{ref("What has to match")})', f"={ref('Qty')}", f"={ref('Unit')}", f'={ref("Price used")}', f"={ref('Extended cost')}",
-                f'=IF({ref("Buy at")}="",{ref("Price status")},{ref("Buy at")})', f"={ref('Link')}",
+                f'=IF({ref("Buy at")}="",{ref("Price status")},{ref("Buy at")})', ("open" if x["url"] else ""),
                 (f'=IF({ref("Buy at")}="",{ref("Price status")},"Yes")' if key == "Local" else f'=IF({ref("Buy at")}="{title if key != "Online" else ""}","Yes","Now: "&{ref("Buy at")})') if key not in ("Online",) else f'=IF({ref("Price status")}="Order online","Yes","Now: "&{ref("Buy at")})',
                 f'=IF({ref("Notes")}="","",{ref("Notes")})']
         if key == "Local": vals[13] = f'=IF({ref("Buy at")}="",{ref("Price status")},IF({ref("Price status")}="Local supplier","Yes","Now: "&{ref("Buy at")}))'
@@ -268,6 +271,8 @@ for title, key in PLACES:
             cl.alignment = Alignment(vertical="top", wrap_text=i in (4, 5, 7, 12, 15))
         ws.cell(row=rr, column=10).number_format = MONEY; ws.cell(row=rr, column=11).number_format = MONEY0; ws.cell(row=rr, column=11).font = F(True)
         ws.cell(row=rr, column=8).font = F(color=GREEN); ws.cell(row=rr, column=13).font = F(color="0563C1", u="single")
+        if x["url"]:
+            ws.cell(row=rr, column=13).hyperlink = x["url"]; ws.cell(row=rr, column=5).hyperlink = x["url"]; ws.cell(row=rr, column=5).font = F(color="0563C1", u="single")
         rr += 1
     last = max(rr - 1, 2)
     ws.auto_filter.ref = f"A1:{L(len(sc))}{last}"
@@ -359,6 +364,7 @@ for s_ in dirrows:
     seen.add(key)
     for i, k in enumerate(("name", "trade", "address", "phone", "url", "carries", "sells_to", "note"), 1):
         cl = LS.cell(row=r, column=i, value=s_.get(k, "")); cl.font = F(); cl.border = BOX; cl.alignment = Alignment(wrap_text=True, vertical="top")
+        if k == "url" and str(s_.get(k) or "").startswith("http"): cl.hyperlink = s_[k]; cl.font = F(color="0563C1", u="single")
     r += 1
 LS.freeze_panes = "A2"
 
