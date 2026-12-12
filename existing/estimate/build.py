@@ -92,7 +92,17 @@ FIT = {
 }
 OWNER = {"F09": "Solid core on bedrooms and baths (sound).", "E22": "Fan / light combo in each bath.", "F01": "Rigid-core waterproof LVP with pad.",
          "E20": "About 900 lm, 3000 K (the lighting layouts use it).", "F16": "White counters (priced as laminate; quartz is an upgrade)."}
-LIVE = json.load(open(os.path.join(HERE, "live.json"))) if os.path.exists(os.path.join(HERE, "live.json")) else {}
+def _load_live():
+    """live.json (checked from Claude's cloud session) + local_live.json (checked on the owner's computer,
+    local_checker/check_prices.py): for each link the newest check wins."""
+    out = {}
+    for nm in ("live.json", "local_live.json"):
+        p = os.path.join(HERE, nm)
+        if not os.path.exists(p): continue
+        for u, rec in json.load(open(p)).items():
+            if u not in out or (rec.get("checked") or "") > (out[u].get("checked") or ""): out[u] = rec
+    return out
+LIVE = _load_live()
 HANDCHECK = {"www.lowes.com": "Lowe's", "lowes.com": "Lowe's", "www.menards.com": "Menards", "www.amazon.com": "Amazon", "us.amazon.com": "Amazon",
              "www.costco.com": "Costco", "hvacdirect.com": "HVACDirect", "www.supplyhouse.com": "SupplyHouse", "build.com": "Build.com", "hdsupplysolutions.com": "HD Supply"}
 def live_of(o, pr):
@@ -103,7 +113,7 @@ def live_of(o, pr):
         if lv and lv.get("why", "").startswith("category"): return pr, None
         return pr, (f"{HANDCHECK[h]} blocks automatic checks - check by hand" if h in HANDCHECK else None)
     day = (lv.get("checked") or "")[:10]
-    if lv.get("dead") or lv.get("http") != 200: return None, f"Link dead when checked {day} - find the current product"
+    if lv.get("dead") or (lv.get("http") or 0) >= 400: return None, f"Link dead when checked {day} - find the current product"
     if lv.get("discontinued"): return None, f"Discontinued (checked {day}) - dropped; find a replacement"
     if lv.get("buyable") is False: return None, f"Not buyable online (checked {day}) - dropped; check the store"
     lp = lv.get("price")
@@ -112,7 +122,8 @@ def live_of(o, pr):
     new = lp * (pr / base) if base else lp                                   # keep the pack-to-unit ratio
     if new > pr * 3 or new < pr / 3:
         return pr, f"Checked {day}: live page shows ${lp:,.2f}, far from the list price - check it's the same item"
-    stock = "" if lv.get("avail", "InStock") in ("", "InStock") and not lv.get("online_oos") else ", OUT OF STOCK online"
+    stock = "" if (lv.get("avail") or "InStock") in ("", "InStock") and not lv.get("online_oos") and not lv.get("oos_text") else ", OUT OF STOCK (or not for delivery) when checked"
+    if lv.get("discontinued_text"): stock += ", page mentions 'discontinued' - check"
     moved = "" if abs(new - pr) < 0.01 else f" (was ${pr:,.2f})"
     return new, f"Checked live {day}: ${lp:,.2f}{moved}{stock}"
 def table(iid, big):
