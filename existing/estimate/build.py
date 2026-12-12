@@ -114,12 +114,22 @@ def table(iid, big):
         if pr is None or o.get("found") is False: continue
         k = kind(o.get("store"))
         if k is None or (iid in SKIP and SKIP[iid](o)): continue
-        rec = (pr, o.get("url", ""), o.get("store", ""), o.get("product", ""))
+        rec = (pr, o.get("url", ""), o.get("store", ""), o.get("product", ""), " ".join(str(o.get(k) or "") for k in ("note", "product")))
         if o.get("usable", True) is False or (big and k == "Amazon"):
             if budget is None or pr < budget[0]: budget = rec
             continue
         if k not in cols or pr < cols[k][0]: cols[k] = rec
     return cols, budget
+CHK = [(r"discontinu|phas\w* out|no longer", "Possibly discontinued - find the current model"),
+       (r"out of stock|sold out|unavailable|not available|backorder", "Was out of stock when found - check stock"),
+       (r"(\d+|several|few)[ -]?(yrs?|years?)|\d{3,4} days|very old|old (listing|snapshot|cache)|older|stale|~?\d+ yr", "Old listing - price likely changed"),
+       (r"expired|ended|clearance|valid (thru|to)|promo|rebate|sale", "Sale or rebate price - may have ended"),
+       (r"estimate|split|sum of|category page|collection|search page", "Approximate - check the exact product")]
+def check_of(rec):
+    t = (rec[4] if rec and len(rec) > 4 else "") or ""
+    for pat, msg in CHK:
+        if re.search(pat, t, re.I): return msg
+    return "Seen in search results Dec 2026 - confirm at checkout"
 def best_py(cols, big):
     st = [(cols[k][0], k) for k in ("Home Depot", "Lowe's", "Menards", "Local") if k in cols]
     on = [(cols[k][0], k) for k in (("Costco", "Online") if big else ("Amazon", "Costco", "Online")) if k in cols]
@@ -148,8 +158,8 @@ M = wb.create_sheet("All materials")
 cols = ["ID", "House", "Trade", "Item", "Buy this (spec / model)", "Spec level", "What has to match", "Unit", "Qty", "Qty basis",
         "Home Depot", "Lowe's", "Menards", "Local supplier", "Local $", "Amazon", "Costco", "Online supplier", "Online $", "Large item?",
         "Best in a store", "Best online", "Best price", "Buy at", "Budget / allowance $", "Budget basis", "Price used", "Extended cost", "Price status", "Link",
-        "HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link", "Notes"]
-W = [6, 7, 13, 34, 38, 14, 40, 8, 7, 30, 10, 10, 10, 18, 10, 10, 10, 18, 10, 8, 10, 10, 11, 15, 11, 40, 11, 12, 18, 7, 8, 8, 8, 8, 8, 8, 8, 8, 50]
+        "HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link", "Price check", "Notes"]
+W = [6, 7, 13, 34, 38, 14, 40, 8, 7, 30, 10, 10, 10, 18, 10, 10, 10, 18, 10, 8, 10, 10, 11, 15, 11, 40, 11, 12, 18, 7, 8, 8, 8, 8, 8, 8, 8, 8, 30, 50]
 hdr(M, 1, cols, W); M.freeze_panes = "E2"
 CI = {c: i + 1 for i, c in enumerate(cols)}; CL = {c: L(i + 1) for i, c in enumerate(cols)}
 PRICECOL = {"Home Depot": "Home Depot", "Lowe's": "Lowe's", "Menards": "Menards", "Amazon": "Amazon", "Costco": "Costco", "Local": "Local $", "Online": "Online $"}
@@ -207,7 +217,7 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
         M.cell(row=R, column=CI["Notes"], value=" ".join(extra)[:1500])
         for i in range(1, len(cols) + 1):
             cl = M.cell(row=R, column=i); cl.font = F(); cl.border = BOX
-            cl.alignment = Alignment(vertical="top", wrap_text=cols[i - 1] in ("Item", "Buy this (spec / model)", "What has to match", "Qty basis", "Local supplier", "Online supplier", "Budget basis", "Notes"))
+            cl.alignment = Alignment(vertical="top", wrap_text=cols[i - 1] in ("Item", "Buy this (spec / model)", "What has to match", "Qty basis", "Local supplier", "Online supplier", "Budget basis", "Price check", "Notes"))
         for k in ("Home Depot", "Lowe's", "Menards", "Local $", "Amazon", "Costco", "Online $", "Budget / allowance $"):
             M[v(k)].font = F(color=BLUE, u="single" if M[v(k)].hyperlink else None); M[v(k)].number_format = MONEY
         M[v("Qty")].font = F(color=BLUE)
@@ -221,7 +231,9 @@ for c in sorted(catalog.C, key=lambda c: (ORDER.index(c[1]), c[0])):
         buy = None if b is None else (b[1] if b[1] in ("Home Depot", "Lowe's", "Menards", "Amazon", "Costco") else ("Local" if b[1] == "Local" else "Online"))
         prod = "" if b is None else (cols_[b[1]][3] or "")
         if b is None and iid in ALLOW: prod = ALLOW[iid][1]
-        rows.append(dict(row=R, iid=iid, house=house, trade=trade, buy=buy, unit=unit, prod=prod, url=url0))
+        chk = check_of(cols_[b[1]]) if b else ("Estimate - get a quote" if iid in ALLOW else "No price")
+        M.cell(row=R, column=CI["Price check"], value=chk)
+        rows.append(dict(row=R, iid=iid, house=house, trade=trade, buy=buy, unit=unit, prod=prod, url=url0, chk=chk))
         r += 1
 LAST = r - 1
 for k in ("HD link", "Lowe's link", "Menards link", "Local link", "Amazon link", "Costco link", "Online link", "Budget link"): M.column_dimensions[CL[k]].hidden = True
@@ -229,6 +241,8 @@ M.auto_filter.ref = f"A1:{L(len(cols))}{LAST}"
 ST = CL["Price status"]
 for txt, fill in (("Allowance - get quote", ORG), ("Budget - get quote", ORG), ("No price - get quote", YEL), ("Order online", GRN)):
     M.conditional_formatting.add(f"{ST}2:{ST}{LAST}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=fill))
+PC = CL["Price check"]
+M.conditional_formatting.add(f"{PC}2:{PC}{LAST}", FormulaRule(formula=[f'AND(${PC}2<>"",LEFT(${PC}2,4)<>"Seen")'], fill=ORG))
 EXT = CL["Extended cost"]
 def total_rows(ws, last, label_col, ext_col, first=2):
     t = last + 2
@@ -250,8 +264,8 @@ RNG = lambda col: f"'All materials'!${CL[col]}$2:${CL[col]}${LAST}"
 # ------------------------------------------------------------------ one sheet per place
 PLACES = [("Home Depot", "Home Depot"), ("Lowe's", "Lowe's"), ("Menards", "Menards"), ("Amazon", "Amazon"), ("Costco", "Costco"),
           ("Online suppliers", "Online"), ("Local suppliers + quotes", "Local")]
-sc = ["Trade", "House", "ID", "Item", "Product listed there (as found)", "Spec level", "What has to match", "Qty", "Unit", "Unit price", "Extended", "Store / supplier", "Link", "Still cheapest here?", "Notes"]
-sw = [14, 7, 6, 34, 44, 13, 34, 7, 8, 11, 12, 22, 7, 16, 40]
+sc = ["Trade", "House", "ID", "Item", "Product listed there (as found)", "Spec level", "What has to match", "Qty", "Unit", "Unit price", "Extended", "Store / supplier", "Link", "Still cheapest here?", "Price check", "Notes"]
+sw = [14, 7, 6, 34, 44, 13, 34, 7, 8, 11, 12, 22, 7, 16, 30, 40]
 placesheets = []
 for title, key in PLACES:
     sel = [x for x in rows if (x["buy"] == key) or (key == "Local" and x["buy"] in (None, "Local"))]
@@ -264,11 +278,11 @@ for title, key in PLACES:
                 f'=IF({ref("What has to match")}="","",{ref("What has to match")})', f"={ref('Qty')}", f"={ref('Unit')}", f'={ref("Price used")}', f"={ref('Extended cost')}",
                 f'=IF({ref("Buy at")}="",{ref("Price status")},{ref("Buy at")})', ("open" if x["url"] else ""),
                 (f'=IF({ref("Buy at")}="",{ref("Price status")},"Yes")' if key == "Local" else f'=IF({ref("Buy at")}="{title if key != "Online" else ""}","Yes","Now: "&{ref("Buy at")})') if key not in ("Online",) else f'=IF({ref("Price status")}="Order online","Yes","Now: "&{ref("Buy at")})',
-                f'=IF({ref("Notes")}="","",{ref("Notes")})']
+                x["chk"], f'=IF({ref("Notes")}="","",{ref("Notes")})']
         if key == "Local": vals[13] = f'=IF({ref("Buy at")}="",{ref("Price status")},IF({ref("Price status")}="Local supplier","Yes","Now: "&{ref("Buy at")}))'
         for i, val in enumerate(vals, 1):
             cl = ws.cell(row=rr, column=i, value=val); cl.font = F(); cl.border = BOX
-            cl.alignment = Alignment(vertical="top", wrap_text=i in (4, 5, 7, 12, 15))
+            cl.alignment = Alignment(vertical="top", wrap_text=i in (4, 5, 7, 12, 15, 16))
         ws.cell(row=rr, column=10).number_format = MONEY; ws.cell(row=rr, column=11).number_format = MONEY0; ws.cell(row=rr, column=11).font = F(True)
         ws.cell(row=rr, column=8).font = F(color=GREEN); ws.cell(row=rr, column=13).font = F(color="0563C1", u="single")
         if x["url"]:
@@ -278,6 +292,7 @@ for title, key in PLACES:
     ws.auto_filter.ref = f"A1:{L(len(sc))}{last}"
     ws.conditional_formatting.add(f"N2:N{last}", FormulaRule(formula=['LEFT($N2,4)="Now:"'], fill=YEL))
     ws.conditional_formatting.add(f"F2:F{last}", CellIsRule(operator="equal", formula=['"Must fit / code"'], fill=FITF))
+    ws.conditional_formatting.add(f"O2:O{last}", FormulaRule(formula=['AND($O2<>"",LEFT($O2,4)<>"Seen")'], fill=ORG))
     t = total_rows(ws, last, 4, 11)
     # by-trade block (all rows of this sheet)
     ws.cell(row=t + 3, column=4, value="By trade (all rows on this sheet)").font = F(True)
