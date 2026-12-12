@@ -1,0 +1,2048 @@
+{
+ "items": [
+  {
+   "id": "E01",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 200 Amp 40-Space 80-Circuit Indoor Main Breaker Load Center with Cover",
+     "model": "HOM4080M200PC",
+     "price": 260.4,
+     "pack": "each",
+     "price_per_unit": 260.4,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-200-Amp-40-Space-80-Circuit-Indoor-Main-Breaker-Load-Center-with-Cover-HOM4080M200PC/204836375",
+     "found": true,
+     "usable": true,
+     "note": "Store pickup preferred (big item)"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM4080M200PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM4080M200PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM4080M200PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "No Amazon offer seen; big item so usable=false anyway"
+    },
+    {
+     "store": "Standard Electric Supply (online distributor)",
+     "product": "Square D HOM4080M200PC Homeline Main Breaker Loadcenter",
+     "model": "HOM4080M200PC",
+     "price": 501.3,
+     "pack": "each",
+     "price_per_unit": 501.3,
+     "url": "https://www.standardelectricsupply.com/Square-D-HOM4080M200PC-Homeline-Main-Breaker-Loadcenter",
+     "found": true,
+     "usable": false,
+     "note": "Online distributor, higher than HD"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM4080M200PC",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": "HD price $260.40 is the best seen. Value pack HOM4080M200PCVP (adds breakers) ~$268 at HD. eBay/other 3rd party $233-390."
+  },
+  {
+   "id": "E02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 100 Amp 20-Space 40-Circuit Indoor Main Breaker Plug-On Neutral Load Center with Cover",
+     "model": "HOM2040M100PC",
+     "price": 109.15,
+     "pack": "each",
+     "price_per_unit": 109.15,
+     "url": "https://homedepot.com/p/Square-D-Homeline-100-Amp-20-Space-40-Circuit-Indoor-Main-Breaker-Plug-On-Neutral-Load-Center-with-Cover-HOM2040M100PC/204836358",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM2040M100PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM2040M100PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM2040M100PC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "Square D Homeline 100A 20-space main breaker load center",
+     "model": "HOM2040M100PC",
+     "price": 112.99,
+     "pack": "each",
+     "price_per_unit": 112.99,
+     "url": "https://www.zoro.com/square-d-homeline-100a-20-space-40-circuit-indoor-main-breaker-plug-on-neutral-load-center-hom2040m100pc/i/G821860811",
+     "found": true,
+     "usable": false,
+     "note": "Zoro listings for this part ranged $112.99-$206.99; one is main-lug variant; verify main breaker"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM2040M100PC",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 15 Amp Single-Pole Combination Arc Fault Circuit Breaker",
+     "model": "HOM115CAFIC",
+     "price": 63.19,
+     "pack": "each",
+     "price_per_unit": 63.19,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-HOM115CAFIC-HOM115CAFIC/202353305",
+     "found": true,
+     "usable": true,
+     "note": "6-pack HOM115CAFIC6 $321.88 (~$53.65 ea); 9-pack $568.71"
+    },
+    {
+     "store": "Home Depot (6-pack)",
+     "product": "Square D Homeline 15 Amp Combination AFCI 6-Pack",
+     "model": "HOM115CAFIC6",
+     "price": 321.88,
+     "pack": "6-pack",
+     "price_per_unit": 53.65,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Combination-Arc-Fault-Circuit-Breaker-6-Pack-HOM115CAFIC6/206474135",
+     "found": true,
+     "usable": true,
+     "note": "Pack price from search text"
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "Square D 15A 1-pole HOM breaker CAFCI",
+     "model": "HOM115CAFIC",
+     "price": 76.69,
+     "pack": "each",
+     "price_per_unit": 76.69,
+     "url": "https://www.zoro.com/square-d-miniature-circuit-breaker-hom-series-15a-1-pole-120v-ac-10ka-hom115cafic/i/G8665460",
+     "found": true,
+     "usable": false,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM115CAFIC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM115CAFIC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM115CAFIC",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM115CAFIC",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 15 Amp Single-Pole Dual Function (CAFCI and GFCI) Circuit Breaker",
+     "model": "HOM115DFC",
+     "price": 64.85,
+     "pack": "each",
+     "price_per_unit": 64.85,
+     "url": "https://homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-HOM115DFC/204844650",
+     "found": true,
+     "usable": true,
+     "note": "HOM115DFC is the retail-packaged (C suffix) version of the HOM115DF Homeline dual function breaker; same Homeline fit. Verify at purchase."
+    },
+    {
+     "store": "Home Depot (4-pack)",
+     "product": "Square D Homeline 15 A Dual Function 4-Pack",
+     "model": "HOM115DFC4",
+     "price": 238.73,
+     "pack": "4-pack",
+     "price_per_unit": 59.68,
+     "url": "https://homedepot.com/p/Square-D-Homeline-15-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM115DFC4/305301335",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Sydist (online distributor)",
+     "product": "Square D HOM115DF",
+     "model": "HOM115DF",
+     "price": 137.97,
+     "pack": "each",
+     "price_per_unit": 137.97,
+     "url": "https://www.sydist.com/Product/SQD-HOM115DF-4169013",
+     "found": true,
+     "usable": false,
+     "note": "exact part, distributor price"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM115DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM115DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM115DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM115DF",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E05",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 20 Amp Single-Pole Dual Function (CAFCI and GFCI) Circuit Breaker",
+     "model": "HOM120DFC",
+     "price": 70.51,
+     "pack": "each",
+     "price_per_unit": 70.51,
+     "url": "https://www.homedepot.com/p/204844652",
+     "found": true,
+     "usable": true,
+     "note": "Retail-packaged (C) version of HOM120DF. URL taken from the search result that carried the $70.51; page not directly confirmed, verify."
+    },
+    {
+     "store": "Home Depot (4-pack)",
+     "product": "Square D Homeline 20 A Dual Function 4-Pack",
+     "model": "HOM120DFC4",
+     "price": null,
+     "pack": "4-pack",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-Dual-Function-CAFCI-and-GFCI-Circuit-Breaker-4-Pack-HOM120DFC4/305301332",
+     "found": false,
+     "usable": false,
+     "note": "Listing exists, price not visible"
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "Square D Homeline 20A 1-pole breaker",
+     "model": "HOM120DF",
+     "price": 87.89,
+     "pack": "each",
+     "price_per_unit": 87.89,
+     "url": "https://www.zoro.com/square-d-miniature-circuit-breaker-homeline-series-20a-1-pole-120v-ac-10ka-at-120v-ac-hom120df/i/G4564220/",
+     "found": true,
+     "usable": false,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM120DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM120DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM120DF",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM120DF",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": "Crescent Electric lists HOM120DF (no price shown): https://www.crescentelectric.com/product/149761/hom120df-homeline-miniature-circuit-breaker-20-amp-1-pole-120v"
+  },
+  {
+   "id": "E06",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 20 Amp Single-Pole GFCI Circuit Breaker",
+     "model": "HOM120GFICP",
+     "price": 57.49,
+     "pack": "each",
+     "price_per_unit": 57.49,
+     "url": "https://homedepot.com/p/Square-D-Homeline-20-Amp-Single-Pole-GFCI-Circuit-Breaker-HOM120GFICP/100002959",
+     "found": true,
+     "usable": true,
+     "note": "CP = retail carded HOM120GFI"
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "Square D HOM120GFI",
+     "model": "HOM120GFI",
+     "price": 69.39,
+     "pack": "each",
+     "price_per_unit": 69.39,
+     "url": "https://www.zoro.com/square-d-miniature-circuit-breaker-homeline-series-20a-1-pole-120v-ac-10ka-at-120v-ac-a-curve-hom120gfi/i/G1282251/",
+     "found": true,
+     "usable": false,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM120GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM120GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM120GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM120GFI",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E07",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 20 Amp 2-Pole GFCI Circuit Breaker",
+     "model": "HOM220GFIC",
+     "price": 123.75,
+     "pack": "each",
+     "price_per_unit": 123.75,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-20-Amp-2-Pole-GFCI-Circuit-Breaker-HOM220GFIC/204355351",
+     "found": true,
+     "usable": true,
+     "note": "C = retail-packaged HOM220GFI"
+    },
+    {
+     "store": "Standard Electric Supply / Steiner (online distributors)",
+     "product": "Square D HOM220GFI",
+     "model": "HOM220GFI",
+     "price": 143.66,
+     "pack": "each",
+     "price_per_unit": 143.66,
+     "url": "https://www.steinerelectric.com/Product/Square-D-HOM220GFI-Type-HOM-Ground-Fault-Miniature-Circuit-Breaker120-240-VAC20-A10-kA-Interrupt2-Poles-32911",
+     "found": true,
+     "usable": false,
+     "note": "Steiner showed $148.18; Standard Electric $143.66 (https://www.standardelectricsupply.com/Brands/Square-D/Catalog/All?page=98)"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM220GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM220GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM220GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM220GFI",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E08",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 30 Amp 2-Pole GFCI Circuit Breaker",
+     "model": "HOM230GFIC",
+     "price": 114.73,
+     "pack": "each",
+     "price_per_unit": 114.73,
+     "url": "https://www.homedepot.com/p/Square-D-Homeline-30-Amp-2-Pole-GFCI-Circuit-Breaker-HOM230GFIC/204355352",
+     "found": true,
+     "usable": true,
+     "note": "C = retail-packaged HOM230GFI"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Square D Homeline 30-Amp 2-Pole Ground Fault Circuit Breaker",
+     "model": "HOM230GFIC",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Square-D-Homeline-30-Amp-2-Pole-Ground-Fault-Circuit-Breaker/3469035",
+     "found": false,
+     "usable": false,
+     "note": "Listing exists; price not visible"
+    },
+    {
+     "store": "Standard Electric Supply (online)",
+     "product": "Square D HOM230GFI",
+     "model": "HOM230GFI",
+     "price": 143.66,
+     "pack": "each",
+     "price_per_unit": 143.66,
+     "url": "https://www.standardelectricsupply.com/Square-D-HOM230GFI-Homeline-Miniature-Circuit-Breaker",
+     "found": true,
+     "usable": false,
+     "note": ""
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM230GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM230GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM230GFI",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E09",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Square D Homeline 50 Amp 2-Pole GFCI Circuit Breaker",
+     "model": "HOM250GFICP",
+     "price": 119.0,
+     "pack": "each",
+     "price_per_unit": 119.0,
+     "url": "https://homedepot.com/p/Square-D-Homeline-50-Amp-2-Pole-GFCI-Circuit-Breaker-HOM250GFICP/100169582",
+     "found": true,
+     "usable": true,
+     "note": "CP = retail carded HOM250GFI"
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "Square D Homeline 2-pole 50A GFCI",
+     "model": "HOM250GFI",
+     "price": 86.15,
+     "pack": "each",
+     "price_per_unit": 86.15,
+     "url": "https://www.zoro.com/square-d-homeline-2-pole-50a-gfci-circuit-breaker-hom250gfi/i/G322798040/",
+     "found": true,
+     "usable": false,
+     "note": "Lowest seen; another Zoro listing $192.99; verify"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "HOM250GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "HOM250GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "HOM250GFI",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "HOM250GFI",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E10",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southwire 250 ft. 14/2 Romex SIMpull Solid NM-B W/G Wire",
+     "model": "28827469",
+     "price": 125.0,
+     "pack": "250 ft roll",
+     "price_per_unit": 125.0,
+     "url": "https://www.homedepot.com/p/Southwire-250-ft-14-2-Romex-SIMpull-Solid-NM-B-W-G-Wire-28827469/202019377",
+     "found": true,
+     "usable": true,
+     "note": "$0.50/ft"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southwire 250-ft 14/2 Romex SIMpull Solid NM-B W/G",
+     "model": "28827469",
+     "price": 125.0,
+     "pack": "250 ft roll",
+     "price_per_unit": 125.0,
+     "url": "https://www.lowes.com/pd/Southwire-Romex-SIMpull-250-ft-14-2-Non-Metallic-Wire-By-the-Roll/1193437",
+     "found": true,
+     "usable": true,
+     "note": "Category page $125; product page showed older $124"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "14/2 250ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Menards not searched with a price result"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "14/2 250ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "14/2 NM-B 250 ft",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E11",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southwire 250 ft. 12/2 Solid Romex SIMpull CU NM-B W/G Wire",
+     "model": "28828269",
+     "price": 179.0,
+     "pack": "250 ft roll",
+     "price_per_unit": 179.0,
+     "url": "https://www.homedepot.com/p/Southwire-250-ft-12-2-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-28828269/202019375",
+     "found": true,
+     "usable": true,
+     "note": "Browse page showed $182 (73c/ft); $179 may be older"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southwire 250-ft 12/2 Romex SIMpull Solid NM-B W/G",
+     "model": "28828269",
+     "price": 179.0,
+     "pack": "250 ft roll",
+     "price_per_unit": 179.0,
+     "url": "https://www.lowes.com/pd/Southwire-Romex-SIMpull-250-ft-12-2-Non-Metallic-Wire-By-the-Roll/1193433",
+     "found": true,
+     "usable": true,
+     "note": "Category page showed $182"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "12/2 250ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "12/2 250ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "12/2 NM-B 250 ft",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E12",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southwire 50 ft. 10/3 Solid Romex SIMpull CU NM-B W/G Wire",
+     "model": "63948522",
+     "price": 224.0,
+     "pack": "50 ft coil",
+     "price_per_unit": 224.0,
+     "url": "https://www.homedepot.com/p/Southwire-50-ft-10-3-Solid-Romex-SIMpull-CU-NM-B-W-G-Wire-Pink-Coil-63948522/329918572",
+     "found": true,
+     "usable": true,
+     "note": "$4.48/ft; older HD listing 63948422 showed $156"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southwire 50-ft 10/3 Romex SIMpull Solid NM-B W/G",
+     "model": "63948522",
+     "price": 224.0,
+     "pack": "50 ft coil",
+     "price_per_unit": 224.0,
+     "url": "https://www.lowes.com/pd/Southwire-10-3-CU-NM-B-W-G-50-FT/5015169567",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "10/3 50ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "10/3 50ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Amazon 63948422 listing exists (B000BPBVZ2) but no price visible"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "10/3 NM-B per ft or 125 ft roll",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": "Price per ft ~ $4.48"
+  },
+  {
+   "id": "E13",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southwire 50 ft. 6/3 Stranded Romex SIMpull CU NM-B W/G Wire",
+     "model": "63950032",
+     "price": 290.0,
+     "pack": "50 ft coil",
+     "price_per_unit": 290.0,
+     "url": "https://www.homedepot.com/p/Southwire-50-ft-6-3-Stranded-Romex-SIMpull-CU-NM-B-W-G-Wire-63950032/204765156",
+     "found": true,
+     "usable": true,
+     "note": "$5.80/ft"
+    },
+    {
+     "store": "Menards",
+     "product": "50' 6/3 NM-B Cable with Ground",
+     "model": "sku 3691526",
+     "price": 269.0,
+     "pack": "50 ft coil",
+     "price_per_unit": 269.0,
+     "url": "https://www.menards.com/main/electrical/electrical-wire-cable/indoor-electrical-cable/6-3-type-nm-b-cable-with-ground-wire/sku3691526/p-1474478926950-c-6441.htm",
+     "found": true,
+     "usable": true,
+     "note": "11% rebate ($29.59) => ~$239.41 net"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southwire 50-ft 6/3 Romex SIMpull NM-B W/G",
+     "model": "63950032",
+     "price": 269.0,
+     "pack": "50 ft coil",
+     "price_per_unit": 269.0,
+     "url": "https://www.lowes.com/pd/Southwire-Romex-SIMpull-50-ft-6-3-Non-Metallic-Wire-By-the-Roll/50188983",
+     "found": true,
+     "usable": true,
+     "note": "Page ~5 years old; price may be stale"
+    },
+    {
+     "store": "Amazon",
+     "product": "Woods/Southwire 50 ft 6/3 NM-B (3rd party)",
+     "model": "",
+     "price": 239.82,
+     "pack": "50 ft",
+     "price_per_unit": 239.82,
+     "url": "https://www.amazon.com/6-3-romex-50ft/s?k=6%2F3+romex+50ft",
+     "found": true,
+     "usable": false,
+     "note": "Search-page price after coupon, third-party seller; not a product page"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "6/3 NM-B by the ft",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": "~$5.38-5.80/ft retail"
+  },
+  {
+   "id": "E14",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Carlon 1-Gang 18 cu. in. Blue PVC New Work Switch and Outlet Box",
+     "model": "B118A",
+     "price": 0.92,
+     "pack": "each",
+     "price_per_unit": 0.92,
+     "url": "https://www.homedepot.com/p/Carlon-1-Gang-18-cu-in-Blue-Electrical-PVC-New-Work-Electrical-Switch-and-Outlet-Box-B118A-B118A/202546986",
+     "found": true,
+     "usable": true,
+     "note": "Case of 100 $73.87 (~$0.74 ea); search metadata shows page is old, verify"
+    },
+    {
+     "store": "Menards",
+     "product": "Carlon 1-Gang 18 cu. in. PVC Shallow Outlet Box",
+     "model": "SNO18-6R",
+     "price": 5.21,
+     "pack": "each",
+     "price_per_unit": 5.21,
+     "url": "https://www.menards.com/main/electrical/electrical-boxes-covers/electrical-boxes/carlon-reg-1-gang-18-cu-in-pvc-shallow-electrical-outlet-box/sno18-6r/p-1469416820262-c-6425.htm",
+     "found": true,
+     "usable": true,
+     "note": "Shallow box; rebate $0.57"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "B118A",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "B118A",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Carlon B118A new work box",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E15",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Leviton Decora 15 Amp 125 V Tamper Resistant Duplex Receptacle, White (10-Pack)",
+     "model": "T5325-WMP",
+     "price": 24.58,
+     "pack": "10-pack",
+     "price_per_unit": 2.458,
+     "url": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-125-V-Tamper-Resistant-Duplex-Outlet-Receptacle-White-10-Pack-T5325-WMP-M22-T5325-WMP/100684055",
+     "found": true,
+     "usable": true,
+     "note": "$22.12/pack at 5+ per listing text"
+    },
+    {
+     "store": "Home Depot (value pack w/ plates)",
+     "product": "Leviton Decora 15A TR Receptacle + 1-Gang Plate, White (10-pack)",
+     "model": "T5325 / M02-PPDRW-0MW",
+     "price": 21.88,
+     "pack": "10 recept + 10 plates",
+     "price_per_unit": 2.188,
+     "url": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Tamper-Resistant-Duplex-Outlet-Receptacle-and-1-Gang-Plastic-Standard-Wall-Plate-White-10-pack-T5325-M02-PPDRW-0MW/342881062",
+     "found": true,
+     "usable": true,
+     "note": "Includes plates; covers part of E18"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "T5325-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "T5325-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "T5325-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Leviton Decora TR receptacle",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E16",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Leviton 20 Amp SmartlockPro Weather and Tamper-Resistant Duplex GFCI Outlet with LED, White",
+     "model": "GFWT2-W",
+     "price": 17.8,
+     "pack": "each",
+     "price_per_unit": 17.8,
+     "url": "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-NEMA-5-20R-SmartlockPro-Weather-and-Tamper-Resistant-Duplex-GFCI-Outlet-with-LED-White-GFWT2-W-GFWT2-W/300314512",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot (self-test)",
+     "product": "Leviton 20 Amp Self-Test TR/WR GFCI Outlet, White",
+     "model": "GFWT2-KW",
+     "price": 27.98,
+     "pack": "each",
+     "price_per_unit": 27.98,
+     "url": "https://www.homedepot.com/p/Leviton-20-Amp-125-Volt-Duplex-Self-Test-Tamper-Resistant-Weather-Resistant-GFCI-Outlet-White-GFWT2-KW-R92-GFWT2-0KW/205997283",
+     "found": true,
+     "usable": true,
+     "note": "Price varied $25.20-$34.24 in results"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "GFWT2",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "GFWT2",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "GFWT2",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Amazon listings found but no price visible"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Leviton GFWT2 / Eaton TWRSGF20",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E17",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Leviton Decora 15 Amp Single Pole Rocker AC Quiet Light Switch, White (10-Pack)",
+     "model": "5601-2WM (M32-05601-2WM)",
+     "price": 22.21,
+     "pack": "10-pack",
+     "price_per_unit": 2.221,
+     "url": "https://www.homedepot.com/p/Leviton-Decora-15-Amp-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-M32-05601-2WM/202204204",
+     "found": true,
+     "usable": true,
+     "note": "Search showed $18.98-$22.21 across snapshots; recorded the highest/most conservative"
+    },
+    {
+     "store": "Home Depot (ELEGRP alt brand)",
+     "product": "ELEGRP Decor 15 Amp Single Pole Rocker Switch White 10-Pack",
+     "model": "1004A-WH10",
+     "price": 18.92,
+     "pack": "10-pack",
+     "price_per_unit": 1.892,
+     "url": "https://www.homedepot.com/p/ELEGRP-Decor-15-Amp-120-Volt-Single-Pole-Rocker-AC-Quiet-Light-Switch-White-10-Pack-1004A-WH10/317604094",
+     "found": true,
+     "usable": true,
+     "note": "Off-brand"
+    },
+    {
+     "store": "Amazon",
+     "product": "Nineleaf Decora Single Pole Switch 10-pack",
+     "model": "",
+     "price": 25.99,
+     "pack": "10-pack",
+     "price_per_unit": 2.599,
+     "url": "https://www.amazon.com/Nineleaf-Electrical-120V-277V-Residential-Commercial/dp/B0BZPXKRMB",
+     "found": true,
+     "usable": true,
+     "note": "Off-brand"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "5601-2WM",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "5601-2WM",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Leviton 5601-2W",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E18",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Leviton 1-Gang White Decora/Rocker Plastic Standard Wall Plate (10-Pack)",
+     "model": "80401-WMP",
+     "price": 7.58,
+     "pack": "10-pack",
+     "price_per_unit": 0.758,
+     "url": "https://www.homedepot.com/p/Leviton-1-Gang-White-Decora-Rocker-Plastic-Standard-Wall-Plate-10-Pack-80401-WMP-M24-80401-WMP/100032853",
+     "found": true,
+     "usable": true,
+     "note": "Seen $5.98-$7.58"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "80401-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "80401-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "80401-WMP",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Leviton Decora plates",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E19",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Kidde Hardwired Smoke and Carbon Monoxide Detector with AA Backup Battery and Interconnect Capability",
+     "model": "30CUAR 21031529",
+     "price": 59.97,
+     "pack": "each",
+     "price_per_unit": 59.97,
+     "url": "https://www.homedepot.com/p/Kidde-Hardwired-Combination-Smoke-and-Carbon-Monoxide-Detector-with-Interconnected-Alarm-and-LED-Warning-Lights-21031529/328175571",
+     "found": true,
+     "usable": true,
+     "note": "Bulk 4+ $53.97"
+    },
+    {
+     "store": "Home Depot (Code One)",
+     "product": "Kidde Code One Hardwired Interconnectable Smoke and CO Detector, AA Battery Backup",
+     "model": "21032251",
+     "price": 54.99,
+     "pack": "each",
+     "price_per_unit": 54.99,
+     "url": "https://www.homedepot.com/p/Kidde-Code-One-Hardwired-Interconnectable-Smoke-and-Carbon-Monoxide-Detector-AA-Battery-Backup-21032251-21032251/322936394",
+     "found": true,
+     "usable": true,
+     "note": "Bulk 4+ $49.49; photoelectric + CO"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "Kidde hardwired combo",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "Kidde hardwired combo",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "Kidde hardwired combo",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Kidde / First Alert hardwired combo",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": "Interconnect only among compatible Kidde models; check jurisdiction requirement (also smoke alarm per bedroom/level)."
+  },
+  {
+   "id": "E20",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Juno 6\" LED Flat Wafer Canless Downlight - 12 pack (3000K default, switchable)",
+     "model": "WF6SWW590CRIMWMNDCP12",
+     "price": 149.0,
+     "pack": "12-pack",
+     "price_per_unit": 12.42,
+     "url": "https://www.menards.com/main/lighting-ceiling-fans/indoor-lighting/recessed-lights/juno-reg-6-led-flat-wafer-trade-canless-downlight-12-pack/wf6sww590crimwmndcp12/p-4317427662612604-c-7499.htm",
+     "found": true,
+     "usable": true,
+     "note": "11% rebate expired 11/15/26; 900 lm not confirmed in listing; IC/damp not confirmed"
+    },
+    {
+     "store": "Home Depot",
+     "product": "HALO 12-Pack HLBSL 6 in. Adjustable CCT Canless LED Recessed Light, 900 lm",
+     "model": "HLBSL",
+     "price": 164.0,
+     "pack": "12-pack",
+     "price_per_unit": 13.67,
+     "url": "https://www.homedepot.com/b/Lighting-Recessed-Lighting/6-in/N-5yc1vZc7niZ1z1zwhp",
+     "found": true,
+     "usable": true,
+     "note": "Category-page price; verify exact listing, CCT selectable (set 3000K)"
+    },
+    {
+     "store": "Amazon",
+     "product": "HALO HLBE Slim Canless LED 6 inch 3000K 900lm 12PK",
+     "model": "HLBE",
+     "price": null,
+     "pack": "12-pack",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/HALO-Canless-Recessed-Lighting-3000K/dp/B0BSFTSXQY",
+     "found": false,
+     "usable": false,
+     "note": "Specs match (3000K fixed, 900 lm) but no featured offer/price"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "6in wafer",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "6 in. IC damp LED wafer",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E21",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "HALO 12-Pack HLBE 4 in. Ultra-Thin Downlight 3000K Fixed CCT",
+     "model": "HLBE4069301EMWR-12PK",
+     "price": 139.0,
+     "pack": "12-pack",
+     "price_per_unit": 11.58,
+     "url": "https://www.homedepot.com/p/HALO-12-Pack-HLBE-4-in-Ultra-Thin-Downlight-3000K-Fixed-CCT-New-Construction-Remodel-Integrated-LED-Recessed-Light-Kit-HLBE4069301EMWR-12PK/325603265",
+     "found": true,
+     "usable": true,
+     "note": "Price from an old snapshot (~3.5 yrs); verify. Lumens ~ not confirmed (650 target)"
+    },
+    {
+     "store": "Menards",
+     "product": "Juno 4\" LED Flat Wafer Canless Downlight",
+     "model": "WF4SWW590CRIMWM6",
+     "price": 15.96,
+     "pack": "each",
+     "price_per_unit": 15.96,
+     "url": "https://www.menards.com/main/lighting-ceiling-fans/indoor-lighting/recessed-lights/juno-reg-4-led-flat-wafer-trade-canless-downlight/wf4sww590crimwm6/p-12148367798209849-c-7499.htm",
+     "found": true,
+     "usable": true,
+     "note": "Selectable CCT; 11% rebate may be expired"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "4in wafer",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "4in wafer 3000K",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Several Amazon 4-in wafers found (e.g. LTBLIGHT 4-pack 3000K) but no price visible"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "4 in. LED wafer",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E22",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Broan-NuTone 80 CFM Ceiling Bathroom Exhaust Fan with CCT LED Light, ENERGY STAR",
+     "model": "AER80CCTK",
+     "price": 110.0,
+     "pack": "each",
+     "price_per_unit": 110.0,
+     "url": "https://www.homedepot.com/p/Broan-NuTone-80-CFM-Ceiling-Bathroom-Exhaust-Fan-with-CCT-LED-Light-CleanCover-Grille-ENERGY-STAR-AER80CCTK/317431411",
+     "found": true,
+     "usable": true,
+     "note": "0.7 sone; light lumens not confirmed"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Broan Roomside 80 CFM 0.7-sone fan w/ CCT LED light",
+     "model": "AER80CCTK",
+     "price": 137.0,
+     "pack": "each",
+     "price_per_unit": 137.0,
+     "url": "https://www.lowes.com/pd/Broan-80-CFM-Bathroom-Exhaust-Fan-with-CCT-LED-Light-CleanCover-8482-Grille-ENERGY-STAR/5001993665",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Menards",
+     "product": "Broan-NuTone Roomside Series 80 CFM Bathroom Fan with LED Light",
+     "model": "BEL8",
+     "price": 85.0,
+     "pack": "each",
+     "price_per_unit": 85.0,
+     "url": "https://www.menards.com/main/bath/bathroom-fans-ventilators/broan-nutone-reg-roomside-series-80-cfm-bathroom-exhaust-fan-with-led-light/bel8/p-1642874332618364-c-5869.htm",
+     "found": true,
+     "usable": true,
+     "note": "1.5 sone"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "Broan/Panasonic",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Broan/Panasonic fan-light",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E23",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Maxxima 1-Light Black LED Outdoor Wall Lantern with Dusk to Dawn Sensor",
+     "model": "MEL-6150W",
+     "price": 39.99,
+     "pack": "each",
+     "price_per_unit": 39.99,
+     "url": "https://www.homedepot.com/p/Maxxima-1-Light-Black-LED-Outdoor-Wall-Lantern-Sconce-with-Dusk-to-Dawn-Sensor-MEL-6150W/313085496",
+     "found": true,
+     "usable": true,
+     "note": "580 lm"
+    },
+    {
+     "store": "Home Depot (alt)",
+     "product": "C Cattleya 1-Light Black Dusk to Dawn LED Outdoor Wall Lantern",
+     "model": "CA2108-W",
+     "price": 41.87,
+     "pack": "each",
+     "price_per_unit": 41.87,
+     "url": "https://www.homedepot.com/p/1-Light-Black-Dusk-to-Dawn-LED-Outdoor-Wall-Lantern-Sconce-with-Clear-Glass-Shade-CA2108-W/318160109",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "dusk-dawn lantern",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "dusk-dawn lantern",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "dusk-dawn lantern",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E24",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southwire 1,000 ft. 23/4 Solid CU CAT6 CMR Riser Data Cable, Blue",
+     "model": "56918949",
+     "price": 195.0,
+     "pack": "1000 ft",
+     "price_per_unit": 195.0,
+     "url": "https://www.homedepot.com/p/Southwire-1-000-ft-23-4-Solid-CU-CAT6-CMR-Riser-Data-Cable-in-Blue-56918949/202316391",
+     "found": true,
+     "usable": true,
+     "note": "Snapshot old (~5 yrs); verify. Jacks/faceplates not priced."
+    },
+    {
+     "store": "Amazon",
+     "product": "fastCat Cat6 1000ft solid copper CMR",
+     "model": "B07J6NNFSZ",
+     "price": null,
+     "pack": "1000 ft",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/fastCat-Cat6-Ethernet-Cable-1000ft/dp/B07J6NNFSZ",
+     "found": false,
+     "usable": false,
+     "note": "No price visible (5-pack bundles ~$186-189 per 1000ft)"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "Cat6 1000ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "Cat6 1000ft",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Local supply house (State Electric Supply / Mayer-Hite / CED Blue Ridge, Morgantown)",
+     "product": "",
+     "model": "Cat6 1000 ft",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote; see local_suppliers for address/phone. Trade pricing not published online."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E25",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Newhouse Hardware Hardwired Chime Kit with 16V/30VA Transformer and Button",
+     "model": "CKIT8",
+     "price": 21.8,
+     "pack": "kit",
+     "price_per_unit": 21.8,
+     "url": "https://www.homedepot.com/p/Newhouse-Hardware-Hardwired-Chime-Kit-with-16-Volt-30VA-Transformer-and-Surface-Mount-White-Button-CKIT8/330887874",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot (alt)",
+     "product": "Newhouse 2-Note Wired Doorbell Chime Kit, 2 buttons, 16V transformer",
+     "model": "CKIT1",
+     "price": 25.01,
+     "pack": "kit",
+     "price_per_unit": 25.01,
+     "url": "https://www.homedepot.com/p/Newhouse-Hardware-2-Note-Wired-Doorbell-Chime-Kit-with-2-Push-Buttons-and-1-16-Volt-Transformer-CKIT1/206973658",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "doorbell kit",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "doorbell kit",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "doorbell kit",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "E26",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Legrand 50 Amp 125/250V NEMA 14-50R Flush Range Outlet",
+     "model": "3894",
+     "price": 10.54,
+     "pack": "each",
+     "price_per_unit": 10.54,
+     "url": "https://www.menards.com/main/electrical/light-switches-dimmers-outlets/electrical-outlets/legrand-reg-pass-seymour-reg-50-amp-125-250-volt-4-wire-black-flush-range-outlet/3894/p-1444451148520-c-9526.htm",
+     "found": true,
+     "usable": true,
+     "note": "Range half of set; 11% rebate"
+    },
+    {
+     "store": "Lowe's",
+     "product": "ELEGRP 30A 125/250V NEMA 14-30R dryer outlet (flush)",
+     "model": "",
+     "price": 8.9,
+     "pack": "each",
+     "price_per_unit": 8.9,
+     "url": "https://www.lowes.com/pd/ELEGRP-30-Amps-125250V-Dryer-Outlet-Flush-Mounting-Power-Outlet-NEMA-14-30R-Straight-Blade-Heavy-Duty-Dryer-Receptacle-Grounding-3-Pole-4-Wire-UL-Listed-1-Pack/9752669",
+     "found": true,
+     "usable": true,
+     "note": "Dryer half of set; sale ended 12/1, price may be higher; off-brand"
+    },
+    {
+     "store": "Home Depot",
+     "product": "",
+     "model": "14-50R/14-30R",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Search mentioned Square D 14-50R at ~$10.64 (no URL captured)"
+    }
+   ],
+   "notes": "Set approx $19.44 from Menards 14-50R + Lowe's 14-30R; plus plates/boxes separate."
+  },
+  {
+   "id": "E27",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Halex 60 Amp Non-Fusible Metallic AC Disconnect",
+     "model": "HNF60R",
+     "price": 16.98,
+     "pack": "each (box only)",
+     "price_per_unit": 16.98,
+     "url": "https://www.homedepot.com/p/Halex-60-Amp-Non-Fusible-Metallic-AC-Disconnect-HNF60R/205785642",
+     "found": true,
+     "usable": true,
+     "note": "Whip extra (~$24-27)"
+    },
+    {
+     "store": "Menards",
+     "product": "Ntec 60-Amp AC Disconnect",
+     "model": "PDS-60AN",
+     "price": 12.98,
+     "pack": "each (box only)",
+     "price_per_unit": 12.98,
+     "url": "https://www.menards.com/main/electrical/circuit-protection-power-distribution/safety-switches-disconnects/ntec-60-amp-ac-disconnect/pds-60an/p-1642874277741658-c-6435.htm",
+     "found": true,
+     "usable": true,
+     "note": "Menards Southwire 6' x 1/2\" 10/3 liquidtight whip ~$24.00 separately"
+    },
+    {
+     "store": "Amazon",
+     "product": "A/C Disconnect 60A non-fused with 6FT 10THHN whip kit",
+     "model": "B0CPSJDFDT",
+     "price": 50.47,
+     "pack": "kit",
+     "price_per_unit": 50.47,
+     "url": "https://www.amazon.com/Wire-Non-Metallic-Connectors-Hook-up-Disconnect-Non-Fused/dp/B0CPSJDFDT",
+     "found": true,
+     "usable": true,
+     "note": "3rd-party kit; set price"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "60A disconnect",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    }
+   ],
+   "notes": "Disconnect + separate whip about $40-45 total."
+  },
+  {
+   "id": "E28",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "WAGO 221 Lever-Nuts Combo Kit 40-pack",
+     "model": "887-0408",
+     "price": 31.47,
+     "pack": "40 pcs",
+     "price_per_unit": 0.787,
+     "url": "https://www.homedepot.com/p/WAGO-221-Lever-Nut-Combo-Kit-40-pack-887-0408/336511597",
+     "found": true,
+     "usable": true,
+     "note": "Staples and wire nuts not priced; allowance"
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "Wago",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "Wago",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Not located in search results; no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "Wago",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "Amazon Wago assortments exist but price not visible"
+    }
+   ],
+   "notes": ""
+  }
+ ],
+ "local_suppliers": [
+  {
+   "name": "Mayer Electric Supply (The Hite Company division)",
+   "address": "269 Don Knotts Blvd, Morgantown, WV 26501",
+   "phone": null,
+   "url": "https://www.mayerelectric.com",
+   "trade": "Electrical",
+   "carries": "Full electrical distribution: panels, breakers, wire, devices, lighting",
+   "sells_to": "Contractors/trade; pricing by quote",
+   "note": "Local number not found in search; corporate (205) 583-3500 is NOT local. Third-party hours 6:30-4:30."
+  },
+  {
+   "name": "CED (Consolidated Electrical Distributors) Blue Ridge Electrical Supply",
+   "address": "3249 Earl L Core Rd, Morgantown, WV 26508",
+   "phone": null,
+   "url": "https://www.ced.com",
+   "trade": "Electrical",
+   "carries": "Full electrical distribution incl. Square D panels/breakers",
+   "sells_to": "Contractors; quote",
+   "note": "Phone not found in search; verify on ced.com"
+  },
+  {
+   "name": "State Electric Supply Co. (Morgantown branch)",
+   "address": "3069 University Ave, Morgantown, WV 26505 (some directories list 2069)",
+   "phone": "(304) 212-1461 (after-hours); Huntington HQ (304) 523-7491",
+   "url": "https://www.stateelectric.com/store/morgantown",
+   "trade": "Electrical",
+   "carries": "Electrical distribution (Square D, wire, devices, lighting)",
+   "sells_to": "Contractors/trade; counter Mon-Fri 7am-5pm",
+   "note": "Closest to ZIP 26505. Call for quote."
+  },
+  {
+   "name": "Lowe's Morgantown (store 0567)",
+   "address": "Morgantown, WV 26508",
+   "phone": null,
+   "url": "https://www.lowes.com/store/0567-morgantown-wv/electrical-supply",
+   "trade": "Electrical",
+   "carries": "Retail electrical (Square D Homeline breakers listed)",
+   "sells_to": "Public/contractors",
+   "note": "Retail, not supply house"
+  },
+  {
+   "name": "Graybar",
+   "address": "No Morgantown branch found (Charleston, WV only)",
+   "phone": null,
+   "url": "https://www.graybar.com",
+   "trade": "Electrical",
+   "carries": "",
+   "sells_to": "",
+   "note": "Not local"
+  }
+ ]
+}

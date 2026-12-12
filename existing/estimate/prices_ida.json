@@ -1,0 +1,1165 @@
+{
+ "items": [
+  {
+   "id": "I01",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "FROTH-PAK 630 Insulation and Sealant Spray Foam System (DIY kit)",
+     "model": "",
+     "price": 989.98,
+     "pack": "~630 board ft",
+     "price_per_unit": 1.57,
+     "url": "https://www.homedepot.com/b/Building-Materials-Insulation-Spray-Foam-Insulation/FROTH-PAK/N-5yc1vZbaxjZcc1",
+     "found": true,
+     "usable": true,
+     "note": "DIY kit. 989.98/630 bf = $1.57/bf. No 'Froth-Pak 600' exists; 620/630 are current. Yield is at 1 in+ lifts; 2 in. wall = 2 bf per sq ft. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Amazon",
+     "product": "Froth Pak 630 Spray Foam Insulation Kit 30 ft hose, closed cell",
+     "model": "",
+     "price": 1039.0,
+     "pack": "~630 board ft",
+     "price_per_unit": 1.65,
+     "url": "https://www.amazon.com/Froth-Spray-Foam-Insulation-Hose/dp/B0F6DB975F",
+     "found": true,
+     "usable": true,
+     "note": "DIY kit. Amazon OK for non-big item. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Amazon",
+     "product": "Two-Component Polyurethane Foam Kit 600 Board Feet (Battic Door)",
+     "model": "",
+     "price": 999.99,
+     "pack": "600 board ft",
+     "price_per_unit": 1.67,
+     "url": "https://www.amazon.com/Two-Component-Polyurethane-Foam-600-Board/dp/B0068A2JPK",
+     "found": true,
+     "usable": false,
+     "note": "Listing showed no featured offers; may be unavailable."
+    },
+    {
+     "store": "Menards",
+     "product": "FROTH-PAK 630 Foam System A-ISO (component only, B-POLYOL sold separately)",
+     "model": "",
+     "price": 449.99,
+     "pack": "A side only",
+     "price_per_unit": null,
+     "url": "https://www.menards.com/main/paint/caulks-sealants/spray-foam-rubberized-sealant/froth-pak-trade-630-foam-system-a-iso/12115832/p-1642874365329654-c-7937.htm",
+     "found": true,
+     "usable": false,
+     "note": "Half of a kit; B-POLYOL price not seen. No full-kit price seen."
+    },
+    {
+     "store": "Lowe's",
+     "product": "FROTH-PAK 620 Sealant Foam Insulation Kit",
+     "model": "",
+     "price": null,
+     "pack": "~620 board ft",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Dow-FROTH-PAK-620-Sealant-Foam-Insulation-Kit/999972978",
+     "found": false,
+     "usable": false,
+     "note": "Listing found, price not visible."
+    },
+    {
+     "store": "Local installed (Morgantown, HomeBlue estimate)",
+     "product": "Closed-cell spray foam, installed",
+     "model": "",
+     "price": 1.3,
+     "pack": "per board ft",
+     "price_per_unit": 1.3,
+     "url": "https://www.homeblue.com/foam-insulation/morgantown-wv-spray-foam-insulation-cost.htm",
+     "found": true,
+     "usable": true,
+     "note": "INSTALLED range $1.00-$1.60/bf (midpoint shown); Clarksburg $1.00-$1.50. Undated estimate, get quotes. National 2026 guides range ~$1.00-$3.80 installed."
+    }
+   ],
+   "notes": "DIY kit ~ $1.57-1.65/bf vs installed ~ $1.00-1.60/bf regional estimate; installed is likely cheaper once kit waste, rig, PPE, and 2 in. lift limits are counted. Local contractors: Ultra Seal LLC (Morgantown), Ameri-Foam (Albright) - call for quote."
+  },
+  {
+   "id": "I02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Greenfiber 25 lbs. Cellulose Blown-In Insulation or Spray Applied (INSSANC)",
+     "model": "",
+     "price": 15.97,
+     "pack": "25 lb bag",
+     "price_per_unit": 15.97,
+     "url": "https://www.homedepot.com/p/Greenfiber-25-lbs-Cellulose-Blown-In-Insulation-or-Spray-Applied-Insulation-INSSANC/311574454",
+     "found": true,
+     "usable": true,
+     "note": "Bulk 30+ $14.37. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Lowe's",
+     "product": "SANCTUARY by Greenfiber R-60 Cellulose Blown-In w/ Sound Barrier 25 lb",
+     "model": "",
+     "price": 15.97,
+     "pack": "25 lb bag",
+     "price_per_unit": 15.97,
+     "url": "https://www.lowes.com/pl/insulation-accessories/blown-in-insulation/us-greenfiber/cellulose/4294858108-4294961176-4294510139",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "no cellulose listing seen"
+    }
+   ],
+   "notes": "Dense-pack needs rented blower (HD/Lowe's typically loan machine with bag purchase; confirm)."
+  },
+  {
+   "id": "I03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Greenfiber 25 lbs. Cellulose Blown-In Insulation (INSSANC)",
+     "model": "",
+     "price": 15.97,
+     "pack": "25 lb bag",
+     "price_per_unit": 15.97,
+     "url": "https://www.homedepot.com/p/Greenfiber-25-lbs-Cellulose-Blown-In-Insulation-or-Spray-Applied-Insulation-INSSANC/311574454",
+     "found": true,
+     "usable": true,
+     "note": "33 cents/sq ft listed. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Lowe's",
+     "product": "GreenFiber R-19 Cellulose Blown-In w/ Sound Barrier 19.05 lb",
+     "model": "",
+     "price": 12.98,
+     "pack": "19.05 lb bag, 40 sq ft",
+     "price_per_unit": 12.98,
+     "url": "https://www.lowes.com/pd/greenfiber-r-19-blown-in-insulation-sound-barrier/3227256",
+     "found": true,
+     "usable": true,
+     "note": "Coverage at R-19 only; check bag chart for R-49. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "I04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "ROCKWOOL Safe'n'Sound 3 in. x 15-1/4 in. x 47 in. batt",
+     "model": "RXSS31525",
+     "price": 83.98,
+     "pack": "bag, 59.7 sq ft",
+     "price_per_unit": 83.98,
+     "url": "https://www.homedepot.com/p/ROCKWOOL-Safe-n-Sound-3-in-x-15-1-4-in-x-47-in-Soundproofing-and-Fire-Resistant-Stone-Wool-Insulation-Batt-59-7-sq-ft-RXSS31525/202531875",
+     "found": true,
+     "usable": true,
+     "note": "$1.40/sq ft. One older snapshot showed $70.36. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Lowe's",
+     "product": "ROCKWOOL Safe'n'Sound 15.25 in x 47 in unfaced batt",
+     "model": "RXSS31525",
+     "price": 83.98,
+     "pack": "bag, 59.7 sq ft",
+     "price_per_unit": 83.98,
+     "url": "https://www.lowes.com/pd/ROCKWOOL-SAFE-n-SOUND-R-Stone-Wool-Batt-Insulation-with-Sound-Barrier-15-25-in-W-x-47-in-L/3394032",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": "Note: 3 in. batt in 2x10 floor is a sound batt, fits 16 in. OC spacing (15.25 in)."
+  },
+  {
+   "id": "I05",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Owens Corning FOAMULAR NGX F-250 2 in. x 4 ft x 8 ft R-10 XPS",
+     "model": "52DDNGX",
+     "price": 62.78,
+     "pack": "sheet 32 sq ft",
+     "price_per_unit": 62.78,
+     "url": "https://www.homedepot.com/p/Owens-Corning-FOAMULAR-NGX-F-250-2-in-x-4-ft-x-8-ft-SSE-R-10-XPS-Rigid-Foam-Board-Insulation-52DDNGX/315197962",
+     "found": true,
+     "usable": true,
+     "note": "Snapshots $56.97-$64.84; bulk 10+ ~ $51-58; often special order."
+    },
+    {
+     "store": "Home Depot",
+     "product": "STYROFOAM 2 in. x 4 ft x 8 ft R-10 Scoreboard XPS 1578",
+     "model": "1578",
+     "price": 51.98,
+     "pack": "sheet",
+     "price_per_unit": 51.98,
+     "url": "https://www.homedepot.com/p/STYROFOAM-EXTRUDED-2-in-x-4-ft-x-8-ft-R-10-Scoreboard-XPS-Foam-Insulation-1578/202899754",
+     "found": true,
+     "usable": true,
+     "note": "Exact listing price somewhat unclear in snippet. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Henry 2 in. x 48 in. x 8 ft R-7.7 EPS board",
+     "model": "",
+     "price": 37.98,
+     "pack": "sheet",
+     "price_per_unit": 37.98,
+     "url": "https://www.homedepot.com/b/Building-Materials-Insulation-Foam-Board-Insulation/2-in/N-5yc1vZbaxxZ1z0z6k1",
+     "found": true,
+     "usable": true,
+     "note": "EPS alternative, lower R. Product URL is category page."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "I06",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "GREAT STUFF Smart Dispenser 12 oz Fireblock Foam Sealant",
+     "model": "99112831",
+     "price": 10.97,
+     "pack": "12 oz can",
+     "price_per_unit": 10.97,
+     "url": "https://www.homedepot.com/p/GREAT-STUFF-Smart-Dispenser-12-oz-Fireblock-Insulating-Spray-Foam-Sealant-99112831/312450329",
+     "found": true,
+     "usable": true,
+     "note": "8-pack $87.76 ($10.97/can). Acoustic sealant price not found."
+    },
+    {
+     "store": "Lowe's",
+     "product": "GREAT STUFF Fireblock 12 oz Smart Dispenser",
+     "model": "",
+     "price": 11.3,
+     "pack": "12 oz can",
+     "price_per_unit": 11.3,
+     "url": "https://www.lowes.com/pd/GREAT-STUFF-Smart-Fireblock12oz-12-oz-Spray-Foam-Insulation/1000645183",
+     "found": true,
+     "usable": true,
+     "note": "8-pack $135.60."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Home Depot (acoustic sealant)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "acoustical sealant price not found"
+    }
+   ],
+   "notes": "Allowance only; acoustic sealant (e.g. Green Glue/OSI) not priced."
+  },
+  {
+   "id": "D01",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "USG Sheetrock UltraLight 1/2 in. x 4 ft x 8 ft",
+     "model": "14113411708",
+     "price": 13.98,
+     "pack": "sheet",
+     "price_per_unit": 13.98,
+     "url": "https://www.homedepot.com/p/USG-Sheetrock-Brand-1-2-in-x-4-ft-x-8-ft-UltraLight-Drywall-14113411708/202530243",
+     "found": true,
+     "usable": true,
+     "note": "Other snapshot $16.68; 34+ sheets $11.88. ToughRock lightweight $12.98."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": "Local: 84 Lumber / building supply typically price drywall by sheet; call for quote and delivery."
+  },
+  {
+   "id": "D02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Gold Bond PURPLE XP 1/2 in. x 4 ft x 8 ft Mold-Resistant",
+     "model": "50001464",
+     "price": 18.98,
+     "pack": "sheet",
+     "price_per_unit": 18.98,
+     "url": "https://www.homedepot.com/p/Gold-Bond-PURPLE-XP-1-2-in-x-4-ft-x-8-ft-Mold-Resistant-Moisture-Resistant-Drywall-Sheet-50001464/202090534",
+     "found": true,
+     "usable": true,
+     "note": "Snapshots $16.13 (34+) to $29.78. USG UltraLight Mold Tough $20.98-$24.88."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Gold Bond PURPLE XP 1/2 in x 4 ft x 8 ft",
+     "model": "",
+     "price": 17.78,
+     "pack": "sheet",
+     "price_per_unit": 17.78,
+     "url": "https://www.lowes.com/pd/Gold-Bond-Common-1-2-in-x-4-ft-x-8-ft-Actual-0-5-in-x-4-ft-x-8-ft-PURPLE-XP-Drywall-Panel/1002062128",
+     "found": true,
+     "usable": true,
+     "note": "$15.98 in a category view; 60+ $15.11."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "D03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "USG Durock 1/2 in. x 3 ft x 5 ft Cement Board EdgeGuard",
+     "model": "172954",
+     "price": 15.85,
+     "pack": "sheet 15 sq ft",
+     "price_per_unit": 15.85,
+     "url": "https://www.homedepot.com/p/USG-Durock-Brand-1-2-in-x-3-ft-x-5-ft-Cement-Board-with-EdgeGuard-172954/304163165",
+     "found": true,
+     "usable": true,
+     "note": "30+ $14.27. Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Lowe's",
+     "product": "DUROCK 3 ft x 5 ft x 1/2 in cement backer board",
+     "model": "172954",
+     "price": 15.85,
+     "pack": "sheet",
+     "price_per_unit": 15.85,
+     "url": "https://www.lowes.com/pd/DUROCK-Brand-0-5-in-x-36-in-x-60-in-Cement-Backer-Board/1000383889",
+     "found": true,
+     "usable": true,
+     "note": "20+ $14.27."
+    },
+    {
+     "store": "Menards",
+     "product": "USG DUROCK 1/2 x 3 x 5 EdgeGuard Cement Board",
+     "model": "172954",
+     "price": 16.35,
+     "pack": "sheet",
+     "price_per_unit": 16.35,
+     "url": "https://www.menards.com/main/building-materials/plywood-panel-products/tile-backer-board/durock-reg-1-2-x-3-x-5-cement-board/172954/p-1444445401131-c-5704.htm",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snapshot; verify live."
+    },
+    {
+     "store": "Home Depot",
+     "product": "HardieBacker 1/2 in. x 3 ft x 5 ft cement board",
+     "model": "",
+     "price": 15.41,
+     "pack": "sheet",
+     "price_per_unit": 15.41,
+     "url": "https://www.homedepot.com/p/sets/HardieBacker-1-2-in-x-3-ft-x-5-ft-Cement-Board-and-9-x-1-5-8-in-Cement-Board-Screw-575-Pack-Combo/337487233",
+     "found": true,
+     "usable": true,
+     "note": "Snippet price; URL is a combo-set page. Lowe's HardieBacker $17.50."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "D04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "USG Sheetrock All Purpose Ready-Mixed Joint Compound 4.5 gal",
+     "model": "380501",
+     "price": 22.45,
+     "pack": "4.5 gal pail",
+     "price_per_unit": 22.45,
+     "url": "https://www.homedepot.com/p/USG-Sheetrock-Brand-4-5-gal-All-Purpose-Ready-Mixed-Joint-Compound-380501/100321605",
+     "found": true,
+     "usable": true,
+     "note": "Snapshots $22.45-$23.92 (price-valid dates passed); 10+ ~ $19-20."
+    },
+    {
+     "store": "Menards",
+     "product": "SHEETROCK Premixed All-Purpose Joint Compound 4.5 gal",
+     "model": "380501",
+     "price": 25.96,
+     "pack": "4.5 gal pail",
+     "price_per_unit": 25.96,
+     "url": "https://www.menards.com/main/building-materials/drywall/joint-compound/sheetrock-trade-premixed-all-purpose-joint-compound/380501/p-1444445401611-c-13060.htm",
+     "found": true,
+     "usable": true,
+     "note": "Mail-in rebate expired 11/1/26."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": "Tape, screws, bead not priced."
+  },
+  {
+   "id": "D05",
+   "offers": [
+    {
+     "store": "Lowe's",
+     "product": "2x4x96 in Kiln-dried #2 Stud (whitewood)",
+     "model": "",
+     "price": 4.25,
+     "pack": "each",
+     "price_per_unit": 4.25,
+     "url": "https://www.lowes.com/pd/Interfor-2-in-x-4-in-x-8-ft-Euro-Spruce-Kiln-dried-Lumber/5001997955",
+     "found": true,
+     "usable": true,
+     "note": "35+ $3.61. Douglas fir stud $3.85."
+    },
+    {
+     "store": "Menards",
+     "product": "2 x 4 x 8' Construction/Framing Lumber",
+     "model": "",
+     "price": 4.25,
+     "pack": "each",
+     "price_per_unit": 4.25,
+     "url": "https://www.menards.com/main/building-materials/lumber-boards/dimensional-lumber/2-x-4-construction-framing-lumber/1021101/p-1444451086852-c-13125.htm",
+     "found": true,
+     "usable": true,
+     "note": "11% rebate listing expired 10/18/26."
+    },
+    {
+     "store": "Home Depot",
+     "product": "2x4x92-5/8 Premium Douglas Fir Stud 5790",
+     "model": "5790",
+     "price": 4.48,
+     "pack": "each (92-5/8 in precut)",
+     "price_per_unit": 4.48,
+     "url": "https://www.homedepot.com/p/2-in-x-4-in-x-92-5-8-in-Premium-Kiln-Dried-Douglas-Fir-Stud-5790/308542715",
+     "found": true,
+     "usable": true,
+     "note": "Precut length, not 8 ft; 50+ $4.03."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "D06",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "1/2 in. x 4 ft x 8 ft CDX Ground Contact Pressure-Treated Plywood 131876",
+     "model": "",
+     "price": 50.28,
+     "pack": "sheet",
+     "price_per_unit": 50.28,
+     "url": "https://www.homedepot.com/p/1-2-in-x-4-ft-x-8-ft-CDX-Ground-Contact-Pressure-Treated-Pine-Plywood-131876/206970940",
+     "found": true,
+     "usable": true,
+     "note": "Pressure-treated, not the right spec for underlayment; no plain 1/2 in CDX seen. Closest HD plain: 15/32 in sheathing $28.21 (no URL)."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Severe Weather 1/2 in x 4x8 PT Douglas Fir CDX Sheathing",
+     "model": "",
+     "price": 38.88,
+     "pack": "sheet",
+     "price_per_unit": 38.88,
+     "url": "https://www.lowes.com/pd/Severe-Weather-1-2-in-Common-Douglas-Fir-Plywood-Sheathing-Application-as-4-x-8/50113178",
+     "found": true,
+     "usable": true,
+     "note": "Out of stock at snapshot; pressure treated."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    }
+   ],
+   "notes": "Item named 3/4 in. but search was 1/2 in; untreated 3/4 in. tile underlayment/CDX not priced. Get from 84 Lumber."
+  },
+  {
+   "id": "A01",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Whirlpool 18.2 cu ft Top Freezer Refrigerator Monochromatic SS",
+     "model": "WRT318FZDM",
+     "price": 799.0,
+     "pack": "each",
+     "price_per_unit": 799.0,
+     "url": "https://www.homedepot.com/p/Whirlpool-18-2-cu-ft-Top-Freezer-Refrigerator-in-Monochromatic-Stainless-Steel-WRT318FZDM/205730331",
+     "found": true,
+     "usable": true,
+     "note": "Was $999; other snapshots $721-$898. Morgantown HD store; delivery/haul-away fee extra (HD cust svc 877-946-9843). Spec: 29-3/4 in wide, verify."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Whirlpool 18.2 cu ft Top-Freezer Refrigerator",
+     "model": "WRT318FZDM",
+     "price": 999.0,
+     "pack": "each",
+     "price_per_unit": 999.0,
+     "url": "https://www.lowes.com/pd/Whirlpool-18-2-cu-ft-Top-Freezer-Refrigerator-Monochromatic-Stainless-Steel/50285241",
+     "found": true,
+     "usable": false,
+     "note": "Old snapshot, out of stock."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "GE 30 in. 5.3 cu ft Freestanding Electric Range SS",
+     "model": "JB645RKSS",
+     "price": 759.0,
+     "pack": "each",
+     "price_per_unit": 759.0,
+     "url": "https://www.homedepot.com/p/GE-30-in-5-3-cu-ft-Freestanding-Electric-Range-in-Stainless-Steel-JB645RKSS/206942923",
+     "found": true,
+     "usable": true,
+     "note": "Snapshots $759-$949 (old, price-valid 2024 on one). Verify live."
+    },
+    {
+     "store": "Lowe's",
+     "product": "GE 30-in Glass Top 5.3 cu ft Freestanding Electric Range SS",
+     "model": "JB645RKSS",
+     "price": 949.0,
+     "pack": "each",
+     "price_per_unit": 949.0,
+     "url": "https://www.lowes.com/pd/GE-Smooth-Surface-5-3-cu-ft-Self-Cleaning-Freestanding-Electric-Range-Stainless-Steel-Common-30-in-Actual-29-875-in/1000014256",
+     "found": true,
+     "usable": false,
+     "note": "Old snapshot, out of stock."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Bosch 300 Series 24 in. Front Control Dishwasher SS",
+     "model": "SHE53C85N",
+     "price": 999.0,
+     "pack": "each",
+     "price_per_unit": 999.0,
+     "url": "https://www.homedepot.com/b/Appliances-Dishwashers-Built-In-Dishwashers/24-In/Bosch-300-Series/N-5yc1vZc3njZ1z0zbkpZ1z1ywoa",
+     "found": true,
+     "usable": true,
+     "note": "Was $1,099; low seen $984. URL is category page."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "GE 1.6 cu ft Over-the-Range Microwave SS",
+     "model": "JVM3160RFSS",
+     "price": 229.0,
+     "pack": "each",
+     "price_per_unit": 229.0,
+     "url": "https://www.homedepot.com/p/GE-1-6-cu-ft-Over-the-Range-Microwave-in-Stainless-Steel-JVM3160RFSS/204394354",
+     "found": true,
+     "usable": true,
+     "note": "Clearance, was $389; price valid thru 11/30/26 (verify); other snapshots $239-249. Model being phased out."
+    },
+    {
+     "store": "Lowe's",
+     "product": "GE 1.6-cu ft 1000W Over-the-Range Microwave SS",
+     "model": "JVM3160RFSS",
+     "price": 389.0,
+     "pack": "each",
+     "price_per_unit": 389.0,
+     "url": "https://www.lowes.com/pd/GE-1-6-cu-ft-Over-the-Range-Microwave-Stainless-Steel/50059199",
+     "found": true,
+     "usable": true,
+     "note": "318 units at snapshot."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A05",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "LG 24 in. 2.4 cu ft Compact Stackable Front Load Washer White",
+     "model": "WM1455HWA",
+     "price": 1149.0,
+     "pack": "each",
+     "price_per_unit": 1149.0,
+     "url": "https://www.homedepot.com/p/LG-24-in-W-2-4-Cu-Ft-Compact-Stackable-SMART-Front-Load-Washer-in-White-with-Steam-and-AI-Fabric-Sensor-Smart-Pairing-WM1455HWA/316226646",
+     "found": true,
+     "usable": true,
+     "note": "Was $1,499; snapshots $1,149-$1,339; validity thru 11/22/26 (verify)."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A06",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "LG 24 in. 4.2 cu ft Ventless Heat Pump Compact Dryer White",
+     "model": "DLHC1455W",
+     "price": 1399.0,
+     "pack": "each",
+     "price_per_unit": 1399.0,
+     "url": "https://www.homedepot.com/b/Appliances-Washers-Dryers-Dryers-Electric-Dryers/Compact/Heat-Pump/N-5yc1vZc3q1Z1z1bjysZ1z1dtqi",
+     "found": true,
+     "usable": true,
+     "note": "Was $1,699; snapshots $1,349-$1,399. URL is category page. Heat pump = ventless; DLE1501W (vented) not priced."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A07",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "LG 4.5 cu ft Stackable Front Load Washer White",
+     "model": "WM3400CW",
+     "price": 749.0,
+     "pack": "each",
+     "price_per_unit": 749.0,
+     "url": "https://www.homedepot.com/p/LG-4-5-Cu-Ft-Stackable-Front-Load-Washer-in-White-with-Coldwash-Technology-WM3400CW/312399923",
+     "found": true,
+     "usable": true,
+     "note": "Was $1,049; also $769."
+    },
+    {
+     "store": "Lowe's",
+     "product": "LG 4.5-cu ft HE Stackable Front-Load Washer White",
+     "model": "WM3400CW",
+     "price": 748.0,
+     "pack": "each",
+     "price_per_unit": 748.0,
+     "url": "https://www.lowes.com/pd/LG-4-5-cu-ft-High-Efficiency-Stackable-Front-Load-Washer-White-ENERGY-STAR/1002544016",
+     "found": true,
+     "usable": true,
+     "note": "Other snapshots $729-$769; promo may have ended."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": "Check 27 in. width: WM3400CW is 27 in."
+  },
+  {
+   "id": "A08",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "LG 7.4 cu ft Stackable Electric Dryer White Sensor Dry",
+     "model": "DLE3400W",
+     "price": 749.0,
+     "pack": "each",
+     "price_per_unit": 749.0,
+     "url": "https://www.homedepot.com/b/Appliances-Washers-Dryers-Dryers-Electric-Dryers/LG/White/N-5yc1vZc3q1Z8qkZ1z141fz",
+     "found": true,
+     "usable": true,
+     "note": "Was $1,049; valid thru 11/19/26 (verify). URL is category page."
+    },
+    {
+     "store": "Lowe's",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "not seen in search results"
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "big item: Amazon not usable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "A09",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "LG 27 in. 3-Piece Washer and Dryer Laundry Stacking Kit",
+     "model": "KSTK1",
+     "price": 55.0,
+     "pack": "each",
+     "price_per_unit": 55.0,
+     "url": "https://www.homedepot.com/p/LG-Electronics-27-in-3-Piece-Washer-and-Dryer-Laundry-Stacking-Kit-KSTK1/203225420",
+     "found": true,
+     "usable": true,
+     "note": "Out of stock at snapshot."
+    },
+    {
+     "store": "Lowe's",
+     "product": "LG Steel Laundry Stacking Kit (Chrome)",
+     "model": "KSTK1",
+     "price": 39.99,
+     "pack": "each",
+     "price_per_unit": 39.99,
+     "url": "https://www.lowes.com/pd/LG-Laundry-Stacking-Kit-Chrome/5013371989",
+     "found": true,
+     "usable": true,
+     "note": "Page said unavailable."
+    },
+    {
+     "store": "Amazon",
+     "product": "KSTK1-compatible aftermarket stacking kits (various sellers)",
+     "model": "KSTK1",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/lg-stacking-kit-kstk1/s?k=lg+stacking+kit+kstk1",
+     "found": false,
+     "usable": false,
+     "note": "Search page range $9-$74+; aftermarket, no single price."
+    }
+   ],
+   "notes": "Official LG kit; call LG dealers if both stores out of stock."
+  }
+ ],
+ "local_suppliers": [
+  {
+   "name": "84 Lumber (Store #431)",
+   "address": "3208 Earl L Core Rd, Morgantown, WV 26508",
+   "phone": "",
+   "url": "https://84lumber.com/about/press-room/84-press-releases/84-lumber-opens-new-morgantown-west-virginia-facility/",
+   "trade": "Lumber / drywall / framing",
+   "carries": "Dimensional lumber, plywood, drywall, insulation (typical)",
+   "sells_to": "Pro and public (confirm)",
+   "note": "Call for quote; address per Andersen dealer locator, confirm on 84lumber.com. Phone not found."
+  },
+  {
+   "name": "Ultra Seal, LLC",
+   "address": "Morgantown, WV",
+   "phone": "",
+   "url": "https://cars.superpages.com/morgantown-wv/bpp/ultra-seal-llc-14565931",
+   "trade": "Spray foam insulation contractor",
+   "carries": "Spray polyurethane foam, residential/commercial",
+   "sells_to": "Contractor service",
+   "note": "Call for quote; phone not found."
+  },
+  {
+   "name": "Ameri-Foam Insulation LLC",
+   "address": "Albright, WV",
+   "phone": "",
+   "url": "https://www.homeadvisor.com/tloc/Morgantown-WV/Spray-Foam-Insulation/",
+   "trade": "Spray foam insulation contractor",
+   "carries": "Spray foam",
+   "sells_to": "Contractor service",
+   "note": "Service area unconfirmed."
+  },
+  {
+   "name": "American Building Products / TruTeam",
+   "address": "Morgantown area",
+   "phone": "",
+   "url": "https://truteam.com/insulation-contractors-branches/wv/morgantown/521",
+   "trade": "Insulation contractor",
+   "carries": "Installed insulation",
+   "sells_to": "Contractor service",
+   "note": "Call for quote."
+  },
+  {
+   "name": "Appliance Discounters",
+   "address": "Dunkard Ave and Lawless Rd locations, Morgantown, WV",
+   "phone": "",
+   "url": "https://bbb.org/us/wv/westover/category/major-appliance-dealers",
+   "trade": "Appliances",
+   "carries": "Major appliances",
+   "sells_to": "Public",
+   "note": "From BBB listing; call for quotes."
+  },
+  {
+   "name": "Howard's Carpet Service and Appliance Center",
+   "address": "901 Venture Dr, Morgantown, WV",
+   "phone": "",
+   "url": "https://bbb.org/us/wv/westover/category/major-appliance-dealers",
+   "trade": "Appliances",
+   "carries": "Major appliances",
+   "sells_to": "Public",
+   "note": "Call for quote."
+  },
+  {
+   "name": "Speedway Appliance LLC",
+   "address": "550 Fort Pierpont Dr, Morgantown, WV 26508",
+   "phone": "",
+   "url": "https://bbb.org/us/wv/westover/category/major-appliance-dealers",
+   "trade": "Appliances",
+   "carries": "Appliances (BBB accredited)",
+   "sells_to": "Public",
+   "note": "Call for quote."
+  },
+  {
+   "name": "Home Depot Morgantown",
+   "address": "see store page",
+   "phone": "877-946-9843 (customer service)",
+   "url": "https://www.homedepot.com/l/WV/Morgantown/WVVHm3KN",
+   "trade": "Big box",
+   "carries": "All items",
+   "sells_to": "Public/pro",
+   "note": "Appliance delivery and haul-away available, extra haul-away charges may apply."
+  },
+  {
+   "name": "Lowe's Morgantown",
+   "address": "I-68 / State Route 857, Morgantown, WV",
+   "phone": "",
+   "url": "https://www.lowes.com/store/WV-Morgantown/0567",
+   "trade": "Big box",
+   "carries": "All items",
+   "sells_to": "Public/pro",
+   "note": ""
+  }
+ ],
+ "menards": {
+  "nearest_store": "Menards Westover, 351 Brattice Dr, Westover, WV 26501 (store #3380 or 3368 per site)",
+  "distance_miles": null,
+  "delivers_to_morgantown": true,
+  "note": "Westover is adjacent to Morgantown (distance not looked up; a few miles, confirm). Menards store page lists an orders/pickup/delivery line 304-983-7417; main 304-983-7400. Delivery is item-dependent (some items show delivery unavailable at Westover, others available). Appliances not seen at Menards in search; confirm large-appliance delivery by phone. Third-party haulers (Lugg, UniHop) also deliver Menards orders.",
+  "url": "https://www.menards.com/store-details/store.html?store=3380"
+ }
+}

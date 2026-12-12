@@ -1,0 +1,1350 @@
+{
+ "items": [
+  {
+   "id": "P01",
+   "offers": [
+    {
+     "store": "SupplyHouse (online)",
+     "product": "AO Smith GPDX 50L NG 50 Gallon ProLine Power Direct Vent Water Heater w Side Connections",
+     "model": "GPDX-50L NG",
+     "price": 3917.79,
+     "pack": "each",
+     "price_per_unit": 3917.79,
+     "url": "https://www.supplyhouse.com/AO-Smith-GPDX-50L-NG-50-Gallon-ProLine-Power-Direct-Vent-Water-Heater-w-Side-Connections-NG",
+     "found": true,
+     "usable": false,
+     "note": "Search summary quoted $3,917.79 for the GPDX-50 62,000 BTU model, backordered, possibly stale snapshot. Online-only, no Morgantown store, so not usable for big equipment."
+    },
+    {
+     "store": "HD Supply",
+     "product": "A. O. Smith 50 Gal. Power Direct Vent Gas Water Heater",
+     "model": "GPDX-50L",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://hdsupplysolutions.com/p/a-o-smith-50-gal-power-direct-vent-gas-water-heater-p754163",
+     "found": false,
+     "usable": false,
+     "note": "Sign in for price (pro account)."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: Ferguson, 308 Cheat Rd Ste 1, Morgantown WV 26508, 304-435-6010 (trade pricing)."
+    },
+    {
+     "store": "Koval Building Supply (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://directory.yext.com/en/koval-building-supply-3580092777",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: 65 Scott Ave, Morgantown WV 26508, 304-296-7727 (per directory listings)."
+    },
+    {
+     "store": "Home Depot / Lowe's / Menards / Amazon",
+     "product": "not found",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": false,
+     "note": "ProLine GPDX sold only via wholesalers/contractors; no big-box or Amazon listing seen."
+    }
+   ],
+   "notes": "ProLine line is pro-channel only: get a Ferguson/Koval/Hugharts quote. Confirm 22 in. diameter fit and propane vs natural gas."
+  },
+  {
+   "id": "P02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "FloodStop Water Heater Auto-Shutoff Valve FS3/4NPT V4 Controller",
+     "model": "20001",
+     "price": 202.85,
+     "pack": "each (valve + sensor)",
+     "price_per_unit": 202.85,
+     "url": "https://www.homedepot.com/p/Water-Heater-Auto-Shutoff-Valve-FS3-4NPT-V4-Controller-Water-Damage-Prevention-20001/317000415",
+     "found": true,
+     "usable": true,
+     "note": "Leak shutoff only; 24 in. drain pan not priced (not found in results). Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Taco LeakBreaker",
+     "model": "LB-075-H-2LF",
+     "price": 220.26,
+     "pack": "each",
+     "price_per_unit": 220.26,
+     "url": "https://www.homedepot.com/b/Plumbing-Water-Heaters-Water-Heater-Parts-Water-Heater-Accessories/Water-Alarms/N-5yc1vZbqolZ1z0u2ki",
+     "found": true,
+     "usable": true,
+     "note": "Shutoff only; one listing showed $214.99. Category-page URL. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Amazon",
+     "product": "FloodStop Water Heater Leak Detector Kit 3/4 in compression",
+     "model": "B00HYHXBE4",
+     "price": 238.02,
+     "pack": "each",
+     "price_per_unit": 238.02,
+     "url": "https://us.amazon.com/FloodStop-Automatic-Valve-Water-Heater/dp/B00HYHXBE4",
+     "found": true,
+     "usable": true,
+     "note": "Shutoff only. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Lowe's",
+     "product": "pan",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "24 in. drain pan: no price found."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: Ferguson, 308 Cheat Rd Ste 1, Morgantown WV 26508, 304-435-6010 (trade pricing)."
+    }
+   ],
+   "notes": "Set = pan + shutoff. Only shutoff valves priced ($178-$238). Typical plastic/steel 24 in. pan not seen; carry an estimated separate pan line."
+  },
+  {
+   "id": "P03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Eastman 2 Gal. Thermal Expansion Tank",
+     "model": "60022",
+     "price": 28.96,
+     "pack": "each",
+     "price_per_unit": 28.96,
+     "url": "https://www.homedepot.com/p/Eastman-2-Gal-Thermal-Expansion-Tank-60022/205364872",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Everbilt 2.0 Gal. Thermal Expansion Tank",
+     "model": "HDET2G",
+     "price": 34.42,
+     "pack": "each",
+     "price_per_unit": 34.42,
+     "url": "https://www.homedepot.com/p/Everbilt-2-0-Gal-Thermal-Expansion-Tank-HDET2G/330866982",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Lowe's",
+     "product": "EASTMAN 2-Gallons Expansion Tanks",
+     "model": "60022",
+     "price": 34.98,
+     "pack": "each",
+     "price_per_unit": 34.98,
+     "url": "https://www.lowes.com/pd/EASTMAN-Thermal-Expansion-Tank-2-Gallon-Universal-Steel-Water-Heater-Pressure-Regulator/5000087243",
+     "found": true,
+     "usable": true,
+     "note": "Another Lowe's listing showed $41.98; $33.23 member price. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not seen in results."
+    },
+    {
+     "store": "Amazon",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not searched/seen."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: Ferguson, 308 Cheat Rd Ste 1, Morgantown WV 26508, 304-435-6010 (trade pricing)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "KOHLER Highline 12 in. Rough In 2-Piece 1.28 GPF Elongated Toilet White, seat not included",
+     "model": "K-3999-0",
+     "price": 298.16,
+     "pack": "each",
+     "price_per_unit": 298.16,
+     "url": "https://www.homedepot.com/p/KOHLER-Highline-12-in-Rough-In-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Not-Included-K-3999-0/205065698",
+     "found": true,
+     "usable": true,
+     "note": "Price stale (~6 yr old metadata). Verify bowl depth vs 29-3/4 in. max (Highline elongated is about 29 in.). Seat extra."
+    },
+    {
+     "store": "Lowe's",
+     "product": "KOHLER Highline White Elongated Chair Height 2-piece",
+     "model": "K-3999-0 (item 1074658)",
+     "price": 336.97,
+     "pack": "each",
+     "price_per_unit": 336.97,
+     "url": "https://www.lowes.com/pd/KOHLER-Highline-White-WaterSense-Elongated-Comfort-Height-2-Piece-Toilet-12-in-Rough-In-Size/1000573849",
+     "found": true,
+     "usable": true,
+     "note": "Also K-3999-T-0 at $368.85. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Amazon",
+     "product": "Kohler K-3999-0 Highline Comfort Height Toilet",
+     "model": "K-3999-0",
+     "price": 302.7,
+     "pack": "each",
+     "price_per_unit": 302.7,
+     "url": "https://www.amazon.com/Kohler-K-3999-0-Highline-Comfort-Height/dp/B004PULVOK",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not seen."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: Ferguson, 308 Cheat Rd Ste 1, Morgantown WV 26508, 304-435-6010 (trade pricing)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P05",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "American Standard Princeton PRO 60x30 AFR Soaking Bathtub Right Drain White (steel)",
+     "model": "1393202.020",
+     "price": 239.0,
+     "pack": "each",
+     "price_per_unit": 239.0,
+     "url": "https://www.homedepot.com/p/American-Standard-Princeton-PRO-60-in-x-30-in-AFR-Soaking-Bathtub-with-Right-Drain-in-White-1393202-020/332204004",
+     "found": true,
+     "usable": true,
+     "note": "Princeton PRO budget steel line. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Home Depot",
+     "product": "American Standard Princeton 60x30 Soaking Bathtub Right Drain",
+     "model": "2393.202.020",
+     "price": 700.4,
+     "pack": "each",
+     "price_per_unit": 700.4,
+     "url": "https://www.homedepot.com/p/American-Standard-Princeton-60-in-x-30-in-Soaking-Bathtub-with-Right-Hand-Drain-in-White-2393-202-020/100417160",
+     "found": true,
+     "usable": true,
+     "note": "Acrylic/standard line; another listing $722.37. Stale metadata."
+    },
+    {
+     "store": "Lowe's",
+     "product": "American Standard Princeton 30x60 White Porcelain Enameled Steel Alcove Left Drain",
+     "model": "2390.S.020",
+     "price": 449.0,
+     "pack": "each",
+     "price_per_unit": 449.0,
+     "url": "https://www.lowes.com/pd/American-Standard-Princeton-30-in-W-x-60-in-L-White-Porcelain-Enameled-Steel-Rectangular-Left-Hand-Drain/3454232",
+     "found": true,
+     "usable": true,
+     "note": "Search summary gave $449 for Princeton left drain; PRO steel left drain $239 at https://www.lowes.com/pd/American-Standard-Princeton-30-in-x-60-in-White-Porcelain-Enameled-Steel-Rectangle-Alcove-Soaking-Bathtub-Left-Drain/5018737181"
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+     "found": false,
+     "usable": true,
+     "note": "Call for quote: Ferguson, 308 Cheat Rd Ste 1, Morgantown WV 26508, 304-435-6010 (trade pricing)."
+    }
+   ],
+   "notes": "Choose drain side per plan."
+  },
+  {
+   "id": "P06",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "MOEN Chateau Lever Posi-Temp trim kit chrome (valve not included)",
+     "model": "181119",
+     "price": 40.48,
+     "pack": "trim only",
+     "price_per_unit": 40.48,
+     "url": "https://www.homedepot.com/p/MOEN-Chateau-Lever-Posi-Temp-1-Handle-Shower-Valve-Trim-Kit-in-Chrome-Valve-Not-Included-181119/316606664",
+     "found": true,
+     "usable": true,
+     "note": "Valve body not priced here; add valve (Moen 2510/2520) separately. Stale."
+    },
+    {
+     "store": "Menards",
+     "product": "Moen Posi-Temp Valve Trim Kit Chrome",
+     "model": "181119",
+     "price": 39.98,
+     "pack": "trim only",
+     "price_per_unit": 39.98,
+     "url": "https://www.menards.com/main/bath/bathroom-faucets/bathtub-shower-faucets/moen-posi-temp-reg-valve-trim-kit/181119/p-1511854187940-c-5906.htm",
+     "found": true,
+     "usable": true,
+     "note": "Trim only; rebate possibly expired."
+    },
+    {
+     "store": "Home Depot",
+     "product": "MOEN Align Single-Handle Posi-Temp Valve Trim Kit Chrome (valve included)",
+     "model": "T2191-2520",
+     "price": 211.02,
+     "pack": "set",
+     "price_per_unit": 211.02,
+     "url": "https://www.homedepot.com/p/MOEN-Align-Single-Handle-Posi-Temp-Valve-Trim-Kit-in-Chrome-Valve-Included-T2191-2520/206758227",
+     "found": true,
+     "usable": true,
+     "note": "Complete set; stale."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Moen Gibson Posi-Temp Tub and Shower Trim Kit Chrome with Valve",
+     "model": "",
+     "price": 159.57,
+     "pack": "set",
+     "price_per_unit": 159.57,
+     "url": "https://www.lowes.com/collections/Moen-Gibson-Single-Handle-Posi-Temp-Tub-and-Shower-Faucet-Trim-Kit-in-Chrome-with-Valve/GR_3488",
+     "found": true,
+     "usable": true,
+     "note": "Collection page; complete set. Stale."
+    }
+   ],
+   "notes": "Best complete-set price seen: Lowe's $159.57."
+  },
+  {
+   "id": "P07",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Glacier Bay 24 in. vanity with top",
+     "model": "GB24P2-WH",
+     "price": 159.0,
+     "pack": "each",
+     "price_per_unit": 159.0,
+     "url": "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/White/24-Inch-Vanities/N-5yc1vZcfw5Z1z0ke71Z1z0pi81",
+     "found": true,
+     "usable": true,
+     "note": "Category page URL; lowest-priced representative listing. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Project Source Dover 24-in True White vanity cultured marble top",
+     "model": "",
+     "price": 159.0,
+     "pack": "each",
+     "price_per_unit": 159.0,
+     "url": "https://www.lowes.com/pd/Project-Source-White-24-in-White-Undermount-Single-Sink-Bathroom-Vanity-with-White-Cultured-Marble-Top/5001952377",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not seen."
+    }
+   ],
+   "notes": "Range $159-$450+ for 24 in."
+  },
+  {
+   "id": "P08",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Glacier Bay 30 in. vanity with cultured marble top",
+     "model": "",
+     "price": 199.0,
+     "pack": "each",
+     "price_per_unit": 199.0,
+     "url": "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/30-Inch-Vanities/N-5yc1vZcfw5Z1z0ke6t",
+     "found": true,
+     "usable": true,
+     "note": "Category page URL; lowest-priced representative listing. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not seen."
+    }
+   ],
+   "notes": "Lowe's 30 in. category seen with no budget price."
+  },
+  {
+   "id": "P09",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Home Decorators Collection Autumn / Glacier Bay Cargrove 36 in. with top",
+     "model": "",
+     "price": 499.0,
+     "pack": "each",
+     "price_per_unit": 499.0,
+     "url": "https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanities-with-Tops/36-Inch-Vanities/N-5yc1vZcfw5Z1z0ke6o",
+     "found": true,
+     "usable": true,
+     "note": "Category page URL; lowest-priced representative listing. Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Lowe's Cauley 36-in single sink vanity cultured marble top",
+     "model": "",
+     "price": 599.0,
+     "pack": "each",
+     "price_per_unit": 599.0,
+     "url": "https://www.lowes.com/pl/bathroom-vanities-vanity-tops/bathroom-vanities/36-in/4294684461-1222018159828",
+     "found": true,
+     "usable": true,
+     "note": "Price from search-result snippet; some pages indexed long ago, verify before buying."
+    },
+    {
+     "store": "Amazon",
+     "product": "36 in bathroom vanity with top (search)",
+     "model": "",
+     "price": 254.0,
+     "pack": "each",
+     "price_per_unit": 254.0,
+     "url": "https://www.amazon.com/36-bathroom-vanity-top/s?k=36+in+bathroom+vanity+with+top",
+     "found": true,
+     "usable": false,
+     "note": "Low end of coupon-adjusted search results; not a specific listing."
+    },
+    {
+     "store": "Menards",
+     "product": "",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "Not seen."
+    }
+   ],
+   "notes": "Amazon 36 in. vanities with top ~$254-$382 after coupons (search page, not usable single listing)."
+  },
+  {
+   "id": "P10",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "HOMEWERKS 4 in. Centerset 2-Handle Bathroom Faucet Chrome",
+     "model": "10-B42WYCH1B-Z",
+     "price": 22.19,
+     "pack": "each",
+     "price_per_unit": 22.19,
+     "url": "https://www.homedepot.com/p/HOMEWERKS-4-in-Centerset-2-Handle-Bathroom-Faucet-in-Chrome-10-B42WYCH1B-Z/203873344",
+     "found": true,
+     "usable": true,
+     "note": "Budget acrylic handles. Delta Portwood 25770LF $89 as better grade."
+    },
+    {
+     "store": "Menards",
+     "product": "Plumb Works Two-Handle 4in Centerset Chrome with Push Pop-Up",
+     "model": "011PW42112CP",
+     "price": 32.0,
+     "pack": "each",
+     "price_per_unit": 32.0,
+     "url": "https://www.menards.com/main/bath/bathroom-faucets/bathroom-sink-faucets/plumb-works-reg-two-handle-4-centerset-chrome-bathroom-faucet-with-push-pop-up/011pw42112cp/p-1563517861271-c-5909.htm",
+     "found": true,
+     "usable": true,
+     "note": "Rebate expired."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Project Source Dover Chrome 4-in centerset 2-handle WaterSense",
+     "model": "",
+     "price": 34.98,
+     "pack": "each",
+     "price_per_unit": 34.98,
+     "url": "https://www.lowes.com/pd/Project-Source-Chrome-2-handle-4-in-Centerset-WaterSense-Bathroom-Sink-Faucet-with-Drain/1000969822",
+     "found": true,
+     "usable": true,
+     "note": "$31.48 each for 3+."
+    },
+    {
+     "store": "Amazon",
+     "product": "Irena 4 in. Centerset 2-Handle Chrome",
+     "model": "",
+     "price": 69.0,
+     "pack": "each",
+     "price_per_unit": 69.0,
+     "url": "https://www.amazon.com/Centerset-2-Handle-Bathroom-Faucet-Chrome/dp/B09F5MHTDQ",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P11",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Glacier Bay Professional Zero Radius 30 in. stainless sink (representative)",
+     "model": "",
+     "price": 204.07,
+     "pack": "each",
+     "price_per_unit": 204.07,
+     "url": "https://www.homedepot.com/p/30-in-Drop-In-Single-Bowl-16-Gauge-Stainless-Steel-Kitchen-Sink-AP495/335711676",
+     "found": true,
+     "usable": true,
+     "note": "Price from summary; the linked page is a 16 ga 30 in. drop-in single bowl (AP495), price not shown. Verify."
+    },
+    {
+     "store": "Home Depot",
+     "product": "VEVOR 30 in. 304 stainless single bowl",
+     "model": "QRSSCTXPDCY30BG7NV0",
+     "price": 169.9,
+     "pack": "each",
+     "price_per_unit": 169.9,
+     "url": "https://www.homedepot.com/p/VEVOR-Kitchen-Sink-304-Stainless-Steel-Drop-in-Sinks-30-in-Undermount-Single-Bowl-Basin-with-Ledge-and-Accessories-QRSSCTXPDCY30BG7NV0/326817016",
+     "found": true,
+     "usable": true,
+     "note": "Out of stock at time of listing."
+    },
+    {
+     "store": "Amazon",
+     "product": "30 in drop-in single bowl stainless (search)",
+     "model": "",
+     "price": 159.75,
+     "pack": "each",
+     "price_per_unit": 159.75,
+     "url": "https://www.amazon.com/30-inch-drop-in-kitchen-sink/s?k=30+inch+drop-in+kitchen+sink",
+     "found": true,
+     "usable": true,
+     "note": "Coupon-adjusted, search page."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P12",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Glacier Bay McKenna pull-down kitchen faucet stainless",
+     "model": "",
+     "price": 89.0,
+     "pack": "each",
+     "price_per_unit": 89.0,
+     "url": "https://www.homedepot.com/b/Kitchen-Kitchen-Faucets-Pull-Down-Kitchen-Faucets/Stainless-Steel/N-5yc1vZbdfwZ1z0ukao",
+     "found": true,
+     "usable": true,
+     "note": "Category page; clearance."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Project Source Ellesburg pull-down stainless",
+     "model": "",
+     "price": 89.0,
+     "pack": "each",
+     "price_per_unit": 89.0,
+     "url": "https://www.lowes.com/pl/kitchen-faucets-water-dispensers/kitchen-faucets/stainless-steel/pull-down/4294735696-4294390914-4294768589",
+     "found": true,
+     "usable": true,
+     "note": "Category page."
+    },
+    {
+     "store": "Amazon",
+     "product": "NC stainless pull-down kitchen faucet",
+     "model": "",
+     "price": 146.08,
+     "pack": "each",
+     "price_per_unit": 146.08,
+     "url": "https://www.amazon.com/Stainless-Pull-Down-Kitchen-Faucet-Single/dp/B09FXZJBMN",
+     "found": true,
+     "usable": true,
+     "note": "Generic brand."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P13",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Oatey Quadtro Washing Machine Outlet Box 1/2in sweat 1/4 turn valves",
+     "model": "385297",
+     "price": 39.98,
+     "pack": "each",
+     "price_per_unit": 39.98,
+     "url": "https://www.menards.com/main/plumbing/plumbing-installation-repair/appliance-installation-part/oatey-reg-quadtro-reg-washing-machine-outlet-box/385297/p-1444449933120-c-9414.htm",
+     "found": true,
+     "usable": true,
+     "note": "Rebate expired?"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Oatey Quadtro 2 in. copper sweat outlet box w/ 1/4 turn valves",
+     "model": "38529",
+     "price": 41.71,
+     "pack": "each",
+     "price_per_unit": 41.71,
+     "url": "https://www.homedepot.com/p/Oatey-Quadtro-2-in-Copper-Sweat-Connection-Washing-Machine-Outlet-Box-with-1-4-Turn-Brass-Screw-On-Ball-Valves-38529/205062252",
+     "found": true,
+     "usable": true,
+     "note": "Stale (~749 days)."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Oatey Quadtro 1/2 PEX x 3/4 MHT 1/4 turn w/ arrestor",
+     "model": "38586",
+     "price": 67.06,
+     "pack": "each",
+     "price_per_unit": 67.06,
+     "url": "https://www.homedepot.com/p/Oatey-Quadtro-1-4-in-Turn-PEX-Washing-Machine-Outlet-Box-with-Water-Hammer-Arrestor-38586/320641697",
+     "found": true,
+     "usable": true,
+     "note": "PEX-connection version."
+    },
+    {
+     "store": "Amazon",
+     "product": "Oatey 38984 2in black/brass",
+     "model": "38984",
+     "price": 124.24,
+     "pack": "each",
+     "price_per_unit": 124.24,
+     "url": "https://www.amazon.com/Oatey-38984-Single-Tailpiece-Standard/dp/B0069KHXI2",
+     "found": true,
+     "usable": true,
+     "note": "High."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P14",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Uponor AquaPEX 1/2 in. x 100 ft White with Blue Print PEX-A",
+     "model": "F4340500R",
+     "price": 62.68,
+     "pack": "100 ft coil",
+     "price_per_unit": 62.68,
+     "url": "https://www.homedepot.com/p/Uponor-AquaPEX-1-2-in-x-100-ft-White-with-Blue-Print-PEX-A-Expansion-Pipe-F4340500R/332966965",
+     "found": true,
+     "usable": true,
+     "note": "63 c/ft."
+    },
+    {
+     "store": "SupplyHouse (online)",
+     "product": "Uponor F1040500 1/2 AQUAPEX 100 ft coil",
+     "model": "F1040500",
+     "price": 61.34,
+     "pack": "100 ft coil",
+     "price_per_unit": 61.34,
+     "url": "https://www.supplyhouse.com/Wirsbo-Uponor-F1040500-1-2-AQUAPEX-100-ft-coil-2173000-p",
+     "found": true,
+     "usable": true,
+     "note": "Online seller."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "Uponor AquaPEX 1/2 x 100 ft",
+     "model": "UF4340500",
+     "price": null,
+     "pack": "100 ft",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/product/uponor-aquapex-1%2F2-in.-x-100-ft.-plastic-coil-in-white-and-blue-uf4340500/7000316.html",
+     "found": false,
+     "usable": true,
+     "note": "Requires certification to see price; call 304-435-6010."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P15",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Uponor AquaPEX 3/4 in. x 100 ft White PEX-A",
+     "model": "F1040750R",
+     "price": 89.98,
+     "pack": "100 ft coil",
+     "price_per_unit": 89.98,
+     "url": "https://www.homedepot.com/p/331786467",
+     "found": true,
+     "usable": true,
+     "note": "90 c/ft; blue print version $99.99 at https://www.homedepot.com/p/Uponor-AquaPEX-3-4-in-x-100-ft-White-with-Blue-Print-PEX-A-Expansion-Pipe-F4340750R/332967156"
+    },
+    {
+     "store": "Faucet Depot (online)",
+     "product": "Uponor AquaPEX 3/4 100 ft white red print",
+     "model": "",
+     "price": 100.2,
+     "pack": "100 ft coil",
+     "price_per_unit": 100.2,
+     "url": "https://faucetdepot.com/product/969829/index.php",
+     "found": true,
+     "usable": true,
+     "note": "Online."
+    },
+    {
+     "store": "Ferguson Morgantown (local)",
+     "product": "Uponor AquaPEX 3/4 x 100 ft",
+     "model": "UF1040750",
+     "price": null,
+     "pack": "100 ft",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/product/uponor-aquapex-3%2F4-in.-x-100-ft.-pex-a-tubing-coil-in-white-uf1040750/1447169.html",
+     "found": false,
+     "usable": true,
+     "note": "Requires certification; call."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P16",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Uponor ProPEX 1/2 in. PEX-A Expansion Barb Ring with Stop 10-Pack",
+     "model": "Q4690512R10",
+     "price": 4.29,
+     "pack": "10 rings",
+     "price_per_unit": 4.29,
+     "url": "https://www.homedepot.com/p/Uponor-ProPEX-1-2-in-PEX-A-Expansion-Barb-Ring-Sleeve-with-Stop-10-Pack-Q4690512R10/331822743",
+     "found": true,
+     "usable": true,
+     "note": "$0.43 per ring. Allowance only: rings/fittings per fixture not costed; fittings (tees/elbows/stub-outs) not priced."
+    },
+    {
+     "store": "SupplyHouse (online)",
+     "product": "Uponor ProPEX ring with stop 1/2 (box of 50)",
+     "model": "Q4690512",
+     "price": 12.5,
+     "pack": "50 rings",
+     "price_per_unit": 12.5,
+     "url": "https://www.supplyhouse.com/Wirsbo-Uponor-Q4690512-ProPEX-Ring-with-Stop-1-2-blue-print-2298000-p",
+     "found": true,
+     "usable": true,
+     "note": "$0.25 per ring."
+    }
+   ],
+   "notes": "Rings only priced. Expansion tool needed (rent/buy)."
+  },
+  {
+   "id": "P17",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 1-1/2 in. x 10 ft PVC Sch 40 DWV",
+     "model": "PVC071120600",
+     "price": 12.98,
+     "pack": "10 ft",
+     "price_per_unit": 12.98,
+     "url": "https://www.homedepot.com/p/Charlotte-Pipe-1-1-2-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC071120600/100348474",
+     "found": true,
+     "usable": true,
+     "note": "Other pages show $11.96 / $9.26; bulk 8+ ~ $10.38. Stale/variable."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Charlotte Pipe 1-1/2 in. x 10 ft Sch 40 PVC DWV",
+     "model": "PVC 07112 0600",
+     "price": 8.42,
+     "pack": "10 ft",
+     "price_per_unit": 8.42,
+     "url": "https://www.lowes.com/pd/Charlotte-Pipe-1-1-2-in-x-10-ft-330-Sch-40-PVC-DWV-Pipe/3133037",
+     "found": true,
+     "usable": true,
+     "note": "Sale from $11.96; $6.74 at 8+. Stale?"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P18",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 2 in. x 10 ft Sch 40 DWV solid core",
+     "model": "",
+     "price": 15.81,
+     "pack": "10 ft",
+     "price_per_unit": 15.81,
+     "url": "https://www.homedepot.com/b/Plumbing-Pipe-Fittings-Pipe-PVC-Pipe-PVC-Schedule-40-Pipe/2/10-ft/N-5yc1vZbueoZ1z116t7Z1z1b2uk",
+     "found": true,
+     "usable": true,
+     "note": "Category page; another listing $17.38."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Charlotte Pipe 2 in. x 10 ft Sch 40 Solidcore",
+     "model": "PVC 07200 0600",
+     "price": 12.65,
+     "pack": "10 ft",
+     "price_per_unit": 12.65,
+     "url": "https://www.lowes.com/pd/Charlotte-Pipe-2-in-x-10-ft-280-Sch-40-Solidcore-PVC-DWV-Pipe/3133041",
+     "found": true,
+     "usable": true,
+     "note": "$12.65 for 8+ per summary; single price not shown."
+    },
+    {
+     "store": "Menards",
+     "product": "2 in. x 10 ft Cellular Core DWV",
+     "model": "PVC042000600",
+     "price": 7.29,
+     "pack": "10 ft",
+     "price_per_unit": 7.29,
+     "url": "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/cellular-core-dwv-schedule-40-pvc-pipe/pvc042000600/p-1444426390609-c-8571.htm",
+     "found": true,
+     "usable": true,
+     "note": "Foam/cellular core Sch 40; check code approval for use (OK for DWV above-grade/most; not below slab)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P19",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 3 in. x 10 ft Sch 40 DWV solid",
+     "model": "PVC073000600",
+     "price": 37.31,
+     "pack": "10 ft",
+     "price_per_unit": 37.31,
+     "url": "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC073000600/100348476",
+     "found": true,
+     "usable": true,
+     "note": "$29.85 at 8+; other page $33.86."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 3 in. x 10 ft Sch 40 Foam-Core DWV",
+     "model": "PVC 04300 0600",
+     "price": 21.81,
+     "pack": "10 ft",
+     "price_per_unit": 21.81,
+     "url": "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-Foam-Core-DWV-Pipe-PVC-04300-0600/100348479",
+     "found": true,
+     "usable": true,
+     "note": "Cheaper foam-core."
+    },
+    {
+     "store": "Home Depot",
+     "product": "JM Eagle 3 in. x 10 ft Sch 40 DWV",
+     "model": "531095",
+     "price": 18.24,
+     "pack": "10 ft",
+     "price_per_unit": 18.24,
+     "url": "https://www.homedepot.com/p/JM-EAGLE-3-in-x-10-ft-PVC-Schedule-40-DWV-Plain-End-Pipe-531095/100161921",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P20",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 4 in. x 10 ft Sch 40 DWV solid",
+     "model": "PVC074000600",
+     "price": 47.37,
+     "pack": "10 ft",
+     "price_per_unit": 47.37,
+     "url": "https://www.homedepot.com/p/Charlotte-Pipe-4-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC074000600/100348477",
+     "found": true,
+     "usable": true,
+     "note": "Valid to 12/1/2026 (expired); other pages $37.96-$42.96; 8+ $37.90."
+    },
+    {
+     "store": "Menards",
+     "product": "4 in. x 10 ft Cellular Core DWV",
+     "model": "PVC044000600",
+     "price": 18.49,
+     "pack": "10 ft",
+     "price_per_unit": 18.49,
+     "url": "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/cellular-core-dwv-pvc-pipe/pvc044000600/p-1444426393930-c-8571.htm",
+     "found": true,
+     "usable": true,
+     "note": "In-store only."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Charlotte/IPEX 4 in. foam-core DWV",
+     "model": "",
+     "price": 16.26,
+     "pack": "10 ft",
+     "price_per_unit": 16.26,
+     "url": "https://www.lowes.com/pl/pipe-fittings/pvc-dwv-pipe-fittings/pipe/1534626900-4294702368",
+     "found": true,
+     "usable": true,
+     "note": "Category page, ~121 days old."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P21",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 2 in. 90 elbow hub x hub",
+     "model": "",
+     "price": 1.96,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/b/Plumbing-Pipe-Fittings-Fittings-PVC-Fittings/2/Elbow/N-5yc1vZ1z18i3xZ1z0u2laZ1z114xe",
+     "found": true,
+     "usable": true,
+     "note": "Allowance: price range per fitting: 2 in. elbow $1.5-2, 2 in. coupling $0.69, 3 in. elbow $7.6-8.4, 3 in. coupling $2.2-4.2, 3x3x2 sanitary tee $5.97. Cleanouts/hangers not priced."
+    }
+   ],
+   "notes": "Per-fitting prices only; allowance must be set by estimator."
+  },
+  {
+   "id": "P22",
+   "offers": [
+    {
+     "store": "Platt (online distributor)",
+     "product": "3M Fire Barrier Ultra Plastic Pipe Device 3 in.",
+     "model": "ULTRA-PPD3 / 7000006375",
+     "price": 27.32,
+     "pack": "each",
+     "price_per_unit": 27.32,
+     "url": "https://www.platt.com/p/0928135/3m/fire-barrier-ultra-plastic-pipe-device-for-3-pipe/051115083808/mmmultrappd3",
+     "found": true,
+     "usable": true,
+     "note": "UL-listed 3M product."
+    },
+    {
+     "store": "TestEquity (online)",
+     "product": "3M ULTRA-PPD3",
+     "model": "7000006375",
+     "price": 18.63,
+     "pack": "each (min qty 10)",
+     "price_per_unit": 18.63,
+     "url": "https://www.testequity.com/product/10073450-7000006375",
+     "found": true,
+     "usable": true,
+     "note": "Min order 10."
+    },
+    {
+     "store": "Zoro (online)",
+     "product": "STI pipe collar 3 in. for plastic pipe",
+     "model": "LCC300",
+     "price": 23.19,
+     "pack": "each",
+     "price_per_unit": 23.19,
+     "url": "https://zoro.com/sti-pipe-collar-3-in-for-plastic-pipe-lcc300/i/G1443486",
+     "found": true,
+     "usable": true,
+     "note": "Equivalent listed collar, not 3M."
+    },
+    {
+     "store": "Home Depot / Lowe's / Menards",
+     "product": "not found",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "",
+     "found": false,
+     "usable": true,
+     "note": "No visible price in results (HD sells STI/3M collars; verify)."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P23",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Southland 3/4 in. x 10 ft Black Steel Pipe",
+     "model": "584-1200HC",
+     "price": 38.35,
+     "pack": "10 ft",
+     "price_per_unit": 38.35,
+     "url": "https://www.homedepot.com/p/Southland-3-4-in-x-10-ft-Black-Steel-Pipe-584-1200HC/100540481",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southland 3/4-in x 10-ft 150-PSI Black Steel Threaded Pipe",
+     "model": "",
+     "price": 34.86,
+     "pack": "10 ft",
+     "price_per_unit": 34.86,
+     "url": "https://www.lowes.com/pd/Southland-3-4-in-x-10-ft-Black-Pipe/5003568229",
+     "found": true,
+     "usable": true,
+     "note": "$33.12 w/ 5% program."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P24",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "1/2 in. x 120 in. Black Steel Sch 40 Pipe",
+     "model": "314 12X120",
+     "price": 30.76,
+     "pack": "10 ft",
+     "price_per_unit": 30.76,
+     "url": "https://www.homedepot.com/b/Plumbing-Pipe-Fittings/Black/N-5yc1vZbqpfZ1z0vm5i",
+     "found": true,
+     "usable": true,
+     "note": "Per summary; category URL, verify."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Southland 1/2-in x 10-ft Black Steel Threaded Pipe",
+     "model": "",
+     "price": 30.76,
+     "pack": "10 ft",
+     "price_per_unit": 30.76,
+     "url": "https://www.lowes.com/pd/Southland-3-4-in-x-10-ft-Black-Pipe/5003568229",
+     "found": true,
+     "usable": true,
+     "note": "Listed as related item at $30.76; verify."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P25",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "BrassCraft 1/2 in. OD Flare x 1/2 in. FIP Gas Ball Valve",
+     "model": "PSSD-41",
+     "price": 10.28,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/BrassCraft-1-2-in-OD-Flare-x-1-2-in-FIP-Gas-Ball-Valve-PSSD-41/100132413",
+     "found": true,
+     "usable": true,
+     "note": "Allowance per appliance: valve $10-13 + black iron fittings $2.5-3 each (nipples, tee, cap for sediment trap ~ est. $25-40/appliance total). Fitting prices from HD category."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Everbilt 1/2 in. FNPT brass gas ball valve",
+     "model": "110-223EB",
+     "price": 12.74,
+     "pack": "each",
+     "price_per_unit": 12.74,
+     "url": "https://www.homedepot.com/b/Plumbing-Valves/Natural-Gas/N-5yc1vZbbl6Z1z1b2kz",
+     "found": true,
+     "usable": true,
+     "note": "Category page."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P26",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Watts 3/4 in. PEX Crimp Lead-Free Brass Full Port Ball Valve",
+     "model": "0959399",
+     "price": 10.38,
+     "pack": "each",
+     "price_per_unit": 10.38,
+     "url": "https://www.menards.com/main/plumbing/valves/ball-valves/watts-reg-pex-crimp-lead-free-brass-full-port-ball-valve/0959399/p-1444446186743-c-9425.htm",
+     "found": true,
+     "usable": true,
+     "note": "Crimp (PEX-B) end; for PEX-A expansion use a PEX-A expansion barb valve (Apollo $14.98 HD)."
+    },
+    {
+     "store": "Home Depot",
+     "product": "PLUMBFLEX 3/4 in. Full Port PEX Barb Ball Valve",
+     "model": "34600PV",
+     "price": 10.51,
+     "pack": "each",
+     "price_per_unit": 10.51,
+     "url": "https://www.homedepot.com/p/PLUMBFLEX-3-4-in-Full-Port-PEX-Barb-Ball-Valve-Water-Shut-Off-34600PV/308301106",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Everbilt 3/4 sweat x sweat full port lead-free",
+     "model": "EB94ALF204",
+     "price": 16.98,
+     "pack": "each",
+     "price_per_unit": 16.98,
+     "url": "https://www.homedepot.com/b/Plumbing-Valves-Ball-Valves/Sweat-x-Sweat/3-4/Brass/N-5yc1vZca1sZ1z0s083Z1z0un01Z1z1drci",
+     "found": true,
+     "usable": true,
+     "note": "Category page."
+    },
+    {
+     "store": "Lowe's",
+     "product": "SharkBite 3/4-in PEX Barb Brass Ball Valve",
+     "model": "22462LFZ",
+     "price": 15.88,
+     "pack": "each",
+     "price_per_unit": 15.88,
+     "url": "https://www.lowes.com/pd/SharkBite-Brass-3-4-in-PEX-Barb-Ball-Valve/1000183107",
+     "found": true,
+     "usable": true,
+     "note": "Stale ~4 yr."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P27",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Sioux Chief 3 in. x 4 in. Adjustable Floor Drain with trap primer port",
+     "model": "842-3PNR",
+     "price": 47.99,
+     "pack": "each",
+     "price_per_unit": 47.99,
+     "url": "https://www.menards.com/main/plumbing/plumbing-installation-repair/shower-floor-drains/sioux-chief-3-x-4-adjustable-floor-drain/842-3pnr/p-1569997605652-c-9430.htm",
+     "found": true,
+     "usable": true,
+     "note": "Only found with primer port."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Zurn 3 in. Round PVC Small Area Floor Drain",
+     "model": "FD2200-PV3",
+     "price": 22.99,
+     "pack": "each",
+     "price_per_unit": 22.99,
+     "url": "https://www.homedepot.com/p/Zurn-3-in-Round-PVC-Small-Area-Floor-Drain-FD2200-PV3/306302314",
+     "found": true,
+     "usable": true,
+     "note": "No primer port stated."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Oatey Round White PVC Floor Drain with P-Trap",
+     "model": "427242",
+     "price": 25.65,
+     "pack": "each",
+     "price_per_unit": 25.65,
+     "url": "https://www.homedepot.com/p/Oatey-Round-White-PVC-Floor-Drain-with-P-Trap-Cleanout-and-Screw-In-Drain-Cover-427242/305248412",
+     "found": true,
+     "usable": true,
+     "note": "No primer port stated."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P28",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "PLUMBFLEX 12 in. Frost Free Sillcock 1/2 in. PEX",
+     "model": "SILLPEX12",
+     "price": 29.77,
+     "pack": "each",
+     "price_per_unit": 29.77,
+     "url": "https://www.homedepot.com/p/The-Plumber-s-Choice-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-PEX-Connection-and-3-4-in-Hose-Bib-SILLPEX12/309991029",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "PLUMBFLEX 12 in. Sillcock 1/2 MIP/Sweat",
+     "model": "SILL12",
+     "price": 38.44,
+     "pack": "each",
+     "price_per_unit": 38.44,
+     "url": "https://www.homedepot.com/p/The-Plumber-s-Choice-12-in-L-Sillcock-Frost-Free-Outdoor-Faucet-with-1-2-in-MIP-Sweat-Connection-and-3-4-in-Hose-Bib-SILL12/309992654",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Amazon",
+     "product": "EFIELD 12-inch anti-siphon frost free sillcock 1/2 PEX-A",
+     "model": "SILLCOCK027",
+     "price": 39.35,
+     "pack": "each",
+     "price_per_unit": 39.35,
+     "url": "https://www.amazon.com/EFIELD-Anti-Siphon-Sillcock-Expansion-Connection/dp/B0C95GLJ93",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "Woodford Model 17 12 in. 1/2 sweat",
+     "model": "",
+     "price": 56.48,
+     "pack": "each",
+     "price_per_unit": 56.48,
+     "url": "https://www.lowes.com/pl/valves-valve-repair/sillcocks-hose-bibbs/frost-resistant/2056014184-1020310793341",
+     "found": true,
+     "usable": true,
+     "note": "Category page."
+    }
+   ],
+   "notes": ""
+  }
+ ],
+ "local_suppliers": [
+  {
+   "name": "Ferguson Plumbing Supply (Morgantown)",
+   "address": "308 Cheat Rd, Suite 1, Morgantown, WV 26508",
+   "phone": "304-435-6010",
+   "url": "https://www.ferguson.com/branch/308-cheat-rd-morgantown-wv",
+   "trade": "Plumbing",
+   "carries": "Water heaters (A.O. Smith ProLine), PEX/Uponor, fixtures, valves, PVF, gas pipe",
+   "sells_to": "Trade/contractors; some items require certification for pricing; public sales via showroom varies",
+   "note": "Call for quote. Also an HVAC branch at same address."
+  },
+  {
+   "name": "Koval Building Supply",
+   "address": "65 Scott Ave, Morgantown, WV 26508",
+   "phone": "304-296-7727",
+   "url": "https://directory.yext.com/en/koval-building-supply-3580092777",
+   "trade": "Plumbing",
+   "carries": "Plumbing fixtures, parts and supplies, wholesale",
+   "sells_to": "Independent; wholesale and contractors (public status unverified)",
+   "note": "Phone/address consistent across Yellow Pages, Houzz, Birdeye."
+  },
+  {
+   "name": "Hugharts Supply",
+   "address": "120 Clay St, Morgantown, WV 26501",
+   "phone": "304-296-3121",
+   "url": "https://yellowpages.com/morgantown-wv/mip/hugharts-supply-inc-8166760",
+   "trade": "Plumbing",
+   "carries": "Plumbing supplies/service (details unverified)",
+   "sells_to": "Unverified",
+   "note": "Conflicting listings: Morgantown Magazine 2021 gave 1499 Deckers Creek Blvd, 304-296-3133; verify by phone. Hugharts HVAC at 360 Industrial Ave, 304-599-7972."
+  },
+  {
+   "name": "Lowe's Morgantown (store 0567)",
+   "address": "901 Venture Dr, Morgantown, WV 26508",
+   "phone": "",
+   "url": "https://www.lowes.com/store/WV-Morgantown/0567",
+   "trade": "Retail",
+   "carries": "Big-box plumbing",
+   "sells_to": "Public",
+   "note": "Second store #1671 at 9595 Mall Rd, Morgantown 26501. Phone not found."
+  },
+  {
+   "name": "Menards Morgantown",
+   "address": "351 Brattice Dr, Morgantown (Westover) WV 26501",
+   "phone": "",
+   "url": "https://www.storeopeninghours.com/menards-morgantown-wv",
+   "trade": "Retail",
+   "carries": "Big-box plumbing",
+   "sells_to": "Public",
+   "note": "Phone not found."
+  },
+  {
+   "name": "Home Depot Morgantown",
+   "address": "1180 W Main St area (unverified)",
+   "phone": "",
+   "url": "https://www.homedepot.com/l/WV/Morgantown/WVVHm3KN",
+   "trade": "Retail",
+   "carries": "Big-box plumbing",
+   "sells_to": "Public",
+   "note": "Address/phone unverified."
+  }
+ ]
+}

@@ -1,0 +1,1096 @@
+{
+ "items": [
+  {
+   "id": "M01",
+   "offers": [
+    {
+     "store": "HVACDirect (online)",
+     "product": "40,000 BTU 96% AFUE Two Stage Goodman Gas Furnace 14in Upflow/Horizontal",
+     "model": "GR9T960403AN",
+     "price": 1877.0,
+     "pack": "each",
+     "price_per_unit": 1877.0,
+     "url": "https://hvacdirect.com/40-000-btu-96-afue-2-stage-goodman-gas-furnace-upflow-horizontal-gr9t960403an.html",
+     "found": true,
+     "usable": true,
+     "note": "special price (was 2347); a reviews page showed 1972 so price varies; free shipping; online-only"
+    },
+    {
+     "store": "Got Ductless (online)",
+     "product": "Goodman GR9T960403AN",
+     "model": "GR9T960403AN",
+     "price": 1877.0,
+     "pack": "each",
+     "price_per_unit": 1877.0,
+     "url": "https://gotductless.com/products/goodman-gr9t960403an-40-000-btu-96-afue-gas-furnace-upflow-horizontal",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Southminisplits (online)",
+     "product": "Goodman 40,000 BTU 96% AFUE two-stage 14in upflow/horizontal",
+     "model": "GR9T960403AN",
+     "price": 1972.0,
+     "pack": "each",
+     "price_per_unit": 1972.0,
+     "url": "https://southminisplits.com/products/goodman-40-000-btu-96-afue-two-stage-gas-furnace-14-width-upflow-horizontal",
+     "found": true,
+     "usable": true,
+     "note": "in stock"
+    },
+    {
+     "store": "Budget Heating (online)",
+     "product": "Goodman 96% two-stage 40K BTU GR9T960403AN",
+     "model": "GR9T960403AN",
+     "price": 2050.0,
+     "pack": "each",
+     "price_per_unit": 2050.0,
+     "url": "https://www.budgetheating.com/goodman-96-two-stage-40k-btu-gas-furnace-gr9t960403an/",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote; Ferguson lists Goodman HVAC online as licensed-contractor only"
+    }
+   ],
+   "notes": "DESIGN CONFLICT: GR9T960403AN is 14 in. but UPFLOW/HORIZONTAL only; design says downflow-capable. Goodman downflow 40k 2-stage GD9T960403BN is 17.5 in. wide (HVACDirect listing seen, price not captured). A true 14 in. multipoise 96% 40k may need Carrier 59TP6 or similar via distributor; verify. No Home Depot/Lowe's/Menards/Amazon listing found. Goodman equipment typically installed by licensed contractor for warranty."
+  },
+  {
+   "id": "M02",
+   "offers": [
+    {
+     "store": "Daikin dealer / Ferguson",
+     "product": "Daikin DM96VC0403",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://daikincomfort.com/products/heating-cooling/whole-home-systems/gas-furnaces/dm96vc",
+     "found": false,
+     "usable": false,
+     "note": "dealer-only, no public price; installed-price guides cite ~4,330-5,160 installed for DM96VC line (not equipment-only)"
+    },
+    {
+     "store": "HVACDirect (online)",
+     "product": "Goodman 96% 40k single-stage 17.5in Downflow/Horizontal (NOT upflow, not communicating)",
+     "model": "GD9S960403BN",
+     "price": 1856.0,
+     "pack": "each",
+     "price_per_unit": 1856.0,
+     "url": "https://hvacdirect.com/40-000-btu-96-afue-single-stage-goodman-gas-furnace-downflow-horizontal-gd9s960403bn.html",
+     "found": true,
+     "usable": false,
+     "note": "DOES NOT match design (downflow/horizontal, not upflow; not Daikin One+ compatible); price reference only"
+    },
+    {
+     "store": "Budget Heating (online)",
+     "product": "Goodman 96% single-stage 40K GD9S960403BN downflow",
+     "model": "GD9S960403BN",
+     "price": 1825.0,
+     "pack": "each",
+     "price_per_unit": 1825.0,
+     "url": "https://www.budgetheating.com/goodman-96-single-stage-40k-btu-gas-furnace-gd9s960403bn-down-flow/",
+     "found": true,
+     "usable": false,
+     "note": "reference only, not design match"
+    },
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote; contractor/trade account likely"
+    }
+   ],
+   "notes": "Exact GM9S960403BN listing not found. Daikin DM96VC is sold via Daikin dealers only; get quote from a local Daikin Comfort Pro. Reference price for comparable Goodman 17.5in 40k 96% ~1,825-1,856."
+  },
+  {
+   "id": "M03",
+   "offers": [
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote; Daikin DM97MC is dealer channel"
+    }
+   ],
+   "notes": "No public price found for DM97MC0403BN. Installed-price guides: ~5,160-6,000 (furnaceprices.ca, may be CAD) and 6,800-10,500 installed for DR/DD97MC (hvacprojectcost.com). Dealer-only; needs Daikin Comfort Pro quote."
+  },
+  {
+   "id": "M04",
+   "offers": [
+    {
+     "store": "HD Supply (online)",
+     "product": "Goodman CAPTA AlumaFin7 cased coil 2 ton 14 in TXV R-32",
+     "model": "CAPTA2422A3",
+     "price": 575.0,
+     "pack": "each",
+     "price_per_unit": 575.0,
+     "url": "https://hdsupplysolutions.com/p/coils-00-65-15-15/goodman-capta-alumafin7-cased-evaporator-coil-upflow-downflow-2-ton-14-in-cabinet-with-txv-expansion-r-32-p399145",
+     "found": true,
+     "usable": true,
+     "note": "free shipping lower 48; may require account"
+    },
+    {
+     "store": "HVACDirect (online)",
+     "product": "2 Ton 14in Goodman Upflow/Downflow Cased Evaporator Coil TXV R32",
+     "model": "CAPTA2422A3",
+     "price": 729.0,
+     "pack": "each",
+     "price_per_unit": 729.0,
+     "url": "https://hvacdirect.com/2-ton-14-width-goodman-upflow-downflow-cased-evaporator-coil-txv-r32-capta2422a3.html",
+     "found": true,
+     "usable": true,
+     "note": "special price (was 912); in stock"
+    },
+    {
+     "store": "Got Ductless (online)",
+     "product": "Goodman CAPTA2422A3",
+     "model": "CAPTA2422A3",
+     "price": 729.0,
+     "pack": "each",
+     "price_per_unit": 729.0,
+     "url": "https://gotductless.com/products/goodman-capta2422a3-2-ton-evaporator-coil-r32",
+     "found": true,
+     "usable": true,
+     "note": "page also says call for best price"
+    },
+    {
+     "store": "Ferguson (online/Morgantown branch)",
+     "product": "Goodman CAPTA2422A3",
+     "model": "CAPTA2422A3",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/product/goodman-capta-series-1.5---2-ton---upflow%2Fdownflow---cased-a-coil---txv---r-32---14-w-gcapta2422a3/10740842.html",
+     "found": false,
+     "usable": false,
+     "note": "listed, price hidden; licensed contractors only"
+    }
+   ],
+   "notes": "Coil must match condenser/furnace; with Daikin condensers a Daikin-branded coil (CAPE/ CHPE series) is typically required for warranty; Goodman coil is the specified search equivalent."
+  },
+  {
+   "id": "M05",
+   "offers": [
+    {
+     "store": "HD Supply (online)",
+     "product": "Goodman CAPTA AlumaFin7 cased coil 2.5 ton 17.5in TXV R-32",
+     "model": "CAPTA3022B3",
+     "price": 690.0,
+     "pack": "each",
+     "price_per_unit": 690.0,
+     "url": "https://hdsupplysolutions.com/p/goodman-capta-alumafin7-cased-evaporator-coil-upflow-downflow-25-ton-17-1-2-in-cabinet-with-txv-expansion-r-32-p399151",
+     "found": true,
+     "usable": true,
+     "note": "free shipping lower 48"
+    },
+    {
+     "store": "Build.com (online)",
+     "product": "Goodman CAPTA3022B3",
+     "model": "CAPTA3022B3",
+     "price": 769.0,
+     "pack": "each",
+     "price_per_unit": 769.0,
+     "url": "https://build.com/goodman-capta3022b3/s2033020",
+     "found": true,
+     "usable": true,
+     "note": "ships in 3-4 weeks"
+    },
+    {
+     "store": "HVACDirect (online)",
+     "product": "2.5 Ton 17.5in Goodman Upflow/Downflow Cased Coil TXV R32",
+     "model": "CAPTA3022B3",
+     "price": 855.0,
+     "pack": "each",
+     "price_per_unit": 855.0,
+     "url": "https://hvacdirect.com/2-5-ton-17-5-width-goodman-upflow-downflow-cased-evaporator-coil-txv-r32-capta3022b3.html",
+     "found": true,
+     "usable": true,
+     "note": "special price (was 1069); in stock"
+    },
+    {
+     "store": "Got Ductless (online)",
+     "product": "Goodman CAPTA3022B3",
+     "model": "CAPTA3022B3",
+     "price": 855.0,
+     "pack": "each",
+     "price_per_unit": 855.0,
+     "url": "https://gotductless.com/products/goodman-capta3022b3-2-5-ton-evaporator-coil-r32",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Ferguson",
+     "product": "Goodman CAPTA3022B3",
+     "model": "CAPTA3022B3",
+     "price": 1122.41,
+     "pack": "each",
+     "price_per_unit": 1122.41,
+     "url": "https://www.ferguson.com/product/goodman-capta-series-2.5-ton---upflow%2Fdownflow---cased-a-coil---txv---r-32---17.5-w-gcapta3022b3/10740856.html",
+     "found": true,
+     "usable": true,
+     "note": "licensed contractors only"
+    }
+   ],
+   "notes": "Search spec CAPTA3022B3 is 2.5 ton; item says 1.5-2 ton. A 2 ton 17.5in CAPTA2422B3 exists (HVACDirect listing seen, price not captured) and is likely cheaper (~ between 575 and 729 range). Verify tonnage."
+  },
+  {
+   "id": "M06",
+   "offers": [
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote; Daikin Fit is dealer-channel"
+    }
+   ],
+   "notes": "No public price found for DC6VSS1810A (nor Goodman GXV6SS1810). Daikin Fit sold through Daikin dealers; Daikin Comfort Pros in Morgantown area should quote. No Home Depot/Lowe's/Menards listing found. Amazon not usable."
+  },
+  {
+   "id": "M07",
+   "offers": [
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote; Daikin Fit is dealer-channel"
+    }
+   ],
+   "notes": "No public price found for DC6VSS2410A (nor Goodman GXV6SS2410). Same as M06."
+  },
+  {
+   "id": "M08",
+   "offers": [
+    {
+     "store": "Amazon",
+     "product": "50FT Copper HVAC Line Set 3/8 x 3/4 insulated (Tempetta)",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Insulated-Resistant-Insulation-Refrigeration-Conditioners/dp/B0GW3WFZV4",
+     "found": false,
+     "usable": false,
+     "note": "no price in search text"
+    },
+    {
+     "store": "Amazon",
+     "product": "Della 50 Ft Central AC Line Set 3/8 & 3/4",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Della-Central-Conditioner-Insulated-Compatible/dp/B0G2L3N1XQ",
+     "found": false,
+     "usable": false,
+     "note": "no price seen; listing mentions copper-aluminum, verify"
+    },
+    {
+     "store": "Amazon",
+     "product": "Mueller 50ft 3/8 x 3/4 line set 1/2 in insulation",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/50ft-Premium-Refrigerant-Lineset-Insulation/dp/B0CTVQSQ61",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "No prices captured; Home Depot/Lowe's usually stock Mueller/Everbilt line sets but none seen in results. Also available at Ferguson/Johnstone."
+  },
+  {
+   "id": "M09",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Cambridge 36 x 36 x 3 in Plastic Central AC Condenser Pad Black",
+     "model": "203094",
+     "price": 87.99,
+     "pack": "each",
+     "price_per_unit": 87.99,
+     "url": "https://www.homedepot.com/p/questions/Cambridge-36-in-x-36-in-x-3-in-Plastic-Central-Air-Conditioner-Condenser-Pad-Black-203094/332368131/1",
+     "found": true,
+     "usable": true,
+     "note": "price from search summary; load rating 1,320 lb"
+    },
+    {
+     "store": "Amazon",
+     "product": "Mxclimate 36x36x2 plastic condenser pad",
+     "model": "B0CBM154HT",
+     "price": 92.99,
+     "pack": "each",
+     "price_per_unit": 92.99,
+     "url": "https://www.amazon.com/Mxclimate-Equipment-Ductless-Conditioner-Condenser/dp/B0CBM154HT",
+     "found": true,
+     "usable": true,
+     "note": "2 in. version rated 300 lb"
+    },
+    {
+     "store": "Amazon",
+     "product": "Mxclimate 36x36x3 plastic condenser pad",
+     "model": "B0CNJW6MF9",
+     "price": 99.99,
+     "pack": "each",
+     "price_per_unit": 99.99,
+     "url": "https://www.amazon.com/clp/B0CNJW6MF9",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": "Prices appear high versus typical (~40-90); verify. Side-discharge unit footprint 36-5/8 x 13-3/4 fits 24x36 or 36x36."
+  },
+  {
+   "id": "M10",
+   "offers": [
+    {
+     "store": "Budget Heating (online)",
+     "product": "Daikin One Smart Thermostat DTST-CWBSA-NI-B (communicating ducted version)",
+     "model": "DTST-CWBSA-NI-B",
+     "price": 549.0,
+     "pack": "each",
+     "price_per_unit": 549.0,
+     "url": "https://www.budgetheating.com/daikin-one-smart-thermostat-dtst-cwbsa-ni-b/",
+     "found": true,
+     "usable": true,
+     "note": "sale from 699; verify it is the One+ ducted model"
+    },
+    {
+     "store": "Sylvane (online)",
+     "product": "Daikin One+ Smart Thermostat DTST-ONE-ADA-A (mini-split/VRV version)",
+     "model": "DTST-ONE-ADA-A",
+     "price": 849.0,
+     "pack": "each",
+     "price_per_unit": 849.0,
+     "url": "https://www.sylvane.com/daikin-one-smart-thermostat-dtst-one-ada-a-ductless-split-system.html",
+     "found": true,
+     "usable": false,
+     "note": "WRONG variant for ducted split; reference only"
+    }
+   ],
+   "notes": "Use ducted/communicating One+ variant; guides cite 250-500 device-only but retailer listings show higher. Daikin typically sold via dealers."
+  },
+  {
+   "id": "M11",
+   "offers": [
+    {
+     "store": "Amazon",
+     "product": "Honeywell TH6220U2000 T6 Pro Programmable Thermostat",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Honeywell-TH6220U2000-Programmable-Thermostat-Conventional/dp/B01M6A1GR5",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Honeywell T6 Selectable-Flexible Touch Screen Programmable Thermostat",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Honeywell-T6-Selectable-Flexible-Touch-Screen-Programmable-Thermostat/1002471346",
+     "found": false,
+     "usable": false,
+     "note": "no price seen; listing may be discontinued"
+    }
+   ],
+   "notes": "Several third-party OEM-style listings on Amazon; prefer Honeywell-sold."
+  },
+  {
+   "id": "M12",
+   "offers": [
+    {
+     "store": "Auer Steel (online)",
+     "product": "Zonefirst MMP2K 2-zone control panel kit (single-stage)",
+     "model": "MMP2K",
+     "price": 164.51,
+     "pack": "each",
+     "price_per_unit": 164.51,
+     "url": "https://www.auersteel.com/Product/MMP2K",
+     "found": true,
+     "usable": true,
+     "note": "panel kit only, dampers not included; seen in search summary"
+    },
+    {
+     "store": "Walmart (iO HVAC Controls)",
+     "product": "iO HVAC Controls 2-zone 1H/1C panel kit ZP2-HC-KIT",
+     "model": "ZP2-HC-KIT",
+     "price": 180.84,
+     "pack": "each",
+     "price_per_unit": 180.84,
+     "url": "https://zoro.com/io-hvac-controls-zone-panel-kit-2-zone-1h1c-zp2-hc-kit/i/G1224104",
+     "found": true,
+     "usable": true,
+     "note": "price was on Walmart listing, URL is Zoro listing of same kit; panel only"
+    },
+    {
+     "store": "Ferguson",
+     "product": "Honeywell HZ221K TrueZONE 2-zone kit",
+     "model": "HZ221K",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://ferguson.com/product/honeywell-home-truezone-2-zone-2h%2F2c-zoning-control-panel-kit-hhz221k/3643458.html",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Prices are for panel only; 3 motorized 8 in. dampers must be added (not priced). Modulating Daikin furnace/communicating system may NOT work with third-party zone panel; confirm Daikin zoning requirements."
+  },
+  {
+   "id": "M13",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Charlotte Pipe 3in x 10ft Solid Core Belled End Sch 40 PVC Pressure Pipe",
+     "model": "PVC 07300B 0600",
+     "price": 27.99,
+     "pack": "10 ft",
+     "price_per_unit": 27.99,
+     "url": "https://www.menards.com/main/plumbing/pipe-fittings/pvc-pipe-fittings/solid-core-schedule-40-pvc-pressure-pipe/pvc07300b0600/p-1444426390607-c-8571.htm",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Charlotte Pipe 3 in x 10 ft PVC Sch 40 DWV Pipe",
+     "model": "PVC 07300 0600",
+     "price": null,
+     "pack": "10 ft",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/Charlotte-Pipe-3-in-x-10-ft-PVC-Schedule-40-DWV-Pipe-PVC073000600/100348476",
+     "found": false,
+     "usable": false,
+     "note": "search summary says ~18-27 across listings; no exact price captured"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Charlotte Pipe 3in x 10ft Sch 40 PVC",
+     "model": "",
+     "price": null,
+     "pack": "10 ft",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Charlotte-Pipe-3-in-dia-x-10-ft-L-260-PSI-PVC-Pipe/3135451",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Confirm furnace maker allows Sch 40 PVC (not foam core) for vent."
+  },
+  {
+   "id": "M14",
+   "offers": [
+    {
+     "store": "Lowe's",
+     "product": "Charlotte Pipe 3-in PVC DWV Sch 40 hub x hub 90 elbow",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Charlotte-Pipe-3-in-x-3-in-dia-90-Degree-PVC-Schedule-40-Hub-Elbow-Fitting/3132777",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    },
+    {
+     "store": "Home Depot",
+     "product": "3 in PVC DWV 90 spigot x hub street elbow",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/3-in-PVC-DWV-90-Degree-Spigot-x-Hub-Street-Elbow-C48072HD3/100347226",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "No prices captured; typical retail items. Primer/cement not searched."
+  },
+  {
+   "id": "M15",
+   "offers": [
+    {
+     "store": "AC Direct (online)",
+     "product": "Goodman 3 in Concentric Kit CVENT-3",
+     "model": "CVENT-3",
+     "price": 99.0,
+     "pack": "each",
+     "price_per_unit": 99.0,
+     "url": "https://www.acdirect.com/goodman-3-concentric-kit.html",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Build.com (online)",
+     "product": "DiversiTech CVENT-3 3in concentric vent",
+     "model": "CVENT-3",
+     "price": 56.94,
+     "pack": "each",
+     "price_per_unit": 56.94,
+     "url": "https://build.com/diversitech-cvent-3/s2012798",
+     "found": true,
+     "usable": true,
+     "note": "aftermarket equivalent of Goodman kit"
+    },
+    {
+     "store": "Ferguson",
+     "product": "DiversiTech CVENT-3",
+     "model": "DIVCVENT3",
+     "price": 95.27,
+     "pack": "each",
+     "price_per_unit": 95.27,
+     "url": "https://www.ferguson.com/product/diversitech-3-in-plastic-concentric-vent-divcvent3/4155726.html",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "HVACDirect (online)",
+     "product": "3 in Concentric Vent Kit",
+     "model": "CVENT-3",
+     "price": 98.0,
+     "pack": "each",
+     "price_per_unit": 98.0,
+     "url": "https://hvacdirect.com/3-concentric-vent-kit.html",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Venti Air 3 in PVC Concentric Vent Kit HPVK03",
+     "model": "HPVK03",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/Venti-Air-3-in-PVC-Concentric-Vent-Kit-for-Category-IV-Furnaces-HPVK03/313461897",
+     "found": false,
+     "usable": false,
+     "note": "no price seen; third-party, may void maker listing"
+    }
+   ],
+   "notes": "Design requires the furnace maker's listed kit: Goodman CVENT-3 fits Goodman; Daikin furnaces need Daikin's own kit (not priced). Kit reduces allowed vent length by 5 ft."
+  },
+  {
+   "id": "M16",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Everbilt/Master Flow 6in x 25ft Insulated Flex Duct R8 Silver Jacket",
+     "model": "F8IFD6X300",
+     "price": 97.98,
+     "pack": "25 ft",
+     "price_per_unit": 97.98,
+     "url": "https://www.homedepot.com/p/Master-Flow-6-in-x-25-ft-Insulated-Flexible-Duct-R8-Silver-Jacket-F8IFD6X300/202562740",
+     "found": true,
+     "usable": true,
+     "note": "price attributed to Everbilt listing in summary; verify"
+    },
+    {
+     "store": "Amazon",
+     "product": "Cuchiilo 6in R8 insulated flex duct 25 ft",
+     "model": "",
+     "price": null,
+     "pack": "25 ft",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Cuchiilo-Insulated-Flexible-ducting-Conditioning/dp/B0CZ4BGK5M",
+     "found": false,
+     "usable": false,
+     "note": "no price seen; spec inconsistent"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M17",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "6 x 60 30-ga round metal duct pipe",
+     "model": "10106600BB",
+     "price": 8.84,
+     "pack": "5 ft",
+     "price_per_unit": 8.84,
+     "url": "https://www.menards.com/main/heating-cooling/ductwork/ductwork-pipe/6-x-60-round-pipe-each/p-1444432223178.htm?cm_vc=PDPZ1",
+     "found": true,
+     "usable": true,
+     "note": "11% rebate would make ~7.87"
+    },
+    {
+     "store": "Lowe's",
+     "product": "IMPERIAL 6-in x 60-in 30 ga galvanized round duct pipe",
+     "model": "GVL0125",
+     "price": 16.98,
+     "pack": "5 ft",
+     "price_per_unit": 16.98,
+     "url": "https://www.lowes.com/pd/IMPERIAL-6-in-x-60-in-Galvanized-Steel-Round-Duct-Pipe/3482053",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Master Flow 6 in x 5 ft Round Metal Duct Pipe",
+     "model": "CP6X60",
+     "price": 16.98,
+     "pack": "5 ft",
+     "price_per_unit": 16.98,
+     "url": "https://www.homedepot.com/p/Master-Flow-6-in-x-5-ft-Round-Metal-Duct-Pipe-CP6X60/100125106",
+     "found": true,
+     "usable": true,
+     "note": "price from old listing, may be stale"
+    },
+    {
+     "store": "Amazon",
+     "product": "Imperial 6x60 30ga galvanized pipe, 6-pack",
+     "model": "",
+     "price": 124.52,
+     "pack": "6-pack",
+     "price_per_unit": 20.75,
+     "url": "https://www.amazon.com/60-Gauge-Galvanized-Duct-Pipe/dp/B0B1N6R8FT",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M18",
+   "offers": [
+    {
+     "store": "Air Service of West Virginia (3715 Collins Ferry Rd)",
+     "product": "custom trunk duct / call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.globalspec.com/local/3815/C_US/WV/MORGANTOWN",
+     "found": false,
+     "usable": false,
+     "note": "listed in ductwork category; fabrication unconfirmed"
+    },
+    {
+     "store": "Ferguson HVAC Morgantown (308 Cheat Rd, 304-435-6010)",
+     "product": "call for quote",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+     "found": false,
+     "usable": false,
+     "note": "call for quote on fabricated/stock trunk and plenum"
+    }
+   ],
+   "notes": "No online price for 8x16 rectangular trunk. Needs local sheet-metal quote."
+  },
+  {
+   "id": "M19",
+   "offers": [
+    {
+     "store": "Amazon",
+     "product": "Imperial GV0704-C 4x10x6 galvanized register boot",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Galvanized-Standard-Register-Boot-30-Gauge/dp/B09N6D757M",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "Imperial end register boot 4x10x6",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.amazon.com/Imperial-Manufacturing-Register-Boot-Center/dp/B0044URU7I",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Lowe's Morgantown carries boots per store page but no price seen."
+  },
+  {
+   "id": "M20",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Everbilt 10 x 4 1-Way Steel Adjustable Wall/Ceiling Register White",
+     "model": "E210VM10X04",
+     "price": 17.98,
+     "pack": "each",
+     "price_per_unit": 17.98,
+     "url": "https://www.homedepot.com/p/Everbilt-10-in-x-4-in-1-Way-Steel-Adjustable-Wall-Ceiling-Register-in-White-E210VM10X04/300539465",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Menards",
+     "product": "Altus 10 x 4 White Side Ceiling & Wall Register",
+     "model": "6398282",
+     "price": 5.99,
+     "pack": "each",
+     "price_per_unit": 5.99,
+     "url": "https://www.menards.com/main/heating-cooling/registers-grilles/altus-reg-white-ceiling-wall-register/sku6398282/p-1444423550424-c-6879.htm",
+     "found": true,
+     "usable": true,
+     "note": "duct opening 9-7/8 x 3-1/2, slightly smaller than 4x10 boot; verify fit"
+    },
+    {
+     "store": "Home Depot",
+     "product": "4 x 10 White Steel Register 704038",
+     "model": "704038",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/4-in-x-10-in-White-Steel-Register-704038/202935752",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M21",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "AmeriFlow 20x20 White Return Air Filter Grille",
+     "model": "326W20X20R",
+     "price": 46.99,
+     "pack": "each",
+     "price_per_unit": 46.99,
+     "url": "https://www.menards.com/main/heating-cooling/registers-grilles/ameriflow-reg-white-return-air-filter-grille/326w20x20r/p-1444432076142-c-6879.htm",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Venti Air 20x20 Steel Return Air Filter Grille White",
+     "model": "HFG2020",
+     "price": 46.44,
+     "pack": "each",
+     "price_per_unit": 46.44,
+     "url": "https://www.homedepot.com/p/Venti-Air-20-in-x-20-in-Square-Return-Air-Filter-Grille-of-Steel-in-White-HFG2020/304951719",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "EZ-FLO 20x20 Steel Return Filter Grille",
+     "model": "61632",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/EZ-FLO-20-in-x-20-in-Steel-Return-Filter-Grille-61632/205674899",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    },
+    {
+     "store": "Lowe's",
+     "product": "EZ-FLO 20x20 Return Air Filter Grille",
+     "model": "61632",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/EZ-FLO-Return-Filter-Grille-20-x-20/1002753572",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Only 20x20 priced; 14x14 not searched."
+  },
+  {
+   "id": "M22",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Everbilt 4in x 25ft R6 insulated flex duct + Everbilt 4in louvered vent cap (computed 59.48 + 7.97)",
+     "model": "F6IFD4X300 + LC4WXHD",
+     "price": 67.45,
+     "pack": "set",
+     "price_per_unit": 67.45,
+     "url": "https://www.homedepot.com/p/Master-Flow-4-in-x-25-ft-Insulated-Flexible-Duct-R6-Silver-Jacket-F6IFD4X300/100396934",
+     "found": true,
+     "usable": true,
+     "note": "two prices seen separately in same search summary; sum computed; duct is R6 not R8"
+    }
+   ],
+   "notes": "Cap URL not captured separately."
+  },
+  {
+   "id": "M23",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Airtight Dryer Exhaust Kit 4in w/ louvered vent & pest guard, 8ft flex",
+     "model": "ATGVHX48WK",
+     "price": null,
+     "pack": "set",
+     "price_per_unit": null,
+     "url": "https://homedepot.com/p/Dryer-Exhaust-Kit-Includes-4-in-Exhaust-Pipe-with-Louvered-Vent-and-Pest-Guard-8-ft-Flex-Duct-and-Clamps-ATGVHX48WK/313301341",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    },
+    {
+     "store": "Amazon",
+     "product": "Everbilt 4in x 8ft Louvered Dryer Vent Kit",
+     "model": "",
+     "price": null,
+     "pack": "set",
+     "price_per_unit": null,
+     "url": "https://us.amazon.com/Everbilt-ft-Louvered-Dryer-Vent/dp/B00OWXAS62",
+     "found": false,
+     "usable": false,
+     "note": "currently unavailable"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "M24",
+   "offers": [
+    {
+     "store": "Veseris (online)",
+     "product": "Santa Fe Compact70 dehumidifier w/A2L",
+     "model": "4044110",
+     "price": 1276.1,
+     "pack": "each",
+     "price_per_unit": 1276.1,
+     "url": "https://veseris.com/default/compact-70-dehumidifier-w-a2l-4044110",
+     "found": true,
+     "usable": true,
+     "note": "in stock; lowest seen"
+    },
+    {
+     "store": "DoMyOwn (online)",
+     "product": "Santa Fe Compact70 Dehumidifier",
+     "model": "4044110",
+     "price": 1415.0,
+     "pack": "each",
+     "price_per_unit": 1415.0,
+     "url": "https://www.domyown.com/santa-fe-compact-p-9667.html",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Rise (online)",
+     "product": "Santa Fe Compact70 Dehumidifier",
+     "model": "4044110",
+     "price": 1415.0,
+     "pack": "each",
+     "price_per_unit": 1415.0,
+     "url": "https://shop.buildwithrise.com/products/santa-fe-compact70-dehumidifier",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Sylvane (online)",
+     "product": "Santa Fe Compact70 Dehumidifier",
+     "model": "4044110",
+     "price": 1565.0,
+     "pack": "each",
+     "price_per_unit": 1565.0,
+     "url": "https://www.sylvane.com/products/santa-fe-compact70-dehumidifier",
+     "found": true,
+     "usable": true,
+     "note": "sale; regular 1,689.99; sale varies by page"
+    },
+    {
+     "store": "Build.com (online)",
+     "product": "AprilAire E070 70 pint in-line dehumidifier",
+     "model": "E070",
+     "price": 1494.99,
+     "pack": "each",
+     "price_per_unit": 1494.99,
+     "url": "https://build.com/aprilaire-e070/s1783690",
+     "found": true,
+     "usable": true,
+     "note": "approved alternative; 33x12.5x12.5 in."
+    },
+    {
+     "store": "Ferguson",
+     "product": "AprilAire E-Series E070",
+     "model": "E070",
+     "price": 1769.99,
+     "pack": "each",
+     "price_per_unit": 1769.99,
+     "url": "https://ferguson.com/product/aprilaire-e-series-re070/9434054.html",
+     "found": true,
+     "usable": true,
+     "note": "Morgantown branch can order/call"
+    }
+   ],
+   "notes": "Compact70 is ~12x12x21 in. Veseris/others online-only; Ferguson Morgantown or local HVAC dealer is local route. Amazon not used."
+  },
+  {
+   "id": "M25",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "IPG 2.88in x 100ft mastic aluminum foil tape",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://www.menards.com/main/heating-cooling/ductwork/ductwork-tools-installation/ipg-2-88-x-100-mastic-aluminum-foil-tape/99724mf3100/p-1541662152286-c-6833.htm",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Allowance item; no prices captured. Red Devil 1 gal water-based duct sealant and 3M 1580P tape seen but unpriced."
+  },
+  {
+   "id": "M26",
+   "offers": [
+    {
+     "store": "Amazon",
+     "product": "Condensate Neutralizer Kit (various, e.g. Lounsweer / Fireside FCN-30)",
+     "model": "",
+     "price": null,
+     "pack": "each",
+     "price_per_unit": null,
+     "url": "https://amazon.com/Condensate-Neutralizer-Kit-Universal-FCN-30/dp/B00HPJPIN8",
+     "found": false,
+     "usable": false,
+     "note": "no price seen"
+    }
+   ],
+   "notes": "Neutralizers sold by HVAC supply houses (Ferguson/Johnstone); no prices captured."
+  }
+ ],
+ "local_suppliers": [
+  {
+   "name": "Ferguson HVAC Supply (Morgantown)",
+   "address": "308 Cheat Rd, Suite 1, Morgantown, WV 26508",
+   "phone": "304-435-6010",
+   "url": "https://www.ferguson.com/store/wv/morgantown/hvac-0916",
+   "trade": "HVAC",
+   "carries": "HVAC equipment, air distribution, ventilation, IAQ; Goodman equipment listed online",
+   "sells_to": "Contractors primarily (online listings say licensed contractors only for equipment); Mon-Fri 7:00-16:00",
+   "note": "also plumbing/PVF dept same address; confirm brands by phone"
+  },
+  {
+   "name": "Sid Harvey's (Morgantown)",
+   "address": "not captured",
+   "phone": "",
+   "url": "https://www.achrnews.com/directories/2937-hvacr-directory/listing/12143-sid-harvey-s-morgantown-wv",
+   "trade": "HVAC",
+   "carries": "HVAC/R distributor (ACHR directory listing)",
+   "sells_to": "Contractors",
+   "note": "details not verified; call to confirm location and status"
+  },
+  {
+   "name": "Air Service of West Virginia",
+   "address": "3715 Collins Ferry Rd, Morgantown, WV",
+   "phone": "",
+   "url": "https://www.globalspec.com/local/3815/C_US/WV/MORGANTOWN",
+   "trade": "HVAC / ductwork",
+   "carries": "listed under ductwork; fabrication unconfirmed",
+   "sells_to": "unknown",
+   "note": "call about trunk duct fabrication"
+  },
+  {
+   "name": "Johnstone Supply (Bridgeport)",
+   "address": "125 Platinum Dr, Bridgeport, WV 26330",
+   "phone": "",
+   "url": "https://www.achrnews.com/directories/2937-hvacr-directory/listing/19912-johnstone-supply-bridgeport",
+   "trade": "HVAC",
+   "carries": "HVAC/R parts and equipment",
+   "sells_to": "Contractors",
+   "note": "nearest Johnstone, ~45 mi; no Morgantown branch found; email store354@johnstonesupply.com"
+  },
+  {
+   "name": "Lowe's Morgantown (#1671)",
+   "address": "Morgantown, WV 26501",
+   "phone": "",
+   "url": "https://www.lowes.com/store/1671-morgantown-wv/hvac-supply",
+   "trade": "HVAC",
+   "carries": "duct fittings, boots, registers, thermostats, small HVAC parts; HVAC installation services",
+   "sells_to": "Anyone",
+   "note": "no confirmed equipment special-order info"
+  },
+  {
+   "name": "Home Depot (Morgantown)",
+   "address": "Morgantown, WV",
+   "phone": "",
+   "url": "https://www.homedepot.com",
+   "trade": "HVAC",
+   "carries": "ducts, pads, registers, PVC, thermostats; HVAC install services",
+   "sells_to": "Anyone",
+   "note": "store page not captured"
+  },
+  {
+   "name": "Mountain Air LLC",
+   "address": "Morgantown, WV",
+   "phone": "",
+   "url": "https://www.lennox.com/es/residential/locate/dealer/wv/morgantown/mountain-air-llc",
+   "trade": "HVAC",
+   "carries": "Lennox dealer; installs",
+   "sells_to": "Homeowners",
+   "note": "Lennox dealer, may be able to source/install other brands; not a Daikin dealer confirmation"
+  }
+ ]
+}

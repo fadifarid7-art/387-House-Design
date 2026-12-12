@@ -1,0 +1,972 @@
+{
+ "items": [
+  {
+   "id": "F01",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Designer's Image Rigid Core Bryant Grovewood Grey 7.17x48.03 floating LVP",
+     "model": "",
+     "price": 1.99,
+     "pack": "19.12 sq ft/ctn",
+     "price_per_unit": 1.99,
+     "url": "https://www.menards.com/main/flooring-rugs/vinyl-flooring/vinyl-plank-flooring/designers-image-trade-rigid-core-bryant-7-17-x-48-03-floating-vinyl-plank-flooring-19-12-sq-ft-ctn/1070275008748mn/p-1642874255135266-c-6617.htm",
+     "found": true,
+     "usable": true,
+     "note": "$/sq ft as listed; search summary says attached pad; 11% rebate (to ~1.77) date uncertain. Thickness not confirmed 6mm; verify."
+    },
+    {
+     "store": "Menards",
+     "product": "CushionTech Monaco Beachside 7x48 floating rigid core LVP",
+     "model": "",
+     "price": 2.04,
+     "pack": "18.9 sq ft/ctn",
+     "price_per_unit": 2.04,
+     "url": "https://www.menards.com/main/flooring-rugs/vinyl-flooring/vinyl-plank-flooring/cushiontech-monaco-7-x-48-floating-rigid-core-vinyl-plank-flooring-18-9-sq-ft-ctn/81802/p-1642874287845988-c-6617.htm",
+     "found": true,
+     "usable": true,
+     "note": "$2.04/sq ft is after-rebate figure per search text; attached pad per search text."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Villa Barcelona Rigid Core Ronda 20-mil, 9x60, attached pad",
+     "model": "",
+     "price": 3.42,
+     "pack": "",
+     "price_per_unit": 3.42,
+     "url": "https://www.lowes.com/pl/vinyl-flooring/rigid-core/4294856531-1120440909631",
+     "found": true,
+     "usable": true,
+     "note": "Per sq ft, from category listing summary; attached pad. Thickness not confirmed."
+    },
+    {
+     "store": "Home Depot",
+     "product": "Lifeproof 22-mil LVP",
+     "model": "",
+     "price": 2.98,
+     "pack": "",
+     "price_per_unit": 2.98,
+     "url": "https://www.homedepot.com/b/Flooring-Vinyl-Flooring/Lifeproof/N-5yc1vZapwrZnv7",
+     "found": true,
+     "usable": false,
+     "note": "Listing does not state attached pad; not confirmed to meet spec."
+    }
+   ],
+   "notes": "Spec compliance (6mm+ with attached pad) not verified on any listing; Menards/Lowe's rows state attached pad."
+  },
+  {
+   "id": "F02",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "MSI Cementino Gray 12x24 matte porcelain",
+     "model": "NHDCEMGRA1224",
+     "price": 1.69,
+     "pack": "14 sq ft/case",
+     "price_per_unit": 1.69,
+     "url": "https://www.homedepot.com/b/Flooring-Tile-Porcelain-Tile/Gray/12x24/N-5yc1vZb97mZ1z0jooaZ1z118bp",
+     "found": true,
+     "usable": true,
+     "note": "Model NHDCEMGRA1224; category URL (product URL not seen)"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Daltile Nova Falls Gray 12x24",
+     "model": "",
+     "price": 1.79,
+     "pack": "$27.91/case",
+     "price_per_unit": 1.79,
+     "url": "https://www.homedepot.com/b/Flooring-Tile/Daltile/Gray/12x24/N-5yc1vZar0yZ5ztZ1z0jooaZ1z118bp",
+     "found": true,
+     "usable": true,
+     "note": "pallet $1.69/sq ft; category URL"
+    },
+    {
+     "store": "Home Depot",
+     "product": "MSI Alexandra White marble-look 12x24",
+     "model": "",
+     "price": 1.49,
+     "pack": "$23.84/case",
+     "price_per_unit": 1.49,
+     "url": "https://www.homedepot.com/b/Flooring-Tile-Porcelain-Tile/White/12x24/N-5yc1vZb97mZ1z0jooeZ1z118bp",
+     "found": true,
+     "usable": true,
+     "note": "another listing $1.69; pallet $1.42; category URL"
+    }
+   ],
+   "notes": "Lowe's/Menards tile prices not found in results."
+  },
+  {
+   "id": "F03",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Schluter Ditra 54 sq ft uncoupling membrane",
+     "model": "DITRA5M",
+     "price": 123.95,
+     "pack": "54 sq ft roll",
+     "price_per_unit": 2.3,
+     "url": "https://www.homedepot.com/p/Schluter-Ditra-54-sq-ft-3-ft-3-in-x-16-ft-5-in-x-1-8-in-Thick-Uncoupling-Membrane-DITRA5M/100143471",
+     "found": true,
+     "usable": true,
+     "note": "Another HD snapshot $112.13 ($2.08/sq ft). Membrane only."
+    },
+    {
+     "store": "Lowe's",
+     "product": "Schluter Ditra DITRA5M 54 sq ft",
+     "model": "DITRA5M",
+     "price": 123.95,
+     "pack": "54 sq ft roll",
+     "price_per_unit": 2.3,
+     "url": "https://www.lowes.com/pd/Schluter-Systems-Ditra-54-sq-ft-Orange-Plastic-Waterproofing-Tile-Membrane/3580144",
+     "found": true,
+     "usable": true,
+     "note": "Snapshot may be ~2 yrs old."
+    },
+    {
+     "store": "Amazon",
+     "product": "Generic 54 sq ft uncoupling membrane (not Schluter)",
+     "model": "",
+     "price": 87.99,
+     "pack": "54 sq ft",
+     "price_per_unit": 1.63,
+     "url": "https://www.amazon.com/schluter-ditra-membrane/s?k=schluter+ditra+membrane",
+     "found": true,
+     "usable": false,
+     "note": "Third-party, not Schluter; search page URL."
+    }
+   ],
+   "notes": "Thinset and grout not priced (not searched)."
+  },
+  {
+   "id": "F04",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "DRICORE Subfloor Panel 3/4 in x 2x2 OSB",
+     "model": "FG10006",
+     "price": 7.98,
+     "pack": "4 sq ft panel",
+     "price_per_unit": 2.0,
+     "url": "https://www.homedepot.com/p/DRICORE-Subfloor-Membrane-Panel-3-4-in-x-2-ft-x-2-ft-Oriented-Strand-Board-FG10006/202268752",
+     "found": true,
+     "usable": true,
+     "note": "another snapshot $8.66 ($2.17/sq ft)"
+    },
+    {
+     "store": "Menards",
+     "product": "DRICORE 3/4 x 23-1/4 x 23-1/4 subfloor panel",
+     "model": "",
+     "price": 7.98,
+     "pack": "~3.75 sq ft panel",
+     "price_per_unit": 2.13,
+     "url": "https://www.menards.com/main/building-materials/panel-products/underlayment/plastic-underlayment/2-x-2-dri-core-panel/p-1444437291277.htm",
+     "found": true,
+     "usable": true,
+     "note": "Per-sq-ft computed on 23.25x23.25 in. (3.75 sq ft). Rebate expired."
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F05",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "BEHR PRO 5 gal i300 White Eggshell Interior Paint",
+     "model": "PR33005",
+     "price": 119.0,
+     "pack": "5 gal",
+     "price_per_unit": 119.0,
+     "url": "https://www.homedepot.com/p/BEHR-PRO-5-gal-i300-White-Eggshell-Interior-Paint-PR33005/205853483",
+     "found": true,
+     "usable": true,
+     "note": "structured data offer $109 valid to 10/30/2026 (expired)"
+    },
+    {
+     "store": "Home Depot",
+     "product": "BEHR PREMIUM PLUS 5 gal Ultra Pure White Eggshell Low Odor Paint & Primer",
+     "model": "205005",
+     "price": 168.0,
+     "pack": "5 gal",
+     "price_per_unit": 168.0,
+     "url": "https://www.homedepot.com/p/BEHR-PREMIUM-PLUS-5-gal-Ultra-Pure-White-Eggshell-Enamel-Low-Odor-Interior-Paint-Primer-205005/202761693",
+     "found": true,
+     "usable": true,
+     "note": "listing ~1000 days old"
+    },
+    {
+     "store": "Home Depot",
+     "product": "BEHR PRO 5 gal i100 White Base Eggshell",
+     "model": "PR13005",
+     "price": 108.0,
+     "pack": "5 gal",
+     "price_per_unit": 108.0,
+     "url": "https://www.homedepot.com/p/BEHR-PRO-5-gal-i100-White-Base-Eggshell-Interior-Paint-PR13005/205853478",
+     "found": true,
+     "usable": false,
+     "note": "listing very old; verify"
+    }
+   ],
+   "notes": "Lowe's/Menards paint prices not found. Sherwin-Williams: call for quote."
+  },
+  {
+   "id": "F06",
+   "offers": [
+    {
+     "store": "Menards",
+     "product": "Interior Latex White PVA Primer 5 gal",
+     "model": "",
+     "price": 47.99,
+     "pack": "5 gal",
+     "price_per_unit": 47.99,
+     "url": "https://www.menards.com/main/paint/interior-paint-stain/primers-sealers/interior-latex-white-pva-primer-5-gal/40-0060-5/p-1444427301487-c-8028.htm",
+     "found": true,
+     "usable": true,
+     "note": "SKU 5518629"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Glidden PVA 5 gal Drywall Interior Primer",
+     "model": "GPD-0000-05",
+     "price": 68.0,
+     "pack": "5 gal",
+     "price_per_unit": 68.0,
+     "url": "https://www.homedepot.com/p/Glidden-PVA-5-gal-Drywall-Interior-Primer-GPD-0000-05/100091142",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "KILZ PVA 5 gal Drywall Primer",
+     "model": "PX01005",
+     "price": 73.0,
+     "pack": "5 gal",
+     "price_per_unit": 73.0,
+     "url": "https://www.homedepot.com/p/KILZ-PVA-5-Gal-White-Interior-Drywall-Primer-PX01005/202665645",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "HGTV Home by Sherwin-Williams Drywall PVA Primer 5 gal",
+     "model": "",
+     "price": 73.0,
+     "pack": "5 gal",
+     "price_per_unit": 73.0,
+     "url": "https://www.lowes.com/pd/HGTV-HOME-by-Sherwin-Williams-HGSW-Drywall-PVA-Primer-5G/5014537513",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F07",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Woodgrain Millwork 623 1/2 x 3-1/4 x 96 in primed MDF baseboard",
+     "model": "10001007",
+     "price": 12.36,
+     "pack": "8 ft piece",
+     "price_per_unit": 1.545,
+     "url": "https://www.homedepot.com/p/Woodgrain-Millwork-623-1-2-in-x-3-1-4-in-x-96-in-Primed-MDF-Baseboard-Moulding-1-Piece-8-Total-Linear-Feet-10001007/203209370",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Lowe's",
+     "product": "RELIABILT 1/2 x 3-1/4 x 8 ft Colonial primed MDF 631",
+     "model": "631",
+     "price": 8.96,
+     "pack": "8 ft piece",
+     "price_per_unit": 1.12,
+     "url": "https://www.lowes.com/pd/RELIABILT-1-2-in-x-3-1-4-in-x-8-ft-Colonial-Primed-MDF-Baseboard-Moulding/1000443963",
+     "found": true,
+     "usable": true,
+     "note": "listing ~5 yrs old; verify"
+    },
+    {
+     "store": "Lowe's",
+     "product": "RELIABILT 3-1/4 x 8 ft primed MDF 623",
+     "model": "623",
+     "price": 12.32,
+     "pack": "8 ft piece",
+     "price_per_unit": 1.54,
+     "url": "https://www.lowes.com/pd/RELIABILT-1-2-in-x-3-25-in-x-8-ft-Primed-MDF-Baseboard-Moulding/5013990287",
+     "found": true,
+     "usable": true,
+     "note": "~5 yrs old"
+    },
+    {
+     "store": "Menards",
+     "product": "Mastercraft 7/16 x 3-1/4 x 8 ft primed MDF Craftsman base E1E",
+     "model": "",
+     "price": 6.99,
+     "pack": "8 ft piece",
+     "price_per_unit": 0.87,
+     "url": "https://www.menards.com/main/doors-windows-millwork/moulding/baseboard-mouldings/mastercraft-reg-1-2-x-3-1-4-primed-mdf-craftsman-base-mouldings-e1e/4170226/p-1462879488848-c-13428.htm",
+     "found": true,
+     "usable": true,
+     "note": "Not available for purchase online; in-store price only; thinner 7/16"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F08",
+   "offers": [
+    {
+     "store": "Lowe's",
+     "product": "RELIABILT 9/16 x 2-1/4 x 7 ft primed MDF 327 casing",
+     "model": "",
+     "price": 2.98,
+     "pack": "7 ft piece",
+     "price_per_unit": 0.43,
+     "url": "https://www.lowes.com/pd/2-1-4-in-x-7-ft-Interior-MDF-Casing-Actual-2-25-in-x-7-ft/1084321",
+     "found": true,
+     "usable": true,
+     "note": "model 327"
+    },
+    {
+     "store": "Lowe's",
+     "product": "RELIABILT 356 casing 12-pack 7 ft",
+     "model": "",
+     "price": 20.98,
+     "pack": "12 x 7 ft = 84 lf",
+     "price_per_unit": 0.25,
+     "url": "https://www.lowes.com/pd/EverTrue-2-1-4-in-x-7-ft-Interior-MDF-Casing-Actual-2-25-in-x-7-ft/1000445589",
+     "found": true,
+     "usable": true,
+     "note": "$1.75 each"
+    },
+    {
+     "store": "Menards",
+     "product": "Mastercraft 9/16 x 2-1/4 x 7 ft primed MDF Craftsman mull casing E2E",
+     "model": "",
+     "price": 5.39,
+     "pack": "7 ft piece",
+     "price_per_unit": 0.77,
+     "url": "https://www.menards.com/main/doors-windows-millwork/moulding/all-unfinished-trims/mastercraft-reg-9-16-x-2-1-4-primed-mdf-craftsman-mull-casings-e2e/4179480/p-1507789721407-c-7607.htm",
+     "found": true,
+     "usable": true,
+     "note": "rebate expired"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Kelleher LWM356 5/8 x 2-1/4 x 7 ft primed MDF casing",
+     "model": "",
+     "price": 8.68,
+     "pack": "7 ft piece",
+     "price_per_unit": 1.24,
+     "url": "https://www.homedepot.com/p/Kelleher-LWM356-5-8-in-x-2-1-4-in-x-7-ft-Primed-Wood-Colonial-MDF-Casing-MDF239A-1/202071610",
+     "found": true,
+     "usable": false,
+     "note": "shown out of stock"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F09",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "JELD-WEN 30x80 1-Panel Shaker RH primed solid core prehung",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/JELD-WEN-30-in-x-80-in-1-Panel-Shaker-Right-Hand-Primed-White-Solid-Core-Wood-Single-Prehung-Interior-Door-w-Bore-Hole-THDJW226600046/312600279",
+     "found": false,
+     "usable": false,
+     "note": "Listing exists; price not visible in search text"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Krosswood 30x80 Shaker 1-panel solid core MDF RH prehung",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/Krosswood-Doors-30-in-x-80-in-Shaker-1-Panel-Primed-Solid-Core-MDF-Right-Hand-Single-Prehung-Interior-Door-KW-SH111-2668-RH/206316420",
+     "found": false,
+     "usable": false,
+     "note": "price not visible"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Steves & Sons 30x80 1-panel shaker solid core prehung",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://www.homedepot.com/p/Steves-Sons-30-in-x-80-in-1-Panel-White-Primed-Shaker-Solid-Core-Wood-Single-Prehung-Interior-Door-Right-Hand-with-Nickel-Hinges-M64M1NNNLERHN/306164688",
+     "found": false,
+     "usable": false,
+     "note": "price not visible"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Door Harbor 30x80 1-panel shaker solid core prehung primed",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/Door-Harbor-30-in-x-80-in-Prehung-Interior-Wood-Door-1-Panel-Shaker-Right-Handing-Solid-Core-White-Primed-with-Pre-Drilled-Holes-Frame-Jambs-Kit-and-Black-Hinges-for-Closet-Pantry-and-Bedroom-Use/8292144",
+     "found": false,
+     "usable": false,
+     "note": "price not visible"
+    },
+    {
+     "store": "Lowe's",
+     "product": "RELIABILT 30x80 primed solid core 1-panel prehung",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://www.lowes.com/pd/American-Building-Supply-Shaker-Primed-White-1-Panel-Square-Solid-Core-MDF-Pine-Pre-Hung-Door-Common-30-in-x-80-in-Actual-31-375-in-x-81-688-in/1000861428",
+     "found": false,
+     "usable": false,
+     "note": "price not visible"
+    }
+   ],
+   "notes": "Solid-core shaker 30in prehung products confirmed available at HD and Lowe's, but no prices seen; needs a follow-up price check."
+  },
+  {
+   "id": "F10",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Krosswood 36x80 Shaker 1-Panel Solid Core Primed MDF Bifold w/ hardware",
+     "model": "SH.111BF.30.68.138",
+     "price": 318.86,
+     "pack": "1 door",
+     "price_per_unit": 318.86,
+     "url": "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-1-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-111BF-30-68-138/329049550",
+     "found": true,
+     "usable": true,
+     "note": "$268.86 w/ new-card offer"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Krosswood 36x80 Shaker 2-Panel Solid Core Primed MDF Bifold",
+     "model": "SH.121BF.30.68.138",
+     "price": 312.9,
+     "pack": "1 door",
+     "price_per_unit": 312.9,
+     "url": "https://www.homedepot.com/p/Krosswood-Doors-36-in-x-80-in-Shaker-2-Panel-Solid-Core-Primed-Wood-MDF-Interior-Bifold-Door-with-Hardware-SH-121BF-30-68-138/329062198",
+     "found": true,
+     "usable": true,
+     "note": "older listing; category shows $258-$298"
+    },
+    {
+     "store": "Home Depot",
+     "product": "CODEL 36x80 3-Panel Shaker primed MDF bifold w/ hardware",
+     "model": "3068pri8433BF",
+     "price": 389.0,
+     "pack": "1 door",
+     "price_per_unit": 389.0,
+     "url": "https://www.homedepot.com/p/CODEL-DOORS-36-in-x-80-in-Solid-Wood-Primed-White-Unfinished-MDF-3-Panel-Shaker-Bi-Fold-Door-with-Hardware-3068pri8433BF/316316164",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": "Pricey vs. typical bifolds; hollow-core ~$139 not shaker."
+  },
+  {
+   "id": "F11",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Pacific Entries 36x84 Shaker 2-Panel Primed Wood Barn Door w/ Bronze Hardware",
+     "model": "P3220-36-10B",
+     "price": 568.54,
+     "pack": "1 kit",
+     "price_per_unit": 568.54,
+     "url": "https://www.homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Wood-Interior-Sliding-Barn-Door-with-Bronze-Hardware-Kit-P3220-36-10B/206937033",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Pacific Entries 36x84 Shaker 2-Panel Primed Pine Barn Door w/ Satin Nickel Hardware",
+     "model": "P3220-36-15",
+     "price": 778.0,
+     "pack": "1 kit",
+     "price_per_unit": 778.0,
+     "url": "https://homedepot.com/p/Pacific-Entries-36-in-x-84-in-Shaker-2-Panel-Primed-Pine-Interior-Barn-Door-with-Stainless-Sliding-Door-Hardware-Kit-P3220-36-15/206937046",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "36x84 2 Panel Shaker Primed Wood Sliding Barn Door w/ Hardware Kit (Frameport)",
+     "model": "3387585",
+     "price": 246.0,
+     "pack": "1 kit",
+     "price_per_unit": 246.0,
+     "url": "https://www.homedepot.com/p/36-in-x-84-in-2-Panel-Shaker-Primed-Wood-Sliding-Barn-Door-with-Hardware-Kit-3387585/307396804",
+     "found": true,
+     "usable": true,
+     "note": "Price attribution from search summary (Frameport $246); verify; price may be old"
+    }
+   ],
+   "notes": "Cheapest seen $246."
+  },
+  {
+   "id": "F12",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Kwikset Balboa Satin Nickel Privacy Door Handle",
+     "model": "300BL15CPV1",
+     "price": 24.97,
+     "pack": "each",
+     "price_per_unit": 24.97,
+     "url": "https://www.homedepot.com/p/Kwikset-Balboa-Satin-Nickel-Privacy-Door-Handle-with-Lock-for-Bedroom-or-Bathroom-featuring-Microban-Technology-300BL15CPV1/300772175",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Home Depot",
+     "product": "Kwikset Balboa passage lever, satin nickel",
+     "model": "",
+     "price": 21.47,
+     "pack": "each",
+     "price_per_unit": 21.47,
+     "url": "https://www.homedepot.com/b/Hardware-Door-Hardware-Door-Handles-Passage-Door-Handles/Kwikset/N-5yc1vZc2f5Zur",
+     "found": true,
+     "usable": true,
+     "note": "category URL"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Kwikset Casey hall/closet passage lever",
+     "model": "",
+     "price": 26.99,
+     "pack": "each",
+     "price_per_unit": 26.99,
+     "url": "https://www.homedepot.com/b/Hardware-Door-Hardware-Door-Handles-Passage-Door-Handles/Kwikset/N-5yc1vZc2f5Zur",
+     "found": true,
+     "usable": true,
+     "note": "category URL"
+    },
+    {
+     "store": "Amazon",
+     "product": "Kwikset Casey Interior Passage Lever, Satin Nickel",
+     "model": "B096CCL3B7",
+     "price": 21.76,
+     "pack": "each",
+     "price_per_unit": 21.76,
+     "url": "https://www.amazon.com/Kwikset-Non-Locking-Reversible-Featuring-Protection/dp/B096CCL3B7",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F13",
+   "offers": [
+    {
+     "store": "Lowe's",
+     "product": "ClosetMaid Shelf and Rod 6 ft x 12 in white wire 1361",
+     "model": "1361",
+     "price": 15.98,
+     "pack": "kit",
+     "price_per_unit": 15.98,
+     "url": "https://www.lowes.com/pd/ClosetMaid-6-ft-x-12-in-White-Wire-Shelf/1091037",
+     "found": true,
+     "usable": true,
+     "note": "old snapshot"
+    },
+    {
+     "store": "Home Depot",
+     "product": "ClosetMaid Shelf and Rod 6 ft x 12 in 1361",
+     "model": "1361",
+     "price": 19.98,
+     "pack": "kit",
+     "price_per_unit": 19.98,
+     "url": "https://www.homedepot.com/p/ClosetMaid-Shelf-and-Rod-6-ft-x-12-in-Ventilated-Wire-Shelf-1361/100196402",
+     "found": true,
+     "usable": true,
+     "note": "$17.98 for 5+"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Project Source 6 ft x 12 in white wire shelf with rod",
+     "model": "",
+     "price": 16.98,
+     "pack": "kit",
+     "price_per_unit": 16.98,
+     "url": "https://www.lowes.com/collections/Project-Source-6-ft-x-12-in-White-Universal-Wire-Shelf-with-Rod-Closet-Kit/GR_12091",
+     "found": true,
+     "usable": true,
+     "note": "collection URL; old"
+    },
+    {
+     "store": "Home Depot",
+     "product": "ClosetMaid SuperSlide 72 in x 12 in shelf kit with rod 5632",
+     "model": "5632",
+     "price": 47.98,
+     "pack": "kit",
+     "price_per_unit": 47.98,
+     "url": "https://www.homedepot.com/p/ClosetMaid-SuperSlide-72-in-W-x-12-in-D-White-Steel-Wire-Closet-Shelf-Kit-with-Closet-Rod-5632/100153370",
+     "found": true,
+     "usable": true,
+     "note": ""
+    }
+   ],
+   "notes": "Listings are several years old; verify."
+  },
+  {
+   "id": "F14",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Hampton Bay Shaker 36x24x34.5 Assembled Base Cabinet Dove Gray",
+     "model": "KB36-SDV",
+     "price": 301.0,
+     "pack": "36 in = 3 lf",
+     "price_per_unit": 100.33,
+     "url": "https://www.homedepot.com/p/Hampton-Bay-Shaker-36-in-W-x-24-in-D-x-34.5-in-H-Assembled-Base-Cabinet-in-Dove-Gray-KB36-SDV/301449227",
+     "found": true,
+     "usable": true,
+     "note": "Other snapshots $284 / $269; listings may be ~6 yrs old"
+    },
+    {
+     "store": "Menards",
+     "product": "KLEARVUE 36x24x30 Stromma Gray Base Cabinet",
+     "model": "4920620",
+     "price": 431.92,
+     "pack": "36 in = 3 lf",
+     "price_per_unit": 143.97,
+     "url": "https://www.menards.com/main/kitchen/kitchen-cabinets/all-kitchen-cabinets/kl-eumlarve-cabinetry-reg-24-d-base-cabinet/4920620/p-5239772154417835.htm",
+     "found": true,
+     "usable": true,
+     "note": "11% rebate (to $384) expired 10/18/26; this is 30 in. tall (vanity-height style); verify"
+    },
+    {
+     "store": "Menards",
+     "product": "Concepts 36x34-1/2x24 BUTT Door Lanston Grey Base Cabinet",
+     "model": "B36B-LTN-GR",
+     "price": 368.99,
+     "pack": "36 in = 3 lf",
+     "price_per_unit": 123.0,
+     "url": "https://www.menards.com/main/kitchen/kitchen-cabinets/all-kitchen-cabinets/concepts-butt-door-kitchen-base-cabinet/b36b-ltn-gr/p-1642874254369002-c-14242.htm",
+     "found": true,
+     "usable": true,
+     "note": "Shaker-style per listing summary"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F15",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Hampton Bay Shaker Dove Gray Assembled Wall Cabinet 30x30x12",
+     "model": "KW3030-SDV",
+     "price": 209.0,
+     "pack": "30 in = 2.5 lf",
+     "price_per_unit": 83.6,
+     "url": "https://www.homedepot.com/p/Hampton-Bay-Shaker-Dove-Gray-Stock-Assembled-Wall-Kitchen-Cabinet-30-in-x-30-in-x-12-in-KW3030-SDV/301451208",
+     "found": true,
+     "usable": true,
+     "note": "category pages show $224-225; $184 w/ card offer"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Hampton Bay Edson Shaker Assembled 30x30x12 Wall Cabinet Gray",
+     "model": "CM3030W-KG",
+     "price": 168.3,
+     "pack": "30 in = 2.5 lf",
+     "price_per_unit": 67.32,
+     "url": "https://www.homedepot.com/p/Hampton-Bay-Edson-Shaker-Assembled-30x30x12-in-Wall-Cabinet-in-Gray-CM3030W-KG/304522131",
+     "found": true,
+     "usable": false,
+     "note": "listing ~2000 days old; likely discontinued"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Hampton Bay Courtland Sterling Gray 30x30x12 Wall Cabinet",
+     "model": "W3030-CSG",
+     "price": 204.0,
+     "pack": "30 in = 2.5 lf",
+     "price_per_unit": 81.6,
+     "url": "https://www.homedepot.com/b/Kitchen-Kitchen-Cabinets/Sterling-Gray/Shaker/N-5yc1vZas87Z1z0qcueZ1z185pt",
+     "found": true,
+     "usable": true,
+     "note": "category URL"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F16",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Hampton Bay 8 ft straight laminate countertop, White Ice Granite, eased edge w/ integrated backsplash",
+     "model": "",
+     "price": 159.0,
+     "pack": "8 ft x 25 in = 16.67 sq ft",
+     "price_per_unit": 9.54,
+     "url": "https://www.homedepot.com/b/Kitchen-Countertops-Laminate-Countertops/White/N-5yc1vZc3bgZ1z0vm5f",
+     "found": true,
+     "usable": true,
+     "note": "BUDGET LAMINATE option; other snapshots $169/$179; category URL; depth assumed 25 in; uninstalled"
+    },
+    {
+     "store": "Home Depot",
+     "product": "STRETTA 8 ft white laminate countertop kit, square edge",
+     "model": "",
+     "price": 245.0,
+     "pack": "16.67 sq ft",
+     "price_per_unit": 14.7,
+     "url": "https://www.homedepot.com/b/Kitchen-Countertops/White/8-ft/N-5yc1vZbmf2Z1z0vm5fZ1z1c3pg",
+     "found": true,
+     "usable": true,
+     "note": "BUDGET LAMINATE option; category URL"
+    },
+    {
+     "store": "Local: Preferred Surfaces LLC",
+     "product": "White quartz fabricated + installed",
+     "model": "",
+     "price": null,
+     "pack": "",
+     "price_per_unit": null,
+     "url": "https://cambriausa.com/dealer-locator/premier-partners/preferred-surfaces-llc/a0gu0000007tjowma0",
+     "found": false,
+     "usable": false,
+     "note": "Call for quote: 1001 Chaplin Rd, Morgantown WV; no published price"
+    },
+    {
+     "store": "Homeyou (generic estimate)",
+     "product": "Morgantown quartz average, not a quote",
+     "model": "",
+     "price": 75.26,
+     "pack": "sq ft",
+     "price_per_unit": 75.26,
+     "url": "https://m.homeyou.com/wv/soapstone-countertops-morgantown-costs",
+     "found": true,
+     "usable": false,
+     "note": "Generic cost-estimate site, NOT a local fabricator quote; national Angi range $70-100/sq ft installed"
+    }
+   ],
+   "notes": "No actual local quartz quote visible. Use ~$70-100/sq ft installed as planning range (national, Angi) until quoted."
+  },
+  {
+   "id": "F17",
+   "offers": [
+    {
+     "store": "Home Depot",
+     "product": "Rust-Oleum EpoxyShield 240 oz Dark Gray Gloss 2.5-Car Garage Floor Kit",
+     "model": "365186",
+     "price": 185.0,
+     "pack": "kit",
+     "price_per_unit": 185.0,
+     "url": "https://www.homedepot.com/p/Rust-Oleum-EpoxyShield-240-oz-Dark-Gray-Gloss-2-5-Car-Garage-Floor-Kit-365186/314107181",
+     "found": true,
+     "usable": true,
+     "note": "price-valid date passed 10/29/2026; verify"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Rust-Oleum EpoxyShield 2-part Gray 2.5-car kit",
+     "model": "",
+     "price": 185.0,
+     "pack": "kit",
+     "price_per_unit": 185.0,
+     "url": "https://www.lowes.com/pd/Rust-Oleum-Epoxyshield-2-Part-Gray-Gloss-Garage-Floor-Epoxy-Kit-Actual-Net-Contents-240-fl-oz/1000201235",
+     "found": true,
+     "usable": true,
+     "note": ""
+    },
+    {
+     "store": "Amazon",
+     "product": "Rust-Oleum EpoxyShield 365186 2.5 car kit",
+     "model": "365186",
+     "price": 181.8,
+     "pack": "kit",
+     "price_per_unit": 181.8,
+     "url": "https://www.amazon.com/Rust-Oleum-365186-EPOXYSHIELD-Garage-Coating/dp/B08V2ZDVGL",
+     "found": true,
+     "usable": true,
+     "note": "$172.71 Subscribe&Save"
+    },
+    {
+     "store": "Menards",
+     "product": "Rust-Oleum EpoxyShield Gloss Dark Gray 2.5-Car kit 240 oz",
+     "model": "365186",
+     "price": 179.0,
+     "pack": "kit",
+     "price_per_unit": 179.0,
+     "url": "https://www.menards.com/main/paint/interior-paint-stain/floor-coatings/rust-oleum-reg-epoxyshield-reg-gloss-dark-gray-2-5-car-garage-floor-coating-kit-240-oz/365186/p-1642874304312263-c-8022.htm",
+     "found": true,
+     "usable": true,
+     "note": "rebate expired"
+    },
+    {
+     "store": "Home Depot",
+     "product": "Rust-Oleum EpoxyShield 240 oz Gray High-Gloss 2.5-car kit",
+     "model": "301355",
+     "price": 117.0,
+     "pack": "kit",
+     "price_per_unit": 117.0,
+     "url": "https://www.homedepot.com/p/Rust-Oleum-EpoxyShield-240-oz-Gray-High-Gloss-2-5-Car-Garage-Floor-Kit-301355/206479008",
+     "found": true,
+     "usable": true,
+     "note": "different, cheaper product; one snapshot $109"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "F18",
+   "offers": [
+    {
+     "store": "Lowe's",
+     "product": "Project Source Dover brushed nickel 3-piece bath hardware set",
+     "model": "",
+     "price": 37.48,
+     "pack": "set (hardware only)",
+     "price_per_unit": 37.48,
+     "url": "https://www.lowes.com/pl/bathroom-accessories-hardware/decorative-bathroom-hardware-sets/towel-bar/4294639618-4294410304",
+     "found": true,
+     "usable": true,
+     "note": "category URL; accessory set only, no mirror/medicine cabinet"
+    },
+    {
+     "store": "Amazon",
+     "product": "4-piece bath hardware set with 24 in towel bar",
+     "model": "",
+     "price": 16.99,
+     "pack": "set (hardware only)",
+     "price_per_unit": 16.99,
+     "url": "https://www.amazon.com/towel-bar-toilet-paper-holder-set/s?k=towel+bar+toilet+paper+holder+set",
+     "found": true,
+     "usable": true,
+     "note": "after coupon; search URL; budget"
+    },
+    {
+     "store": "Lowe's",
+     "product": "Delta Lacey matte black 3-piece set",
+     "model": "",
+     "price": 59.99,
+     "pack": "set",
+     "price_per_unit": 59.99,
+     "url": "https://www.lowes.com/pl/bathroom-accessories-hardware/decorative-bathroom-hardware-sets/toilet-paper-holder/4294639618-4294414173",
+     "found": true,
+     "usable": true,
+     "note": "category URL"
+    }
+   ],
+   "notes": "Medicine cabinets seen at ~$59.99-$72.67 (no product URL); per-bath set = hardware set + medicine cabinet, roughly $55-$110 on these prices (my sum, not a listing)."
+  }
+ ],
+ "local_suppliers": [
+  {
+   "name": "Sherwin-Williams Morgantown",
+   "address": "289 Don Knotts Blvd, Morgantown, WV 26501",
+   "phone": "(304) 292-8409",
+   "url": "https://www.sherwin-williams.com/store-locator/paint-store/morgantown/wv/701004",
+   "trade": "Paint",
+   "carries": "Interior paint, primer",
+   "sells_to": "Contractors and public",
+   "note": "call for quote"
+  },
+  {
+   "name": "84 Lumber (Store #431)",
+   "address": "3208 Earl L Core Rd, Morgantown, WV 26508",
+   "phone": "",
+   "url": "https://84lumber.com/about/press-room/84-press-releases/84-lumber-opens-new-morgantown-west-virginia-facility/",
+   "trade": "Lumber / trim / doors / cabinets",
+   "carries": "Millwork, doors, kitchen & bath design center (MasterBrand cabinets)",
+   "sells_to": "Contractors and public",
+   "note": "Phone not found; call for quote"
+  },
+  {
+   "name": "Preferred Surfaces LLC",
+   "address": "1001 Chaplin Rd, Morgantown, WV",
+   "phone": "",
+   "url": "https://cambriausa.com/dealer-locator/premier-partners/preferred-surfaces-llc/a0gu0000007tjowma0",
+   "trade": "Countertops",
+   "carries": "Fabrication/installation of quartz, granite, marble, solid surface",
+   "sells_to": "",
+   "note": "call for quote; no pricing published"
+  },
+  {
+   "name": "Koval Building & Plumbing",
+   "address": "65 Scott Ave, Morgantown, WV 26508",
+   "phone": "(304) 296-7727",
+   "url": "https://www.masterbrandcabinets.com/dealers/wv/morgantown/014090018734/",
+   "trade": "Cabinets",
+   "carries": "MasterBrand cabinets dealer",
+   "sells_to": "",
+   "note": "call for quote"
+  },
+  {
+   "name": "Davis Kitchen & Tile",
+   "address": "831 Venture Dr, Morgantown, WV 26508",
+   "phone": "(304) 296-3243",
+   "url": "https://www.houzz.com/professionals/kitchen-and-bath-designers/davis-kitchen-and-tile-pfvwus-pf~1325639804",
+   "trade": "Cabinets / countertops / tile",
+   "carries": "Custom cabinets, countertops, tile",
+   "sells_to": "",
+   "note": "call for quote (Houzz listing)"
+  },
+  {
+   "name": "FD Kitchen & Bath",
+   "address": "201 Fieldview Ave, Morgantown, WV 26501",
+   "phone": "(304) 291-6991",
+   "url": "https://www.houzz.com/pro/fdkitchens/fd-kitchen-and-bath",
+   "trade": "Cabinets / countertops",
+   "carries": "Custom cabinets, countertop installation",
+   "sells_to": "",
+   "note": "call for quote (Houzz listing)"
+  },
+  {
+   "name": "Hardwood Interiors & Design",
+   "address": "3005 Northpointe Plaza, Morgantown, WV 26505",
+   "phone": "304-292-1835",
+   "url": "https://www.houzz.in/professionals/pfvw-pf~1385626326",
+   "trade": "Cabinets / countertops",
+   "carries": "Cabinetry and countertops",
+   "sells_to": "",
+   "note": "call for quote (Houzz listing)"
+  },
+  {
+   "name": "WCO Flooring America",
+   "address": "Morgantown, WV 26508",
+   "phone": "(304) 363-6510 (Houzz) / 304-225-3000 (MasterBrand)",
+   "url": "https://www.houzz.com/professionals/carpet-dealers/wco-flooring-america-pfvwus-pf~186155582",
+   "trade": "Flooring",
+   "carries": "Flooring, vinyl, tile",
+   "sells_to": "",
+   "note": "two phone numbers listed; call for quote"
+  },
+  {
+   "name": "Carpet One Flooring & Home",
+   "address": "193 Greenbag Rd, Morgantown, WV 26501",
+   "phone": "",
+   "url": "https://bbb.org/us/wv/morgantown/category/retail-floor-materials",
+   "trade": "Flooring",
+   "carries": "Flooring",
+   "sells_to": "",
+   "note": "call for quote (BBB directory)"
+  }
+ ]
+}
