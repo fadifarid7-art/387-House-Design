@@ -272,7 +272,7 @@ LS_ROOM = [(LS_X, 14.7), (LS_X, 5.09)]                                          
 LS_PATH = {k: LS_CLOSET + LS_ROOM[1:] for k in ("1", "2")}
 LS_COIL_Z = {"1": 1.0, "2": (FURN_Z["2"]["coil"][0] + FURN_Z["2"]["coil"][1]) / 2}   # the coils' stubs over each floor: CC-1 under F-1, CC-2 on F-2
 LS_OUT = None                                                                    # set below: outside, down the recess wall and along its foot, behind AC-2, to AC-1's control side
-LS_LIMIT = dict(length=100.0, lift=30.0, free=15.0)    # ASSUMED from the Fit's published limits (total length, height difference, factory charge): verify the R-32 manual
+LS_LIMIT = dict(length=80.0, lift=25.0, free=15.0)     # ASSUMED, kept low for a store split AC (e.g. Goodman GLXS4B: longer runs need its long line-set guide): verify the unit's manual
 # Owner, 13 Dec 2026: both condensers in the open notch behind the kitchens' north (recess) wall, top-discharge, side by side along the wall:
 # AC-2 12 in. from the notch's east wall (x 19.64), 18 in. between, AC-1 west of it, about a foot clear of 390's AC-A (M-201); 12 in. off the recess wall.
 COND_X = {"2": (19.64 + 1.0, 19.64 + 1.0 + mq.UNIT["W"] / 12)}

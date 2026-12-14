@@ -48,9 +48,10 @@ APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electr
             whv=("Gas water heater, power-vent fan", 200))
 # Gas furnace with a split air conditioner (outdoor condenser + coil on the furnace). MCA = minimum circuit ampacity on the
 # condenser nameplate (125 % of the compressor current + the fan); MOCP = largest breaker it allows. Blower = furnace fan current.
-# From the mechanical design (M-001; b390_mq.AC_ELEC): sizes 1.5 / 1.5 / 2 ton, MCA and MOCP the worst case of the condensers
-# compared (SK-203), so any unit bought fits the circuit; blower about 7 A (variable-speed furnace). b390_e checks these match.
-AC = {"A": dict(ton=1.5, mca=16.0, mocp=20, blower=7.0), "B": dict(ton=1.5, mca=16.0, mocp=20, blower=7.0), "C": dict(ton=2.0, mca=27.7, mocp=30, blower=7.0)}
+# From the mechanical design (M-001; b390_mq.AC_ELEC): sizes 1.5 / 1.5 / 2 ton, MCA and MOCP of the store unit (Goodman GLXS4BA1810 /
+# 2410, the same as 441's); wire is 12 AWG on every unit so a different unit up to 20 A fits it (its own breaker size from its nameplate);
+# blower about 7 A (2-stage furnace, ECM blower). b390_e checks these match.
+AC = {"A": dict(ton=1.5, mca=12.8, mocp=15, blower=7.0), "B": dict(ton=1.5, mca=12.8, mocp=15, blower=7.0), "C": dict(ton=2.0, mca=16.8, mocp=20, blower=7.0)}
 EWH = {"C": ("Electric wall heater EWH-1, stair hall 213", 1000)}         # 240 V, built-in thermostat (M-001): heat only, on panel C
 FLATS = {"A": dict(name="Lower flat", short="lower", levels=(3,), sa=3, baths=2, beds=2),
          "B": dict(name="Middle flat", short="middle", levels=(4,), sa=3, baths=2, beds=2),

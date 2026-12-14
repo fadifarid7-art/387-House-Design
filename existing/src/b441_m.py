@@ -870,7 +870,7 @@ def gen():
         "each stays in its own apartment. From the coil up to the closet's ceiling, in a 3 x 3 in. cover on the kitchen ceiling to the recess wall, out, down the wall "
         "in a UV-rated cover into the notch and along its foot to its condenser: "
         f"about {LL['1']['total']:.0f} ft (LS-1) and {LL['2']['total']:.0f} ft (LS-2), LS-2 with {LL['2']['lift']:.0f} ft of lift, inside the "
-        f"{mr.LS_LIMIT['length']:.0f} ft and {mr.LS_LIMIT['lift']:.0f} ft assumed for the Fit (verify its manual; charge is added per ft over "
+        f"{mr.LS_LIMIT['length']:.0f} ft and {mr.LS_LIMIT['lift']:.0f} ft assumed for a store unit (verify the GLXS4B or chosen unit's manual; charge is added per ft over "
         f"{mr.LS_LIMIT['free']:.0f}). MB-201, MB-202.",
         "Thermostats: T-1 first-floor hall (one zone for Apt A), T-2 second-floor hall; 5 ft up on an inside wall, 2 ft or more from any grille. Start-up: set each "
         "register to its CFM on MB-003 with its damper (balancing report), check the charge, gas pressure and temperature rise.",
@@ -910,7 +910,7 @@ def notes_sheet(pdf):
              ("Owner to approve", ["Bath 2's east wall moves 5-1/4 in.", "west on both floors: its vanity is", "24 in. Line-set covers on both kitchen",
                                    "ceilings. The baths' 6 in. pipe chases", "(PB-202)."]),
              ("Open questions", ["The joists; ceiling heights (8'-0\" second", "floor, 7'-7\" basement); the attic; the", "models' clearances and vent tables; the",
-                                 "Fit's line-set limits; survey (lot lines", "3 to 4 ft off; dryer caps 2.7 ft, EF-1B", "2.9 ft: flagged, city OK needed); grade", "at the caps; RH-1 by 390's AC-A."])]
+                                 "unit's line-set limits; survey (lot lines", "3 to 4 ft off; dryer caps 2.7 ft, EF-1B", "2.9 ft: flagged, city OK needed); grade", "at the caps; RH-1 by 390's AC-A."])]
     fig, bg = sheet("MB-001", "Mechanical notes and schedules", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
     head(bg, "Mechanical general notes, equipment and fan schedules")
     y = 9.87
@@ -927,7 +927,7 @@ def notes_sheet(pdf):
         mca, br = U["mca"][s["tons"]]
         loc = "first-floor mech. closet" if k == "1" else "second-floor mech. closet"
         rows += [[f"F-{k}", UNITNAME[k], "Gas furnace, 96 % AFUE, direct vent, 2-stage, ECM blower, 14 in. cabinet, " + ("DOWNFLOW on CC-1 (a model listed for downflow)"
-                  if k == "1" else "UPFLOW on a 16 in. return platform"), f"{s['furn'] // 1000}k Btu/h in, {s['furn'] * .96 / 1000:.1f}k out",
+                  if k == "1" else "UPFLOW on a 16 in. return platform (e.g. Goodman GR9T960403AN)"), f"{s['furn'] // 1000}k Btu/h in, {s['furn'] * .96 / 1000:.1f}k out",
                   f"{s['cfm']} CFM cool", "120 V, 15 A circuit, about 7 A", loc],
                  [f"CC-{k}", "", "Cased cooling coil " + ("under F-1 (downflow)" if k == "1" else "on top of F-2") + ", float switch in its drain pan"
                   + (" (over Apt A)" if k == "2" else "") + f", AHRI match for AC-{k}, factory A2L leak detector", f"{s['tons']:g} ton", "", "", f"{'under' if k == '1' else 'on'} F-{k}"],

@@ -22,7 +22,7 @@ import b390_eq as q  # noqa: E402
 DES = dict(t_out_h=9, t_in_h=70, t_out_c=87, t_in_c=75, gr=30, zone="5A", place="Morgantown WV (Hart Field)")
 DTH = DES["t_in_h"] - DES["t_out_h"]; DTC = DES["t_out_c"] - DES["t_in_c"]
 # The owner's reported extremes last year. Manual J sizes to the 1 % / 99 % design values above (sizing to records oversizes); the equipment is
-# then checked against these: furnaces must carry the heat loss at -15 F, and the variable-speed condensers at full speed must give at least
+# then checked against these: furnaces must carry the heat loss at -15 F, and the condensers at full output must give at least
 # 90 % of the 105 F load (indoor drifts a degree or two at the peak, no more).
 EXTREME = dict(t_out_h=-15, t_out_c=105, gr=40)
 CAP_105 = 0.92            # condenser output at 105 F outdoor as a share of its rating at 95 F (typical; check the unit's extended performance table)
@@ -47,10 +47,21 @@ NORTH = np.array(de.FX["north_in_building_frame"]); EAST = np.array([NORTH[1], -
 SYSTEMS = {"A": dict(levels={3: None}, name="Lower flat"), "B": dict(levels={4: None}, name="Middle flat"),
            "C": dict(levels={5: None, 6: None}, name="Upper flat (main floor + attic)")}
 NOT_SERVED = {"closet", "mech", "laundry"}
-# Upper flat: two zones on one furnace and one condenser. Zone 1 main floor, zone 2 attic, each with its own thermostat; motorized dampers;
-# modulating furnace and variable-speed condenser with the maker's communicating zoning, so no bypass damper. min_cfm: the least the
-# equipment moves (about 40 % of 700 CFM), which zone 2's ducts must carry on their own.
-ZONES = {"C": dict(levels=(6,), min_cfm=300)}
+# Upper flat: two zones on one furnace and one condenser. Zone 1 main floor, zone 2 attic, each with its own thermostat; motorized dampers.
+# Owner, 12 Dec 2026: store equipment, one standard 2-stage 14 in. furnace type for all three flats and an ordinary single-stage condenser.
+# A single-stage condenser always moves its full airflow, so when only the attic calls, the air its ducts cannot take goes back to the
+# return through a barometric BYPASS damper (BP-C) in the closet, and the zone panel's leaving-air sensor stops the compressor before the
+# coil can freeze (and drops the furnace to low fire). min_cfm: the airflow zone 2's ducts are sized for; max_cfm: the most they take alone
+# (the two 8 in. ducts at about 570 fpm, still quiet for a short run); the bypass takes the rest.
+ZONES = {"C": dict(levels=(6,), min_cfm=300, max_cfm=400)}
+BYPASS_SIZES = ((8, 260), (10, 410), (12, 600))     # barometric bypass damper, round: about 75 % of the makers' ratings at 0.5 in. w.c.
+
+
+def bypass(k="C"):
+    """Bypass for a zoned flat: the blower's airflow minus what the smallest zone takes alone, and the damper size that carries it."""
+    s = system(k); cfm = max(0, s["cfm"] - ZONES[k]["max_cfm"])
+    d = next((d_ for d_, cap in BYPASS_SIZES if cfm <= cap), 14)
+    return dict(cfm=cfm, d=d, share=cfm / s["cfm"])
 MERGE = {(5, "312"): (5, "306"),               # open stair: its load is supplied by the register in the hall it opens from
          (6, "403"): (6, "401"), (6, "404"): (6, "402")}   # attic baths: every wall is under the slope, the tub, the vanity or the door;
                                                  # their small load comes from the bedroom through a 3/4 in. door undercut, pulled by the bath fan
@@ -215,9 +226,9 @@ def system(k):
     rl, vol, inf_h, inf_c, vent, lat, H, Cs, Ct, npeople = (D[x] for x in ("rl", "vol", "inf_h", "inf_c", "vent", "lat", "H", "Cs", "Ct", "npeople"))
     # equipment (Manual S: cooling 90 to 115 % of the total load; furnace output at least the heat loss)
     tons_calc = next(t for t in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0) if t * 12000 >= Ct * 0.95)
-    tons_min = max(1.5, tons_calc)                                # 1.5 ton is the smallest ducted split commonly made: variable speed so it turns down
+    tons_min = max(1.5, tons_calc)                                # 1.5 ton is the smallest ducted split commonly made (store units)
     tons = tons_min
-    while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5     # the reported 105 F: variable speed covers it at full speed, turns down on normal days
+    while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5     # the reported 105 F: the unit covers it at full output
     furn = next(fz for fz in (40000, 60000, 80000) if fz * .96 >= max(H, X["H"]))
     cfm = int(round(min(400 * tons, MAX_CFM) / 25) * 25)
     for (fs, ns), (fh, nh) in MERGE.items():
@@ -335,7 +346,7 @@ def jump(cfm):
     return 14
 
 
-AC_ELEC = {1.5: (16.0, 20), 2.0: (27.7, 30), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / breaker: 1.5 and 2 ton are the worst case of the units compared (b390_cond.py, SK-203); the electrical (b390_eq.AC) uses these
+AC_ELEC = {1.5: (12.8, 15), 2.0: (16.8, 20), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / max. breaker of the store unit (Goodman GLXS4BA1810 / 2410, as 441); another unit: use its nameplate. The electrical (b390_eq.AC) uses these
 LINESET = {1.5: ('3/8"', '3/4"'), 2.0: ('3/8"', '3/4"'), 2.5: ('3/8"', '7/8"'), 3.0: ('3/8"', '7/8"'), 3.5: ('3/8"', '7/8"')}
 
 

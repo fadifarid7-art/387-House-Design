@@ -224,6 +224,11 @@ def plan_sheet(pdf, number, fl):
         x, y = dm["p"]; ax.add_patch(Circle((x, y), .26, fc="white", ec=SUP, lw=.8, zorder=9.8))
         ax.plot([x - .2, x + .2], [y - .2, y + .2], color=SUP, lw=.9, zorder=9.9); ax.add_patch(Circle((x, y), .05, fc=SUP, ec=SUP, zorder=9.9))
         block.append(Point(x, y).buffer(.3))
+    byp = None
+    if fl == 5 and zoned:                                         # bypass damper BP-C: supply plenum to the return, in the closet over the furnace
+        fb = next(box(*f[1:5]) for f in L["fx"] if f[0] == "furnace"); byp = (fb.centroid.x, fb.bounds[1] + .38)
+        ax.add_patch(Circle(byp, .24, fc="white", ec=SUP, lw=.8, zorder=9.8)); ax.text(byp[0], byp[1], "BP", fontsize=3.0, ha="center", va="center", color=SUP, fontweight="bold", zorder=9.9, gid="own")
+        block.append(Point(byp).buffer(.28))
     for h in D["heater"]:
         (x, y), n = h["p"], h["n"]; r_ = box(x - .6 + n[0] * .1, y - .15 + n[1] * .15, x + .6 + n[0] * .1, y + .15 + n[1] * .15) if n[0] == 0 else box(x - .15 + n[0] * .15, y - .6, x + .15 + n[0] * .15, y + .6)
         patch(ax, r_, fc="#fde3c4", ec=EXH, lw=.7, zorder=9.5); block.append(r_)
@@ -272,6 +277,7 @@ def plan_sheet(pdf, number, fl):
     if "ls_main" in D: P.label(D["ls_main"]["path"][-1], "sleeve: LS-A, B, C out to the west pocket", LS, r0=.5)
     for h in D["heater"]: P.label(h["p"], "EWH 1,000 W", EXH, r0=.5)
     for dm in D.get("dampers", []): P.label(dm["p"], f"{dm['tag']} zone {dm['zone']}", SUP, r0=.5)
+    if byp: P.label(byp, f"BP-C bypass {mq.bypass('C')['d']} in.", SUP, r0=.5)
     if fl != 6:
         t0 = mr.TRUNK[mr.SPACE[fl]][0]; seg = max(zip(t0[:-1], t0[1:]), key=lambda sg: math.dist(*sg))
         P.label(((seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2), f"Trunk {mr.TRUNK_SIZE} · {s['cfm']} CFM", SUP, r0=.9)
@@ -330,7 +336,7 @@ def keynotes(fl, D):
                 (LS_NOTE[5], lsend, None),
                 ("Bath fan: 4 in. duct to a small cap on the west wall (fine there; nothing big on that side). Dryer the same.", fan["cap"] if fan else None, None),
                 ("Supply ducts stay under the attic rooms (inside the insulation). The kitchen branch passes under the eave floor: R-8 insulated duct there.", kit["p"] if kit else None, (8.0, 10.0) if not kit else None),
-                ("Two zones, one furnace and one condenser: MD-1 on this floor's trunk (zone 1, T1); MD-2 and MD-3 on the two attic ducts off the plenum (zone 2, T2 upstairs; M-104). All three 24 V power-open / power-close, in this closet's ceiling.", D["dampers"][0]["p"] if D.get("dampers") else None, None)]
+                (f"Two zones, one furnace and one condenser: MD-1 on this floor's trunk (zone 1, T1); MD-2 and MD-3 on the two attic ducts off the plenum (zone 2, T2 upstairs; M-104). All three 24 V, in this closet's ceiling. Bypass BP-C ({mq.bypass('C')['d']} in. barometric, about {mq.bypass('C')['cfm']} CFM) from the plenum to the return, in this closet: it takes the air the attic cannot when only T2 calls.", D["dampers"][0]["p"] if D.get("dampers") else None, None)]
     tg = next((j for j in D["jumps"] if j["kind"] == "wall"), None); r2 = next((rt for rt in D["rets"] if rt["name"] == "R-C2"), None)
     fan = next((x_ for x_ in D["exh"]), None)
     t2 = mr.TSTAT2.get(6)
@@ -374,8 +380,8 @@ def legend(bg, x, y, fs=5.4, rh=.21):
 # ---------------------------------------------------------------------------------------------- M-001: notes and schedules
 GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are new. Design intent to the IRC 2018 / IMC as adopted in West Virginia "
        "(confirm the edition Morgantown enforces), ACCA Manual J / S / D methods (simplified, written out on M-002 and M-003) and the equipment instructions.",
-       "One system per flat: direct-vent (sealed combustion) condensing gas furnace, cased cooling coil on top, outdoor condenser. Two-stage or modulating "
-       "furnaces and variable-speed condensers: the loads are small, so the equipment must turn down to run long, quiet cycles and dry the air.",
+       "One system per flat: direct-vent (sealed combustion) condensing gas furnace, cased cooling coil on top, outdoor condenser. Store equipment (owner, "
+       "12 Dec 2026): the same 2-stage 14 in. furnace in all three flats and ordinary single-stage top-discharge condensers, sized close to the load so they run long cycles.",
        "Ducts: galvanised steel trunk 14 x 8 in. (one joist bay at 16 in. o.c.), rigid round branches (flex only for the last 5 ft, stretched tight), "
        "every joint sealed with mastic, balancing damper at every take-off. Every run is drawn to scale with its size. All ducts inside the heated space of the flat "
        "they serve; none cross another flat, the chase, a stair opening or a panel's dedicated space. The attic is fed from the upper flat's main-floor trunk.",
@@ -398,11 +404,12 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "to a roof termination (lower level: the 2x6 pipe wall between bath 1 and the laundry); condensate to an indirect drain with a neutraliser, or a pump (plumbing).",
        "Insulation the loads depend on (build at least this): outside walls R-15, attic slopes R-38 closed-cell foam (fur the rafters if they are under 6 in.), "
        "knee walls R-30, ceilings under the eaves R-49, all air-sealed. Upper flat: TWO ZONES on its one furnace and one condenser: zone 1 main floor "
-       "(thermostat T1), zone 2 attic (T2); the maker's communicating zoning with a modulating furnace, so no bypass damper. Dampers MD-1 to MD-3 are 24 V "
-       "power-open / power-close, the type Daikin's zone panel needs (a spring-return 'fail open' damper does not work with it); they hold their last "
-       "position if the power fails, so they sit at the plenum in the mechanical closet ceiling, reachable for service and checked at each yearly service.",
+       "(thermostat T2); a 2-zone panel (any maker) runs the furnace on low fire and the condenser when one zone calls. The condenser moves its full air, "
+       "so when only the attic calls, what its ducts cannot take returns through BYPASS damper BP-C (barometric, set to open at the attic-only pressure, "
+       "supply plenum to the return in closet 307); the panel's leaving-air sensor stops the compressor before the coil freezes. Dampers MD-1 to MD-3: "
+       "24 V, the type the panel's maker lists, at the plenum in the closet ceiling, reachable for service and checked at each yearly service.",
        "Condensers: three top-discharge units on level pads in the open pocket west of the deck (M-201). AC-A and AC-B any maker, each the AHRI match "
-       "for its coil; AC-C communicating, same maker as F-C and ZP-C. Line sets: insulated copper from each coil, down the chase, across the lower flat's "
+       "for its coil (AC-C too). Line sets: insulated copper from each coil, down the chase, across the lower flat's "
        "ceiling to one sealed sleeve in 390's south wall, then in a UV-rated cover to the units; sizes and lengths on M-202. Firestop at every floor.",
        "Thermostats: one per flat, programmable, 5 ft up on an inside wall as drawn, 2 ft or more from any grille, away from sun, the kitchen and door swings. "
        "Start-up: set each register to its CFM on M-003 (balancing report), check the refrigerant charge, gas pressure and temperature rise."]
@@ -445,17 +452,17 @@ def notes_sheet(pdf):
         y -= .13 * len(b.wrap(t, 190)) + .06
     y -= .1
     bg.text(.5, y, "EQUIPMENT SCHEDULE", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
-    rows = [["Tag", "Serves", "Equipment", "Capacity", "Airflow", "Electrical (verify nameplate)", "Location"]]
+    rows = [["Tag", "Serves", "Equipment", "Capacity", "Airflow", "Electrical (verify nameplate)", "Location"]]; BYP = mq.bypass("C")
     for k, s in SYS.items():
         mca, mocp = mq.AC_ELEC[s["tons"]]; liq, suc = mq.LINESET[s["tons"]]; loc = {"A": "laundry / mech. 105", "B": "mech. closet 208", "C": "mech. closet 307"}[k]
-        rows += [[f"F-{k}", q.FLATS[k]["name"].split(" (")[0], ("Gas furnace, 96 % AFUE, direct vent, upflow, 2-stage, 14 in. cabinet (e.g. Goodman GR9T960403AN)" if k == "B" else
-                  "Gas furnace, Daikin One+ communicating, 96 % AFUE, direct vent, upflow, " + ("modulating (e.g. DM97MC)" if k in mq.ZONES else "2-stage or modulating (e.g. DM96VC)")),
+        rows += [[f"F-{k}", q.FLATS[k]["name"].split(" (")[0], "Gas furnace 96 %, direct vent, upflow, 2-stage, 14 in. (e.g. Goodman GR9T960403AN)" + ("" if k == "B" else "; space 17-1/2 in.") + ("; low fire, 1 zone" if k in mq.ZONES else ""),
                   f"{s['furn'] / 1000:.0f}k Btu/h in, {s['furn'] * .96 / 1000:.1f}k out", f"{s['cfm']} CFM cool", "120 V, 15 A circuit, about 7 A", loc],
-                 [f"CC-{k}", "", "Cased cooling coil on top of F-" + k + (", Daikin, the AHRI-listed match for AC-C" if k == "C" else ", the AHRI-listed match for AC-" + k + " (its maker)"), f"{s['tons']:g} ton", "", "", "on F-" + k],
-                 [f"AC-{k}", "", "AC, top-discharge, R-454B/R-32, up to 32 x 32 x 40 in., " + ("communicating, same maker as F-C and ZP-C" if k == "C" else "any maker"), f"{s['tons']:g} ton", "", f"240 V, MCA up to {mca:g} A, {mocp} A breaker", "west pocket, M-201"]]
+                 [f"CC-{k}", "", "Cased cooling coil on top of F-" + k + ", the AHRI-listed match for AC-" + k + " (its maker)", f"{s['tons']:g} ton", "", "", "on F-" + k],
+                 [f"AC-{k}", "", "AC, top-discharge, single stage, R-454B/R-32, up to 32 x 32 x 40 in., any maker (e.g. Goodman " + {1.5: "GLXS4BA1810", 2.0: "GLXS4BA2410"}[s["tons"]] + ")", f"{s['tons']:g} ton", "", f"240 V, MCA {mca:g} A, {mocp} A breaker (that unit)", "west pocket, M-201"]]
     rows += [["EWH-1", "Upper flat stair hall 213", "Electric wall heater with built-in thermostat", "1,000 W", "", "240 V, 4.2 A, panel C", "stair hall 213 wall"],
-             ["ZP-C", "Upper flat", "Zone panel Daikin DOZP-6-ADA-A or equal (same maker as F-C and AC-C), communicating; 2 zones used", "2 zones", "300 CFM min.", "24 V from F-C", "on F-C"],
-             ["MD-1..3", "Upper flat", "Motorized dampers, 24 V power-open / power-close (as ZP-C needs): MD-1 14 x 8 trunk (zone 1); MD-2, MD-3 8 in. round (zone 2)", "", "", "24 V from ZP-C", "mech. 307 ceiling"],
+             ["ZP-C, BP-C", "Upper flat", f"Zone panel, 2-stage heat, air sensor (e.g. Honeywell HZ322); bypass {BYP['d']} in. barometric to return", "2 zones",
+              f"bypass {BYP['cfm']} CFM", "24 V from F-C", "on F-C, mech. 307"],
+             ["MD-1..3", "Upper flat", "Motorized dampers, 24 V, the type ZP-C's maker lists: MD-1 14 x 8 trunk (zone 1); MD-2, MD-3 8 in. round (zone 2)", "", "", "24 V from ZP-C", "mech. 307 ceiling"],
              ["T-C1, C2", "Upper flat", "Thermostats: T1 main-floor hall, T2 attic stair hall", "", "", "thermostat cable", "M-103, M-104"]]
     y = table(bg, .5, y, [.6, 1.25, 3.9, 1.2, .85, 1.6, 1.1], rows, fs=4.8, rh=.138) - .18
     bg.text(.5, y, "FAN, DRYER AND HOOD SCHEDULE (from the plans)", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
@@ -507,10 +514,10 @@ def loads_sheet(pdf):
     bg.text(x0, yy, "EQUIPMENT SIZING (Manual S)", fontsize=6.4, fontweight="bold", color=INK, va="center"); yy -= .2
     for k, s in SYS.items():
         lines = [f"System {k}: heat loss {s['H']:,.0f} Btu/h; furnace {s['furn'] / 1000:.0f}k in x 96 % = {s['furn'] * .96 / 1000:.1f}k out.",
-                 f"  {s['furn'] * .96 / s['H']:.1f} x the load: smallest furnace made; 2-stage or modulating.",
+                 f"  {s['furn'] * .96 / s['H']:.1f} x the load: smallest furnace made; 2-stage (low fire most of the winter).",
                  f"Cooling {s['Cs']:,.0f} sensible + {s['lat']:,.0f} latent = {s['Ct']:,.0f} Btu/h ({s['Ct'] / 12000:.2f} ton).",
-                 (f"  {s['tons']:g} ton variable speed: the design load is {s['Ct'] / (s['tons'] * 12000) * 100:.0f} % of it; sized up for 105 F (below)." if s['tons'] > s['tons_min'] else
-                  f"  {s['tons']:g} ton {'(smallest ducted size; variable speed turns down)' if s['tons'] > s['tons_calc'] else ''}".rstrip()),
+                 (f"  {s['tons']:g} ton: the design load is {s['Ct'] / (s['tons'] * 12000) * 100:.0f} % of it; sized up for 105 F (below)." if s['tons'] > s['tons_min'] else
+                  f"  {s['tons']:g} ton {'(smallest ducted size made)' if s['tons'] > s['tons_calc'] else ''}".rstrip()),
                  f"Blower {s['cfm']} CFM = {s['cfm'] / s['tons']:.0f} CFM per ton{' (the most the 14 x 8 trunk takes)' if s['cfm'] < 400 * s['tons'] else ''}; rooms get it",
                  "  in proportion to the larger of their heat and cool shares (Manual D)."]
         for ln in lines: bg.text(x0, yy, ln, fontsize=5.0, color=INK, va="center"); yy -= .13
@@ -533,7 +540,7 @@ def loads_sheet(pdf):
     yy = table(bg, x0, yy, [.4, .78, .6, .78, .72, .86], rows, fs=4.8, rh=.14) - .1
     for t in ["Same model with the outdoor temperatures moved: walls and roof +18 F, moisture 40 grains. Manual J sizes to the 1 % values",
               "(9 F / 87 F, exceeded a few days a year); sizing to the record would make units that short-cycle and leave the air damp.",
-              f"So: variable-speed condensers, checked to give at least 90 % at {E['t_out_c']} F at full speed ({mq.CAP_105:.0%} of rating assumed)."]:
+              f"So: condensers checked to give at least 90 % at {E['t_out_c']} F at full output ({mq.CAP_105:.0%} of rating assumed)."]:
         bg.text(x0, yy, t, fontsize=4.9, color=INK, va="center"); yy -= .125
     yy -= .15
     bg.text(x0, yy, "UPPER FLAT: WHY TWO ZONES (main floor and attic, one furnace and one condenser)", fontsize=6.4, fontweight="bold", color=INK, va="center"); yy -= .13
@@ -587,7 +594,7 @@ def dist_sheet(pdf):
     x0 = 6.0; yy = 9.98; Ls = lineset_lengths()
     bg.text(x0, yy, "OUTDOOR UNITS", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= .16
     for t in ["Three top-discharge condensers (R-454B or R-32), 1.5-2 ton, on level pads in the open pocket west of the deck, between 390 and 441:",
-              "positions, pads, clearances and shutoffs on M-201. AC-C communicating (same maker as F-C and ZP-C); AC-A and AC-B any maker, matched.",
+              "positions, pads, clearances and shutoffs on M-201. Any maker (e.g. Goodman GLXS4B), each the AHRI match for its own coil.",
               "Line sets: from each coil into the chase, down to the lower flat's ceiling, across it to one sleeve in 390's south wall: M-202."]:
         bg.text(x0, yy, t, fontsize=5.0, color=INK, va="center"); yy -= .13
     yy -= .1
@@ -1967,7 +1974,7 @@ def compare_sheet(pdf):
 
 # ---------------------------------------------------------------------------------------------- M-201: 390's three condensers in the west pocket
 # Open ground west of the deck, between 390 and 441, inside the lot: open sky over it, so ordinary top-discharge condensers are used.
-# AC-A and AC-B: any maker, each matched (AHRI) to its own furnace coil. AC-C: communicating, the same maker as F-C and its zone panel.
+# Any maker (store units, e.g. Goodman GLXS4B), each matched (AHRI) to its own furnace coil.
 # Frame: the bay frame (u west along 390's south wall from its south-east corner, v south toward 441), feet. 390's walls come from the
 # 3D scan; 441, the lot line and the ground from the county data (b390_site). The deck's west end is assumed: measure it on site.
 TD = dict(W=32 / 12, H=40 / 12, side=1.0, between=2.0, above=5.0, pad=4 / 12, padW=36 / 12, service=2.0)   # top-discharge 1.5-2 ton envelope
@@ -2084,7 +2091,7 @@ def pocket_sheet(pdf):
     PK = pocket(); st = PK["st"]; S = PK["S"]; T_ = TD; P_ = POCKET; HOT = "#c2570c"; U = PK["units"]; face = st.face441
     from shapely.geometry import box as sbox
     notes = [("This sheet", ["390's three condensers in the open", "pocket west of the deck, between 390", "and 441: where each one sits, the", "pads, clearances, shutoffs, sleeve."]),
-             ("Units", ["Top-discharge (fan on top). AC-A and", "AC-B any maker, each matched to its", "furnace coil. AC-C communicating,", "same maker as F-C and its zone panel."]),
+             ("Units", ["Top-discharge (fan on top), single", "stage, any maker (e.g. Goodman", "GLXS4B), each matched to its", "own furnace coil."]),
              ("Measure from", ["390's south-west corner: its south", "wall face and its west wall face.", "Find the lot line and the deck's west", "end on site before setting the pads."])]
     fig, bg, _ = b.bsheet("M-201", "Condensers: west pocket", 0, notes, sub="Rear yard · west of the deck, between 390 and 441")
     _scale(fig, "Plan 3/8 in. = 1 ft; as noted · on 11 x 17")
@@ -2223,7 +2230,7 @@ def pocket_sheet(pdf):
     head(xt, yt, "4  THE UNITS AND WHAT EACH NEEDS")
     rows = [["Tag", "Serves", "Type", "Size", "Pad EL", "Shutoff", "Breaker", "Line set"]]
     for x in sorted(U, key=lambda x_: x_["k"]):
-        typ = "communicating, same maker as F-C" if x["k"] == "C" else "any maker, matched to CC-" + x["k"]
+        typ = "any maker, matched to CC-" + x["k"]
         rows.append([x["tag"], SERVES[x["k"]], typ, f"{x['tons']:g} ton", f"{x['pad']:.2f}", f"D-{x['k']}, 30 A", f"{cd.breaker(ENV['mocp' + format(x['tons'], 'g')])} A max.", f"LS-{x['k']}, M-202"])
     yy = table(bg, xt, yt - .13, [.38, .55, 1.2, .38, .42, .5, .5, .6], rows, fs=4.3, rh=.128) - .12
     for t_ in ["Top-discharge (fan on top), R-454B or R-32, 1.5-2 ton, up to 32 x 32 in.",

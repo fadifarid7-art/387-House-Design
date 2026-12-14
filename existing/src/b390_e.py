@@ -1466,12 +1466,12 @@ def equipment_rows():
     loc = {"A": "laundry / mech. 105", "B": "mech. closet 208", "C": "mech. closet 307"}
     for k in q.FLATS:
         ac = q.AC[k]
-        rows.append([f"F-{k}", "Gas furnace, variable-speed blower", loc[k], "120 V, 1 ph", f"about {ac['blower'] + 1.0:g} A", ckt_no(k, "FUR"), "15 A, 1 P, AFCI",
+        rows.append([f"F-{k}", "Gas furnace, 2-stage, ECM blower", loc[k], "120 V, 1 ph", f"about {ac['blower'] + 1.0:g} A", ckt_no(k, "FUR"), "15 A, 1 P, AFCI",
                      "service switch at the unit", "24 V for its thermostat" + (" and ZP-C" if k == "C" else "")])
         rows.append([f"AC-{k}", f"Condenser, {ac['ton']:g} ton, top-discharge", "west pocket (M-201)", "240 V, 1 ph", f"MCA {ac['mca']:g} A", ckt_no(k, "AC"), f"{ac['mocp']} A, 2 P, GFCI",
                      f"D-{k}, 30 A non-fused, on 390's south wall", "size to the nameplate bought (E-201)"])
     rows += [["EWH-1", "Electric wall heater, built-in thermostat", "stair hall 213", "240 V, 1 ph", "1,000 W, 4.2 A", ckt_no("C", "EWH"), "15 A, 2 P", "its thermostat with OFF (424.19)", "upper flat (panel C)"],
-             ["ZP-C", "Zone panel, communicating", "on F-C", "24 V", "-", "from F-C", "-", "-", "thermostat cable to T1, T2, MD-1..3"],
+             ["ZP-C", "Zone panel, 2 zones (any maker)", "on F-C", "24 V", "-", "from F-C", "-", "-", "cable to T1, T2, MD-1..3 and its leaving-air sensor"],
              ] + [[f"WH-{k_}", "50 gal gas water heater, power direct vent", loc[k_], "120 V, 1 ph", "about 2 A", ckt_no(k_, "MECH"), f"20 A, 1 P, {prot_of(k_, 'MECH')}", "cord and plug",
                     "duplex: heater + leak shutoff" if k_ == "A" else "quad: heater, leak shutoff, pump"] for k_ in "ABC"] + [   # B, C: condensate pump (P-001 detail 1)
              ["EF", "Bath fan / light (M-001 fan schedule)", "every bath", "120 V", "about 0.5 A (65 W)", "lighting ckt", "15 A, 1 P, DF / AFCI", "ST boost timer", "bath 305: AFCI + GFCI dead-front"],
@@ -1927,13 +1927,13 @@ def condenser_sheet(pdf):
     head(.5, 5.55, "3  CIRCUITS")
     rows = [["Serves", "Panel / ckt", "Breaker", "Inside (NM-B)", "Outside (THWN-2, conduit)", "Shutoff", "Run", "V drop at MCA"]]
     for x in sorted(U, key=lambda u_: u_["k"]):
-        k = x["k"]; ac = q.AC[k]; wire = {20: "12", 30: "10"}[ac["mocp"]]; cmil = {"12": 6530, "10": 10380}[wire]; L_ = R_[k]["total"]
+        k = x["k"]; ac = q.AC[k]; wire = {15: "12", 20: "12", 30: "10"}[ac["mocp"]]; cmil = {"12": 6530, "10": 10380}[wire]; L_ = R_[k]["total"]
         vd = 100 * 2 * 12.9 * ac["mca"] * L_ / cmil / q.V
         rows.append([f"AC-{k}, MCA {ac['mca']:g} A", ckt_no(k, 'AC'), f"{ac['mocp']} A, 2 P, GFCI", f"{wire}/2 with ground", f"2 #{wire} + #{wire} G, 3/4 in.", f"D-{k}, 30 A", f"about {L_:.0f} ft", f"{vd:.1f} %"])
     y = table(bg, .5, 5.4, [.95, .55, .7, .72, 1.05, .52, .52, .6], rows, fs=4.4, rh=.135) - .14
     for t_ in ["Inside: the cables run with the line sets (M-202): B and C down the chase, all three across the lower flat's ceiling to a",
                "4-11/16 in. junction box at the south wall. Bundled, they still carry their load (334.80: 6 conductors at 80 % of the 90 C",
-               "rating: 12 AWG 24 A, 10 AWG 32 A, kept to 20 A and 30 A). 1-1/4 in. nipple through the wall into the wireway.",
+               "rating: 12 AWG 24 A, more than the 15-20 A breakers). 1-1/4 in. nipple through the wall into the wireway.",
                "Outside: wireway 6 x 6 in. rain-tight; shutoffs 30 A, 240 V, non-fused, rain-tight (NEMA 3R), lockable; each load side in its",
                "own 3/4 in. Sch 80 PVC, west along the wall just above the deck, into the ground past the rail post, buried 18 in. (Table 300.5)",
                "along the units' west side; up at each pad into a 3/4 in. liquidtight whip (LFNC, 6 ft max.) to the control box.",

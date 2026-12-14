@@ -15,7 +15,7 @@ C = [
 ("M09","Mechanical","Condenser pad (plastic, 24 x 36 in. or larger)","condenser pad 24x36 or 36x36","each","",False),
 ("M10","Mechanical","Thermostat, communicating (Daikin One+ systems)","Daikin One+ smart thermostat","each","DESIGN: Daikin One+ for the Daikin systems (F-A, F-C zoning).",False),
 ("M11","Mechanical","Thermostat, programmable/smart (non-Daikin systems)","Honeywell T6 Pro programmable thermostat or similar","each","",False),
-("M12","Mechanical","Zoning: zone panel + 3 motorized 8 in. dampers (390 Apt C)","2-zone HVAC zone control panel kit with motorized dampers (Honeywell / Zonefirst)","kit","DESIGN: 2 zones (upper flat + attic) on F-C.",False),
+("M12","Mechanical","Zoning: zone panel + 3 motorized dampers + 10 in. bypass damper (390 Apt C)","2-zone HVAC zone control panel kit with motorized dampers (Honeywell HZ322 / Zonefirst) + 10 in. barometric bypass damper","kit","DESIGN: 2 zones (upper flat + attic) on F-C; bypass BP-C because the condenser is single stage (M-001).",False),
 ("M13","Mechanical","PVC Sch 40 pipe 3 in. x 10 ft (furnace and heater vents)","3 in. x 10 ft PVC schedule 40 solid core pipe","10 ft","DESIGN: 3 in. solid-core Sch 40 (vent lengths on MB/M sheets).",False),
 ("M14","Mechanical","PVC 3 in. fittings (90s, 45s), primer + cement","3 in PVC DWV 90 elbow / long sweep","each","",False),
 ("M15","Mechanical","Concentric vent kit 3 in. (furnace)","furnace concentric vent termination kit 3 in. (maker's kit)","each","DESIGN: the furnace maker's listed kit, 2 ft above roof (MB-402).",False),
