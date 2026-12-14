@@ -144,6 +144,8 @@ C = [
 ("F18","Finishes","Bath accessories: towel bar, paper holder, robe hook (per bath)","3-piece bath hardware set","set","",False),
 ("F19","Finishes","LED mirror 30 x 24 in., black frame, front + back lit, anti-fog (24 in. vanities, hung upright)","Amorho LED bathroom mirror, black frame, 30 x 24 in. (UL listed)","each","Owner's pick: the lit mirror IS the vanity light (no separate fixture); hardwired to the mirror box on the E sheets.",False),
 ("F20","Finishes","LED mirror 32 x 28 in., black frame, front + back lit, anti-fog (30-36 in. vanities)","Amorho LED bathroom mirror, black frame, 32 x 28 in. (UL listed)","each","Owner's pick: the lit mirror IS the vanity light; hardwired to the mirror box on the E sheets.",False),
+("F21","Finishes","Window film, heat control, light tint (inside face; 441 S/E/W windows, 390 Apt C E/S windows)","Gila Heat Control Light window film LEG361, 36 in. x 15 ft. roll (45 sf)","roll","DESIGN (owner, 14 Dec 2026): keeps the single-speed heat pumps at 75 F on the hottest day of the last 30 years (101 F, 2012). Rejects up to 57% of solar heat, lightest tint. Inside face only; check Gila's glass chart for the window type.",False),
+("F22","Finishes","Window film application kit (squeegee, knife, spray)","Gila window film application kit","kit","",False),
 # ---------------- APPLIANCES (local pickup only)
 ("A01","Appliances","Refrigerator 30 in. top freezer (29-3/4 in. wide)","Whirlpool WRT318FZDM 18 cu ft top freezer","each","DESIGN: 30 in. opening (29-3/4 in. max width).",True),
 ("A02","Appliances","Range 30 in. electric","GE JB645RKSS 30 in electric range","each","DESIGN: ELECTRIC (50 A circuit; no gas at the ranges).",True),

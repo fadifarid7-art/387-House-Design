@@ -136,6 +136,8 @@ Q = {
 "F18": (5, 7, "one per bath"),
 "F19": (2, 3, "one per 24 in. vanity"),
 "F20": (3, 4, "one per 30 or 36 in. vanity"),
+"F21": (11, 6, "441: 255 + 231 sf of S/E/W glass; 390 Apt C: 228 sf of E/S glass; 45 sf per roll"),
+"F22": (1, 1, "one kit per house"),
 "A01": (3, 3, "one per kitchen"),
 "A02": (3, 3, "one per kitchen"),
 "A03": (2, 3, "no dishwasher in the 441 basement (owner)"),

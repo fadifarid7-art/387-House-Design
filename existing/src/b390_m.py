@@ -414,7 +414,8 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "of its air handler. Line sets: insulated copper from each air handler, down the chase, across the lower flat's "
        "ceiling to one sealed sleeve in 390's south wall, then in a UV-rated cover to the units; sizes and lengths on M-202. Firestop at every floor.",
        "Thermostats: heat pump type (auxiliary and emergency heat), programmable, one per flat (two upstairs, on the zone panel), 5 ft up on an inside wall, 2 ft "
-       "from grilles, away from sun, the kitchen and door swings. Start-up: registers to M-003 CFM (balancing report); check the charge, strip amps, temperature rise."]
+       "from grilles, away from sun, the kitchen and door swings. Start-up: registers to M-003 CFM (balancing report); check the charge, strip amps, temperature rise.",
+       "Window film (owner): Gila Heat Control Light or equal (57 % solar rejection) inside the upper flat's east and south windows; its cooling sizing counts on it."]
 
 
 def exhaust_rows():
@@ -451,7 +452,7 @@ def notes_sheet(pdf):
     for i, t in enumerate(GEN):
         bg.text(.55, y, f"{i + 1}.", fontsize=5.8, color=INK, va="center", fontweight="bold")
         for j, ln in enumerate(b.wrap(t, 190)): bg.text(.8, y - j * .13, ln, fontsize=5.6, color=INK, va="center")
-        y -= .13 * len(b.wrap(t, 190)) + .06
+        y -= .13 * len(b.wrap(t, 190)) + .045
     y -= .1
     bg.text(.5, y, "EQUIPMENT SCHEDULE", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
     rows = [["Tag", "Serves", "Equipment", "Capacity", "Airflow", "Electrical (verify nameplate)", "Location"]]; BYP = mq.bypass("C")

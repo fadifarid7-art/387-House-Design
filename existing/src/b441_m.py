@@ -856,6 +856,7 @@ def gen():
         "Thermostats: heat-pump thermostats (heat pump + auxiliary heat, e.g. Honeywell T6 Pro): T-1 first-floor hall (one zone for Apt A), T-2 second-floor hall; 5 ft up on an inside "
         "wall, 2 ft or more from any grille. Start-up: set each register to its CFM on MB-003 with its damper (balancing report), check the charge in heating and cooling, the "
         "defrost cycle, the strips' staging and lockout, and the temperature rise.",
+        "Window film (owner): heat-control film on the inside of every south, east and west window (Gila Heat Control Light or equal, 57 % solar rejection). The cooling sizing counts on it: it holds 75 F at 101 F, the hottest day here in 30 years (NOAA, 2012).",
         "Other trades (owner): the electrical and plumbing sets follow the same routing (Apt A from below, Apt B up the closets' corner or down from the attic), "
         "crossing the 1-hr floor only there or with their own listed firestop systems."]
 

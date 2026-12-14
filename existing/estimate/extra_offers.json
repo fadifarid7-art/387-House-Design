@@ -259,5 +259,21 @@
    "price_per_unit": 1002.0,
    "url": "https://gotductless.com/products/goodman-awst18su1308-1-5-ton-air-handler-r32"
   }
+ ],
+ "F21": [
+  {
+   "store": "Home Depot",
+   "product": "Gila 36 in. x 180 in. Heat Control Light Window Film LEG361 (rejects up to 57% of solar energy)",
+   "price_per_unit": 35.27,
+   "url": "https://www.homedepot.com/p/Gila-36-in-x-180-in-Heat-Control-Light-Window-Film-LEG361/100015136"
+  }
+ ],
+ "F22": [
+  {
+   "store": "Home Depot",
+   "product": "Complete Window Film Application Kit",
+   "price_per_unit": 15.98,
+   "url": "https://www.homedepot.com/p/315336154"
+  }
  ]
 }
