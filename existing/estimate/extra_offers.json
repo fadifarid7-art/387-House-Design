@@ -127,5 +127,93 @@
    "price_per_unit": 889.0,
    "url": "https://www.homedepot.com/p/Rheem-Gladiator-55-Gal-Tall-12-Year-4500-Watt-Double-Element-Smart-Electric-Water-Heater-w-Leak-Detection-and-Auto-Shutoff-XE55T12CS45U0/309627175"
   }
+ ],
+ "A03": [
+  {
+   "store": "Home Depot",
+   "product": "GE 24 in. Front Control Stainless Steel Dishwasher 58 dBA ENERGY STAR GDF465",
+   "price_per_unit": 349.0,
+   "url": "https://www.homedepot.com/p/343908362"
+  }
+ ],
+ "A05": [
+  {
+   "store": "Home Depot",
+   "product": "Magic Chef 24 in. 2.7 cu. ft. Front Load Compact Washer MCSFLW27W (33.5 in. tall, 23.4 in. deep)",
+   "price_per_unit": 879.0,
+   "url": "https://www.homedepot.com/p/308910839"
+  }
+ ],
+ "A06": [
+  {
+   "store": "Home Depot",
+   "product": "Equator 220V 4 cu. ft. Compact Vented Dryer ED 880 (33.5 in. tall, 25.2 in. deep: check the counter depth)",
+   "price_per_unit": 803.99,
+   "url": "https://www.homedepot.com/p/324616281"
+  }
+ ],
+ "F14": [
+  {
+   "store": "Home Depot",
+   "product": "Courtland 36 in. Shaker Base Kitchen Cabinet, Sterling Gray ($190 each = $63.33 per ft)",
+   "price_per_unit": 63.33,
+   "url": "https://www.homedepot.com/p/314971363"
+  }
+ ],
+ "F10": [
+  {
+   "store": "Home Depot",
+   "product": "Kimberly Bay 30 in. x 80 in. 6-Panel Solid Core Wood Closet Bi-Fold Door",
+   "price_per_unit": 171.07,
+   "url": "https://www.homedepot.com/p/205595907"
+  }
+ ],
+ "P09": [
+  {
+   "store": "Home Depot",
+   "product": "36 in. Bathroom Vanity with Ceramic Sink and Granite Top, White",
+   "price_per_unit": 319.0,
+   "url": "https://www.homedepot.com/p/700309664"
+  }
+ ],
+ "E20": [
+  {
+   "store": "Home Depot",
+   "product": "12-Pack 6 in. canless LED wafer, 1,050 lm, 3000-5000 K selectable, damp rated ($82.99 / 12): buy only with a UL or ETL mark",
+   "price_per_unit": 6.92,
+   "url": "https://www.homedepot.com/p/331021033"
+  }
+ ],
+ "E10": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 14/2 Romex NM-B 1,000 ft reel ($0.45/ft = $112.50 per 250 ft)",
+   "price_per_unit": 112.5,
+   "url": "https://www.homedepot.com/p/202316473"
+  }
+ ],
+ "E11": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 12/2 Romex NM-B 1,000 ft reel ($0.65/ft = $162.50 per 250 ft)",
+   "price_per_unit": 162.5,
+   "url": "https://www.homedepot.com/p/202316226"
+  }
+ ],
+ "F19": [
+  {
+   "store": "Amazon",
+   "product": "Amorho LED bathroom mirror, black frame, 30 x 24 in., front + back lit, anti-fog, UL listed",
+   "price_per_unit": 119.99,
+   "url": "https://www.amazon.com/s?k=Amorho+LED+bathroom+mirror+black+frame+30x24"
+  }
+ ],
+ "F20": [
+  {
+   "store": "Amazon",
+   "product": "Amorho LED bathroom mirror, black frame, 32 x 28 in., front + back lit, anti-fog, UL listed",
+   "price_per_unit": 149.99,
+   "url": "https://www.amazon.com/s?k=Amorho+LED+bathroom+mirror+black+frame+32x28"
+  }
  ]
 }

@@ -67,6 +67,8 @@ ALLOW = {
  "E29": (15, "Square D Homeline 30 A 2-pole (HOM230CP), store shelf price about $13-16 (estimate)."),
  "E30": (95, "10/2 NM-B 50 ft roll, about $85-100 at the stores (estimate)."),
  "P02P": (35, "26 in. drain pan with fitting, about $30-40 (estimate)."),
+ "D01": (20, "4 x 12 x 1/2 in. lightweight board on the Lowe's Pro quote, about $19-22 a sheet (estimate: confirm on the quote)."),
+ "F05": (85, "Lowe's Pro tier contractor paint, about $80-90 per 5 gal (estimate: confirm on the quote)."),
  "P02": (228, "Combined: leak shutoff valve (Home Depot $202.85) + 24 in. pan (~$25, not priced)."),
 }
 # spec level (owner, 12 Dec 2026: be less strict; only what has to fit or pass code is fixed)
@@ -96,7 +98,8 @@ FIT = {
  "A07": "27 in., stackable front-load.", "A08": "27 in. electric, stackable.",
 }
 OWNER = {"F09": "Solid core on bedrooms and baths (sound).", "E22": "Fan / light combo in each bath.", "F01": "Rigid-core waterproof LVP with pad.",
-         "E20": "About 900 lm, 3000 K (the lighting layouts use it).", "F16": "White counters (priced as laminate; quartz is an upgrade)."}
+         "E20": "About 900 lm, 3000 K (the lighting layouts use it).", "F16": "White counters (priced as laminate; quartz is an upgrade).",
+         "F19": "Black frame, lit, anti-fog, about 24 in. wide or less.", "F20": "Black frame, lit, anti-fog, 28-32 in. wide."}
 def _load_live():
     """live.json (checked from Claude's cloud session) + local_live.json (checked on the owner's computer,
     local_checker/check_prices.py): for each link the newest check wins."""
@@ -342,11 +345,12 @@ inp = [("A5", "Sales tax (WV 6 % + Morgantown 1 %)", 0.07, "0.0%", "Assumption: 
        ("A6", "Contingency (quantities ± 10-15 %, price changes)", 0.10, "0.0%", "Assumption: 10 % for missed items, waste and price moves."),
        ("A7", "Online must beat the stores by at least", MARGIN, "0.0%", "Owner: buy from Home Depot / Lowe's / Menards unless an online price clearly wins (shipping wait is OK)."),
        ("A8", "441 Baird: finished floor area (sf)", 2106, "#,##0", "From the drawing model (three levels)."),
-       ("A9", "390 Forest: finished floor area (sf)", 3058, "#,##0", "From the drawing model (four levels incl. the attic).")]
+       ("A9", "390 Forest: finished floor area (sf)", 3058, "#,##0", "From the drawing model (four levels incl. the attic)."),
+       ("A10", "Lowe's Pro volume quote: expected discount on in-store items", 0.05, "0.0%", "Owner buys on a Lowe's Pro quote (orders of $1,500+ get volume pricing; often 5-15 %). 5 % assumed: put the quoted figure here, 0 % to leave it out.")]
 for a, lab, val, fmt, why in inp:
     rw = int(a[1:]); S[a] = lab; S[a].font = F(); S[f"B{rw}"] = val; S[f"B{rw}"].number_format = fmt; S[f"B{rw}"].font = F(color=BLUE); S[f"B{rw}"].fill = YEL
     S[f"C{rw}"] = why; S[f"C{rw}"].font = F(italic=True, size=9)
-row0 = 11
+row0 = 12
 for i, h in enumerate(["Trade", "441 Baird", "390 Forest", "Both houses", "441 share", "390 share", "Per sf 441 / 390"], 1):
     cl = S.cell(row=row0, column=i, value=h); cl.font = F(True, "FFFFFF"); cl.fill = HDR; cl.alignment = Alignment(wrap_text=True, horizontal="center"); cl.border = BOX
 for j, t in enumerate(ORDER):
@@ -360,18 +364,21 @@ RT = row0 + 1 + len(ORDER)
 S.cell(row=RT, column=1, value="Materials subtotal")
 for col in "BCD": S[f"{col}{RT}"] = f"=SUM({col}{row0 + 1}:{col}{RT - 1})"
 S[f"E{RT}"] = f"=IF(D{RT}=0,0,B{RT}/D{RT})"; S[f"F{RT}"] = f"=IF(D{RT}=0,0,C{RT}/D{RT})"; S[f"G{RT}"] = f'=TEXT(B{RT}/$B$8,"$0.00")&" / "&TEXT(C{RT}/$B$9,"$0.00")'
-S.cell(row=RT + 1, column=1, value="Sales tax")
-for col in "BC": S[f"{col}{RT + 1}"] = f"={col}{RT}*$B$5"
+S.cell(row=RT + 1, column=1, value="Lowe's Pro quote discount (in-store lines)")
+for col, h in (("B", "441"), ("C", "390")): S[f"{col}{RT + 1}"] = f'=-SUMIFS({RNG("Extended cost")},{RNG("House")},"{h}",{RNG("Price status")},"In store")*$B$10'
 S[f"D{RT + 1}"] = f"=B{RT + 1}+C{RT + 1}"
-S.cell(row=RT + 2, column=1, value="Contingency")
-for col in "BC": S[f"{col}{RT + 2}"] = f"=({col}{RT}+{col}{RT + 1})*$B$6"
+S.cell(row=RT + 2, column=1, value="Sales tax")
+for col in "BC": S[f"{col}{RT + 2}"] = f"=({col}{RT}+{col}{RT + 1})*$B$5"
 S[f"D{RT + 2}"] = f"=B{RT + 2}+C{RT + 2}"
-S.cell(row=RT + 3, column=1, value="TOTAL with tax and contingency")
-for col in "BCD": S[f"{col}{RT + 3}"] = f"=SUM({col}{RT}:{col}{RT + 2})"
-S.cell(row=RT + 4, column=1, value="Per apartment (3 in each house)")
-for col in "BC": S[f"{col}{RT + 4}"] = f"={col}{RT + 3}/3"
-for R in range(row0 + 1, RT + 5):
-    for i in range(1, 8): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F(bold=R in (RT, RT + 3))
+S.cell(row=RT + 3, column=1, value="Contingency")
+for col in "BC": S[f"{col}{RT + 3}"] = f"=({col}{RT}+{col}{RT + 1}+{col}{RT + 2})*$B$6"
+S[f"D{RT + 3}"] = f"=B{RT + 3}+C{RT + 3}"
+S.cell(row=RT + 4, column=1, value="TOTAL with discount, tax and contingency")
+for col in "BCD": S[f"{col}{RT + 4}"] = f"=SUM({col}{RT}:{col}{RT + 3})"
+S.cell(row=RT + 5, column=1, value="Per apartment (3 in each house)")
+for col in "BC": S[f"{col}{RT + 5}"] = f"={col}{RT + 4}/3"
+for R in range(row0 + 1, RT + 6):
+    for i in range(1, 8): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F(bold=R in (RT, RT + 4))
     for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
     for col in "EF": S[f"{col}{R}"].number_format = PCT
 def small(r0, title, heads, labels, crit_col, cnt=True):
@@ -387,7 +394,7 @@ def small(r0, title, heads, labels, crit_col, cnt=True):
         for i in range(1, 6): S.cell(row=R, column=i).border = BOX; S.cell(row=R, column=i).font = F()
         for col in "BCD": S[f"{col}{R}"].number_format = MONEY0
     return r0 + 2 + len(labels)
-nr = small(RT + 7, "How firm are these numbers?", ["Price status", "441 Baird", "390 Forest", "Both houses", "Lines"],
+nr = small(RT + 8, "How firm are these numbers?", ["Price status", "441 Baird", "390 Forest", "Both houses", "Lines"],
            ["In store", "Order online", "Local supplier", "Budget - get quote", "Allowance - get quote", "No price - get quote"], "Price status")
 S.cell(row=nr + 1, column=1, value="Live price check (price_check.py; Home Depot + online HVAC sellers)").font = F(True)
 for i, h in enumerate(["Price check", "441 Baird", "390 Forest", "Both houses", "Lines"], 1):
