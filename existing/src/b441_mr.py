@@ -17,11 +17,11 @@ Layers ("spaces"), each checked for real duct widths (bands):
   '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the risers' firestopped pipes (exposed, no chase). The two
          first-floor bath fans and their ducts hang UNDER it, in each bath's dropped ceiling (BATH_DROP): the joists cross the ducts' way.
   'R1' = in the first floor's rooms (DV-1 behind the W/D, out the recess wall).
-  'C1' = the first floor's mech. closet: F-1 and WH-1's PVC to the risers.    'C2' = the second floor's: F-2 and WH-2's PVC; Apt A's risers.
+  'C1' = the first floor's mech. closet: F-1's PVC to the risers.    'C2' = the second floor's: F-2's PVC; Apt A's risers.
   'S2' = below Apt B's ceiling: the soffit (7'-2") along the hall and across its mouth, for the north rooms.
   'R1', 'R2' = in the first / second floor's rooms: the under-counter dryers' ducts (DV-1, DV-2) through the kitchen's corner cabinet.
   'A'  = Apt B's attic over the south part only (the gable's eave is at y 14.46): F-2's trunk and branches, the jump duct, EF-2B, the
-         four concentric vent kits on their way through the roof."""
+         two concentric vent kits (the furnaces') on their way through the roof."""
 import math
 import os
 import sys
@@ -61,8 +61,8 @@ def els():
 
 # ---------------------------------------------------------------------------------------------- the mech. closets (M8; plan positions from the layout)
 FURN = {"1": d.MFURN, "2": d.MFURN}               # 14 in. cabinets, 29-1/2 in. deep, fronts to the hall: F-1 DOWNFLOW (coil below), F-2 UPFLOW (coil on top)
-WH = {"1": d.MWH, "2": d.MWH}                     # 50 gal power direct vent, 6 in. stand, 24 in. pan
-WH_R, PAN_R = 11 / 12, 1.0                        # a 22 in. tank, a 24 in. pan
+WH = {"1": d.MWH, "2": d.MWH}                     # electric tank heaters (owner: tenants pay their own power), standing in a 26 in. pan
+WH_R, PAN_R = 22.25 / 24, 13 / 12                 # one envelope for both closets: WH-1's 22-1/4 in. tank (WH-2's is 20-1/4 in.), a 26 in. pan
 EQ_FL = {"1": "1", "2": "2"}                      # the level each unit's equipment stands on
 CLOSET = d.MECH_BOX                               # the same box on both floors (the second floor's over the first floor's)
 CHASE = d.MCHASE                                  # the risers' corner between the furnace and the heater, at the back: OPEN, the pipes exposed (owner, 11 Dec 2026)
@@ -203,21 +203,18 @@ ELBOW_EQ = 1.75                                 # smooth long-radius 90 (IRC Tab
 # Walks, the stair and the deck (assumed from the photos and SK-204: verify): no exhaust onto them (IRC R303.5.2).
 STAIR = dict(x=(-3.5, 0.0), y=(14.0, 21.5))     # the outside stair along the east wall: the first-floor landing (north) down to its foot (south)
 WALKS = [box(-3.5, 21.5, 0.0, 33.5), box(0.4, 29.95, 3.3, 33.5)]     # from the street along the east wall to the stair's foot; to the basement door
-# Vent terminals (owner, M8): all four appliances straight up and out the SOUTH part's roof, each through its own concentric kit.
-#   F-1 and WH-1 (first-floor closet): each pair across the closet above the appliances to the risers' corner at the back, straight up through the
+# Vent terminals (owner, M8): both furnaces straight up and out the SOUTH part's roof, each through its own concentric kit. The water heaters
+# are electric (owner): no vent, no gas.
+#   F-1 (first-floor closet): its pair across the closet above the furnace to the risers' corner at the back, straight up through the
 #     1-hr floor (a listed firestop system, IRC R302.4.1), exposed through the second floor's closet's back corner, the ceiling and the roof.
-#   F-2 and WH-2 (second-floor closet): each pair across the closet under the ceiling to the front, beside Apt A's risers, up through the roof.
+#   F-2 (second-floor closet): its pair up under the ceiling, beside Apt A's risers, up through the roof.
 # pipes: kind -> plan path in the closet from the appliance to the riser (its last point); 'z0' = the connection's height and 'zrun' = the
 # horizontal run's height over that floor (ft); 'extra90' = elbows not seen in plan (up out of the appliance into the run, and up at the riser).
 F2_OUT = 16 / 12 + 2.5                            # F-2's vent leaves its north side 2'-6" over the platform; its intake 6 in. lower ('zk')
 VENTS = {"F-1": dict(unit="1", dia=3, kit=(21.75, 17.5), z0=4.3, zrun=4.3, extra90=2, firestop=True,
                      pipes=dict(exhaust=[(20.55, 18.36), (20.55, 17.275), (21.75, 17.275)], intake=[(20.95, 18.36), (20.95, 17.725), (21.75, 17.725)])),
-         "WH-1": dict(unit="1", dia=3, kit=(22.9, 17.5), z0=5.6, z0k=dict(intake=5.15), zrun=6.6, extra90=2, firestop=True,     # exhaust off the blower's top, intake on the tank's boot
-                      pipes=dict(exhaust=[(22.0, 15.9), (22.9, 15.9), (22.9, 17.275)], intake=[(22.4, 16.3), (22.4, 17.725), (22.9, 17.725)])),
          "F-2": dict(unit="2", dia=3, kit=(20.72, 17.83), z0=F2_OUT, zrun=F2_OUT, zk=dict(intake=F2_OUT - .5), extra90=2,
-                     pipes=dict(exhaust=[(20.72, 18.36), (20.72, 18.0)], intake=[(20.72, 18.36), (20.72, 17.66)])),
-         "WH-2": dict(unit="2", dia=3, kit=(20.72, 16.57), z0=5.6, z0k=dict(intake=5.15), zrun=7.4, extra90=2,
-                      pipes=dict(exhaust=[(21.45, 16.0), (20.72, 16.0), (20.72, 16.4)], intake=[(21.45, 16.4), (21.45, 16.74), (20.72, 16.74)]))}
+                     pipes=dict(exhaust=[(20.72, 18.36), (20.72, 18.0)], intake=[(20.72, 18.36), (20.72, 17.66)]))}
 
 
 def vent_z(who, kind):
@@ -229,9 +226,7 @@ def vent_z(who, kind):
 # The small connections at each furnace and heater: where each pipe lands on the appliance (plan) and how high (ft over that floor). The pipes
 # themselves are the plumbing model's (b441_pr.py), which uses these points, so the closet sheets and the plumbing sheets cannot disagree.
 WH_COLD = (WH["1"][0] + .24, WH["1"][1] - .58); WH_HOT = (WH["1"][0] - .38, WH["1"][1] - .40)      # the nipples on the tank's top, about 8 in. apart
-WH_BLOWER = (WH["1"][0] - .38, WH["1"][1] - .30, WH["1"][0] + .38, WH["1"][1] + .30)              # the blower on top, 5'-0" to 5'-7" up: the exhaust leaves it
-WH_GASV = (WH["1"][0] - WH_R - .10, WH["1"][1])
-WH_GAS_JOG = .62                                  # the heater's gas branch turns toward its valve this far south of it: clear of the tank (R + 1/2 in. pipe + 1/4 in.)                                                    # the gas valve, on the hall side, 1'-2" up
+WH_JBOX = (WH["1"][0] + .50, WH["1"][1] + .45)                                                    # the heater's junction box on its top (240 V, hard-wired from its own 30 A 2-pole breaker)
 WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                                                 # the relief valve's pipe, down the north side into the pan
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
@@ -244,11 +239,11 @@ DH = dict(tag="DH-1", box=(18.35, 17.2, 19.65, 19.6), out=(19.0, 18.9), out_d=6,
 FD_B = (19.6, 16.4)                                      # FD-B: the floor drain beside DH-1 (its hose ends open over it); its trap arm turns south under the wall line at x 20.0
 F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
 GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the risers' corner and the furnace
-HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, gas_wh=1.17, wh_top=5.0, blower_top=5.6, boot_top=5.15, cw_z=5.9, hw_z=6.1,
+HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, wh_top=5.0, cw_z=5.9, hw_z=6.1,          # wh_top: the tank's top in its pan (WH-2's 58-7/8 in.)
             cd_coil={"1": .45, "2": 16 / 12 + 2.9 + .35}, cd_furn={"1": 2.3, "2": 16 / 12 + .7}, cd_run={"1": .45, "2": 16 / 12 + .7}, pan_z=.08)
 LINES2 = (22.0, 17.2, 22.21, 17.8)              # Apt B's small lines in the risers' corner, down to the basement: gas (up), condensate and the pan drain (down)
 VENT_EL90 = 5.0                                  # ft per 90 deg elbow, 2.5 per 45 (2 to 4 in. PVC, typical; the maker's figures govern)
-VENT_MAX = {("F", 2): 40, ("F", 3): 90, ("WH", 3): 50, ("WH", 4): 90}   # ft eq., each pipe: typical of current models (assumed: verify)
+VENT_MAX = {("F", 2): 40, ("F", 3): 90}           # ft eq., each pipe: typical of current models (assumed: verify)
 OD = {2: 2.375, 3: 3.5, 4: 4.5}                  # PVC outside diameters, in.
 KIT_OD = {2: 4.5, 3: 5.0, 4: 6.6}                # concentric kits' outer pipe, in. (about)
 KIT_GAP = 1.0                                    # ft between two kits' centres (the makers' 12 in.; verify the models)
@@ -338,7 +333,7 @@ def swings(fl):
 def fx_shape(f):
     k = f[0]
     if k == "wc": x, y = f[1:3]; return box(x - .8, y, x + .8, y + 2.25)
-    if k == "wh": return Point(f[1:3]).buffer(1.0)
+    if k == "wh": return Point(f[1:3]).buffer(PAN_R)
     if k == "panel": return box(*f[6]) if len(f) > 6 and f[6] else box(f[1] - .05, f[2], f[1] + .45, f[4])
     return box(*f[1:5])
 
@@ -729,7 +724,7 @@ def layout():
         for x, y, zi, who in intakes3d():
             d3 = math.sqrt((h["cap"][0] - x) ** 2 + (h["cap"][1] - y) ** 2 + (h["el"] - zi) ** 2)
             h.setdefault("checks", []).append((who, d3, h["el"] - zi))
-    # ---- furnace and water heater vents: each through its own concentric kit on the south part's roof
+    # ---- the furnaces' vents (the water heaters are electric): each through its own concentric kit on the south part's roof
     for who, v in VENTS.items():
         k = v["unit"]; fl = EQ_FL[k]; kt = v["kit"]; lay = "C" + fl
         top = kit_el(who); rise = top - (level_el(fl) + min(vent_z(who, kd)[0] for kd in v["pipes"]))
@@ -1054,7 +1049,7 @@ def band_clashes(layers=None, D=None):
 
 
 def kit_checks(D=None):
-    """The four concentric kits on the south part's roof (G2427.8 and the makers' rules; M8)."""
+    """The two concentric kits (the furnaces') on the south part's roof (G2427.8 and the makers' rules; M8)."""
     P = []; K = [(who, v["kit"], v["dia"]) for who, v in VENTS.items()]
     for i in range(len(K)):
         for j in range(i + 1, len(K)):
@@ -1112,7 +1107,7 @@ def closet_checks():
         if cx1 - f[2] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s back is {12 * (cx1 - f[2]):.1f} in. from the wall (3 in. min., M1305.1.1)")
         if cy1 - f[3] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * (cy1 - f[3]):.1f} in. from the wall (3 in. min., M1305.1.1)")
         if fb.distance(ch) < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * fb.distance(ch):.1f} in. from the risers' corner (3 in. min., M1305.1.1)")
-        if not cl.buffer(1e-6).contains(pan): P.append(f"{nm}: WH-{k}'s 24 in. pan does not fit in the closet")
+        if not cl.buffer(1e-6).contains(pan): P.append(f"{nm}: WH-{k}'s {PAN_R * 24:.0f} in. pan does not fit in the closet")
         for other, sh in (("the risers' corner", ch), (f"F-{k}", fb)):
             if pan.intersection(sh).area > 1e-4: P.append(f"{nm}: WH-{k}'s pan overlaps {other}")
         if k == "1":
@@ -1121,7 +1116,7 @@ def closet_checks():
             for other, sh in ((f"WH-{k}'s pan", pan), ("the risers' corner", ch), (f"F-{k}", fb)):
                 if ks.intersection(sh).area > 1e-4: P.append(f"{nm}: the kitchen's stack overlaps {other}")
             if KSTACK[3] > a0 - 1e-6: P.append(f"{nm}: the kitchen's stack stands in the doorway")
-        if a1 - a0 < max(2.0, 2 * WH_R + 2 / 12) - 1e-6: P.append(f"{nm}: the doors are {12 * (a1 - a0):.0f} in. wide (24 in. min. and the heater's 22 in. + 2, M1305.1)")
+        if a1 - a0 < max(2.0, 2 * WH_R + 2 / 12) - 1e-6: P.append(f"{nm}: the doors are {12 * (a1 - a0):.0f} in. wide (24 in. min. and the heater's {WH_R * 24:.2f} in. + 2, M1305.1)")
         if not (a0 <= WH[k][1] <= a1): P.append(f"{nm}: the doors are not in front of WH-{k}")
         if not (a0 - 1e-6 <= f[1] and f[3] <= a1 + 1e-6): P.append(f"{nm}: the doors do not uncover F-{k}'s full front")
         for sv, (what, lo, hi) in zip(SERVICE, ((f"F-{k}", f[1], f[3]), (f"WH-{k}", WH[k][1] - .1, WH[k][1] + .1))):

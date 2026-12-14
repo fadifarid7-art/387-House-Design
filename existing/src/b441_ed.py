@@ -436,7 +436,8 @@ def circuits():
         ckt(pn, "WSH", "Washer (under the counter)", 20, 1, "DF", "Kitchen and laundry", va=1500)
         ckt(pn, "DRY", "Electric dryer, 30 A receptacle", 30, 2, "GFCI", "Dryer", va=5500)
         ckt(pn, "FUR", f"Furnace F-{1 if one else 2}, service switch", 15, 1, "AFCI", "HVAC", va=round((7.0 + 1.0) * 120))
-        ckt(pn, "MECH", f"WH-{1 if one else 2}: receptacle (vent fan, leak shutoff)", 20, 1, "DF", "Fixed appliances", va=240)
+        ckt(pn, "MECH", "Mech. closet receptacle" + ("" if one else ": WH-2's leak shutoff valve"), 20, 1, "DF", "Receptacles", va=180)   # 210.63 servicing; P-2: the leak valve plugs in
+        ckt(pn, "WH", f"Water heater WH-{1 if one else 2}, 4,500 W, hard-wired", 30, 2, "-", "Fixed appliances", va=4500, wire="10/2 NM-B")   # 422.13: 18.75 A x 125 % = 23.4 A; the breaker is its lockable disconnect (422.31(B))
         s = mq.system("1" if one else "2"); mca, br = mq.UNIT["mca"][s["tons"]]
         ckt(pn, "AC", f"Condenser AC-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
@@ -506,7 +507,8 @@ def flat_devices(fl):
     dev(fl, "R", (25.85, 5.42 + .05), (0, 1), C(fl, "RNG"), tag="50A")                       # range: 50 A behind it, low
     dev(fl, "R", (25.0, 14.46), (0, -1), C(fl, "WSH"), tag="W")                              # washer, behind it
     dev(fl, "R", (27.6, 14.46), (0, -1), C(fl, "DRY"), tag="30A")                            # dryer, behind it
-    dev(fl, "R", (22.4, 14.78), (0, 1), C(fl, "MECH"), tag="WH")                             # mech. closet, north wall by the heater
+    dev(fl, "R", (22.4, 14.78), (0, 1), C(fl, "MECH"), tag="MECH")                           # mech. closet, north wall by the heater: servicing (210.63); P-2: WH-2's leak shutoff valve
+    dev(fl, "J", mr.WH_JBOX, (0, 0), C(fl, "WH"), tag="WH")                                  # the water heater, hard-wired: 240 V junction box on its top
     dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "FUR"), tag="SS")                              # furnace: service switch on the hall-side jamb
     # ---- outdoors (NEC 210.52(E); the back one also serves the condensers, 210.63)
     if one:

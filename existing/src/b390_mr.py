@@ -653,12 +653,12 @@ def layout(space):
                 out["dry"].append(rec)
             else:
                 out["exh"].append(rec)
-    # ---- vents and line sets: furnace and water heater to the chase (one level per space here: the mechanical room's level)
+    # ---- vents and line sets: furnace to the chase (one level per space here: the mechanical room's level). The water heaters are electric: no vent
     fl = space; L = b.LV[fl]; ch = box(*CHASE[fl])
     tgt = {(i, j) for i, j in zip(*np.nonzero(g.mask(ch)))}
     mech = {i for i, rr in enumerate(L["rooms"]) if rr["kind"] == "mech"}; bundle = []
     for f in L["fx"]:
-        if f[0] not in ("furnace", "wh", "twh"): continue
+        if f[0] not in ("furnace", "twh"): continue
         c = ((f[1] + f[3]) / 2, (f[2] + f[4]) / 2) if f[0] in ("furnace", "twh") else (f[1], f[2])
         for what in (["vent", "ls"] if f[0] == "furnace" else ["vent"]):
             cm = cost_map(g, fl, mech, "vent"); cm[g.blocked & g.mask(ch.buffer(.4) if fl in b.CHASE_BOX else ch)] = 1.0   # a framed chase: straight through its wall

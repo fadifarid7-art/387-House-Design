@@ -45,7 +45,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   Pipe chase (owner's choices: a narrow chase, and tank water heaters because the town water is dirty): the pipes run straight up in
   the strip every floor shares, x 16.71 to 17.75, y 6.2 to 8.4 (12.5 x 26 in. clear, `CHASE_CLEAR`). On the middle flat the chase is new
   framing (`CHASE_BOX`, room 214) beside closet 208, which holds a 14 in. wide furnace with 3 in. clear at its sides and back (IMC 306.1.1)
-  and a 50-gal high-input power direct vent tank (22 in. max., about 62k Btu/h, 118 gal first hour; same in all three flats) in a 24 in. pan, both serviced from the doors (IMC 306.2 Exc.); both closet walls are
+  and an electric tank water heater (owner, 14 Dec 2026: tenants pay utilities; 50 gal in the lower and middle flats, a 55 gal with a built-in leak shutoff in a 26 in. pan in the upper flat; 22-1/4 in. max.) in its pan, both serviced from the doors (IMC 306.2 Exc.); both closet walls are
   2x3. A tankless heater was drawn and dropped: dirty water scales it. The upper flat's and the attic's chases keep their walls.
   The tub valve in bath 2 backs onto the chase, so no access panel: glued waste and overflow, valve serviced through its trim.
   Lesson for `scan_survey.py`: take wall faces from slices at 5 ft and higher; lower slices pick up furniture and mesh fill.
@@ -93,13 +93,13 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   plain switches (no dimmers or sensors), no closet lights, combination smoke / CO alarms everywhere, one fan / light combo in the middle of
   each bath (the baths come to about 11-17 fc with the mirror, below the 20 fc target, by that choice; the exhaust ducts on the mechanical
   sheets follow the combo's position), and no outdoor receptacles, including at the condensers (agreed with Code Enforcement).
-  Design basis: electric ranges and dryers, gas furnaces and water heaters, central air 1.5 / 1.5 / 2 ton at the worst-case nameplate of the
-  units compared (MCA 16 / 16 / 27.7 A, breakers 20 / 20 / 30 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 106 to
-  124 A calculated (standard method), on 125 / 125 / 150 A feeders and mains in 200 A, 40-space panels with 2 in. feeder conduit for a later
-  upgrade; building service 279 A calculated, so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack with 125 / 125 / 150 A meter-mains at the existing
+  Design basis: electric ranges, dryers and water heaters (4,500 W each, 30 A 2-pole), gas furnaces, central air 1.5 / 1.5 / 2 ton at the store
+  units' nameplate (MCA 12.8 / 12.8 / 16.8 A, breakers 15 / 15 / 20 A), a 1,000 W heater in the upper flat's stair hall. Result: each flat 116 to
+  126 A calculated (standard method), on 150 / 150 / 150 A feeders and mains in 200 A, 40-space panels with 2 in. feeder conduit for a later
+  upgrade; building service 302 A calculated (350 kcmil Cu), so the old cable (typically 4/0 Al, 180 A) is replaced; 3-position meter stack (400 A bus) with 150 / 150 / 150 A meter-mains at the existing
   place (east wall, north end). Receptacles are placed by the NEC spacing rules from the plan model; kitchen
-  counter receptacles alternate over 3 or 4 circuits. At each water heater E-008 has a duplex (WH-A:
-  heater and leak shutoff) or a quad (WH-B, WH-C: heater, leak shutoff and condensate pump).
+  counter receptacles alternate over 3 or 4 circuits. Each water heater has its own 30 A 2-pole circuit; the mech. closet receptacle serves the leak shutoff valve (A, B) and the condensate
+  pump (B, C).
 - `drawings/390-Forest_Mechanical_Rev3.pdf`: the HVAC set for the agreed floor plans. `src/b390_mq.py` loads (Manual J method written out room
   by room: U x A x dT per surface, glass solar gain, people, lights, infiltration and the ASHRAE 62.2 ventilation rate), equipment (Manual S) and
   room airflows, checked again at the owner's reported -15 F and 105 F. `src/b390_mr.py` finds the walls around every room from the wall geometry and
@@ -127,7 +127,7 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   worst-case units: about 12,100 CFM, 94 ft/min in at the open end, 336 ft/min out the deck grate. Line set routes are NOT final until the bay is measured.
 - `drawings/390-Forest_Plumbing_Rev1.pdf` (`src/b390_p.py`): plumbing and gas for the agreed floor plans (P-001, P-101 to P-104).
   Drains, vents and water to every fixture from the current plan model; stacks S1 (the pipe chase, = stack S) to S4. Each flat's
-  50-gal high-input power direct-vent water heater stands in a 24 in. metal pan with a leak sensor and automatic shutoff on the cold
+  electric tank water heater (50 gal, or 55 gal with a built-in shutoff in the upper flat) stands in a metal pan with a leak sensor and automatic shutoff on the cold
   supply, a full-port drain valve for the yearly sediment flush, and a trapped funnel drain beside it that takes the pan drain, the T&P
   pipe, the furnace condensate and the flush hose (P-001 detail 1). Gas sized by the longest-run method (IFGC Table 402.4(2)) with the
   heaters at about 62,000 Btu/h. It replaces the plumbing sheets in the builder set, which predate the floor-plan review.

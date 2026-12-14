@@ -21,14 +21,17 @@ DV = {"x+": (1, 0), "x-": (-1, 0), "y+": (0, 1), "y-": (0, -1)}
 TUBEND = {3: ("x-", "x-"), 4: ("y+", "y+"), 5: ("x-",), 6: ("x-", "x+")}      # valve end of each tub in L["fx"] order (the access panels on the A sheets)
 GASCAP = {40: (81, 170, 320), 50: (72, 151, 284), 70: (60, 126, 237)}        # IFGC Table 402.4(2): cfh for 1/2, 3/4, 1 in. Sch. 40 pipe, 0.5 in. w.c. drop
 GASRUN = {3: ("Lower", 40, 40), 4: ("Middle", 50, 40), 5: ("Upper", 70, 40)}  # kitchen level: (flat, ASSUMED longest run in ft, furnace input in 1000 Btu/h: M-001)
-WHIN = 45                                                                    # 50 gal power direct vent, 40-45k Btu/h (owner, 12 Dec 2026: store model, e.g. A.O. Smith Signature 500)
+# water heaters: ELECTRIC tanks (owner, tenants pay utilities): no gas, no vent. A, B 50 gal (Rheem XE50T06ST45U1: 20-1/4 x 58-7/8 in.);
+# C 55 gal (Rheem Gladiator XE55T12CS45U0: 22-1/4 x 57 in., leak shutoff built in). 4,500 W, 240 V each, own 30 A 2-pole breaker (E-008)
+WHS = {"A": ("50", "61", "Rheem XE50T06ST45U1", 24), "B": ("50", "61", "Rheem XE50T06ST45U1", 24), "C": ("55", "74", "Rheem Gladiator XE55T12CS45U0", 26)}   # gal, first hour, e.g., pan in.
 RANGE_FUEL = {**b.RANGE_FUEL, 5: "electric"}                                  # every range is electric (E sheets, design basis); build390 records the old gas range upstairs
 
 
 def gas(fl):
-    """Gas pipe sections of one flat: (name, load cfh, size, table capacity). Longest-run method; the main is never under 3/4 in."""
+    """Gas pipe sections of one flat: (name, load cfh, size, table capacity). Longest-run method; the main is never under 3/4 in.
+    The furnace is the only gas load: the water heaters, ranges and dryers are electric."""
     _, run, furn = GASRUN[fl]; rng = 65 if RANGE_FUEL[fl] == "gas" else 0; out = []
-    for j, (sec, load) in enumerate([("Meter to closet", furn + WHIN + rng), ("Furnace drop", furn), ("Water heater drop", WHIN)] + ([("Branch to range", rng)] if rng else [])):
+    for j, (sec, load) in enumerate([("Meter to closet", furn + rng), ("Furnace drop", furn)] + ([("Branch to range", rng)] if rng else [])):
         i = max(next(i for i, c in enumerate(GASCAP[run]) if c >= load), 1 if j == 0 else 0)
         out.append((sec, load, ("1/2", "3/4", "1")[i], GASCAP[run][i]))
     return out
@@ -72,7 +75,7 @@ FR = (17.7, 8.25)                                            # feeder rise (b390
 S3 = {fl: (fxs(4, "wc")[1][1] - 0.2, y) for fl, y in ((3, rm(3, "101")[1] - 0.17), (4, rm(4, "205")[1] - 0.17), (5, rm(5, "301")[3] + 0.17))}
 S4 = {fl: (x, rm(4, "202")[3] + 0.17) for fl, x in ((3, (rm(3, "102")[2] + rm(3, "104")[0]) / 2), (5, 20.8), (6, (rm(6, "405")[2] + rm(6, "407")[0]) / 2))}   # level 5: inside the stair wall
 S4[4] = S4[3]
-PANR = 1.04                                                  # 24 in. pan, about 25 in. outside
+PANR = {3: 1.04, 4: 1.04, 5: 1.12}                           # 24 in. pan (C: 26 in.), about 1 in. more outside
 
 
 def pair(p, z, pts, d=0.25, hot_first=False):
@@ -103,11 +106,13 @@ def kit(p, s, fl, fd, pd, tp, cd, dv, ls, fdv, cw=None):
     beside it, and dotted into FD: the pan drain PD, the T&P relief pipe and the furnace + coil condensate CD. DV: the heater's drain valve.
     fdv: the FD's vent, from the FD to where it goes up a wall. cw: (heater SOV, ASV, ET) points on the heater's cold line."""
     wh = fxs(fl, "wh")[0][1:]
-    s("pan", *wh); s("fd", *fd); s("ls", *ls); s("dv", *dv)
+    s("pan", *wh, PANR[fl]); s("fd", *fd); s("dv", *dv)
+    if ls: s("ls", *ls)                                          # WH-C: its leak shutoff is built in (no LS, no ASV)
     for q in (pd, tp, cd): p("P", "pd", *q)
     p("V", "v", *fdv); s("vup", *fdv[-1])
     if cw:
-        (vx, vy, vo), (ax_, ay), et = cw; s("valve", vx, vy, "C", vo); s("asv", ax_, ay)
+        (vx, vy, vo), asv, et = cw; s("valve", vx, vy, "C", vo)
+        if asv: s("asv", *asv)
         if et: s("et", *et)
 
 
@@ -154,10 +159,10 @@ def plan3():
               (MC[2] - 0.19, l2[1] + 0.15, "C"), (MC[2] + 0.06, l2[1] - 0.15, "H"), (MC[2] - 0.19, f2[1] + 0.35, "C"), (sk[1] + 0.25, ks[1] - 0.15, "C"), (sk[1] + 0.25, ks[1] + 0.15, "H")):
         s("dot", *q)
     s("tv", TV1[0] + 0.12, TV1[1]); s("tv", TV2[0] - 0.12, TV2[1])
-    # gas: furnace and water heater, arriving between them (clear of the return drop at the furnace's corner); the range is electric
+    # gas: the furnace only (the water heater and range are electric), arriving clear of the return drop at the furnace's corner
     gz = gas(3); G0 = (fu[3] + 0.28, fu[4] + 0.19)
-    p("G", gz[1][2], G0, Y(mid(fu)[1]), X(fu[3])); p("G", gz[2][2], G0, Y(wh[1] - 0.65), X(wh[0] + 0.72)); s("in", G0[0], G0[1], "G")
-    s("gv", G0[0], mid(fu)[1] + 0.3, "v"); s("gv", wh[0] + 1.25, wh[1] - 0.65, "h")
+    p("G", gz[1][2], G0, Y(mid(fu)[1]), X(fu[3])); s("in", G0[0], G0[1], "G")
+    s("gv", G0[0], mid(fu)[1] + 0.3, "v")
     rg = fxs(3, "range")[0]; T(rg[1] - 0.75, mid(rg)[1], "electric range:\nno gas", "E", "m", "right")
     # tags on the plan
     T(xb - 0.12, S1_[1] + 0.15, "3\"", "D", "m", "right"); T(14.2, t1[4] + 0.26, "2\"", "D", "m", "center", "top")
@@ -216,10 +221,10 @@ def plan4():
               (w1[1] + 0.8, B1[1] - 0.2, "C"), (v1[3] + 0.35, l1[1] + 0.15, "C"), (v1[3] + 0.6, l1[1] - 0.15, "H"), (TV1[0] + 0.12, B1[3] + 0.17, "C"), (TV1[0] - 0.12, B1[3] + 0.42, "H")):
         s("dot", *q)
     s("tv", TV[0], TV[1] + 0.12)
-    # gas: arrives in the hall ceiling beside the water; a tee in the closet ceiling to the furnace and the water heater; the range is electric
+    # gas: arrives in the hall ceiling beside the water, across the closet ceiling to the furnace only (the water heater and range are electric)
     gz = gas(4); G0, yg = (wh[0] - 0.23, MC[3] + 0.43), MC[3] - 0.57
-    p("G", gz[0][2], G0, Y(yg)); p("G", gz[1][2], (G0[0], yg), X(mid(fu)[0] + 0.25), Y(fu[4])); p("G", gz[2][2], (G0[0], yg), Y(wh[1] + 0.88)); s("in", G0[0], G0[1], "G")
-    s("gv", mid(fu)[0] + 0.62, yg, "h"); s("gv", G0[0], wh[1] + 1.35, "v")
+    p("G", gz[0][2], G0, Y(yg)); p("G", gz[1][2], (G0[0], yg), X(mid(fu)[0] + 0.25), Y(fu[4])); s("in", G0[0], G0[1], "G")
+    s("gv", mid(fu)[0] + 0.62, yg, "h")
     T(rg[1] - 0.15, mid(rg)[1], "electric range:\nno gas", "E", "m", "right")
     # tags on the plan
     T((f2[0] + xm) / 2 + 0.1, B2[3] - 0.37, "3\"", "D", "m", "center", "top"); s("lead", 13.0, l2[1] + 0.58, 12.6, 3.2, "2\" wet vent", "D", "m", "center")
@@ -263,12 +268,12 @@ def plan5():
     for q in (S1, S2): s("stk", *q)
     for q in (VR0, (tw, B1[1] + 0.8), s4): s("vr", *q)
     s("up", RH[0], RH[1], "H"); s("up", RC[0], RC[1], "C"); s("fr", *FR)
-    # water heater WH-C: pan, leak sensor, heater SOV and ASV; funnel drain FD-C beside it, vented up the closet's wall to the bedroom (P-001 detail 1);
+    # water heater WH-C (leak shutoff built in: no LS, no ASV): 26 in. pan, heater SOV; funnel drain FD-C beside it, vented up the closet's wall to the bedroom (P-001 detail 1);
     # the pumped CD drops tight to that wall
     kit(p, s, 5, fd, [(wh[0] + 0.36, wh[1] + 0.98), (fd[0] - 0.13, fd[1] - 0.12)], [(wh[0] + 0.65, wh[1] + 0.65), (fd[0], fd[1] - 0.17)],
         [(mid(fu)[0], fu[2]), (mid(fu)[0], MC[1] + 0.12), (MC[2] - 0.1, MC[1] + 0.12), (MC[2] - 0.1, fd[1] - 0.1), (fd[0] + 0.15, fd[1] - 0.1)],
-        (wh[0] - 0.46, wh[1] + 0.8), (wh[0] - 0.69, wh[1] - 0.69), [(fd[0] + 0.12, fd[1] + 0.12), (MC[2] + 0.17, fd[1] + 0.12)],
-        ((wh[0] + 0.45, MC[3] - 1.35, "h"), (wh[0] + 0.1, wh[1] + 1.3), None))
+        (wh[0] - 0.46, wh[1] + 0.8), None, [(fd[0] + 0.12, fd[1] + 0.12), (MC[2] + 0.17, fd[1] + 0.12)],
+        ((wh[0] + 0.45, MC[3] - 1.35, "h"), None, None))
     # water, in the ceiling: the service at the closet front, flat shutoff, heater; hot + cold up the chase to the attic; trunks through the hall
     IN = (wh[0] + 0.75, MC[3] - 0.22); yc, yh, xa, xah, yt, yth, xb, xbh, xk, xkh = MC[3] - 1.15, MC[3] - 0.92, MC[0] + 0.22, MC[0] + 0.42, HL[1] + 0.55, HL[1] + 0.8, B1[0] + 2.2, B1[0] + 2.45, KT[0] + 7.0, KT[0] + 6.75
     p("C", "3/4", IN, Y(fd[1] + 0.35), X(wh[0] + 0.1), Y(wh[1] + 0.8)); p("C", "3/4", (IN[0], yc), X(xa), Y(6.4), X(RC[0]), Y(RC[1])); p("H", "3/4", (wh[0] - 0.3, wh[1] + 0.75), Y(yh), X(xah), Y(6.85), X(RH[0]), Y(RH[1]))   # clear of S1
@@ -280,9 +285,9 @@ def plan5():
               (xk, ks[1] - 0.6, "C"), (xkh, ks[1] - 0.35, "H")):
         s("dot", *q)
     s("tv", TV1[0] + 0.12, TV1[1])
-    # gas: furnace and water heater only; the range is electric (E sheets)
+    # gas: the furnace only; the water heater and range are electric (E sheets)
     gz = gas(5); G0 = (fu[3] + 0.26, MC[3] - 0.2)
-    p("G", gz[1][2], G0, X(mid(fu)[0] + 0.3), Y(fu[4])); p("G", gz[2][2], G0, Y(wh[1]), X(wh[0] - 0.92)); s("in", G0[0], G0[1], "G"); s("gv", mid(fu)[0] + 0.3, MC[3] - 0.65, "v"); s("gv", G0[0], MC[3] - 0.6, "v")
+    p("G", gz[1][2], G0, X(mid(fu)[0] + 0.3), Y(fu[4])); s("in", G0[0], G0[1], "G"); s("gv", mid(fu)[0] + 0.3, MC[3] - 0.65, "v")
     rg = fxs(5, "range")[0]; T(rg[3] + 0.25, mid(rg)[1], "electric range:\nno gas", "E", "m", "left")
     # tags on the plan
     T((xm + f1[0]) / 2 + 0.8, f1[1] + 0.15, "3\"", "D", "m", "center", "bottom"); T(xm + 0.15, v1[4] + 0.45, "2\" wet vent", "D", "m", "left")
@@ -349,7 +354,7 @@ def sym(ax, r, k=1.0, ins=False):
     elif kind == "in": circ(0.17, fc=COL[r[3]], ec="white", lw=0.5); circ(0.06, fc="white", ec="white", lw=0.2, zorder=z + 1)
     elif kind == "et": circ(0.17, fc="white", ec=CWC, lw=0.9)
     elif kind == "tv": circ(0.14, fc="white", ec=HWC, lw=0.9); ax.plot([x - 0.14 * k, x + 0.14 * k], [y, y], color=CWC, lw=0.7, zorder=z + 1)
-    elif kind == "pan": circ(PANR, fill=False, ec=COL["P"], lw=0.7, ls=(0, (2.5, 1.5)), zorder=20)
+    elif kind == "pan": circ(r[3], fill=False, ec=COL["P"], lw=0.7, ls=(0, (2.5, 1.5)), zorder=20)
     elif kind == "fd": circ(0.17, fc="white", ec=DRC, lw=1.1); circ(0.08, fc="white", ec=COL["P"], lw=0.8, zorder=z + 1)
     elif kind == "ls": ax.add_patch(MPoly([(x, y + 0.1 * k), (x - 0.09 * k, y - 0.06 * k), (x + 0.09 * k, y - 0.06 * k)], closed=True, fc=COL["P"], ec="white", lw=0.3, zorder=z))
     elif kind == "dv": ax.add_patch(MPoly([(x - 0.09 * k, y - 0.06 * k), (x - 0.09 * k, y + 0.06 * k), (x + 0.09 * k, y - 0.06 * k), (x + 0.09 * k, y + 0.06 * k)], closed=True, fc="white", ec=COL["P"], lw=0.7, zorder=z))
@@ -415,31 +420,32 @@ def legend(bg, P, S, y=9.9):
 
 
 PLAN = {3: plan3, 4: plan4, 5: plan5, 6: plan6}
-ICAP = "PD, T&P, CD and the DV hose end over FD-%s (trapped,\nvented, rim 2 in. up). WH-%s on a 6 in. stand; its SOV,\nASV and ET on the cold: P-001 detail 1."
+ICAP = {k: f"PD, T&P, CD and the DV hose end over FD-{k} (trapped,\nvented, rim 2 in. up). WH-{k}, electric, on a 6 in. stand; its\n"
+           + ("SOV, ASV and ET on the cold: P-001 detail 1." if k != "C" else "SOV and ET on the cold, leak shutoff built in: detail 1.") for k in "ABC"}
 LABMOVE = {3: {"107": (22.9, 12.2)}, 4: {"208": (11.35, 8.95), "202": (24.4, 15.5)}, 5: {"307": (19.15, 12.65, "Mech.\n307")},
            6: {"403": (13.3, 9.25, "Bath A\n403"), "404": (19.9, 9.25, "Bath B\n404")}}                     # room names moved off the heater piping on the P sheets
 MECH = {3: "105", 4: "208", 5: "307"}; MECHW = {3: (19.0, 4.75, 10.55), 4: (15.0, 5.7, 10.55), 5: (18.0, 8.3, 13.55)}   # heater room; enlarged plan: centre x, y range (5.4 ft wide)
 TITLE = {3: "Lower flat: plumbing and gas", 4: "Middle flat: plumbing and gas", 5: "Upper flat main floor: plumbing and gas", 6: "Attic: plumbing"}
 COMMON = ("All levels", ["Design intent, to be confirmed by the", "licensed plumber and gas fitter. Joists:", "direction unknown. A 3 in. drain runs with", "them or in a furred ceiling; never notch.", "Pipes share joist bays with the M ducts:", "the trades set them out together.", "Schedules, risers, gas table: P-001."])
-KITCH = ("Sinks and heater", ["Each sink: P-trap, and a vent or an air", "admittance valve (AAV). Dishwasher: drain", "to the sink tailpiece with a high loop.", "Heater: 50 gal power direct vent in a pan,", "leak shutoff; piping: P-001 detail 1."])
+KITCH = ("Sinks and heater", ["Each sink: P-trap, and a vent or an air", "admittance valve (AAV). Dishwasher: drain", "to the sink tailpiece with a high loop.", "Heater: electric tank (no gas, no vent) in", "a pan, leak shutoff; P-001 detail 1."])
 NOTES = {
     3: [("This level", ["Everything is new. A 4 in. building drain", "under the hall: bath 1 and the washer at", "its head, then S1 (stack S), then FD-A",
                         "30 in. min. past S1's base (IPC 704.3).", "Bath 2 drains on its own to the building", "drain; its vents cross the 105 ceiling to VR.",
                         "Kitchen sink and DW: below the floor to S4.", "S2 offsets in this ceiling (two 45s) into", "the pier box-out (A-101 note 18); S3 drops", "straight. Cleanout at each stack.",
                         "Building drain probably in the crawl space", "(door stuck): route to the sewer unknown.", "If this floor is a slab, saw-cut and trench.",
-                        "WH-A: 50 gal on a stand, in a pan with leak", "shutoff; FD-A by the hall wall (trapped,", "vented) takes PD, T&P, CD (gravity) and", "the flush hose (detail 1). Range: electric."]), KITCH, COMMON],
+                        "WH-A: 50 gal electric on a stand, in a pan", "with leak shutoff; FD-A by the hall wall", "takes PD, T&P, CD (gravity), flush hose.", "Gas: furnace only. Range: electric."]), KITCH, COMMON],
     4: [("This level", ["Everything is new.", "Bath 2 (206): a wet-vented group to S1 in", "the chase, through the 2x6 wet wall. Tub",
                         "valve in that wall, no access panel: glued", "waste and overflow (A-102 note 2).", "Washer and FD-B: 2 in. to S1. S1 offsets",
                         "below this floor at 45 degrees (IPC 704.3).", "Bath 1 (205): a wet-vented group to S3.", "Kitchen sink and DW: 2 in. below the floor",
-                        "to S4. S2: old boxed-out section (note 21).", "WH-B on a stand, in a pan with leak shutoff;",
-                        "FD-B west of the chase (trapped, vented)", "takes PD, T&P, CD (pump) and the flush hose.", "Closet 208: louvered doors (a receptor",
-                        "needs a ventilated space, IPC 802.4).", "Range is electric: no gas to it."]), KITCH, COMMON],
+                        "to S4. S2: old boxed-out section (note 21).", "WH-B, 50 gal electric, on a stand, in a pan",
+                        "with leak shutoff; FD-B west of the chase", "(trapped, vented) takes PD, T&P, CD (pump)", "and the flush hose. Closet 208: louvered",
+                        "doors (a receptor needs a ventilated space,", "IPC 802.4). Gas to the furnace only."]), KITCH, COMMON],
     5: [("This level", ["Everything is new. Bath 1 (305): wet-vented", "group to S2 in the old closed-in box (A-103", "note 10); tub valve 8 in. toward the apron,",
                         "inside the pantry AP. Washer, kitchen sink", "+ DW: 2 in. to S2 in the floor. Bath 1 and", "washer vents go up the 11 in. wall. S1, VR",
                         "and the attic risers pass through the chase;", "S3's vent offsets in this floor (the kitchen", "wall is gone). Firestop at floor and ceiling.",
-                        "One heater serves this floor and the attic:", "WH-C, 50 gal on a stand, in a pan with leak",
-                        "shutoff. Its 30 in. working space: x 17.0 to", "19.45 (in front of the controls); FD-C beside", "it (trapped, vented). Closet 307: louvered",
-                        "doors (IPC 802.4). Gas: 3/4 in. to the closet", "and heater; the range is electric (E sheets)."]), KITCH, COMMON],
+                        "One heater serves this floor and the attic:", "WH-C, 55 gal electric, own leak shutoff; its",
+                        "26 in. pan clears the walls by 2 in. and the", "furnace by 3 in. Working space 30 in.: x 17.0", "to 19.45, past FD-C, out the doors. Closet 307:",
+                        "louvered doors (IPC 802.4); open both to move", "the tank. Gas: 3/4 in., to the furnace only."]), KITCH, COMMON],
     6: [("This level", ["Two new baths. No gas in the attic.", "Baths A and B: each fixture vented, both", "to S1 in the chase; the lavatories back to",
                         "back on the common wall, one vent.", "Vents through the roof: S1 (3 in.) at the", "old chimney opening, with VR joined in;",
                         "S2 in the eave over bath 1, with the S3", "vent joined in the floor; S4 in the", "bedroom 2 wall.",
@@ -472,7 +478,7 @@ def level(pdf, number, fl):
             t.set_clip_on(True)
             if getattr(t, "arrow_patch", None): t.set_annotation_clip(True); t.arrow_patch.set_clip_path(ix.patch)
         bg.add_patch(Rectangle((10.55, top - 0.15 - h), 2.7, h, fill=False, ec=INK, lw=0.6))
-        bg.text(10.55, top - 0.27 - h, ICAP % ({3: "A", 4: "B", 5: "C"}[fl], {3: "A", 4: "B", 5: "C"}[fl]), fontsize=5.0, color=INK, va="top", linespacing=1.25)
+        bg.text(10.55, top - 0.27 - h, ICAP[{3: "A", 4: "B", 5: "C"}[fl]], fontsize=5.0, color=INK, va="top", linespacing=1.25)
         ax.add_patch(Rectangle((cx - 2.7, y0), 5.4, y1 - y0, fill=False, ec=GREY, lw=0.5, ls=(0, (4, 2)), zorder=11))
     b.save(fig, number, pdf)
 
@@ -539,10 +545,13 @@ def water(bg, x0, y0, flat, groups):
     yc, yh = y0 + 1.0, y0 + 0.15; xw = x0 + 0.62
     pipes(bg, [("C", "3/4", [(x0, yc), (x0 + 3.75, yc)]), ("C", "3/4", [(xw, yc), (xw, y0 + 0.73)]), ("H", "3/4", [(xw, y0 + 0.45), (xw, yh), (x0 + 3.75, yh)])])
     bg.add_patch(plt.Circle((xw, y0 + 0.59), 0.15, fc="#f3e9f7", ec=b.MECHC, lw=0.8, zorder=30)); bg.text(xw, y0 + 0.59, "WH", fontsize=4.4, color=b.MECHC, ha="center", va="center", zorder=31, fontweight="bold")
-    sym(bg, ("in", x0, yc, "C"), 0.3); sym(bg, ("valve", x0 + 0.3, yc, "C"), 0.3); sym(bg, ("valve", xw, y0 + 0.91, "C", "v"), 0.3); sym(bg, ("asv", xw, y0 + 0.8), 0.25)
+    up = flat == "Upper"                                          # WH-C: its leak shutoff is built in (no separate ASV)
+    sym(bg, ("in", x0, yc, "C"), 0.3); sym(bg, ("valve", x0 + 0.3, yc, "C"), 0.3); sym(bg, ("valve", xw, y0 + 0.91, "C", "v"), 0.3)
+    if not up: sym(bg, ("asv", xw, y0 + 0.8), 0.25)
     pipes(bg, [("C", "1/2", [(xw, y0 + 0.66), (xw - 0.15, y0 + 0.66)])]); sym(bg, ("et", xw - 0.2, y0 + 0.66), 0.3)
-    bg.text(x0 - 0.02, yc + 0.13, f"{flat.upper()} FLAT  3/4 in. CW · flat shutoff · heater shutoff · auto shutoff (ASV) · ET", fontsize=4.6, color=INK, va="center", fontweight="bold")
-    bg.text(xw - 0.2, y0 + 0.37, "50 gal PDV,\npan, LS + ASV", fontsize=4.2, color=b.MECHC, ha="right", va="center", linespacing=1.1); bg.text(xw - 0.3, y0 + 0.66, "ET", fontsize=4.2, color=CWC, va="center", ha="right")
+    bg.text(x0 - 0.02, yc + 0.13, f"{flat.upper()} FLAT  3/4 in. CW · flat shutoff · heater shutoff · " + ("built-in shutoff" if up else "auto shutoff (ASV)") + " · ET",
+            fontsize=4.6, color=INK, va="center", fontweight="bold")
+    bg.text(xw - 0.2, y0 + 0.37, "55 gal elec.,\n26 in. pan" if up else "50 gal elec.,\npan, LS + ASV", fontsize=4.2, color=b.MECHC, ha="right", va="center", linespacing=1.1); bg.text(xw - 0.3, y0 + 0.66, "ET", fontsize=4.2, color=CWC, va="center", ha="right")
     for i, t in enumerate(groups):
         x = x0 + 1.25 + i * 0.6
         bg.add_patch(Rectangle((x - 0.27, y0 + 0.4), 0.54, 0.36, fc="white", ec=INK, lw=0.5)); bg.text(x, y0 + 0.58, t, fontsize=4.2, color=INK, ha="center", va="center", linespacing=1.1)
@@ -553,7 +562,7 @@ def heater_detail(bg, x0, y0):
     """Detail 1: the piping every water heater gets (schematic elevation, not to scale), with the owner's pan drain, flush and leak shutoff.
     The heater and pan stand on a 6 in. stand so the pan drain falls to the funnel drain, whose rim is 2 in. above the floor, with an air gap."""
     bg.text(x0, y0 + 2.08, "DETAIL 1 · HEATER PIPING, PAN, LEAK SHUTOFF", fontsize=6.2, fontweight="bold", color=INK, va="center")
-    bg.text(x0, y0 + 1.93, "WH-A, B, C alike · schematic, not to scale", fontsize=4.6, color=GREY, va="center")
+    bg.text(x0, y0 + 1.93, "Electric, WH-A, B, C alike (C: leak shutoff built in) · schematic", fontsize=4.6, color=GREY, va="center")
     fl_, tx, tw_, th, st = y0 + 0.2, x0 + 0.42, 0.52, 0.8, 0.13; bg.plot([x0, x0 + 1.5], [fl_, fl_], color=GREY, lw=1.0)
     bg.add_patch(Rectangle((tx - 0.14, fl_), tw_ + 0.28, st, fc="#e7e9ec", ec=GREY, lw=0.6, hatch="////"))            # the stand
     pb = fl_ + st; tb = pb + 0.02
@@ -567,26 +576,25 @@ def heater_detail(bg, x0, y0):
                ("P", "pd", [(tx + tw_, tb + 0.7), (fx_ + 0.01, tb + 0.7), (fx_ + 0.01, rim + 0.05)]),                                     # T&P
                ("P", "pd", [(fx_ + 0.3, tb + 0.92), (fx_ + 0.06, tb + 0.92), (fx_ + 0.06, rim + 0.05)])])                                 # CD
     yw = tb + th + 0.38
-    pipes(bg, [("C", "3/4", [(x0, yw), (tx + 0.12, yw), (tx + 0.12, tb + th)]), ("H", "3/4", [(tx + tw_ - 0.12, tb + th), (tx + tw_ - 0.12, yw), (tx + tw_ + 0.45, yw)]),
-               ("G", "1/2", [(x0, tb + 0.25), (tx, tb + 0.25)])])
-    for r, k in ((("valve", x0 + 0.1, yw, "C"), 0.3), (("asv", x0 + 0.27, yw), 0.3), (("et", tx + 0.12, tb + th + 0.2), 0.3), (("gv", x0 + 0.17, tb + 0.25, "h"), 0.3),
+    pipes(bg, [("C", "3/4", [(x0, yw), (tx + 0.12, yw), (tx + 0.12, tb + th)]), ("H", "3/4", [(tx + tw_ - 0.12, tb + th), (tx + tw_ - 0.12, yw), (tx + tw_ + 0.45, yw)])])
+    for r, k in ((("valve", x0 + 0.1, yw, "C"), 0.3), (("asv", x0 + 0.27, yw), 0.3), (("et", tx + 0.12, tb + th + 0.2), 0.3),
                  (("dv", tx + tw_ / 2, tb + 0.07), 0.3), (("ls", tx - 0.05, pb + 0.04), 0.3)):
         sym(bg, r, k)
-    bg.plot([tx + 0.3, tx + 0.3], [tb + th, yw + 0.22], color=GREY, lw=1.6)
+    bg.add_patch(Rectangle((tx + 0.22, tb + th), 0.12, 0.09, fc="white", ec=GREY, lw=0.6))                               # J box on top: 240 V, no vent, no gas
     bg.plot([tx - 0.05, x0 + 0.03, x0 + 0.03, x0 + 0.27, x0 + 0.27], [pb + 0.04, pb + 0.04, yw - 0.16, yw - 0.16, yw - 0.06], color=GREY, lw=0.5, ls=(0, (2, 1.5)))   # LS wire to the ASV
     bg.plot([tx + tw_ / 2, tx + tw_ + 0.15, tx + tw_ + 0.15, fx_ - 0.1], [tb + 0.07, tb + 0.07, rim + 0.1, rim + 0.1], color=COL["P"], lw=0.6, ls=(0, (1, 1)))   # DV hose, over the pan rim
     lab = lambda x, y, t, c=INK, ha="left": bg.text(x, y, t, fontsize=4.1, color=c, ha=ha, va="center")
-    lab(x0, yw + 0.11, "CW: SOV, ASV", CWC); lab(tx + tw_ + 0.05, yw + 0.11, "HW", HWC); lab(tx + 0.35, yw + 0.22, "vent: M sheets", GREY); lab(x0 + 0.06, tb + 0.37, "gas, GV+DL", GSC)
+    lab(x0, yw + 0.11, "CW: SOV, ASV", CWC); lab(tx + tw_ + 0.05, yw + 0.11, "HW", HWC); bg.text(tx + tw_ / 2, tb + 0.26, "4,500 W\n240 V", fontsize=3.9, color=b.MECHC, ha="center", va="center", linespacing=1.1)
     lab(tx + tw_ + 0.04, tb + 0.78, "T&P", COL["P"]); lab(fx_ + 0.1, tb + 1.0, "CD", COL["P"]); lab(fx_ - 0.1, fl_ - 0.2, "FD", DRC, "center"); lab(x0 + 0.06, fl_ - 0.1, "LS: wire to ASV", COL["P"])
     lab(tx + tw_ + 0.14, pb + 0.14, "PD", COL["P"]); lab(fx_ + 0.27, fl_ + 0.36, "vent", VTC, "right"); lab(tx + tw_ / 2, fl_ - 0.08, "6 in. stand", GREY, "center")
     lab(tx + 0.22, tb + th + 0.2, "ET", CWC)
     for i, ln in enumerate([
-        "PAN: 24 in. metal, 1-1/2 in. deep min.;", "1 in. drain to FD (IPC 504.7). Heater and", "pan on a 6 in. stand: PD falls to FD.",
+        "PAN: 24 in. metal (C: 26 in.), 1-1/2 in.", "deep min.; 1 in. drain to FD (IPC 504.7).", "Heater and pan on a 6 in. stand: PD to FD.",
         "T&P: full size, no valve or trap; ends", "6 in. max. over FD, air gap (IPC 504.6).", "FD: 2 in. hub, rim 2 in. above the floor;",
         "trapped, vented, with a strainer; indirect", "waste, air gap (IPC 802); trap primer or", "an ASSE 1072 barrier (IPC 1002.4.1).",
         "CD: WH-A by gravity; WH-B, C by a pump", "whose overflow switch stops the furnace;", "coil overflow switch (IMC 307.2.3).",
         "Neutraliser if the maker asks.", "DV: full-port brass: hose to FD, flush", "the sediment once a year. LS + ASV: leak",
-        "sensor in the pan closes the cold inlet", "(e.g. Watts LeakDefense). Power: WH-A", "duplex (heater, LS + ASV); WH-B, C quad", "(+ CD pump), E-008. ET on the cold."]):
+        "sensor in the pan closes the cold inlet", "(e.g. Watts LeakDefense); WH-C's is built in.", "Power: 240 V, 30 A 2-pole breaker, J on top;", "a receptacle for LS + ASV, CD pump (E-008)."]):
         bg.text(x0 + 1.62, y0 + 1.78 - i * 0.112, ln, fontsize=4.4, color=INK, va="center")
 
 
@@ -596,7 +604,7 @@ def notes_sheet(pdf):
                               "side of the insulation.", "Firestop each pipe through a floor or wall", "between flats with a listed system: collar", "on plastic drain, sealant on PEX and steel.",
                               "Holes in joists: middle third of the depth,", "1/3 depth max, 2 in. from the edges. Steel", "plates where a pipe is within 1-1/2 in. of", "a stud face.",
                               "Cleanout at the base of each stack and", "where a branch turns over 45 degrees; a", "toilet or removable trap counts as one.", "PEX: support every 32 in.; metal stubs at", "the heater as its maker requires.",
-                              "Gas: shutoff within 6 ft of each appliance,", "drip leg at furnace and heater. CSST: size", "by its maker's table and bond it.",
+                              "Gas: shutoff within 6 ft of each furnace,", "and a drip leg. CSST: size by its maker's", "table and bond it.",
                               "Water: test the street pressure, a PRV if", "over 80 psi (IPC 604.8); size the upper", "service once known. Dirty town water: a",
                               "sediment filter on each flat's cold."])]
     fig, bg, _ = b.bsheet("P-001", "Plumbing and gas notes, schedules, riser diagrams", 0, gen, sub="Rear building · all levels")
@@ -615,13 +623,14 @@ def notes_sheet(pdf):
             row("DW", "Dishwasher hookup", "Hot off the sink stop; drain hose to the sink tailpiece above the trap, with a high loop", "dw"),
             row("WB", "Washer box", "1/2 in. hot + cold, hammer arrestors; 2 in. standpipe 18 to 42 in. above its trap weir (IPC 802.4.3), trap accessible, vented", ("washer", "wdstack")),
             row("FD", "Funnel drain", "At each heater: 2 in. trapped, vented hub with a strainer, rim 2 in. up, air gap (IPC 802), trap primer; PD, T&P, CD, DV hose", "wh"),
-            row("WH", "Water heater", "50 gal gas, power direct vent (PDV), 40-45k Btu/h: 22 in. max. across; pan + leak shutoff", "wh")]
+            row("WH", "Water heater", "Electric tank, 4,500 W, 240 V (no gas, no vent): 50 gal, 20-1/4 in. across (upper: 55 gal, 22-1/4 in.); pan + leak shutoff", "wh")]
     H(0.5, 9.82, "Fixture schedule"); y = table(bg, 0.5, 9.66, [0.4, 1.1, 5.15, 0.5, 0.55, 0.5, 0.45], rows, fs=5.4, rh=0.18)
     H(0.5, y - 0.19, "Water heater schedule")
-    wr = [["Tag", "Where", "Serves", "Heater", "Gas input", "With each"]] + [
-        [f"WH-{k}", w, f"{fl} flat" + (", levels 5 + 6" if len(lv) > 1 else ""), "50 gal PDV (e.g. Signature 500 G6-PDT5045NV)", "about 45,000 Btu/h", f"6 in. stand, 24 in. pan, LS + ASV, DV, ET, T&P to FD-{k}: detail 1"]
+    wr = [["Tag", "Where", "Serves", "Electric heater (or equal)", "Power", "With each"]] + [
+        [f"WH-{k}", w, f"{fl} flat" + (", levels 5 + 6" if len(lv) > 1 else ""), f"{WHS[k][0]} gal, {WHS[k][1]} gal 1st hour (e.g. {WHS[k][2]})", "4,500 W, 240 V, 30 A",
+         f"6 in. stand, {WHS[k][3]} in. pan, " + ("own leak shutoff" if k == "C" else "LS + ASV") + f", DV, ET, T&P to FD-{k}: detail 1"]
         for k, w, (fl, lv) in zip("ABC", ("Laundry / mech. 105", "Mech. closet 208", "Mech. closet 307"), FLATS)]
-    y = table(bg, 0.5, y - 0.33, [0.5, 1.3, 1.4, 1.65, 0.9, 3.2], wr, fs=5.2, rh=0.18)
+    y = table(bg, 0.5, y - 0.33, [0.45, 1.05, 1.15, 2.75, 1.0, 2.55], wr, fs=5.2, rh=0.18)
     H(0.5, y - 0.2, "Drain and vent riser: stacks S1 to S4 (not to scale)"); riser(bg, 0.5, 2.3)
     H(0.5, 1.93, "Water risers, one per flat (not to scale): each bath = tub + lavatory (hot + cold) + toilet (cold); 1/2 in. branches; upper flat risers to the attic in the chase")
     G = {"Lower": ["BATH 1", "BATH 2", "KITCHEN\nSINK + DW", "WASHER\n+ HA"], "Middle": ["BATH 2", "BATH 1", "KITCHEN\nSINK + DW", "WASHER\n+ HA"],
@@ -632,8 +641,8 @@ def notes_sheet(pdf):
     TB = lambda y, t, lines: b.text_block(bg, 9.85, y, t, lines, fs=5.0, lh=0.127)
     yg = TB(yg - 0.2, "How the gas table was made", [
         "Natural gas, one meter per flat, under 2 psi. Longest-run", "method, IFGC Table 402.4(2): Sch. 40 steel, 0.5 in. w.c. drop,", "1,000 Btu per cu ft; every section at the flat's longest run.",
-        "Runs ASSUMED: lower 40 ft, middle 50 ft, upper 70 ft. The", "meters exist but their place is not recorded: measure, then", "re-check. Loads: furnaces 40,000 (M-001); water heaters about",
-        "45,000 (50 gal PDV, store model). Every range and dryer is", "electric (E sheets): no gas to them."])
+        "Runs ASSUMED: lower 40 ft, middle 50 ft, upper 70 ft. The", "meters exist but their place is not recorded: measure, then", "re-check. Load: the furnace, 40,000 Btu/h (M-001), the only",
+        "gas load: water heaters, ranges and dryers are electric", "(E sheets). The main stays 3/4 in. (the smallest used)."])
     yg = TB(yg - 0.03, "Basis of design: to confirm", [
         "IPC / IFGC (a 3-unit building), design intent, to be confirmed", "by the licensed plumber and gas fitter. Drains PVC, wet-vented", "bath groups (IPC 912). S1 (stack S, chase): attic baths, middle",
         "bath 2, its washer, FD-B and FD-C. Lower bath 1, washer, FD-A:", "the building drain by S1's base (IPC 704.3). S2 (old box: if it", "is a flue, S2 moves; 45s in the lower ceiling to the pier box,",

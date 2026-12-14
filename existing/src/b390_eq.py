@@ -45,7 +45,7 @@ CODE = "NEC 2020 (confirm the edition Morgantown enforces)"
 APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
             mw=("Over-range microwave with vented hood", 1650), fridge=("Refrigerator (own circuit)", 720),
             fan=("Bath exhaust fan, 80 cfm, humidity sensing", 50), mirror=("LED mirror, built-in light and anti-fog pad", 60),
-            whv=("Gas water heater, power-vent fan", 200))
+            wh=("Electric water heater, 4,500 W, 240 V", 4500))                   # tank heaters (owner: tenants pay utilities): A, B 50 gal, C 55 gal (P-001)
 # Gas furnace with a split air conditioner (outdoor condenser + coil on the furnace). MCA = minimum circuit ampacity on the
 # condenser nameplate (125 % of the compressor current + the fan); MOCP = largest breaker it allows. Blower = furnace fan current.
 # From the mechanical design (M-001; b390_mq.AC_ELEC): sizes 1.5 / 1.5 / 2 ton, MCA and MOCP of the store unit (Goodman GLXS4BA1810 /
@@ -91,7 +91,7 @@ def heat_va(k):
 
 def fixed_items(k):
     f = FLATS[k]
-    return [("Dishwasher", APPL["dw"][1]), ("Microwave / hood", APPL["mw"][1]), ("Water heater vent fan", APPL["whv"][1]),
+    return [("Dishwasher", APPL["dw"][1]), ("Microwave / hood", APPL["mw"][1]), ("Water heater", APPL["wh"][1]),
             (f"Bath fans x {f['baths']}", APPL["fan"][1] * f["baths"]), (f"LED anti-fog mirrors x {f['baths']}", APPL["mirror"][1] * f["baths"])]
 
 
@@ -748,7 +748,7 @@ def _flat_block(bg, x, y, k):
     f = FLATS[k]; A = AREA[k]; rows, tot = standard(k)
     lt, sa, ld = 3 * A, 1500 * f["sa"], 1500; s3 = lt + sa + ld; d3 = rhu(min(s3, 3000) + 0.35 * max(0, s3 - 3000))
     fx = fixed_items(k); sfx = sum(v for _n, v in fx); dfx = rhu(0.75 * sfx)
-    short = {"Dishwasher": "DW", "Microwave / hood": "MW/hood", "Water heater vent fan": "WH fan"}
+    short = {"Dishwasher": "DW", "Microwave / hood": "MW/hood", "Water heater": "WH"}
     fxt = " + ".join((f"{short[n]} {v:,}" if n in short else (f"{f['baths']} fans {v:,}" if "fans" in n else f"{f['baths']} mirrors {v:,}")) for n, v in fx)
     bg.text(x, y, f"PANEL {k} · {f['name'].upper()} · {A:,} sf ({AREA_HOW[k]})", fontsize=6.4, fontweight="bold", color=INK, va="center"); y -= .17
     T = [["Item", "Rule and arithmetic", "Load VA", "Demand VA"],
@@ -773,8 +773,8 @@ def load_sheet(pdf):
              ("Method", ["NEC 220 Part III, the standard method,", "for each flat and for the whole building:", "the more conservative of the code's", "methods (the optional ones, 220.82 and",
                          "220.84, give less and are not used).", "Each main is sized so the calculated", "load is 90 % of it or less."]),
              ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.11, 220.14(J)).", "Electric range and dryer, dishwasher,", "microwave-hood, bath fan / lights, LED",
-                         "mirrors; gas furnace and water heater", "(fans only). Central air 1.5, 1.5 and 2 ton", "(M-001) at the worst-case nameplate.", "Upper flat: 1 kW heater. Confirm the",
-                         "nameplates when bought, then rebuild."])]
+                         "mirrors; gas furnace (fan only); electric", "water heater 4,500 W. Central air 1.5, 1.5", "and 2 ton (M-001) at the worst-case", "nameplate. Upper flat: 1 kW heater.",
+                         "Confirm the nameplates when bought,", "then rebuild."])]
     fig, bg, _ = b.bsheet("E-002", "Electrical load calculations", 0, notes, sub="Rear building · all three flats")
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):

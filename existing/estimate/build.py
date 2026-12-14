@@ -440,7 +440,7 @@ notes = [
  ("Price status: In store / Local supplier / Order online = a listed price. 'Allowance - get quote' = no store lists it (or a mix of small parts); the figure is an estimate. 'Budget - get quote' = only a reference price for a different spec was found.", False),
  ("", False),
  ("CHANGES 12 DEC 2026 (owner: be less strict)", True),
- ("Water heaters: a store model (A.O. Smith Signature 500 at Lowe's, or Richmond power direct vent at Home Depot), 50 gal power direct vent, 40-45k. The M and P sets are updated. Confirm the tank is 22 in. across or less.", False),
+ ("Water heaters: ELECTRIC (owner, 14 Dec 2026: tenants pay utilities): Rheem Performance 50 gal tall for the 2-bath units, Rheem Gladiator 55 gal tall (built-in leak shutoff, 26 in. pan) for 441 Apt A and 390 Apt C. No heater vents or gas; a 30 A 2-pole circuit each. The M, P and E sets are updated.", False),
  ("390 furnaces: one standard type for all three (a 14 in. 96 % 2-stage upflow, Goodman GR9T priced) instead of two Daikin models; Apt C keeps its two zones with a zone panel. Thermostats: ordinary programmable ones. 441 F-1 still has to install downflow.", False),
  ("Condensers: any side-discharge unit (Goodman GXV6SS priced online, about $2,200-2,300) instead of only Daikin Fit.", False),
  ("Dehumidifier: AprilAire E070 at Home Depot / Lowe's is an approved equal of the Santa Fe.", False),

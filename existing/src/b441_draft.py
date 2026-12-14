@@ -96,8 +96,8 @@ LIVING = [(0.33, 0.33, 19.31, 8.0), (0.33, 8.0, 15.34, 14.45)]   # the open livi
 BATH2_X = 23.355                                 # bath 2's east wall (centre line), moved 5-1/4 in. west from 22.915 for the closet's depth (owner to OK)
 MECH_BOX = (20.23, 14.78, BATH2_X - T / 2, 19.78)  # 35-1/2 in. clear by 60 in.: the furnace's 29-1/2 in. + 3 in. behind (M1305.1.1) + 3 in. to the doors
 MFURN = (20.48, 18.36, 22.938, 19.53)             # the furnace at the south end: 14 in. wide (y), 29-1/2 in. deep (x), front to the hall (east); 3 in. all round
-MWH = (21.71, 15.86)                             # the water heater: 50 gal, 6 in. stand, 24 in. pan (round), front to the hall
-MCHASE = (21.19, 16.9, BATH2_X - T / 2, 18.11)   # between them, at the back: the risers' corner, OPEN (owner, 11 Dec 2026: no framed chase; the pipes run exposed, straight up and down), both closets
+MWH = (21.75, 15.87)                             # the water heater: electric, 50 / 55 gal, in a 26 in. pan (round) on the floor, front to the hall
+MCHASE = (21.19, 16.96, BATH2_X - T / 2, 18.11)  # between them, at the back: the risers' corner, OPEN (owner, 11 Dec 2026: no framed chase; the pipes run exposed, straight up and down), both closets
 KSTACK = (20.27, 14.8, 20.94, 15.13)             # first floor only: the kitchen's supply stack (4 x 8 in.) in the closet's north-east corner
 MDOOR = (15.15, 19.62)                           # bifolds on the hall side (y), about 54 in.
 MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. working space in the hall in front of each, doors open (M1305.1)
@@ -374,8 +374,8 @@ def fixture(ax, f):
             for dx in (-.5, .5):
                 for dy in (-.4, .4): ax.add_patch(Circle(((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy), .3, fill=False, ec=FXE, lw=.4, zorder=6.1))
     elif k == "wh":
-        x, y = f[1:3]; ax.add_patch(Circle((x, y), 1.0, fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.9))   # 24 in. pan
-        ax.add_patch(Circle((x, y), .92, fc="#f3e9f7", ec=MECH, lw=.6, zorder=6)); ax.text(x, y, "WH\n50 gal", fontsize=3.4, color=MECH, ha="center", va="center", zorder=6.2)
+        x, y = f[1:3]; ax.add_patch(Circle((x, y), 13 / 12, fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.9))   # 26 in. pan
+        ax.add_patch(Circle((x, y), 22.25 / 24, fc="#f3e9f7", ec=MECH, lw=.6, zorder=6)); ax.text(x, y, "WH\nelectric", fontsize=3.4, color=MECH, ha="center", va="center", zorder=6.2)
     elif k == "panel":
         x0, y0, x1, y1 = f[1:5]; ax.plot([x0, x1], [y0, y1], color="#123a6b", lw=3.2, solid_capstyle="butt", zorder=6.5)
         if len(f) > 5:                                         # its tag and its 30 x 36 in. working space (NEC 110.26)
@@ -417,7 +417,7 @@ NOTES = {
                           "the dryer's duct through the corner cabinet", "to the west wall (the existing vent place).",
                           "Bath 2: 24 in. vanity. The west recess is", "closed in. Kitchen: U-shaped, no island.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
-                          "Mech. closet: F-1, WH-1; their pipes rise", "exposed at the back (dashed), no chase.",
+                          "Mech. closet: F-1, WH-1; F-1's pipes rise", "exposed at the back (dashed), no chase.",
                           "P-1: hall wall. 1-hr floor: owner to confirm."]),
           ("Verify", ["Entrance door 2'-6\" (existing, east wall):", "the city to accept it (R311.2 asks 32 in.).",
                       "Dryer cap, west wall: under 3 ft to the", "county's lot line and by the kitchen window",
@@ -433,7 +433,7 @@ NOTES = {
                           "to the west wall (the existing vent place).",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Entrance in the north wall, onto the deck.", "1-hr floor below: owner to confirm.",
-                          "Mech. closet: F-2, WH-2. All four vents rise", "exposed at its back (dashed) to the roof.",
+                          "Mech. closet: F-2, WH-2 (electric). The", "furnaces' vents rise exposed at the back.",
                           "No attic north: a soffit (dashed, 7'-2\")", "along the hall and across its mouth."]),
           ("Verify", ["Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
                       "Dryer cap, west wall: under 3 ft to the lot", "line, under the kitchen window (owner: the",

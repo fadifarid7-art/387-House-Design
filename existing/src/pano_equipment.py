@@ -179,7 +179,8 @@ def water_heater(B, lv, C, f, e):
     M, w, d = orient(f["box"], e.get("front") or "y-")
     zc = C.ceil_z(cx, cy)
     R, PR, st, top = e["tank"] / 2, e["W"] / 2, e["stand"], e["top"]
-    bl = e["blower"]
+    bl = e.get("blower")                                                             # None: no blower (an electric heater)
+    elec = e.get("fuel") == "electric"
     B.push(M)
     c = (w / 2, d / 2)
     # pan (24 in.), drain stub to the back; leak sensor puck
@@ -194,24 +195,30 @@ def water_heater(B, lv, C, f, e):
     B.tube("pvc", [(c[0] + PR * 0.7 * ux, c[1] + PR * 0.7 * uy, 0.08), (c[0] + PR * 0.82 * ux, c[1] + PR * 0.82 * uy, 0.08)], 0.06, 10)
     stubs = [("pd", (c[0] + PR * 0.84 * ux, c[1] + PR * 0.84 * uy, 0.08), 0.1)]
     B.cyl("blackgloss", c[0] - PR * 0.55, c[1] - PR * 0.3, 0.025, 0.06, 0.07, seg=12)
-    # stand: a steel platform on four legs
-    B.rbox("metal", c[0] - R * 0.78, c[1] - R * 0.78, st - 0.06, c[0] + R * 0.78, c[1] + R * 0.78, st, r=0.01)
-    for sx in (-1, 1):
-        for sy in (-1, 1): B.rbox("metal", c[0] + sx * R * 0.7 - 0.05, c[1] + sy * R * 0.7 - 0.05, 0.025, c[0] + sx * R * 0.7 + 0.05, c[1] + sy * R * 0.7 + 0.05, st - 0.06, r=0.006)
+    # stand: a steel platform on four legs (none when the tank stands in its pan)
+    if st > 0.1:
+        B.rbox("metal", c[0] - R * 0.78, c[1] - R * 0.78, st - 0.06, c[0] + R * 0.78, c[1] + R * 0.78, st, r=0.01)
+        for sx in (-1, 1):
+            for sy in (-1, 1): B.rbox("metal", c[0] + sx * R * 0.7 - 0.05, c[1] + sy * R * 0.7 - 0.05, 0.025, c[0] + sx * R * 0.7 + 0.05, c[1] + sy * R * 0.7 + 0.05, st - 0.06, r=0.006)
+    else: st = 0.03
     # tank: jacket, top cap
     B.lathe("whitesat", [(0.0, st), (R - 0.04, st), (R, st + 0.06), (R, top - 0.12), (R - 0.05, top - 0.02), (R * 0.8, top), (0.0, top)], c[0], c[1], 48, smooth=True)
     B.lathe("metal", [(R + 0.004, st + 0.02), (R + 0.004, st + 0.16)], c[0], c[1], 48)                               # base trim band
-    # gas control valve and burner cover at the front, labels
-    B.rbox("blackgloss", c[0] - 0.17, c[1] - R - 0.15, 0.9, c[0] + 0.17, c[1] - R + 0.08, 1.32, r=0.02)
-    B.rbox("redh", c[0] - 0.04, c[1] - R - 0.16, 1.18, c[0] + 0.04, c[1] - R - 0.145, 1.24, r=0.006)
-    B.rbox("metal", c[0] - 0.24, c[1] - R - 0.02, st + 0.08, c[0] + 0.24, c[1] - R + 0.06, st + 0.36, r=0.01)
+    if elec:                                                                         # electric: the two elements' access covers at the front
+        for z_ in (0.75, top - 1.55): B.rbox("metal", c[0] - 0.15, c[1] - R - 0.02, z_, c[0] + 0.15, c[1] - R + 0.06, z_ + 0.32, r=0.01)
+    else:                                                                            # gas control valve and burner cover at the front
+        B.rbox("blackgloss", c[0] - 0.17, c[1] - R - 0.15, 0.9, c[0] + 0.17, c[1] - R + 0.08, 1.32, r=0.02)
+        B.rbox("redh", c[0] - 0.04, c[1] - R - 0.16, 1.18, c[0] + 0.04, c[1] - R - 0.145, 1.24, r=0.006)
+        B.rbox("metal", c[0] - 0.24, c[1] - R - 0.02, st + 0.08, c[0] + 0.24, c[1] - R + 0.06, st + 0.36, r=0.01)
     B.rbox("white", c[0] - 0.22, c[1] - R - 0.012, 2.6, c[0] + 0.22, c[1] - R + 0.03, 3.25, r=0.004)
-    # power-vent blower on top, 3 in. PVC exhaust and intake to the ceiling
-    bx, by, bz = bl
-    B.rbox("steeld", c[0] - bx / 2, c[1] - by / 2, top, c[0] + bx / 2, c[1] + by / 2, top + bz, r=0.02)
-    B.rbox("black", c[0] - bx / 2 - 0.004, c[1] - by / 2 + 0.05, top + 0.12, c[0] - bx / 2 + 0.01, c[1] + by / 2 - 0.05, top + bz - 0.1, r=0.004)
-    ex = (c[0] + bx / 2 + 0.12, c[1])
-    if e.get("bid") != "441":                                                       # 441: its closet's "risers" draws the real runs
+    # power-vent blower on top, 3 in. PVC exhaust and intake to the ceiling (an electric heater: its junction box on top instead)
+    if bl:
+        bx, by, bz = bl
+        B.rbox("steeld", c[0] - bx / 2, c[1] - by / 2, top, c[0] + bx / 2, c[1] + by / 2, top + bz, r=0.02)
+        B.rbox("black", c[0] - bx / 2 - 0.004, c[1] - by / 2 + 0.05, top + 0.12, c[0] - bx / 2 + 0.01, c[1] + by / 2 - 0.05, top + bz - 0.1, r=0.004)
+        ex = (c[0] + bx / 2 + 0.12, c[1])
+    else: B.rbox("metal", c[0] + R * 0.25, c[1] + R * 0.25, top - 0.01, c[0] + R * 0.25 + 0.2, c[1] + R * 0.25 + 0.2, top + 0.18, r=0.01)
+    if bl and e.get("bid") != "441":                                                # 441: its closet's "risers" draws the real runs
         B.tube("pvc", [(c[0] + bx / 2 - 0.05, c[1], top + bz * 0.55), (ex[0], ex[1], top + bz * 0.55), (ex[0], ex[1], zc)], PIPE["pvc3"], 14)
         ix = (c[0] - R * 0.55, c[1] - R * 0.1)
         B.tube("pvc", [(ix[0], ix[1], top - 0.05), (ix[0], ix[1], zc)], PIPE["pvc3"], 14)
@@ -222,7 +229,7 @@ def water_heater(B, lv, C, f, e):
         B.tube("copper", [(p[0], p[1], top + 0.1), (p[0], p[1], zc)], PIPE["cu"], 10)
     zv = min(top + 0.95, zc - 0.5)
     valve(B, cw[0], cw[1], zv, "z", "redh")
-    B.rbox("black", cw[0] - 0.07, cw[1] - 0.07, zv - 0.45, cw[0] + 0.07, cw[1] + 0.07, zv - 0.25, r=0.01)              # the leak shutoff's motor valve
+    if not e.get("leak_builtin"): B.rbox("black", cw[0] - 0.07, cw[1] - 0.07, zv - 0.45, cw[0] + 0.07, cw[1] + 0.07, zv - 0.25, r=0.01)   # the leak shutoff's motor valve (none where the heater has it built in)
     ez1 = zc - 0.12; ez0 = max(zv + 0.15, ez1 - 1.05)                                                                       # 2 gal expansion tank, beside the cold
     et = (c[0], c[1] + R * 0.6)                                                                                             # over the tank's back, clear of the vents
     B.tube("copper", [(cw[0], cw[1], ez0 + 0.2), (et[0], et[1], ez0 + 0.2)], PIPE["cu"] * 0.8, 10)
@@ -236,7 +243,7 @@ def water_heater(B, lv, C, f, e):
     stubs.append(("tp", (tp[0] + 0.22, tp[1], 0.7), 0.7))
     # gas: down the front-left corner, drip leg, shutoff, flex to the control
     gx, gy = c[0] - R - 0.12, c[1] - R * 0.35
-    if e.get("bid") != "441":                                                      # 441: its closet's "risers" draws the real gas run from the riser
+    if e.get("bid") != "441" and not elec:                                         # 441: its closet's "risers" draws the real gas run from the riser; electric: no gas
         B.tube("black", [(gx, gy, zc), (gx, gy, 1.2)], PIPE["gas"], 10)
         B.cyl("black", gx, gy, 0.85, 1.2, PIPE["gas"] + 0.01, seg=10)
         valve(B, gx, gy, 1.75, "z", "yellow")

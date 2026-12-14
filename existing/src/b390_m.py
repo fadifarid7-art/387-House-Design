@@ -315,7 +315,7 @@ def keynotes(fl, D):
     caps = [x_ for x_ in D["exh"] + D["dry"] if x_.get("to") == "wall"]
     if fl == 3:
         return [("Furnace F-A with its cooling coil on top, in laundry / mechanical 105. The 14 x 8 trunk rises into the ceiling and runs along the hall.", fur, None),
-                ("Furnace: 2 in. PVC exhaust and intake; water heater: 3 or 4 in. per its instructions. Both in the ceiling to the pipe wall between bath 1 and the laundry (2x6, the chase on this level), then up the chase to the roof.", chc, None),
+                ("Furnace: 2 in. PVC exhaust and intake in the ceiling to the pipe wall between bath 1 and the laundry (2x6, the chase on this level), then up the chase to the roof. The water heater is electric: no vent.", chc, None),
                 (LS_NOTE[3], D["ls_main"]["path"][2] if "ls_main" in D else lsend, None),
                 ("Ceilings here are low (6'-10\" to 7'-6\"): every duct goes in the joist space while the ceilings are open; no soffits. Check the joist direction first.", None, (7.0, 20.5)),
                 ("Wall caps on the east wall (north end is below grade, south has the deck, west the neighbour): verify each is 12 in. above grade, 3 ft from windows, doors and the property line, and not blowing onto the stair.", caps[0]["cap"] if caps else None, None)]
@@ -351,7 +351,7 @@ LEG = [("trunk", SUPF, "Supply trunk 14 x 8 in., to scale, in the joist space"),
        ("ret", RET, "Return filter grille in the wall, box behind; duct dashed"),
        ("tg", RET, "TG: transfer grilles through the wall (bedroom high,\nhall low); J: jump duct between two wall grilles"),
        ("exh", EXH, "Exhaust: bath fan EF (ceiling), dryer DV, range hood RH"),
-       ("vent", PVC, "PVC vent and intake, furnace and water heater"), ("ls", LS, "Refrigerant line set, to the west pocket: M-202"), ("md", SUP, "MD: motorized zone damper (upper flat)"),
+       ("vent", PVC, "PVC vent and intake, furnace (the water heaters are electric)"), ("ls", LS, "Refrigerant line set, to the west pocket: M-202"), ("md", SUP, "MD: motorized zone damper (upper flat)"),
        ("T", INK, "Thermostat, 5 ft, inside wall; T1 / T2 upper flat zones")]
 
 
@@ -393,15 +393,15 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "door (detail 4); lower flat: jump ducts between two wall grilles. Attic baths: no supply, air from the bedroom under a 3/4 in. door undercut.",
        "Ventilation (IRC M1505.4 / ASHRAE 62.2): the bath fans (in the ceiling) run continuously at low speed to meet the whole-house rate on M-003, "
        "boosting to 80 CFM on the humidity sensor or timer. Each fan ducted in 4 in. smooth duct to its own cap with a back-draft damper.",
-       "Outside caps (IRC M1504.3, M1502.3): 3 ft or more from property lines and from windows and doors; 10 ft from the furnace and water heater intakes "
+       "Outside caps (IRC M1504.3, M1502.3): 3 ft or more from property lines and from windows and doors; 10 ft from the furnace intakes "
        "unless 3 ft above them; 12 in. above grade; not blowing onto the east stair or a walkway. West wall: small caps are fine; nothing large goes on that "
        "side. The lower flat's north end is below grade. Caps are drawn where these rules allow: verify on site before cutting (detail 5).",
        "Dryers (all three vented, normal dryers): 4 in. rigid smooth metal duct, no screws through it, no flex except the 8 ft transition, to a wall cap with a "
        "damper; 35 ft equivalent maximum. Elbows: smooth long-radius 90s, 6 in. centerline radius or more, 1'-9\" each (IRC Table M1502.4.5.1; a standard mitered "
        "elbow counts 5 ft). Middle flat: 30 ft equivalent to the west wall: no added elbows; if the route changes, add a listed dryer booster fan. Range hoods: "
        "ducted in 6 in. metal in the upper flat; recirculating in the lower (inside wall) and middle (window within 3 ft) flats; 300 CFM or less.",
-       "Venting: furnaces 2 in. PVC exhaust and intake; water heaters 3 in. (4 in. past about 50 ft equivalent, per each heater's instructions), up the old chimney chase "
-       "to a roof termination (lower level: the 2x6 pipe wall between bath 1 and the laundry); condensate to an indirect drain with a neutraliser, or a pump (plumbing).",
+       "Venting: furnaces 2 in. PVC exhaust and intake, up the old chimney chase to a roof termination (lower level: the 2x6 pipe wall between bath 1 and "
+       "the laundry); condensate to an indirect drain with a neutraliser, or a pump (plumbing). The water heaters are electric (P-001): no vents, no roof caps for them.",
        "Insulation the loads depend on (build at least this): outside walls R-15, attic slopes R-38 closed-cell foam (fur the rafters if they are under 6 in.), "
        "knee walls R-30, ceilings under the eaves R-49, all air-sealed. Upper flat: TWO ZONES on its one furnace and one condenser: zone 1 main floor "
        "(thermostat T2); a 2-zone panel (any maker) runs the furnace on low fire and the condenser when one zone calls. The condenser moves its full air, "
@@ -604,11 +604,10 @@ def dist_sheet(pdf):
     # venting riser in the chase
     bg.text(x0, yy, "OLD CHIMNEY CHASE: WHAT RUNS IN IT (schematic)", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= .2
     items = [("Drain and vent stack S, 3 in. (plumbing)", PVC), ("F-A, F-B, F-C: 2 in. PVC exhaust + 2 in. intake each, to the roof", PVC),
-             ("Water heaters A, B, C: 50 gal, power direct vent, 40-45k Btu/h (e.g. Signature 500): 3 in. PVC to the roof", PVC),
              ("Feeders B and C (electrical, E-004)", INK), ("Line sets LS-B and LS-C, down to the lower flat (M-202)", LS)]
     for t, col in items:
         bg.add_patch(Rectangle((x0, yy - .05), .14, .1, fc=col, ec=col)); bg.text(x0 + .22, yy, t, fontsize=5.0, color=INK, va="center"); yy -= .14
-    bg.text(x0, yy - .05, "Chase 12 x 26 in. clear in line: 11 vents and lines + risers, 2 to 3 across; one listed firestop per floor. Lower level: the", fontsize=5.0, color=GREY, va="center")
+    bg.text(x0, yy - .05, "Chase 12 x 26 in. clear in line: 8 vents and lines + risers, 2 to 3 across; one listed firestop per floor. Lower level: the", fontsize=5.0, color=GREY, va="center")
     bg.text(x0, yy - .19, "2x6 pipe wall between bath 1 and the laundry. The attic is fed in its floor framing: no ducts in the chase.", fontsize=5.0, color=GREY, va="center")
     bad = b.clarity(fig, None, None, bg); print("M-003 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "M-003", pdf)

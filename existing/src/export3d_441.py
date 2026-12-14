@@ -152,15 +152,14 @@ def closet_pipes(fl, h):
         if r["lvl"] != fl or r["sy"] not in ("G", "CD") or not cl.contains(Point(r["p"])): continue
         through = (fl == "1" and (r["say"] == "G-B" or r["sy"] == "CD"))      # passes the 1-hr floor above
         top = h if through else (mr.HOOK["gas_z"][fl] if r["sy"] == "G" else 5.5)   # a gas riser turns into its run at the run's height
-        rr = (1.05 / 24) if r["sy"] == "G" else (2.375 / 24)
+        rr = ((1.05 if r["size"] == "3/4" else .84) / 24) if r["sy"] == "G" else (2.375 / 24)
         out.append(dict(mat="black" if r["sy"] == "G" else "pvc", r=rnd(rr), pts=[[*map(rnd, r["p"]), 0.0], [*map(rnd, r["p"]), rnd(top)]],
                         collar=(["top"] if through else []) + (["bot"] if fl == "2" else []), cap=(r["sy"] == "CD" and not through), say=r["say"]))
-    gz = mr.HOOK["gas_z"][fl]                                       # the closet's gas runs (b441_pr): riser to a tee, 1/2 in. on to the furnace and the heater
+    gz = mr.HOOK["gas_z"][fl]                                       # the closet's gas runs (b441_pr): riser to a tee, 1/2 in. on to the furnace (the heater is electric)
     for p in pr.PIPES:
         if p["sy"] != "G" or p["lvl"] != fl or not cl.buffer(.05).contains(Point(p["pts"][-1])): continue
         pts = [(*q, gz) for q in p["pts"]]
         if p.get("fx") == "F": pts.append((*p["pts"][-1], mr.HOOK["gas_f"][fl]))
-        elif p.get("fx") == "WH": pts.append((*p["pts"][-1], mr.HOOK["gas_wh"]))
         rr = (1.05 if p["size"] == "3/4" else .84) / 24
         out.append(dict(mat="black", r=rnd(rr), pts=[[rnd(c) for c in q] for q in dd(pts)], collar=[], drip=bool(p.get("fx")), say=f"gas {p.get('fx') or 'run'}"))
     return out

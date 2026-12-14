@@ -62,7 +62,7 @@ def sheet(number, title, sub, notes, scale="Scale 1/4 in. = 1 ft on 11 x 17 · t
 
 
 # ---------------------------------------------------------------------------------------------- devices as 390 symbols
-DED = {"REF": "REF", "DW": "DW", "W": "W", "WH": "WH"}
+DED = {"REF": "REF", "DW": "DW", "W": "W", "MECH": "MC"}
 
 
 def symd(x):
@@ -227,7 +227,7 @@ def legend_block(bg, keys, x=9.85, y=9.85, title="LEGEND", over=None):
 
 
 LEG = list(e3.LEG)
-OVER = {"R": "Duplex receptacle, 15 or 20 A, tamper-resistant", "D": "Dedicated receptacle: REF, DW, W, WH (EB-008)", "P": "Panelboard (EB-005 to 007)",
+OVER = {"R": "Duplex receptacle, 15 or 20 A, tamper-resistant", "D": "Dedicated receptacle: REF, DW, W; MC = mech. closet", "P": "Panelboard (EB-005 to 007)",
         "T": "Data / TV outlet (Cat 6 + RG6)", "N": "Network box beside each panel", "CH": "Doorbell chime", "PB": "Doorbell button, outside the entrance",
         "TR": "Doorbell transformer, 16 V, beside the panel", "S": "Switch (two gangs in a bath: light, fan)", "R6": "Recessed LED downlight, 4 or 6 in.",
         "F": "Bath fan / LED light combo (EF on the MB sheets)", "M": "LED mirror, anti-fog, on the bath's lighting", "EX": "Outdoor wall light at the entrance",
@@ -279,7 +279,7 @@ def plan_sheet(pdf, fl, light):
     P = m.Placer(fig, ax, hard + sym_shapes + lines + extra)
     room_names(P, fl, ax)
     for tip, t in tags: P.label(tip, t, FD, r0=.3, fs=3.3, rmax=3.0, lead=.6)
-    P.label(PANEL_AT[pn], {"P-1": f"P-1, 200 A\n{q.MAIN['P-1']} A main", "P-2": "P-2, 200 A\n125 A main", "SP-B": "SP-B, 100 A main breaker\nFS from MB-A2, 10 ft"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
+    P.label(PANEL_AT[pn], {"P-1": f"P-1, 200 A\n{q.MAIN['P-1']} A main", "P-2": f"P-2, 200 A\n{q.MAIN['B']} A main", "SP-B": "SP-B, 100 A main breaker\nFS from MB-A2, 10 ft"}[pn], FD, r0=.7, fs=3.6, lead=1.0)
     if not light: service_labels(P, fl)
     if light:
         for x in ed.DEV[fl]:
@@ -329,7 +329,7 @@ def service_labels(P, fl):
         P.label((d.LS_COVER_X + .25, 9.0), "AC-2 circuit with LS-2, out and down\nthe wall to D-2 (EB-112)", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
         P.label((1.0, 3.0), "FB down from the attic", FD, r0=.6, fs=3.0, bold=False, lead=1.2)
     if fl == "B":
-        P.label(ed.METERS, f"Meters; Apt A: service disconnects MB-A1 {q.MAIN['P-1']} A, MB-A2 {q.MAIN['SP-B']} A;\nApt B: MB-B 125 A (where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
+        P.label(ed.METERS, f"Meters; Apt A: service disconnects MB-A1 {q.MAIN['P-1']} A, MB-A2 {q.MAIN['SP-B']} A;\nApt B: MB-B {q.MAIN['B']} A (where the meters are today)", FD, r0=1.0, fs=3.3, lead=1.2)
         P.label(((pr.GM[0][0] + pr.GM[1][0]) / 2, 30.3), "Gas meters (PB-401)", GREY, r0=.8, fs=3.0, bold=False, lead=1.0)
         P.label((9.0, 29.1), "FA, FB in from the meters", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
         P.label(ed.CHIMNEY_UP, "FB up the old chimney's place", FD, r0=.7, fs=3.0, bold=False, lead=1.0)
@@ -369,7 +369,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, panel SP-B in the basement: separate panels on the one meter, each with its own service disconnect at the meter, so nothing on P-1 can switch the basement off; owner); Apt B = second floor "
        "(panel P-2). Each has its own meter outside on the south wall beside the basement door, where the meters are today (owner). Apt A's meter feeds two service disconnects side by side, MB-A1 (P-1) and MB-A2 (SP-B); Apt B's has MB-B. The utility confirms the new socket.",
        "Loads by NEC 220 Part III, the standard method, for P-1, SP-B (each by itself, a little conservative), Apt B and the building (EB-002). Each main is sized so the calculated load is 90 % of it or less, as at 390.",
-       "Feeders: copper SER cable (or THWN-2 in conduit), Table 310.12 for each apartment's feeder, 310.16 75 C for SP-B's (FS comes from MB-A2, not from P-1); voltage drop under 1.1 % (EB-008). FB rises in the old "
+       "Feeders: copper SER cable (or THWN-2 in conduit), Table 310.12 for Apt B's feeder, 310.16 75 C for P-1's and SP-B's (FS comes from MB-A2, not from P-1); voltage drop under " + f"{math.ceil(max(f['pct'] for f in q.feeder_rows()) * 10) / 10:.1f} % (EB-008). FB rises in the old "
        "chimney's place and crosses the 1-hr floor between the apartments: firestop listed for the cable at every floor and the attic.",
        "Branch circuits: copper NM-B; 14 AWG on 15 A, 12 on 20 A, 10 on 30 A, 6 on the 50 A ranges. Boxes on studs; never on a 1-hr ceiling's membrane without a listed box or "
        "putty pad. Receptacles tamper-resistant; GFCI and AFCI protection at the breaker (DF = dual function) as the panel schedules show.",
@@ -384,6 +384,9 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Outdoors: GFCI receptacles in in-use covers, front and back of Apt A at grade and on Apt B's deck (210.52(E)); the back one also serves the condensers (210.63). 390 had these "
        "left out by agreement with the city: that does not carry to 441, so they are drawn. Each entrance: an outdoor light and a doorbell.",
        "Condensers AC-1, AC-2 in the open notch behind the kitchens (MB-201): GFCI 2-pole breakers (210.8(F)), shutoffs D-1, D-2 in sight on the recess wall, the circuits run with the line sets.",
+       "Water heaters, ELECTRIC (owner: the tenants pay their own power): WH-1 on P-1, WH-2 on P-2, each 4,500 W at 240 V, hard-wired to a junction box on its top, on its own 30 A 2-pole breaker "
+       "with 10/2 NM-B and ground (422.13: 4,500 / 240 = 18.75 A x 125 % = 23.4 A). Its disconnect is that breaker with a lock-on device that stays in place (422.31(B)). WH-1's leak "
+       "shutoff is built in; WH-2's leak shutoff valve plugs into the closet's receptacle (MC). No gas water heater, no vent fan.",
        "Grounding: two ground rods 6 ft apart (#6 Cu), the water service is plastic (not an electrode). Bond the gas piping at each apartment (250.104(B)) and any CSST as its maker "
        "requires. Intersystem bonding bar at the meters (250.94).",
        "Smoke / CO alarms hardwired with battery backup, interconnected within each apartment (Apt A: the basement and first floor on one circuit, P-1). "
@@ -394,7 +397,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
 def notes_sheet(pdf):
     sw_ok = switch_check()
     notes = [("Read with", ["EB-002 loads, EB-004 riser, EB-005 to", "007 panels, EB-008 feeders. Plans:", "EB-101 to 113. Layout D-101 to D-103;", "mechanical MB set; plumbing PB set."]),
-             ("Owner's decisions", ["2 units (IRC). Electric ranges and", "dryers. SP-B: the basement's own panel.", "Condensers in the open notch. Furnace,", "heater: the mech. closets."]),
+             ("Owner's decisions", ["2 units (IRC). Electric ranges, dryers", "and water heaters. SP-B: the basement's", "own panel. Condensers in the open", "notch. Furnace, heater: the mech. closets."]),
              ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath."]),
              ("Utility and city", ["The new meter socket where the old one", "is (the utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
     fig, bg = sheet("EB-001", "Electrical notes and legend", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
@@ -554,7 +557,7 @@ def south_elevation(bg):
 
 
 # ---------------------------------------------------------------------------------------------- EB-005..007 panel schedules
-SCHED_NOTES = [("Panels", ["P-1, P-2: 200 A, 40-space main-breaker", "load centers, 120/240 V, copper bus;", f"mains {q.MAIN['P-1']} A (P-1), 125 A (P-2). SP-B:", "100 A main, 20 spaces. Type 2 surge",
+SCHED_NOTES = [("Panels", ["P-1, P-2: 200 A, 40-space main-breaker", "load centers, 120/240 V, copper bus;", f"mains {q.MAIN['P-1']} A (P-1), {q.MAIN['B']} A (P-2). SP-B:", "100 A main, 20 spaces. Type 2 surge",
                            "protectors (230.67). Neutrals isolated,", "ground bars bonded (250.24). Typed", "directories (408.4)."]),
                ("Protection", ["AFCI: combination (210.12). GFCI", "(210.8): baths, kitchens, laundry,", "basement, outdoors, A/C, ranges,", "dryers, dishwashers. DF = dual", "function AFCI + GFCI."])]
 
@@ -671,7 +674,7 @@ def feeder_sheet(pdf):
     y = rtable(bg, .7, y, [1.5, 2.9, .6, .85, .85, .8, .85], rows, fs=5.0, rh=.17, title="AVAILABLE FAULT CURRENT, OHMIC METHOD (R + jX) · NEC 110.9, 110.10, 110.24") - .14
     for t_ in [f"Assumed until the utility gives its figures (the safe side): a {S['kva']} kVA transformer, {S['z']} % impedance less 10 % tolerance, X/R {S['xr']:g}, a {S['drop'][1]} ft {S['drop'][0]} Al drop, "
                f"{S['sec']} ft of service conductors. Ratings with a 10 % margin.",
-               "Result: service disconnects 22 kA (fully rated); P-1, SP-B and P-2 10 kA at the fault currents above.",
+               "Result: " + "; ".join(f"{b_['name'].replace('Panel ', '')} {b_['need'] // 1000} kA" for b_ in q.fault_study()[1:]) + " (fully rated or a listed series rating, 240.86(B)).",
                "Field label at the meters (110.24) with the maximum available fault current and the date. Ask the utility for the real figure."]:
         bg.text(.7, y, t_, fontsize=5.0, color=INK, va="center"); y -= .14
     y -= .2
@@ -692,7 +695,9 @@ def equipment_rows():
                      "service switch at the unit", "24 V for its thermostat"])
         rows.append([a["tag"], f"Condenser, {a['tons']:g} ton, inverter", "open notch", "240 V", f"MCA {a['mca']:g} A", q.tag((pn, "AC")), f"{a['mocp']} A, 2 P, GFCI",
                      f"D-{f}, 30 A non-fused", "size to the nameplate bought"])
-        rows.append([f"WH-{f}", "Gas water heater, power vent", "mech. closet", "120 V", "about 2 A", q.tag((pn, "MECH")), "20 A, 1 P, DF", "cord and plug", "heater + leak shutoff"])
+        rows.append([f"WH-{f}", "Electric water heater, 4,500 W", "mech. closet", "240 V", "18.75 A", q.tag((pn, "WH")), "30 A, 2 P", "the breaker, lockable", "hard-wired, 10/2 NM-B"])
+        rows.append(["MC", "Mech. closet receptacle" + (": WH-2's leak valve" if f == "2" else ""), "mech. closet", "120 V", "180 VA", q.tag((pn, "MECH")), "20 A, 1 P, DF", "cord and plug",
+                     "servicing (210.63)"])
     rows += [["RH", "Range hoods RH-1, RH-2 ducted; RH-1B recirc.", "kitchens", "120 V", "360 / 150 VA", "HD circuits", "15 A, AFCI / DF", "its own switch", "junction box above"],
              ["EF", "Bath fan / light combos (MB-001)", "every bath", "120 V", "65 W", "bath's lighting", "15 A, DF", "wall switch, 2 gangs", "humidity sensing fan"],
              ["DH-1", "Dehumidifier, ducted (MB-001)", "basement storage", "120 V", f"{mr.DH['amps']} A", q.tag(("P-1", "DH")), "20 A, 1 P, DF", "cord and plug; humidistat; calls F-1's fan", "on P-1, not SP-B: LEAVE ON"],

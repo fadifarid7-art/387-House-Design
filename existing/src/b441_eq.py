@@ -32,7 +32,7 @@ AREA_HOW = {"A": f"first floor {AREA_LV['1']:.1f} + basement {AREA_LV['B']:.1f} 
 APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
             hood=("Range hood, ducted, fan + light", 360), hoodr=("Range hood, recirculating", 150), fridge=("Refrigerator", 720),
             fan=("Bath fan / light, 80 cfm", 50), efd=("Living-area fan EF-1D, continuous", 30), mirror=("LED mirror, light + anti-fog", 60),
-            whv=("Gas water heater, power-vent fan", 240), dh=("Dehumidifier DH-1 (basement storage)", 780))   # on P-1 (owner, 5 Dec): 6.5 A at 120 V
+            wh=("Electric water heater, 4,500 W at 240 V", 4500), dh=("Dehumidifier DH-1 (basement storage)", 780))   # wh: WH-1 (P-1), WH-2 (P-2), tenants pay their power (owner); DH-1 on P-1 (owner, 5 Dec): 6.5 A at 120 V
 BLOWER = 7.0                                  # A, variable-speed furnace blower (as 390)
 
 
@@ -42,14 +42,14 @@ def ac(apt):
 
 
 UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=2, ranges=2,
-                   fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Hood RH-1B", APPL["hoodr"][1]), ("WH-1 vent fan", APPL["whv"][1]),
+                   fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Hood RH-1B", APPL["hoodr"][1]), ("Water heater WH-1", APPL["wh"][1]),
                           ("Bath fans x 3", 3 * APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirrors x 3", 3 * APPL["mirror"][1]),
                           ("Dehumidifier DH-1", APPL["dh"][1])]),
          "B": dict(name="Apt B (second floor)", panel="P-2", sa=2, laundry=1, dryers=1, ranges=1,
-                   fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-2", APPL["hood"][1]), ("WH-2 vent fan", APPL["whv"][1]),
+                   fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-2", APPL["hood"][1]), ("Water heater WH-2", APPL["wh"][1]),
                           ("Bath fans x 2", 2 * APPL["fan"][1]), ("Mirrors x 2", 2 * APPL["mirror"][1])]),
          "P-1": dict(name="Panel P-1 (Apt A's first floor)", panel="P-1", sa=2, laundry=1, dryers=1, ranges=1,
-                     fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("WH-1 vent fan", APPL["whv"][1]), ("Bath fans x 2", 2 * APPL["fan"][1]),
+                     fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Water heater WH-1", APPL["wh"][1]), ("Bath fans x 2", 2 * APPL["fan"][1]),
                             ("Mirrors x 2", 2 * APPL["mirror"][1]), ("Dehumidifier DH-1", APPL["dh"][1])]),
          "SP-B": dict(name="Basement panel SP-B (Apt A, its own service disconnect MB-A2)", panel="SP-B", sa=2, laundry=1, dryers=1, ranges=1,
                       fixed=[("Hood RH-1B", APPL["hoodr"][1]), ("Bath fan EF-1C", APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirror", APPL["mirror"][1])])}
@@ -100,7 +100,7 @@ SVC_COND = smallest(SVC_A)[0]                                  # copper, 75 C (T
 SVC_COND_AL = smallest(SVC_A, al=True)[0]
 METER_X = (4.3, 6.9)                                           # the meters: south wall, west of the basement door (owner: where they are today)
 EGC = {100: "8", 125: "6", 150: "6", 175: "6", 200: "6", 225: "4"}              # Table 250.122, copper
-GEC = "2"                                                                         # Table 250.66 for 4/0 Cu / 300 kcmil Al service conductors; #6 Cu to rods (250.66(A))
+GEC = "2"                                                                         # Table 250.66: over 3/0 through 350 kcmil Cu (or over 250 through 500 kcmil Al) service conductors; #6 Cu to rods (250.66(A))
 
 
 def feeder_size(k):

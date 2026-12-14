@@ -38,7 +38,7 @@ def cover(pdf):
         "4  Middle flat: build bath 2 (room 206) in the south half of the hall and the chimney space; re-frame bedroom 2's door; new closet; mechanical closet 208.",
         "5  Upper flat main floor: bedroom 3 with a new closet; bedroom 4 (the present furnace room) with a door and a new closet; mechanical closet 307.",
         "6  Attic: private bath A for bedroom 1 and private bath B for bedroom 2; move bedroom 2's door; two closets.",
-        "7  All new in every flat: electrical service, panel and wiring; gas furnace with cooling and ducts to every room; gas water heater; water, drain, vent",
+        "7  All new in every flat: electrical service, panel and wiring; gas furnace with cooling and ducts to every room; electric water heater; water, drain, vent",
         "   and gas piping; 7 baths; 3 kitchens with cabinets and appliances in their present positions; insulation, board, doors, trim and finishes."], fs=6.4, lh=0.165)
     y = b.text_block(bg, 0.6, y - 0.05, "Basis of design: assumptions the builder must confirm", [
         "A  Natural gas is on site. Each flat is taken to have its own gas and electric meter. Meter and service locations are not on the scan.",

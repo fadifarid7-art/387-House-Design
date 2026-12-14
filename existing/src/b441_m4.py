@@ -172,7 +172,7 @@ def heater(sc, unit, z):
     x, y = mr.WH[unit]; o = sc.obj(key=True); r = mr.WH_R
     sc.tube((x, y, z), (x, y, z + .2), mr.PAN_R, "#b9c2ca", obj=o, n=32)
     sc.tube((x, y, z + .22), (x, y, z + 4.75), r, "#f1f1ee", obj=o, n=36, mat=PLAIN); sc.tube((x, y, z + 4.75), (x, y, z + 5.0), r, "#e6e6e2", obj=o, n=36, mat=PLAIN, r1=r * .72)
-    sc.box(x - .3, y - .3, z + 5.0, x + .3, y + .3, z + 5.5, "#c9cdd3", obj=o, mat=METAL)        # the blower
+    jb = mr.WH_JBOX; sc.box(jb[0] - .1, jb[1] - .1, z + 5.0, jb[0] + .1, jb[1] + .1, z + 5.2, "#c9cdd3", obj=o, mat=METAL)        # electric: its junction box on top
     return o
 
 
@@ -571,9 +571,8 @@ def closets(bg, m, x0, y0, x1, y1):
     p2 = mr.PLEN2; sc.box(p2[0], p2[1], zt, p2[2], p2[3], zt + 8 / 12, SUPM, obj=os2, mat=METAL, fam=("plen2", 1))
     ty2 = mr.TRUNK["A"][0][1]; tw2 = mr.TRUNK_W["A"] / 2; sc.box(X0 - .9, ty2 - tw2, zt, p2[0], ty2 + tw2, zt + 8 / 12, SUPM, obj=os2, mat=METAL, fam=("trunkA", 1))
     heater(sc, "2", F2Z)
-    for k_, z0 in (("1", 0.0), ("2", F2Z)):                                                                           # gas valve, relief pipe, water stubs (plumbing set)
+    for k_, z0 in (("1", 0.0), ("2", F2Z)):                                                                           # relief pipe, water stubs (plumbing set)
         x, y = mr.WH[k_]
-        sc.box(x - mr.WH_R - .22, y - .16, z0 + .95, x - mr.WH_R, y + .16, z0 + 1.4, "#aeb4bc", mat=METAL)
         sc.pipe([(x - .55, y + mr.WH_R + .05, z0 + 4.6), (x - .55, y + mr.WH_R + .05, z0 + .35)], .035, "#c98a4b", n=10)
         for dx, col in ((-.3, "#c0392b"), (.3, "#2f6fa8")): sc.tube((x + dx, y - .45, z0 + 5.0), (x + dx, y - .45, z0 + 5.45), .045, col, n=10, mat=PLAIN)
     # ---- the vent pipes
@@ -607,7 +606,7 @@ def closets(bg, m, x0, y0, x1, y1):
     s = sc.fit(x0 + 1.75, y0 + .1, x1 - 1.75, y1 - .1); sc.render(); sc.draw()
     fm = ((f[0]), (f[1] + f[3]) / 2); wh = mr.WH["1"]; V = mr.VENTS; top = lambda who: mr.kit_el(who) - mr.els()["ff1"]
     notes = [
-        ((V["F-2"]["kit"][0], V["F-2"]["kit"][1], top("F-2")), "L", "Four vent kits, 2 ft over the roof:\nF-1, WH-1, F-2, WH-2", PVC, True),
+        ((V["F-2"]["kit"][0], V["F-2"]["kit"][1], top("F-2")), "L", "Two vent kits, 2 ft over the roof:\nF-1, F-2", PVC, True),
         ((G["X0"], G["Y1"], rf(G["Y1"]) + .3), "L", "Roof (6/12 assumed): one boot\nper kit, with the reroof", INK, False),
         ((G["X0"] - .9, mr.TRUNK["A"][0][1], G["zt"] + .33), "L", "Apt B's supply trunk 14 x 8 in.\nin the attic, to the rooms", SUP, True),
         ((f[0], fm[1], F2Z + sum(Z2["coil"]) / 2), "L", "Cooling coil CC-2\non top of the furnace", INK, False),
@@ -621,17 +620,14 @@ def closets(bg, m, x0, y0, x1, y1):
         ((G["X0"], G["Y1"] - .8, -.5), "L", "First floor (joists assumed\nnorth-south: look before cutting)", "#6b4f22", False),
         ((G["X0"], G["Y1"] - .8, F2Z + mr.C2 + .3), "L", "Apt B's ceiling; the attic is above", "#6b4f22", False),
         ((G["X0"] - .9, mr.TRUNK["B"][0][1], G["zp"] + .3), "L", "Plenum and Apt A's supply trunk 16 x 8 in.\non the basement ceiling, to the east", SUP, True),
-        ((V["WH-2"]["kit"][0], V["WH-2"]["kit"][1] - .2, rf(V["WH-2"]["kit"][1]) + mr.ROOF_T + .12), "R", "Roof boot at each kit", INK, False),
-        ((ch[0], ch[1], F2Z + 7.0), "R", "NO CHASE: Apt A's four pipes\nrise exposed through this\ncloset, straight up", INK, True),
-        ((20.72, 16.0, F2Z + 7.4), "R", "WH-2's two pipes (3 in. PVC)", PVC, False),
+        ((V["F-1"]["kit"][0], V["F-1"]["kit"][1] - .2, rf(V["F-1"]["kit"][1]) + mr.ROOF_T + .12), "R", "Roof boot at each kit", INK, False),
+        ((ch[0], ch[1], F2Z + 7.0), "R", "NO CHASE: F-1's two pipes\nrise exposed through this\ncloset, straight up", INK, True),
         ((mr.LS_X, G["Y0"] - .5, F2Z + mr.LS_WALL_Z), "R", "Line set LS-2 to the kitchen ceiling,\nthen outside to AC-2", LS, True),
-        ((wh[0] - mr.WH_R, wh[1], F2Z + 3.0), "R", "WATER HEATER WH-2\n50 gal, in a pan with a drain", INK, True),
+        ((wh[0] - mr.WH_R, wh[1], F2Z + 3.0), "R", "WATER HEATER WH-2, electric\n50 gal, in a pan with a drain", INK, True),
         ((20.72, 17.66, F2Z + 6.0), "R", "F-2's two pipes (3 in. PVC):\nexhaust and air intake", PVC, False),
         ((mr.LS_X, G["Y0"] - .5, mr.LS_WALL_Z), "R", "Line set LS-1 to the kitchen ceiling,\nthen outside to AC-1", LS, True),
         ((rk["p"][0], G["Y0"], 7.25), "R", "A1-KIT: kitchen register,\nfed by a 4 x 8 stack in the corner", SUP, True),
-        ((22.65, 15.9, 6.6), "R", "WH-1's two pipes to the back corner", PVC, False),
-        ((wh[0] - mr.WH_R, wh[1], 3.0), "R", "WATER HEATER WH-1\n50 gal, in a pan with a drain", INK, True),
-        ((wh[0] - mr.WH_R - .2, wh[1], 1.2), "R", "Gas valve, on the hall side", INK, False),
+        ((wh[0] - mr.WH_R, wh[1], 3.0), "R", "WATER HEATER WH-1, electric\n55 gal, in a pan with a drain", INK, True),
         ((G["XD"] - .8, mr.MDOOR[0] + .1, 3.0), "R", "Bifold doors, 4'-5\" wide (open;\nshown as glass)", INK, False),
     ]
     sc.margin_notes(notes, x0 + 1.68, x1 - 1.68, y1 - .15, y0 + .1, fs=4.5, gap=.07)
