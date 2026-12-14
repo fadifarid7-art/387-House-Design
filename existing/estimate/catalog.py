@@ -63,6 +63,7 @@ C = [
 ("P26","Plumbing","Ball valve 3/4 in. (mains, apartment shutoffs)","3/4 in. full port ball valve PEX / sweat","each","",False),
 ("P27","Plumbing","Floor drain 2-3 in. with trap primer port","PVC floor drain 3 in.","each","",False),
 ("P28","Plumbing","Frost-free hose bibb","frost free sillcock 12 in.","each","",False),
+("P29","Plumbing","Foam pipe insulation 1/2 in. (sink lines in cabinets on outside walls), 6 ft","1/2 in. polyethylene foam pipe insulation 6 ft","6 ft","DESIGN: freeze protection (owner: long cold snaps).",False),
 # ---------------- ELECTRICAL
 ("E01","Electrical","Load center 200 A, 40-space, main breaker","Square D Homeline HOM4080M200PC","each","DESIGN: 200 A, 40 spaces, 14-1/4 x 39-3/8 in. box (the walls are laid out for it); Homeline breakers below.",True),
 ("E02","Electrical","Load center 100 A, 20-space, main breaker (441 SP-B)","Square D Homeline HOM2040M100PC","each","DESIGN: 100 A, 20 spaces (basement panel).",False),

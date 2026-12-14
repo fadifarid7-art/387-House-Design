@@ -59,6 +59,7 @@ Q = {
 "P26": (4, 5, "main + apartment shutoffs + heater cold-water valves"),
 "P27": (1, 3, "441 FD-B; 390 one per mech closet (FD-A, B, C)"),
 "P28": (1, 0, "441 one hose bibb (south wall)"),
+"P29": (4, 4, "two kitchens per house, ~12 ft each (cold + hot)"),
 "E01": (2, 3, "P-1, P-2; P-A, P-B, P-C"),
 "E02": (1, 0, "441 SP-B (basement)"),
 "E03": (11, 4, "15 A AFCI (panel schedules, 14 Dec 2026)"),

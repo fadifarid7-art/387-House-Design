@@ -58,6 +58,7 @@ ALLOW = {
  "E35": (2400, "Allowance: 3-gang 400 A meter stack with 150 A positions + three 150 A meter-main breakers, about $1,800-3,000 at an electrical supply house. Get a quote."),
  "E36": (1600, "Allowance: 2-position meter socket + 175 / 100 / 150 A disconnects, about $1,200-2,000. Get a quote."),
  "E37": (1100, "Allowance: service conductors (aluminum; 600-750 kcmil, full-load sizing), conduit, weatherhead, 2 ground rods and bonding, about $800-1,400 per house."),
+ "P29": (2.5, "1/2 in. foam pipe insulation, about $2-3 per 6 ft (estimate)."),
  "M27": (95, "18 in. snow stand for a 29 x 29 in. heat pump, about $70-120 (estimate)."),
  "E38": (5.0, "Aluminum SER 2/0 to 4/0, about $4-6.50 per ft (estimate)."),
  "E32": (22, "Homeline 45 A 2-pole, about $20-25 (estimate)."), "E33": (25, "Homeline 60 A 2-pole, about $22-28 (estimate)."),

@@ -575,7 +575,7 @@ def heater_detail(bg, x0, y0):
 def notes_sheet(pdf):
     gen = [("General notes", ["All piping, fixtures and heaters are new;", "all old piping comes out.", "Test before cover, inspector to witness:", "drains 10 ft head of water for 15 min;", "water lines at working pressure 15 min;",
                               "(no gas piping: all electric).", "Insulate every hot line, and any pipe in an", "outside wall, eave or unheated space.", "Keep water pipes out of outside walls. If", "one must be there, put it on the warm",
-                              "side of the insulation.", "Firestop each pipe through a floor or wall", "between flats with a listed system: collar", "on plastic drain, sealant on PEX and steel.",
+                              "side of the insulation. Kitchen sinks on", "an outside wall (lower and upper flats):", "lines in the cabinet, 3 in. off the wall,", "foam-insulated; wall sealed first.", "Firestop each pipe through a floor or wall", "between flats with a listed system: collar", "on plastic drain, sealant on PEX and steel.",
                               "Holes in joists: middle third of the depth,", "1/3 depth max, 2 in. from the edges. Steel", "plates where a pipe is within 1-1/2 in. of", "a stud face.",
                               "Cleanout at the base of each stack and", "where a branch turns over 45 degrees; a", "toilet or removable trap counts as one.", "PEX: support every 32 in.; metal stubs at", "the heater as its maker requires.",
                               "No gas service: Mountaineer Gas removes", "the meters and caps the service. No gas", "pipe anywhere (all electric).",
