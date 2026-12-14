@@ -253,7 +253,9 @@ def system(k):
     tons_calc = next(t for t in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5) if t * 12000 >= Ct * 0.95)
     tons_min = max(1.5, tons_calc); tons = tons_min
     while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5
-    kw = next(k_ for k_ in STRIP_KW if k_ * 3412 >= H)                        # backup heat: strips >= the design loss at 9 F (owner, 14 Dec 2026)
+    Hc = H * (DES["t_in_h"] - M3.COLD) / (DES["t_in_h"] - DES["t_out_h"])     # backup heat (owner, 14 Dec 2026): strips alone carry the -15 F loss,
+    out = lambda k_: (AMST_KIT[k_][1] if k_ in AMST_KIT else k_) * 3412         # and with the heat pump's 0 F output the -25 F loss (as 390, b390_mq.strip_kw)
+    kw = next(k_ for k_ in STRIP_KW if out(k_) >= X["H"] and out(k_) + M3.HP_0F[tons] >= Hc)
     cfm = int(round(min(400 * tons, MAX_CFM) / 25) * 25)
     by = {(x["fl"], x["name"]): x for x in rl}
     for (fs, ns), (fh, nh) in MERGE.items():

@@ -3,10 +3,11 @@
 # big (True = large appliance/equipment: local pickup or local supplier only, never Amazon)
 C = [
 # ---------------- MECHANICAL / HVAC
-("M01D","Mechanical","Air handler 2 ton, multi-position, DOWNFLOW, + 8 kW heat kit (441 AH-1)","Goodman AMST24BU1300 + downflow kit DFKE-02 + heat kit HKTSD08X1","each","DESIGN: must install DOWNFLOW (blows down to the basement plenum); 17-9/16 W x 21 D x 45 H in.; 50 A 2-pole circuit.",True),
-("M01","Mechanical","Air handler 1.5 ton, wall-mount, 5 kW backup heat built in (441 AH-2, 390 AH-A, AH-B)","Goodman AWST18SU1305 (R-32)","each","DESIGN: upright wall-mount air handler, 20-1/4 W x 16-1/8 D x 36 H in.; 5 kW strips; 30 A 2-pole circuit; AHRI match with the heat pump.",True),
+("M01D","Mechanical","Air handler 2 ton, multi-position, DOWNFLOW, + 10 kW heat kit (441 AH-1)","Goodman AMST24BU1300 + downflow kit DFKE-02 + heat kit HKTSD10X1","each","DESIGN: must install DOWNFLOW (blows down to the basement plenum); 17-9/16 W x 21 D x 45 H in.; 10 kW kit (owner: cold snaps); 60 A 2-pole circuit, 4/2 NM-B.",True),
+("M01","Mechanical","Air handler 1.5 ton, wall-mount, 5 kW backup heat built in (390 AH-A, AH-B)","Goodman AWST18SU1305 (R-32)","each","DESIGN: upright wall-mount, 20-1/4 x 16-1/8 x 36 in.; 5 kW strips; 30 A 2-pole circuit; AHRI match with the heat pump.",True),
+("M01B","Mechanical","Air handler 1.5 ton, wall-mount, 8 kW backup heat built in (441 AH-2)","Goodman AWST18SU1308 (R-32)","each","DESIGN: upright wall-mount, 20-1/4 x 16-1/8 x 36 in.; 8 kW strips (owner: cold snaps); 45 A 2-pole circuit.",True),
 ("M02","Mechanical","(not used: was a 17.5 in. gas furnace)","-","each","",True),
-("M03","Mechanical","Air handler 2 ton, wall-mount, 8 kW backup heat built in (390 AH-C, two zones)","Goodman AWST24SU1308 (R-32)","each","DESIGN: upright wall-mount, 20-1/4 x 16-1/8 x 36 in.; 8 kW; 45 A 2-pole; zone panel ZP-C must support heat pump + auxiliary heat.",True),
+("M03","Mechanical","Air handler 2 ton, wall-mount, 10 kW backup heat built in (390 AH-C, two zones)","Goodman AWST24SU1310 (R-32)","each","DESIGN: upright wall-mount, 20-1/4 x 16-1/8 x 36 in.; 10 kW (owner: cold snaps); 60 A 2-pole, 6/2 NM-B; zone panel ZP-C must support heat pump + auxiliary heat.",True),
 ("M04","Mechanical","(not used: cased coil; the air handlers have their own coil)","-","each","",True),
 ("M05","Mechanical","(not used: cased coil 17.5 in.)","-","each","",True),
 ("M06","Mechanical","Heat pump 1.5 ton, top-discharge, R-32","Goodman GLZS4BA1810","each","DESIGN: 29 x 29 x 32-1/2 in.; MCA 11.2 A, 15 A 2-pole GFCI; matched (AHRI) to its air handler.",True),
@@ -93,13 +94,14 @@ C = [
 ("E29","Electrical","Breaker 30 A 2-pole (water heater) (Homeline)","Square D HOM230CP 30 amp 2-pole breaker","each","DESIGN: Homeline to fit the panel.",False),
 ("E30","Electrical","NM-B 10/2 with ground (water heater), 50 ft","Southwire 10/2 NM-B 50 ft","50 ft","",False),
 ("E31","Electrical","Breaker 20 A 1-pole combination AFCI (Homeline)","Square D HOM120CAFIC","each","DESIGN: Homeline AFCI.",False),
-("E32","Electrical","Breaker 45 A 2-pole (390 AH-C) (Homeline)","Square D HOM245CP","each","DESIGN: Homeline.",False),
-("E33","Electrical","Breaker 50 A 2-pole (441 AH-1) (Homeline)","Square D HOM250CP","each","DESIGN: Homeline.",False),
+("E32","Electrical","Breaker 45 A 2-pole (441 AH-2) (Homeline)","Square D HOM245CP","each","DESIGN: Homeline.",False),
+("E33","Electrical","Breaker 60 A 2-pole (441 AH-1, 390 AH-C) (Homeline)","Square D HOM260CP","each","DESIGN: Homeline.",False),
 ("E34","Electrical","NM-B 6/2 with ground (2 ton air handlers), 50 ft","Southwire 6/2 NM-B by the foot / 50 ft","50 ft","",False),
 ("E35","Electrical","Meter stack, 3 positions, ringless, 400 A bus, each position for a 150 A meter-main, with 3 x 150 A meter-main breakers (390)","3-gang meter stack 400 A with 150 A main breakers (Eaton / Siemens / Square D, utility-approved)","each","DESIGN: utility (Mon Power) approved; positions must take 150 A meter-mains; 22 kA (E-008).",True),
 ("E36","Electrical","Meter socket, 2 meters, with service disconnects MB-A1 175 A, MB-A2 100 A, MB-B 150 A (441)","2-position meter socket + main breakers / disconnects (utility-approved)","set","DESIGN: utility (Mon Power) approved; 22 kA (EB-008).",True),
 ("E37","Electrical","Service entrance: conductors (aluminum), conduit / weatherhead, ground rods, bonding (allowance)","500 / 350 kcmil Al XHHW-2 service conductors + 2 in. PVC + ground rods","set","",False),
 ("E38","Electrical","Feeders, meters to panels: aluminum SER / XHHW-2 (2/0 - 4/0 Al)","2/0 - 4/0 Al SER cable","ft","DESIGN: sizes on E-004 / EB-004 (150-175 A).",False),
+("E39","Electrical","NM-B 4/2 with ground (441 AH-1, 60 A), 50 ft","Southwire 4/2 NM-B by the foot","50 ft","",False),
 # ---------------- INSULATION / AIR SEALING
 ("I01","Insulation","(not used: spray foam; standard batts instead)","-","board ft","",False),
 ("I02","Insulation","(not used: dense-pack cellulose)","-","bag","",False),

@@ -64,7 +64,7 @@ HP_CHARGE_FT = 15                         # line-set length the factory charge c
 HP_CAP = {47: 1.00, 17: 0.60}
 # Indoor: Goodman AWST wall-mount air handler, electric heat strips and a pull-out disconnect built in, upright only. Cabinet 20-1/4 W x
 # 16-1/8 D x 36 H in.; supply out the top, return into its bottom; blower 520 to 845 CFM. 240 V.
-AH = {(1.5, 5): dict(model="AWST18SU1305", kw=5, mca=28.3, mop=30), (2.0, 8): dict(model="AWST24SU1308", kw=8, mca=41.3, mop=45),
+AH = {(1.5, 5): dict(model="AWST18SU1305", kw=5, mca=28.3, mop=30), (1.5, 8): dict(model="AWST18SU1308", kw=8, mca=41.3, mop=45), (2.0, 8): dict(model="AWST24SU1308", kw=8, mca=41.3, mop=45),
       (2.0, 10): dict(model="AWST24SU1310", kw=10, mca=53.3, mop=60)}
 AH_CAB = (20.25, 16.125, 36.0)            # W, D, H in.
 AH_CFM = (520, 845)
@@ -74,9 +74,17 @@ AMST = dict(model="AMST24BU1300", cab=(17.5625, 21.0, 45.0), kits={5: ("HKTSD05X
 STRIPS = (5, 8, 10)                       # kW at 240 V
 
 
-def strip_kw(H):
-    """Backup heat: the smallest strip size whose output covers the design heat loss at the 99 % temperature."""
-    return next(k for k in STRIPS if k * 3412 >= H)
+HP_0F = {1.5: 6030, 2.0: 7900}          # heat pump output at 0 F, Btu/h (Goodman SS-GLZS4B-R32 expanded heating data)
+COLD = -25                              # owner (14 Dec 2026): no cold-weather problems, colder than last year's -15 F too
+
+
+def strip_kw(H, Hx=None, tons=None):
+    """Backup heat (owner, 14 Dec 2026: no problems with tenants in a cold snap): the smallest strip size that (1) alone carries the
+    heat loss at last year's -15 F (Hx), so the flat stays warm even with the heat pump off (defrost, a fault), and (2) with the heat
+    pump's 0 F output carries the loss at -25 F. Without Hx: the design loss at 9 F."""
+    if Hx is None: return next(k for k in STRIPS if k * 3412 >= H)
+    Hc = H * (DES["t_in_h"] - COLD) / (DES["t_in_h"] - DES["t_out_h"])
+    return next(k for k in STRIPS if k * 3412 >= Hx and k * 3412 + HP_0F[tons] >= Hc)
 
 
 def hp_cap(tons, T):
@@ -268,7 +276,7 @@ def system(k):
     tons_min = max(1.5, tons_calc)                                # 1.5 ton is the smallest ducted split commonly made (store units)
     tons = tons_min
     while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5     # the reported 105 F: the unit covers it at full output
-    kw = strip_kw(H)
+    kw = strip_kw(H, X["H"], tons)
     if (tons, kw) not in AH: raise SystemExit(f"system {k}: {tons} ton with {kw} kW strips: no AWST model listed for it (b390_mq.AH)")
     cfm = int(round(min(400 * tons, MAX_CFM) / 25) * 25)
     for (fs, ns), (fh, nh) in MERGE.items():

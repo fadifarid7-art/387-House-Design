@@ -52,7 +52,7 @@ APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electr
 # these match. Loads: heat pump = its MCA x 240 V (the worst case, as for an air conditioner); air handler = strips kW + blower.
 AC = {"A": dict(ton=1.5, mca=11.2, mocp=15, blower=2.0, kw=5, ah="AWST18SU1305", ah_mca=28.3, ah_mop=30, hp="GLZS4BA1810"),
       "B": dict(ton=1.5, mca=11.2, mocp=15, blower=2.0, kw=5, ah="AWST18SU1305", ah_mca=28.3, ah_mop=30, hp="GLZS4BA1810"),
-      "C": dict(ton=2.0, mca=11.2, mocp=15, blower=2.0, kw=8, ah="AWST24SU1308", ah_mca=41.3, ah_mop=45, hp="GLZS4BA2410")}
+      "C": dict(ton=2.0, mca=11.2, mocp=15, blower=2.0, kw=10, ah="AWST24SU1310", ah_mca=53.3, ah_mop=60, hp="GLZS4BA2410")}   # 10 kW: owner, 14 Dec 2026 (cold snaps)
 EWH = {"C": ("Electric wall heater EWH-1, stair hall 213", 1000)}         # 240 V, built-in thermostat (M-001): heat only, on panel C
 FLATS = {"A": dict(name="Lower flat", short="lower", levels=(3,), sa=3, baths=2, beds=2),
          "B": dict(name="Middle flat", short="middle", levels=(4,), sa=3, baths=2, beds=2),
@@ -191,7 +191,7 @@ def service_load():
 
 # ---------------------------------------------------------------------------------------------- conductor sizing tables (copper / aluminum, 75 C column of Table 310.16)
 T31016 = [("8", 50, None), ("6", 65, 50), ("4", 85, 65), ("3", 100, 75), ("2", 115, 90), ("1", 130, 100), ("1/0", 150, 120), ("2/0", 175, 135), ("3/0", 200, 155),
-          ("4/0", 230, 180), ("250 kcmil", 255, 205), ("300 kcmil", 285, 230), ("350 kcmil", 310, 250), ("400 kcmil", 335, 270), ("500 kcmil", 380, 310)]
+          ("4/0", 230, 180), ("250 kcmil", 255, 205), ("300 kcmil", 285, 230), ("350 kcmil", 310, 250), ("400 kcmil", 335, 270), ("500 kcmil", 380, 310), ("600 kcmil", 420, 340)]
 T31012 = {100: ("4", "2"), 110: ("3", "1"), 125: ("2", "1/0"), 150: ("1", "2/0"), 175: ("1/0", "3/0"), 200: ("2/0", "4/0"), 225: ("3/0", "250 kcmil")}
 
 
@@ -207,7 +207,7 @@ def next_rating(a, ratings=(100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 40
 
 
 CONDUCTOR_AREA = {"1": .1562, "1/0": .1855, "2/0": .2223, "3/0": .2679, "4/0": .3237, "250 kcmil": .3970, "300 kcmil": .4608, "350 kcmil": .5242,
-                  "400 kcmil": .5863, "500 kcmil": .7073}                                    # THWN-2 / XHHW-2, sq in (Chapter 9 Table 5)
+                  "400 kcmil": .5863, "500 kcmil": .7073, "600 kcmil": .8676}                                    # THWN-2 / XHHW-2, sq in (Chapter 9 Table 5)
 SCH80_40 = [("1-1/4 in.", .495), ("1-1/2 in.", .684), ("2 in.", 1.150), ("2-1/2 in.", 1.647), ("3 in.", 2.577), ("3-1/2 in.", 3.475), ("4 in.", 4.503)]   # 40 % fill
 
 
@@ -218,9 +218,9 @@ def conduit(size, al=False, n=3):
 
 
 # ---------------------------------------------------------------------------------------------- available fault current (point-to-point, NEC 110.9, 110.10, 110.24)
-R_CU = {"2": .19, "1": .15, "1/0": .12, "2/0": .10, "3/0": .077, "4/0": .062, "250 kcmil": .052, "300 kcmil": .044, "350 kcmil": .038, "500 kcmil": .027}
-R_AL = {"2": .31, "1": .25, "1/0": .20, "2/0": .16, "3/0": .13, "4/0": .10, "250 kcmil": .085, "300 kcmil": .071, "350 kcmil": .061, "500 kcmil": .043}
-X_PVC = {"2": .045, "1": .046, "1/0": .044, "2/0": .043, "3/0": .042, "4/0": .041, "250 kcmil": .041, "300 kcmil": .041, "350 kcmil": .040, "500 kcmil": .039}   # ohms / 1,000 ft, Ch. 9 Table 9
+R_CU = {"2": .19, "1": .15, "1/0": .12, "2/0": .10, "3/0": .077, "4/0": .062, "250 kcmil": .052, "300 kcmil": .044, "350 kcmil": .038, "400 kcmil": .033, "500 kcmil": .027, "600 kcmil": .023}
+R_AL = {"2": .31, "1": .25, "1/0": .20, "2/0": .16, "3/0": .13, "4/0": .10, "250 kcmil": .085, "300 kcmil": .071, "350 kcmil": .061, "400 kcmil": .054, "500 kcmil": .043, "600 kcmil": .036}
+X_PVC = {"2": .045, "1": .046, "1/0": .044, "2/0": .043, "3/0": .042, "4/0": .041, "250 kcmil": .041, "300 kcmil": .041, "350 kcmil": .040, "400 kcmil": .040, "500 kcmil": .039, "600 kcmil": .039}   # ohms / 1,000 ft, Ch. 9 Table 9
 SOURCE = dict(kva=100, z=1.5, tol=.9, xr=2.0, drop=("4/0", 40), sec=25)       # assumed utility transformer and drop until Mon Power gives its figure
 RATINGS = (10000, 22000, 42000, 65000)
 

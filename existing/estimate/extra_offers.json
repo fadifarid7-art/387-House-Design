@@ -207,9 +207,9 @@
  "M03": [
   {
    "store": "Got Ductless (online)",
-   "product": "Goodman AWST24SU1308 2 ton wall-mount air handler, 8 kW heat, R-32",
-   "price_per_unit": 1028.0,
-   "url": "https://gotductless.com/products/goodman-awst24su1308-2-ton-air-handler-r32"
+   "product": "Goodman AWST24SU1310 2 ton wall-mount air handler, 10 kW heat, R-32",
+   "price_per_unit": 1037.0,
+   "url": "https://gotductless.com/products/goodman-awst24su1310-2-ton-air-handler-r32"
   }
  ],
  "E31": [
@@ -250,6 +250,14 @@
    "product": "Square D Homeline 20 A dual function CAFCI/GFCI breaker HOM120DFC (live 14 Dec 2026)",
    "price_per_unit": 66.8,
    "url": "https://www.homedepot.com/s/HOM120DFC"
+  }
+ ],
+ "M01B": [
+  {
+   "store": "Got Ductless (online)",
+   "product": "Goodman AWST18SU1308 1.5 ton wall-mount air handler, 8 kW heat, R-32",
+   "price_per_unit": 1002.0,
+   "url": "https://gotductless.com/products/goodman-awst18su1308-1-5-ton-air-handler-r32"
   }
  ]
 }
