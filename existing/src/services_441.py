@@ -27,9 +27,9 @@ CABLE_MAT = {"14": "white", "12": "yellow", "6": "black"}
 # Heights over the joists' bottom (ft). Every hole meets IRC R502.8.1 on the assumed 2x10 (9-1/4 in.): 2 in. or more from the top, the bottom
 # and any other hole, no bigger than 1/3 of the depth; NM-B 1-1/4 in. or more from the edge (NEC 300.4(A)(1)). holes() checks each one.
 CABLE_Z0, CABLE_ZB = 0.36, 0.08             # the cables' band, 4.3 to 5.3 in. (each circuit its own height in it: never two in one place)
-Z_BORE = {"G": 0.24, "CW": 0.24, "HW": 0.52}   # pipes across the joists: gas and cold 2.9 in. up, hot 6.2 in. up (a hot over a cold in one lane: 2.4 in.
+Z_BORE = {"CW": 0.24, "HW": 0.52}             # pipes across the joists: cold 2.9 in. up, hot 6.2 in. up (a hot over a cold in one lane: 2.4 in.
                                                 # between their holes); 1 to 1-1/2 in. holes
-Z_BAY = {"G": 0.12, "CW": 0.64, "HW": 0.64}     # pipes along a bay (no holes): gas under the cables' band, water over it
+Z_BAY = {"CW": 0.64, "HW": 0.64}               # pipes along a bay (no holes): water over the cables' band (no gas: all-electric, owner 14 Dec 2026)
 HOLE_EDGE, HOLE_GAP = 2.0 / 12, 2.0 / 12    # R502.8.1
 PEX_OD = {"1-1/4": 1.375, "1": 1.125, "3/4": 0.875, "1/2": 0.625}                     # the P set's water is PEX-A
 STEEL_OD = {"1-1/4": 1.66, "1": 1.32, "3/4": 1.05, "1/2": 0.84, "2": 2.375, "3": 3.5, "1-1/2": 1.9, "4": 4.5}
@@ -44,12 +44,10 @@ ROUTE_441B = {
 }
 
 # Pipe moves (each a #60 coordination item): the water mains cross the joists in two lanes between the register boots on the north wall
-# (y 15.15) and DH-1's bay (y 16.08 on), hot over cold; the gas crosses south of DH-1 and its duct (y 18.73) and clear of EF-1D's housing;
+# (y 15.15) and DH-1's bay (y 16.08 on), hot over cold;
 # the 2 in. condensate hangs under the joists, sloped 1/8 in. per ft.
 WATER_Y = {"CW": {15.85: 15.55, 16.15: 15.85, 15.32: 15.85}, "HW": {16.75: 15.55, 16.45: 15.85}}
 WATER_Y_125 = {16.15: 16.2}                 # the 1-1/4 in. main (east of x 20.45): its own lane
-GAS_441B = {8.2: [(8.2, 29.62), (8.2, 18.9), (21.8, 18.9), (21.8, 17.3)],         # riser moved 3-1/2 in. west, off the second line's
-            8.62: [(8.62, 29.62), (8.62, 19.25), (22.17, 19.25), (22.17, 17.7)]}
 CD_441B = [(22.11, 17.5), (22.11, 16.85), (29.85, 16.85), (29.85, 15.25)]          # hung: under EF-1C's run (y 17.28), north of it
 
 
@@ -62,7 +60,6 @@ def tour_pipe(p):
         od = PEX_OD.get(sz, 0.875) / 12
     else:
         od = STEEL_OD.get(sz, 0.84) / 12
-    if p["sy"] == "G": pts = GAS_441B.get(round(pts[0][0], 2), pts)
     if p["sy"] == "CD": return CD_441B, "hung", od
     out = [pts[0]]
     for q in pts[1:]:
@@ -145,7 +142,7 @@ def build(lv, devices):
         if how == "hung":                                              # under the joists on clevis hangers, sloped to its end
             fall = (0.125 if p["sy"] == "CD" else 0.25) / 12
             z = h - 0.03 - od / 2; P3 = []
-            if p["sy"] == "CD": P3.append((path[0][0], path[0][1], top + 0.05))                 # down from the furnace closet above
+            if p["sy"] == "CD": P3.append((path[0][0], path[0][1], top + 0.05))                 # down from the mech. closet above
             run = 0.0
             for i, (a, b) in enumerate(path):
                 if i: run += math.dist(path[i - 1], (a, b))

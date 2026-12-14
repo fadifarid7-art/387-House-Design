@@ -22,18 +22,18 @@ import b390_eq as q  # noqa: E402
 DES = dict(t_out_h=9, t_in_h=70, t_out_c=87, t_in_c=75, gr=30, zone="5A", place="Morgantown WV (Hart Field)")
 DTH = DES["t_in_h"] - DES["t_out_h"]; DTC = DES["t_out_c"] - DES["t_in_c"]
 # The owner's reported extremes last year. Manual J sizes to the 1 % / 99 % design values above (sizing to records oversizes); the equipment is
-# then checked against these: furnaces must carry the heat loss at -15 F, and the condensers at full output must give at least
-# 90 % of the 105 F load (indoor drifts a degree or two at the peak, no more).
+# then checked against these: the heat pump at full output must give at least 90 % of the 105 F load (indoor drifts a degree or two at
+# the peak, no more); at -15 F the backup strips (plus what the heat pump still gives) are compared with the loss and the result printed.
 EXTREME = dict(t_out_h=-15, t_out_c=105, gr=40)
 CAP_105 = 0.92            # condenser output at 105 F outdoor as a share of its rating at 95 F (typical; check the unit's extended performance table)
 MAX_CFM = 700             # 14 x 8 in. trunk at 900 fpm, the most the duct takes
 # ---------------------------------------------------------------------------------------------- envelope after the gut (assumed: insulated while the walls are open)
-U = dict(wall=0.070,       # 2x4 wall, R-15 high-density batts or dense-pack cellulose, siding and sheathing: effective about R-14
-         stone=0.065,      # lower flat stone foundation wall with a new 2x4 wall inside it, R-15
+U = dict(wall=0.075,       # 2x4 wall, R-15 batts (high density) + standard air sealing, siding and sheathing: about R-13 through studs and batts together
+         stone=0.065,      # lower flat stone foundation wall with a new 2x4 wall inside it, R-15 batts
          window=0.50,      # existing double-pane vinyl windows (kept); SHGC below
-         door=0.35, ceil=0.026,   # attic flat ceiling and the eave floors over the upper flat's main floor: R-49 blown
-         roof=0.026,       # attic sloped ceilings: R-38 closed-cell foam under the roof deck (fur the rafters if under 6 in. deep)
-         knee=0.033)       # attic knee walls to the eave spaces: R-30 (2x6 knee walls, or 2x4 + 1-1/2 in. foam board)
+         door=0.35, ceil=0.026,   # attic flat ceiling and the eave floors over the upper flat's main floor: R-49 blown (or batts)
+         roof=0.036,       # attic sloped ceilings, VENTED: 1 in. baffle + R-30 high-density batts (R-30C, 8-1/4 in.), rafters furred to 9-1/4 in. as needed; soffit and ridge vents
+         knee=0.075)       # attic knee walls to the eave spaces: 2x4, R-15 batts, taped sheathing on the eave side as the air barrier
 SHGC = 0.55
 F_SLAB = 0.55             # lower flat floor on earth: heat loss per ft of exterior wall per F
 ACH_H, ACH_C = 0.35, 0.20 # natural air changes after air sealing during the gut (about 5 ACH50)
@@ -47,13 +47,52 @@ NORTH = np.array(de.FX["north_in_building_frame"]); EAST = np.array([NORTH[1], -
 SYSTEMS = {"A": dict(levels={3: None}, name="Lower flat"), "B": dict(levels={4: None}, name="Middle flat"),
            "C": dict(levels={5: None, 6: None}, name="Upper flat (main floor + attic)")}
 NOT_SERVED = {"closet", "mech", "laundry"}
-# Upper flat: two zones on one furnace and one condenser. Zone 1 main floor, zone 2 attic, each with its own thermostat; motorized dampers.
-# Owner, 12 Dec 2026: store equipment, one standard 2-stage 14 in. furnace type for all three flats and an ordinary single-stage condenser.
-# A single-stage condenser always moves its full airflow, so when only the attic calls, the air its ducts cannot take goes back to the
-# return through a barometric BYPASS damper (BP-C) in the closet, and the zone panel's leaving-air sensor stops the compressor before the
-# coil can freeze (and drops the furnace to low fire). min_cfm: the airflow zone 2's ducts are sized for; max_cfm: the most they take alone
+# Upper flat: two zones on one air handler and one heat pump. Zone 1 main floor, zone 2 attic, each with its own thermostat; motorized dampers.
+# Owner, 14 Dec 2026: all electric, no gas. Each flat: a single-stage heat pump (Goodman GLZS4B, R-32) outdoors and a wall-mount air handler
+# with built-in electric backup strips (Goodman AWST) in the closet. The blower always moves its full airflow, so when only the attic calls,
+# the air its ducts cannot take goes back to the return through a barometric BYPASS damper (BP-C) in the closet, and the zone panel's
+# leaving-air sensor stops the compressor before the coil can freeze (cooling) or the supply air gets too hot (heating). min_cfm: the airflow zone 2's ducts are sized for; max_cfm: the most they take alone
 # (the two 8 in. ducts at about 570 fpm, still quiet for a short run); the bypass takes the rest.
 ZONES = {"C": dict(levels=(6,), min_cfm=300, max_cfm=400)}
+# ---------------------------------------------------------------------------------------------- equipment (owner, 14 Dec 2026: all electric)
+# Outdoor: Goodman GLZS4B single-stage heat pump, R-32. Cabinet 29 W x 29 D x 32-1/2 H in.; both sizes MCA 11.2 A, max. breaker 15 A, 240 V;
+# factory charge for 15 ft of line set; liquid 3/8 in., suction 3/4 in.
+HP = {1.5: dict(model="GLZS4BA1810", mca=11.2, mop=15), 2.0: dict(model="GLZS4BA2410", mca=11.2, mop=15)}
+HP_CAB = (29.0, 29.0, 32.5)               # W, D, H in.
+HP_CHARGE_FT = 15                         # line-set length the factory charge covers
+# Heat pump heating output as a share of its nominal size (typical single-stage unit: check the unit's extended heating table)
+HP_CAP = {47: 1.00, 17: 0.60}
+# Indoor: Goodman AWST wall-mount air handler, electric heat strips and a pull-out disconnect built in, upright only. Cabinet 20-1/4 W x
+# 16-1/8 D x 36 H in.; supply out the top, return into its bottom; blower 520 to 845 CFM. 240 V.
+AH = {(1.5, 5): dict(model="AWST18SU1305", kw=5, mca=28.3, mop=30), (2.0, 8): dict(model="AWST24SU1308", kw=8, mca=41.3, mop=45),
+      (2.0, 10): dict(model="AWST24SU1310", kw=10, mca=53.3, mop=60)}
+AH_CAB = (20.25, 16.125, 36.0)            # W, D, H in.
+AH_CFM = (520, 845)
+AH_BLOWER_A = 2.0                         # blower motor, A at 240 V (about; the nameplate MCA includes it)
+# Fallback where an AWST does not fit a closet with its 30 in. service space (not needed: all three fit, M-001):
+AMST = dict(model="AMST24BU1300", cab=(17.5625, 21.0, 45.0), kits={5: ("HKTSD05X1", 4.8, 30.8, 35), 8: ("HKTSD08X1", 8.0, 47.0, 50)})
+STRIPS = (5, 8, 10)                       # kW at 240 V
+
+
+def strip_kw(H):
+    """Backup heat: the smallest strip size whose output covers the design heat loss at the 99 % temperature."""
+    return next(k for k in STRIPS if k * 3412 >= H)
+
+
+def hp_cap(tons, T):
+    """Heat pump heating output (Btu/h) at outdoor T F: a straight line through the 47 F and 17 F points, never below 0."""
+    c47, c17 = HP_CAP[47] * tons * 12000, HP_CAP[17] * tons * 12000
+    return max(0.0, c17 + (c47 - c17) * (T - 17) / 30)
+
+
+def balance(s):
+    """Balance point: the outdoor temperature where the heat pump alone just meets the loss (below it the strips help)."""
+    loss = lambda T: s["H"] * (DES["t_in_h"] - T) / DTH
+    T = 60.0
+    while T > -30 and hp_cap(s["tons"], T) >= loss(T): T -= .5
+    return T
+
+
 BYPASS_SIZES = ((8, 260), (10, 410), (12, 600))     # barometric bypass damper, round: about 75 % of the makers' ratings at 0.5 in. w.c.
 
 
@@ -224,12 +263,13 @@ def system(k):
     """All loads of one flat (system): rooms, infiltration, ventilation, totals, equipment, room airflow."""
     D = _loads(k); X = extreme(k)
     rl, vol, inf_h, inf_c, vent, lat, H, Cs, Ct, npeople = (D[x] for x in ("rl", "vol", "inf_h", "inf_c", "vent", "lat", "H", "Cs", "Ct", "npeople"))
-    # equipment (Manual S: cooling 90 to 115 % of the total load; furnace output at least the heat loss)
+    # equipment (Manual S: cooling 90 to 115 % of the total load; backup strips cover the heat loss at the 99 % design temperature)
     tons_calc = next(t for t in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0) if t * 12000 >= Ct * 0.95)
     tons_min = max(1.5, tons_calc)                                # 1.5 ton is the smallest ducted split commonly made (store units)
     tons = tons_min
     while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5     # the reported 105 F: the unit covers it at full output
-    furn = next(fz for fz in (40000, 60000, 80000) if fz * .96 >= max(H, X["H"]))
+    kw = strip_kw(H)
+    if (tons, kw) not in AH: raise SystemExit(f"system {k}: {tons} ton with {kw} kW strips: no AWST model listed for it (b390_mq.AH)")
     cfm = int(round(min(400 * tons, MAX_CFM) / 25) * 25)
     for (fs, ns), (fh, nh) in MERGE.items():
         xs = next((x for x in rl if x["fl"] == fs and x["r"]["no"] == ns), None); xh = next((x for x in rl if x["fl"] == fh and x["r"]["no"] == nh), None)
@@ -254,7 +294,7 @@ def system(k):
     for x in served:
         if id(x) in fixed: x["cfm"] = 30
     out = dict(k=k, rooms=rl, served=served, vol=vol, inf_h=inf_h, inf_c=inf_c, vent=vent, lat=lat, H=H, Cs=Cs, Ct=Ct, tons=tons, tons_calc=tons_calc, tons_min=tons_min,
-               furn=furn, cfm=cfm, shr=Cs / Ct, npeople=npeople, ext=X, summer=None)
+               kw=kw, ah=AH[(tons, kw)], hp=HP[tons], cfm=cfm, shr=Cs / Ct, npeople=npeople, ext=X, summer=None)
     for x in served: x["cfm_size"] = max(x["cfm"], x["cfm_old"])         # registers and ducts sized for a little more than the balanced airflow
     if k in ZONES:                                                 # zone 2 alone must carry the equipment's lowest airflow
         z2 = [x for x in served if x["fl"] in ZONES[k]["levels"]]
@@ -346,14 +386,14 @@ def jump(cfm):
     return 14
 
 
-AC_ELEC = {1.5: (12.8, 15), 2.0: (16.8, 20), 2.5: (15.0, 25), 3.0: (18.0, 30), 3.5: (21.0, 35)}       # MCA / max. breaker of the store unit (Goodman GLXS4BA1810 / 2410, as 441); another unit: use its nameplate. The electrical (b390_eq.AC) uses these
+AC_ELEC = {t: (HP[t]["mca"], HP[t]["mop"]) for t in HP}       # MCA / max. breaker of the outdoor heat pump (Goodman GLZS4BA1810 / 2410); the electrical (b390_eq.AC) uses these
 LINESET = {1.5: ('3/8"', '3/4"'), 2.0: ('3/8"', '3/4"'), 2.5: ('3/8"', '7/8"'), 3.0: ('3/8"', '7/8"'), 3.5: ('3/8"', '7/8"')}
 
 
 if __name__ == "__main__":
     for k in SYSTEMS:
         s = system(k)
-        print(f"{k}: heat {s['H']:,.0f}  cool S {s['Cs']:,.0f} L {s['lat']:,.0f} T {s['Ct']:,.0f} (SHR {s['shr']:.2f})  -> {s['tons']} ton, furnace {s['furn']:,} in, "
+        print(f"{k}: heat {s['H']:,.0f}  cool S {s['Cs']:,.0f} L {s['lat']:,.0f} T {s['Ct']:,.0f} (SHR {s['shr']:.2f})  -> {s['tons']} ton, {s['hp']['model']} + {s['ah']['model']} ({s['kw']} kW), "
               f"{s['cfm']} CFM, vent {s['vent']:.0f} CFM, vol {s['vol']:.0f}")
         for x in s["rooms"]:
             r = x["r"]

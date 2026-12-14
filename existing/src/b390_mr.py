@@ -33,14 +33,14 @@ FLAT = {3: "A", 4: "B", 5: "C", 6: "C"}
 TRUNK_W = 14 / 12                              # 14 x 8 in. trunk, fits one joist bay at 16 in. o.c.
 TRUNK_SIZE = "14 x 8"
 
-# Supply trunks (plan ft). From the furnace's supply plenum, in the ceiling framing.
+# Supply trunks (plan ft). From the air handler's supply plenum (on its top), in the ceiling framing.
 TRUNK = {3: [[(18.9, 5.83), (18.9, 11.95)], [(15.3, 11.95), (22.6, 11.95)], [(15.3, 11.95), (15.3, 16.1), (6.5, 16.1)]],
          4: [[(13.35, 7.35), (12.4, 7.35), (12.4, 13.0)], [(13.35, 7.35), (13.35, 5.55), (22.8, 5.55), (22.8, 15.6)]],      # from F-B's centre line
          5: [[(16.45, 11.0), (16.45, 17.0), (4.5, 17.0)], [(16.45, 17.0), (20.6, 17.0)]]}
-# Return: filter grille in a wall of one of these rooms, box behind it, duct to the drop beside the furnace (into its return platform).
+# Return: filter grille in a wall of one of these rooms, box behind it, duct to the drop beside the air handler (into the sealed return box under it).
 RET = {3: dict(rooms=("107",), drop=(20.95, 5.1), name="R-A"), 4: dict(rooms=("207", "210"), drop=(13.25, 9.1), name="R-B"),
        5: dict(rooms=("301", "306"), drop=(16.2, 10.5), name="R-C1", through=True)}
-RET2 = dict(fl=6, rooms=("405",), name="R-C2", cfm=160, drop=(18.5, 12.4))      # attic: high wall return at the top of the stair, stack down, duct to F-C
+RET2 = dict(fl=6, rooms=("405",), name="R-C2", cfm=160, drop=(18.5, 12.4))      # attic: high wall return at the top of the stair, stack down, duct to AH-C
 VENTLESS = {}                                   # every dryer vented; long-radius elbows keep them within 35 ft equivalent
 ELBOW_EQ = 1.75
 SLEEVE_LS = (1.15, 25.9)            # inside face of the lower flat's south wall, 1'-2" from the south-west corner: the three line sets go out here to the west pocket                                 # IRC Table M1502.4.5.1: 6 in. radius smooth 90 degree elbow = 1'-9" (mitered 4 in. radius = 5 ft)
@@ -273,7 +273,7 @@ def fixtures(fl):
 
 
 def plenum(space):
-    """The furnace's supply plenum, on top of it (plan outline)."""
+    """The air handler's supply plenum, on top of it (plan outline; fixture key "furnace" kept)."""
     f = next(f for f in b.LV[space]["fx"] if f[0] == "furnace"); return box(*f[1:5])
 
 
@@ -557,7 +557,7 @@ def layout(space):
         zone2 = FLAT[fl] in mq.ZONES and fl in mq.ZONES[FLAT[fl]]["levels"]
         cm = cost_map(g, fl, own, "return" if zone2 else "supply"); tip = (rg["p"][0] - rg["n"][0] * .12, rg["p"][1] - rg["n"][1] * .12); gc = g.cell(tip)
         cm[gc] = 1.0
-        if zone2:                                                   # its own duct from the furnace's supply plenum, with a motorized damper
+        if zone2:                                                   # its own duct from the air handler's supply plenum, with a motorized damper
             pl = plenum(space); src = {(i, j): 0.0 for i, j in zip(*np.nonzero(g.mask(pl.exterior.buffer(.15))))}
             for c_ in src: cm[c_] = 1.0
         else:
@@ -653,14 +653,14 @@ def layout(space):
                 out["dry"].append(rec)
             else:
                 out["exh"].append(rec)
-    # ---- vents and line sets: furnace to the chase (one level per space here: the mechanical room's level). The water heaters are electric: no vent
+    # ---- line sets: air handler to the chase (one level per space here: the mechanical room's level). All electric: no flues, no vents
     fl = space; L = b.LV[fl]; ch = box(*CHASE[fl])
     tgt = {(i, j) for i, j in zip(*np.nonzero(g.mask(ch)))}
     mech = {i for i, rr in enumerate(L["rooms"]) if rr["kind"] == "mech"}; bundle = []
     for f in L["fx"]:
         if f[0] not in ("furnace", "twh"): continue
         c = ((f[1] + f[3]) / 2, (f[2] + f[4]) / 2) if f[0] in ("furnace", "twh") else (f[1], f[2])
-        for what in (["vent", "ls"] if f[0] == "furnace" else ["vent"]):
+        for what in (["ls"] if f[0] == "furnace" else []):
             cm = cost_map(g, fl, mech, "vent"); cm[g.blocked & g.mask(ch.buffer(.4) if fl in b.CHASE_BOX else ch)] = 1.0   # a framed chase: straight through its wall
             fp = box(*f[1:5]) if f[0] in ("furnace", "twh") else Point(c).buffer(.92)
             for i, j in zip(*np.nonzero(g.mask(fp))): cm[i, j] = min(cm[i, j], 1.0)
@@ -668,7 +668,7 @@ def layout(space):
             cells = dijkstra(g, cm, src, tgt)
             if not cells: out["problems"].append(f"{what} from the {f[0]}: no route to the chase"); continue
             path = corners(g, cells)
-            bundle.append(path)                                   # vents and line sets run together: no penalty between them
+            bundle.append(path)
             out["vent" if what == "vent" else "ls"].append(dict(path=path, what=f[0], fl=fl))
     for path in bundle: g.occupy(path, r_on=.2, r_near=.4, on=20, near=2)
     if space == 3:                                                    # the three line sets together: chase -> lower flat ceiling -> wall sleeve over the west pocket

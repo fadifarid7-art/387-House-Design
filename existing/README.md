@@ -135,8 +135,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   (basement, part of the first-floor flat), D-102 and D-103 (first- and second-floor flats, 2 bed / 2 bath each, stacked). Two units
   under the IRC (Apt A = first floor + basement, Apt B = second floor). Bath 1 is in bedroom 1's north-east corner (8'-0" x 5'-0") on
   both floors; the old bath 1 and the laundry room are out, so living, dining and kitchen are one room; a 24 in. washer and vented
-  dryer stand under the kitchen's south counter on bath 2's wall. Each apartment's furnace and water heater stand in a closet in the
-  old W/D and linen spot (doors to the hall); the basement storage is one room with one appliance, the dehumidifier DH-1. DH-1 is a 70-pint ducted dehumidifier on an automatic humidistat (50 %, adjustable 40-60 %): it breathes in from the storage through a louvered door, discharges into F-1's supply trunk so the basement registers along the trunk deliver dry air, calls F-1's blower on low, and drains its condensate by gravity to a floor drain, FD-B, tied into the building drain (no pump). It is on its own 20 A GFCI circuit on P-1 (not SP-B), so switching the basement off leaves it running; the breaker is labelled LEAVE ON. Moisture notes on D-101: downspouts and grading first; a sealed 10-12 mil sheet over exposed earth; the slab moisture-tested, sealed and given a dimple mat or epoxy coating; foam board on the walls with no poly; exposed pipes insulated. Bath 2's east wall moves 5-1/4 in.
+  dryer stand under the kitchen's south counter on bath 2's wall. Each apartment's air handler (all-electric heat pump, owner 14 Dec 2026) and water heater stand in a closet in the
+  old W/D and linen spot (doors to the hall); the basement storage is one room with one appliance, the dehumidifier DH-1. DH-1 is a 70-pint ducted dehumidifier on an automatic humidistat (50 %, adjustable 40-60 %): it breathes in from the storage through a louvered door, discharges into AH-1's supply trunk so the basement registers along the trunk deliver dry air, calls AH-1's blower on low, and drains its condensate by gravity to a floor drain, FD-B, tied into the building drain (no pump). It is on its own 20 A dual-function (AFCI + GFCI) circuit on P-1 (not SP-B), so switching the basement off leaves it running; the breaker is labelled LEAVE ON. Moisture notes on D-101: downspouts and grading first; a sealed 10-12 mil sheet over exposed earth; the slab moisture-tested, sealed and given a dimple mat or epoxy coating; foam board on the walls with no poly; exposed pipes insulated. Bath 2's east wall moves 5-1/4 in.
   west for the closet's depth (owner to approve). Today's walls from the scan are drawn grey under the new layout. A 6 in. pipe chase
   (hatched) stands behind the toilet and vanity of each bath on both floors, because the baths' north wall sits on the basement's
   foundation wall and no pipe can go down inside it (owner to approve).
@@ -149,17 +149,17 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   and Apt B's two water pipes to bath 1 pass south of B-2's posts (a 3 x 4 in. box in bedroom 1's entry corner, `PBOX2`).
   `python3 src/b441_st.py` checks every beam against every trade (CLASH / NOTE / OK).
 - `drawings/441-Baird_Plumbing_Draft.pdf` (`src/b441_pr.py` the ONE pipe model and its checks, `src/b441_p.py` the sheets): 441's
-  plumbing and gas, draft 1, in the fabrication look the owner picked (two-line pipes at their real width, one colour per system,
+  plumbing, draft 1 (no gas: all-electric, owner 14 Dec 2026; Mountaineer Gas removes the meters and caps the service), in the fabrication look the owner picked (two-line pipes at their real width, one colour per system,
   a material list per sheet). One system per sheet: PB-001 notes, fixtures and sizing; PB-101 to PB-103 water (basement, first,
-  second); PB-201 to PB-203 drains; PB-301 to PB-303 vents; PB-401 gas; then PB-501 to PB-503, every pipe and every duct of the
+  second); PB-201 to PB-203 drains; PB-301 to PB-303 vents (no gas sheet: all-electric); then PB-501 to PB-503, every pipe and every duct of the
   mechanical model on one plan per space, with the model's own checks (pipes against the ducts in the same layer, the joists, the
   roof terminals' distances). No open item in the model (the soffit was widened, below). ASSUMED and marked
   on the sheets: the water service's entry, the sewer's exit and depth, the joists (north-south, 16 in. o.c.).
   `python3 src/b441_p.py` builds the set (`python3 src/b441_p.py PB-102` one sheet's PNG); `python3 src/b441_pr.py` prints the checks.
-  HOOKUPS in the two mech. closets: the connection points of each furnace, coil and water heater (gas inlet, condensate outlet, cold
-  and hot nipples, blower, relief valve, pan outlet) are in `b441_mr.py` (`WH_COLD`, `WH_HOT`, `F_GAS`, `F_CD`, `HOOK` heights...);
-  the gas, water, condensate and pan-drain pipes that land on them are in `b441_pr.py`. `pr.hookups()` lists every connection and
-  says whether a pipe lands on it and runs unbroken to its riser, stack or roof kit; any NOT JOINED is a PROBLEM. The list is printed
+  HOOKUPS in the two mech. closets: the connection points of each air handler and water heater (all-electric since 14 Dec 2026:
+  condensate outlet, cold and hot nipples, relief valve, pan outlet) are in `b441_mr.py` (`WH_COLD`, `WH_HOT`, `F_CD`, `HOOK` heights...);
+  the water, condensate and pan-drain pipes that land on them are in `b441_pr.py`. `pr.hookups()` lists every connection and
+  says whether a pipe lands on it and runs unbroken to its riser or stack; any NOT JOINED is a PROBLEM. The list is printed
   as a table on MB-401; the closets are drawn with every hookup on MB-401 (plans) and MB-402 (section). Power, service switches
   and thermostat cable wait for the electrical set. "joined" means the model checked it (the pipe starts on the connection and runs
   unbroken to its OWN apartment's riser, stack or kit); "drawn" means drawn on MB-401 / MB-402 but not checked.
@@ -197,8 +197,9 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/441-Baird_Electrical_Draft.pdf` (`src/b441_ed.py` devices, lighting and circuits; `src/b441_eq.py` loads, service,
   feeders, fault current, panel layouts; `src/b441_e.py` the sheets, with 390's symbols and Revit-style schedules): 441's electrical
   draft 1, 21 sheets. EB-001 notes, legend and the checks (switches clear of every door swing, the 6 ft receptacle rule, every room's
-  light); EB-002 NEC 220 standard method (P-1 24.9 kVA, 125 A; SP-B 17.7 kVA, 100 A; Apt B 23.4 kVA, 125 A; building 51.5 kVA,
-  215 A, 4/0 Cu service); EB-003 lighting by room; EB-004 one-line and the south wall (the meters where they are today, beside the
+  light); EB-002 loads, all-electric (owner, 14 Dec 2026), both methods: P-1 Part III 35.0 kVA, 175 A; SP-B Part III 17.7 kVA, 100 A;
+  Apt B 220.82 optional 24.9 kVA (Part III 31.0), 125 A; building Part III 69.8 kVA, 291 A, 350 kcmil Cu service (220.85 / 220.84 gives
+  90.7 kVA and is barred anyway: Apt A is on two feeders); EB-003 lighting by room; EB-004 one-line and the south wall (the meters where they are today, beside the
   basement door, owner 3 Dec 2026; Apt A has two service disconnects at the meter, MB-A1 for P-1 and MB-A2 for the basement panel SP-B, so nothing on P-1 can switch the basement off: owner, 5 Dec 2026; SP-B stands on the south wall just inside the entrance, behind the meters, a 10 ft feeder; its fault current is 11.1 kA there, so it is a 22 kA panel); EB-005 to 007 panels P-1, SP-B, P-2; EB-008 feeders FA, FB, FS (drop 1.1 % or less), fault study (service disconnects 22 kA), equipment,
   internet; EB-101 to 103 lighting plans, EB-111 to 113 power plans, EB-301 to 303 point-by-point. 390's owner choices carried over
   for the 441 owner to confirm (recessed lights only, no closet lights, one fan / light per bath); outdoor receptacles drawn as the
@@ -207,25 +208,23 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/441-Baird_Mechanical_Draft.pdf` (`src/b441_mq.py` loads and equipment, `src/b441_mr.py` routes and checks,
   `src/b441_m.py` sheets, `src/b441_m3.py` the closet plans and section, `src/b441_m4.py` the 3D models, `src/r3d.py` the renderer that
   draws them: depth buffer, sun shadows, glass, finishes): 441's mechanical draft, MB-001 notes and schedules, MB-002 room-by-room
-  loads, MB-003 air distribution, venting and what passes the 1-hr floor, MB-101 to MB-103 plans, MB-201 condensers under the deck,
+  loads, MB-003 air distribution, hood caps and what passes the 1-hr floor, MB-101 to MB-103 plans, MB-201 heat pumps in the open notch,
   MB-202 line sets, MB-401 a plan of each mech. closet as built, MB-402 the section through both closets. The 3D sheets (the 3D half
   of MB-402 and MB-501 to MB-504, rendered models) are ON HOLD until the owner asks for them (`HOLD_3D` in `b441_m.py`); their code
   stays. Drawn for layout draft 14. The apartments are Apt A
   the picture shows there, and the build reports any other label whose point is hidden. The apartments are Apt A
   (first floor + basement) and Apt B (second floor); a register's tag is its apartment and room (A1-KIT = Apt A, first floor, kitchen;
   AL- = Apt A's lower level; B- = Apt B), and each plan label also gives its CFM, kind and size, so the plans read without the
-  schedule. Apt A is one zone: a downflow furnace into exposed ducts on the basement ceiling, floor registers over the basement and
+  schedule. ALL-ELECTRIC (owner, 14 Dec 2026): a heat-pump split per apartment, Goodman GLZS4B outdoors, an air handler with backup heat strips in each closet. Apt A is one zone: a downflow air handler (AMST24, 8 kW) into exposed ducts on the basement ceiling, floor registers over the basement and
   wall registers from three stacks for the rooms over solid ground; the basement has four registers with levers. Apt B: an upflow
-  furnace into the attic over the south part, with a small soffit along the hall and across its mouth for the north rooms. All four
-  appliances vent straight up one chase through the south part's roof. The two first- and second-floor dryers (DV-1, DV-2) go out
+  wall-mount air handler (AWST18, 5 kW) into the attic over the south part, with a small soffit along the hall and across its mouth for the north rooms. No appliance vents: nothing goes through the roof but the two plumbing vents. The two first- and second-floor dryers (DV-1, DV-2) go out
   the west wall where a dryer vents today (owner): the sheets FLAG the caps, 2.7 ft from the county lot line and 2.0 to 2.4 ft from
   the kitchen windows (survey and the city's OK before cutting). Every other exhaust goes out its nearest usable outside wall too
   (owner): EF-1A east, EF-1B west (cap 2.9 ft from the county lot line: flagged), Apt B's two bath fans through the attic and out the
   gable walls. The basement's caps stay in the west wall's south 6 ft and on the south wall (north of that the ground is too high for
   a cap; the east wall has the outside stair). Every floor and ceiling register sits beside a wall with its long side along it, never
   out in a room and never where a bed goes (owner; the model checks it): the first-floor bedrooms' are under the south windows, each
-  fed by a run up in one joist bay of the basement ceiling (`BAY_FROM` in `b441_mr.py`). The two condensers stand under the deck with no grate over them: the bay's two
-  open ends pass their air (keep both ends open and the deck boards gapped). Joists are assumed north-south at 16 in. o.c. (the
+  fed by a run up in one joist bay of the basement ceiling (`BAY_FROM` in `b441_mr.py`). The two heat pumps (29 x 29 in.) stand in the open notch behind the kitchens (MB-201); HP-1's corner is about 9 in. from 390's HP-A (flagged). Joists are assumed north-south at 16 in. o.c. (the
   basement ceiling is covered today): push up one ceiling tile and look before ordering.
 - `drawings/390-Forest_Lot-Lines.pdf` (G-002, `src/b390_lot.py`): the lot lines of parcel 29-83 (both houses are on it) from the county GIS,
   with each line's length, the distances from the two houses' roof edges to the lines and to each other, the neighbouring parcels, the
@@ -242,8 +241,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
     rules; S-101..103 plans (old walls out and what they carry, new walls and what carries them, beams B-1..B-3, posts P1..P4 (B-4, P5, P6 are a contingency note only), chimney
     floor opening); S-201 beam and post checks (preliminary: the engineer sizes); S-202 six framing details.
   - `drawings/441-Baird_Insulation_Draft.pdf` (`src/b441_in.py`): I-001 basis (2015 IECC with WV amendments, zone 5A ASSUMED, existing
-    cavities filled per R503.1.1 as read: the city confirms), assemblies (W1 wall: 2 in. closed-cell foam + dense-pack, W2 the new 2x6
-    recess wall, W3 basement brick wall: 2 in. rigid foam + wool wall, C1 attic floor R-49, R1 rim joists), quantities; I-002 air sealing,
+    cavities filled per R503.1.1 as read: the city confirms), standard insulation (owner, 14 Dec 2026: no spray foam): W1 wall R-15 batts + air sealing, W2 the new 2x6
+    recess wall R-21, W3 basement brick wall: 2 in. rigid foam + wool wall, C1 attic floor R-49, C2 low roof vented, baffles + R-30, RJ rim joists cut-and-seal foam board), quantities; I-002 air sealing,
     ducts, ventilation, testing, order of work; I-101..103 plans; I-201 six details.
   - `drawings/441-Baird_Finishes_Draft.pdf` (`src/b441_fn.py`): F-001 finish codes and rules, F-002 room-by-room schedule, F-101..103 finish
     plans, F-201 numbered sample pictures (A plank, B tile, C paint, D cabinets, E counters, F doors, G hardware) for the owner to pick from.

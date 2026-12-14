@@ -1,7 +1,7 @@
 """390 Forest Ave builder set: electrical, drawn in the look of a Revit set. Sheets E-001 (notes, legend), E-002 / E-003 (calculations, from
 b390_eq), E-004 (service), E-005 to E-007 (panel schedules in Revit's branch-panel layout, with wire and AFCI / GFCI columns), E-008 (feeders,
 equipment connections, internet), E-101 to E-104 lighting and E-111 to E-114 power plans (Revit-standard symbols; circuits wired with home runs),
-E-201 (condenser circuits).
+E-201 (heat pump circuits).
 
 The house is gutted: every panel, circuit, box, device and fixture is new. Devices are placed from the plan model in build390.py:
 general receptacles by the 6 ft rule along each unbroken wall (NEC 210.52(A)), counter receptacles by the 2 ft rule (210.52(C)),
@@ -29,6 +29,16 @@ table = q.rtable                                     # Revit-style schedule tabl
 PW, LT, LS, HV, FD = "#111111", "#111111", "#111111", "#111111", "#111111"          # Revit-style: black line work on a grey background
 HALO = [withStroke(linewidth=1.4, foreground="white")]
 FLAT_OF = {3: "A", 4: "B", 5: "C", 6: "C"}
+
+
+def _check_mech():
+    """q.AC (the electrical inputs) must match the mechanical design (b390_mq: heat pump, air handler, strips)."""
+    import b390_mq as mq
+    for k in "ABC":
+        S = mq.system(k); a = q.AC[k]
+        want = dict(ton=S["tons"], mca=S["hp"]["mca"], mocp=S["hp"]["mop"], kw=S["kw"], ah=S["ah"]["model"], ah_mca=S["ah"]["mca"], ah_mop=S["ah"]["mop"], hp=S["hp"]["model"])
+        bad = {x: (a[x], v) for x, v in want.items() if a[x] != v}
+        if bad: print(f"PROBLEM: b390_eq.AC[{k}] does not match the mechanical design: {bad}")
 
 
 def _mains(sep=", ", last=" and "):
@@ -182,7 +192,7 @@ def ext_face(fl, x=None, y=None, side="y-"):
 
 
 FEEDER_UP = (17.7, 8.25)          # lower flat: where feeders B and C leave the ceiling and go up, inside the old chimney chase's footprint
-AC_LS = (0, (7, 1.6, 1.2, 1.6, 1.2, 1.6))   # condenser circuit route: dash-dot-dot (the beams and ceiling-slope lines of the floor plans are dash-dot)
+AC_LS = (0, (7, 1.6, 1.2, 1.6, 1.2, 1.6))   # heat pump circuit route: dash-dot-dot (the beams and ceiling-slope lines of the floor plans are dash-dot)
 
 
 # ---------------------------------------------------------------------------------------------- design data per level
@@ -228,7 +238,7 @@ def bad_spot(fl, x, y):
 
 
 def beside_tall(fl, x, y):
-    """True if (x, y) is beside a stacked washer / dryer, a fridge, a range, a furnace or a water heater in the same room (not behind a wall)."""
+    """True if (x, y) is beside a stacked washer / dryer, a fridge, a range, an air handler or a water heater in the same room (not behind a wall)."""
     W_ = solid(fl).buffer(-.05)
     for f in b.LV[fl]["fx"]:
         if f[0] not in q.TALL: continue
@@ -443,7 +453,7 @@ def level_devices(fl):
             r = room_of(fl, (f[1] + f[3]) / 2, (f[2] + f[4]) / 2); (px, py), n = snap(fl, f[3] - .2, f[4] + .45); fa = flat_of(fl, r)
             D.append(dev("D", px, py, n=n, flat=fa, ckt="MECH", room=r["no"], lab="WH")); continue
         if k == "wh":                                               # electric tank heater: hard-wired (J on its own 30 A 2-pole circuit) + the MECH receptacle for its
-            sx_, sy_ = {4: (16.3, 8.4), 3: (20.6, 9.2)}.get(fl, (f[1], f[2]))   # leak shutoff valve (A, B) and the condensate pump (B, C). Middle: chase wall past the tank;
+            sx_, sy_ = {4: (16.3, 8.4), 3: (20.6, 9.2)}.get(fl, (f[1], f[2]))   # air handler service and condensate pump (210.63; B, C pumped). Middle: chase wall past the tank;
             r = room_of(fl, f[1], f[2]); (px, py), n = snap(fl, sx_, sy_); fa = flat_of(fl, r)   # lower: north wall beside the tank, on the aisle
             D.append(dev("D", px, py, n=n, flat=fa, ckt="MECH", room=r["no"], lab="MECH"))
             jo = WH_J.get(fl, (0, .5))                                 # J on the tank's top, on the side its home run leaves from
@@ -458,7 +468,7 @@ def level_devices(fl):
             D.append(dev("D", *((w, cy + sh - o) if ax_ == 1 else (cx + sh - o, w)), n=n, flat=fa, ckt="WSH", room=r["no"], lab="W"))
             D.append(dev("Q", *((w, cy + sh + o) if ax_ == 1 else (cx + sh + o, w)), n=n, flat=fa, ckt="DRY", room=r["no"], lab="30A"))
         if k == "furnace":
-            lx = (f[3] - f[1]) > (f[4] - f[2]); D.append(dev("J", cx + (.75 if lx else 0), cy + (0 if lx else .75), flat=fa, ckt="FUR", room=r["no"], lab="FURN"))
+            lx = (f[3] - f[1]) > (f[4] - f[2]); D.append(dev("J", cx + (.75 if lx else 0), cy + (0 if lx else .75), flat=fa, ckt="AH", room=r["no"], lab="AH"))      # air handler: 240 V to its disconnect
     # -------------------------------------------------- panels
     for f in L["fx"]:
         if f[0] == "panel":
@@ -551,7 +561,8 @@ def circuit_def(fa, key, devs):
         sum(15 for d in devs if d["k"] in ("EX",)) + sum(5 for d in devs if d["k"] in ("SD", "SC"))
     if key == "RNG": return ("Range, 240 V receptacle (NEMA 14-50)", q.APPL["range"][1], 50, 2, "6/3 NM-B Cu", "GFCI")
     if key == "DRY": return ("Dryer, 240 V receptacle (NEMA 14-30)", q.APPL["dryer"][1], 30, 2, "10/3 NM-B Cu", "GFCI")
-    if key == "AC": return (f"A/C AC-{fa} {ac['ton']:g} ton, MCA {ac['mca']:g} A (pocket)", ac["mca"] * q.V, ac["mocp"], 2, {15: "14", 20: "12", 30: "10"}[ac["mocp"]] + " Cu, conduit outdoors", "GFCI")
+    if key == "AC": return (f"Heat pump HP-{fa} {ac['ton']:g} ton, MCA {ac['mca']:g} A (pocket)", ac["mca"] * q.V, ac["mocp"], 2, {15: "12", 20: "12", 30: "10"}[ac["mocp"]] + " Cu, conduit outdoors", "GFCI")
+    if key == "AH": return (f"Air handler AH-{fa}, {ac['kw']} kW strips, MCA {ac['ah_mca']:g} A", q.strips_va(fa) + q.blower_va(fa), ac["ah_mop"], 2, AH_WIRE(ac["ah_mca"]), "-")
     if key == "EWH": return (f"Wall heater EWH-1, stair hall 213, {q.EWH[fa][1]:,} W", q.EWH[fa][1], 15, 2, "14/2 NM-B Cu", "-")
     if key.startswith("CT"): return (f"Kitchen counter receptacles {key[2]} of {f['sa']}", 1500, 20, 1, "12/2 NM-B", "DF")
     if key == "FR": return ("Refrigerator", q.APPL["fridge"][1], 20, 1, "12/2 NM-B", "DF")
@@ -569,15 +580,19 @@ def circuit_def(fa, key, devs):
         return ("Lights: bedrooms " + ", ".join(rooms_), W, 15, 1, "14/2 NM-B", "AFCI")
     if key.startswith("LS-"):
         return (f"Lights: bedroom {key[3:]} + its bath", W, 15, 1, "14/2 NM-B", "DF")
-    if key == "FUR": return (f"Furnace F-{fa} (service switch at it)", (ac["blower"] + 1.0) * 120, 15, 1, "14/2 NM-B", "AFCI")
     if key == "WH": return (f"Water heater WH-{fa}, {q.APPL['wh'][1]:,} W, 240 V", q.APPL["wh"][1], 30, 2, "10/2 NM-B Cu", "-")      # 422.13: 18.75 A x 125 % = 23.4 A
-    if key == "MECH": return ({"A": "Mech. receptacle: WH-A leak shutoff valve", "B": "Mech. receptacle: leak shutoff, condensate pump"}.get(fa, "Mech. receptacle: condensate pump"),
+    if key == "MECH": return ({"A": "Mech. receptacle: air handler service (210.63)"}.get(fa, "Mech. receptacle: condensate pump, service"),
                               180, 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
-    if key == "EXT": return ("Outdoor + A/C service receptacles" if fa == "A" else "Outdoor receptacles", 180 * max(1, nrec), 20, 1, "12/2 NM-B / UF", "GFCI")
+    if key == "EXT": return ("Outdoor + heat pump service receptacles" if fa == "A" else "Outdoor receptacles", 180 * max(1, nrec), 20, 1, "12/2 NM-B / UF", "GFCI")
     return (key, 0, 20, 1, "12/2", "")
 
 
-ORDER = ["RNG", "DRY", "AC", "WH", "EWH", "CT1", "CT2", "CT3", "CT4", "FR", "DW", "MW", "WSH"]
+# NM-B is held to its 60 C ampacity (334.80): 10 AWG 30 A, 8 AWG 40 A, 6 AWG 55 A, 4 AWG 70 A. The air handler's conductors carry its MCA.
+NMB60 = (("10", 30), ("8", 40), ("6", 55), ("4", 70))
+AH_WIRE = lambda mca: next(f"{w}/2 NM-B Cu" for w, a in NMB60 if a >= mca)
+
+
+ORDER = ["RNG", "DRY", "AH", "AC", "WH", "EWH", "CT1", "CT2", "CT3", "CT4", "FR", "DW", "MW", "WSH"]
 
 
 @lru_cache(None)
@@ -586,7 +601,7 @@ def all_devices():
 
 
 def extra_devices():
-    """Devices outside the plans' rooms: condensers, their disconnects, the HVAC service receptacle (drawn on E-101 and E-004)."""
+    """Devices outside the plans' rooms: the heat pumps, their disconnects (drawn on E-101 and E-004)."""
     return [dev("AC", 0, 0, flat=k, ckt="AC") for k in q.FLATS]
 
 
@@ -599,7 +614,7 @@ def schedules():
             if d["ckt"]: by[d["flat"]].setdefault(d["ckt"], []).append(d)
     for d in extra_devices(): by[d["flat"]].setdefault(d["ckt"], []).append(d)
     for k in q.FLATS:
-        for key in ("RNG", "DRY", "AC", "WH", "FR", "DW", "MW", "WSH", "FUR", "MECH") + (("EWH",) if k in q.EWH else ()): by[k].setdefault(key, [])
+        for key in ("RNG", "DRY", "AC", "AH", "WH", "FR", "DW", "MW", "WSH", "MECH") + (("EWH",) if k in q.EWH else ()): by[k].setdefault(key, [])
     out = {}
     for k, cs in by.items():
         keys = sorted(cs, key=lambda c: (ORDER.index(c) if c in ORDER else 50, c))
@@ -739,7 +754,7 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI 
        ("F", "Bath fan / LED light combo, ceiling center"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the pipe\nchase (old chimney)"),
-       ("ac", "Condenser circuits AC-A, AC-B, AC-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Pipe chase (old chimney): feeders and pipes"), ("leg", "Switch leg"),
+       ("ac", "Heat pump circuits HP-A, HP-B, HP-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Pipe chase (old chimney): feeders and pipes"), ("leg", "Switch leg"),
        ("ds", "Drain stack (plumbing), for reference"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
 POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
@@ -863,18 +878,18 @@ def meter_pos():
 LIGHT_K = {"R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC", "S"}
 KEYN_P = {3: [("Meter stack, 3 positions with a meter-main breaker each (" + _mains() + "), on the east wall at the north end (the left side seen from Forest Ave), where the meters are today. "
                "Internet entry box beside it. See E-004.", (29.4, -3.6), "MTR"),
-              ("Condenser circuits AC-A (panel A), AC-B (B), AC-C (C): with the line sets in this ceiling to junction box J at the south wall, "
+              ("Heat pump circuits HP-A (panel A), HP-B (B), HP-C (C): with the line sets in this ceiling to junction box J at the south wall, "
                "through the wall to the shutoffs at the deck's west end (E-201). No outdoor receptacles.", (3.6, 21.8), "JC"),
               ("Lower flat is partly below grade: its receptacles are GFCI protected as a basement (210.8(A)(5)); dual-function breakers.", (8.0, 8.4), "GEN"),
               ("Old electrical panel in the old laundry: removed. Its cables are not reused.", (27.8, 10.3), "GEN"),
               ("Feeders in the lower flat's ceiling: A to panel A; B and C to the conduit-up mark inside the old chimney's footprint, then up the chase (E-004).", (23.4, 5.4), "FDR:BC")],
           4: [("Feeder B rises in the old chimney chase and runs in the hall ceiling to panel B; feeder C continues up the chase to the upper flat "
                "(E-004). Firestop the chase at every floor.", (19.6, 9.4), "FDR:B:0"),
-              ("AC-B's circuit (B-9,11) runs from panel B down the chase to the lower flat's ceiling, then to its shutoff (E-201).", (19.2, 6.4), "CH"),
+              (f"HP-B's circuit ({q.AC['B']['mocp']} A, 2-pole GFCI) runs from panel B down the chase to the lower flat's ceiling, then to its shutoff (E-201).", (19.2, 6.4), "CH"),
               ("Stair hall 213 belongs to the upper flat: its receptacle and heater EWH-1 (1,000 W, 240 V) are on panel C.", (25.0, 25.2), "EWH"),
               ("Laundry recess: the washer and dryer receptacles stay open to the passage; no doors.", (21.2, 15.4), "D:209")],
           5: [("Panel C on the living room wall. Feeder C comes up the chase and down the closet wall. Keep 30 x 36 in. clear in front; no furniture.", (12.6, 4.2), "PANEL"),
-              ("AC-C's circuit (30 A) runs down the chase to the lower flat's ceiling, then to its shutoff (E-201).", (21.8, 8.2), "CH")],
+              (f"HP-C's circuit ({q.AC['C']['mocp']} A, 2-pole GFCI) runs down the chase to the lower flat's ceiling, then to its shutoff (E-201).", (21.8, 8.2), "CH")],
           6: [("Attic circuits are on panel C (main floor): cables come up the chase.", (17.3, 4.4), "CH")]}
 KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's swing or behind an open door: each checked against every door (E-001). "
                "Each bedroom and its bath on their own lighting circuit; the rest of the flat and all smoke / CO alarms on the common one.", (6.0, 3.5), "GEN"),
@@ -906,7 +921,7 @@ DOORBELL = {3: dict(button=["100"], chime=["107"]), 4: dict(button=["200", "208"
 
 
 def level_extras(fl):
-    """Devices added to a level's power plan beyond the rooms' outlets: the stair-hall heater, each flat's network box, the A/C junction box."""
+    """Devices added to a level's power plan beyond the rooms' outlets: the stair-hall heater, each flat's network box, the heat pumps' junction box."""
     import b390_mr as mr
     out = []
     if fl == 4:
@@ -931,7 +946,7 @@ def level_extras(fl):
     if fl == 3:
         pm = [tuple(map(float, p_)) for p_ in mr.layout(3)["ls_main"]["path"]]            # chase drop -> ceiling -> sleeve in the south wall
         jx, jy = pm[-2][0], pm[-2][1] - .9                                                   # J in the ceiling 0.9 ft in from the sleeve's wall
-        pa = [(21.6, 2.75), (21.6, pm[1][1]), pm[1]]                                         # AC-A from panel A joins the line-set route
+        pa = [(21.6, 2.75), (21.6, pm[1][1]), pm[1]]                                         # HP-A from panel A joins the line-set route
         out.append(dev("JC", jx, jy, flat="A", ckt="", room="", path=pm[:-2] + [(jx, jy)], path_a=pa))
     return out
 
@@ -957,7 +972,7 @@ def circuit_runs(fl, D, kinds=("R", "G", "D", "Q", "WP", "J", "H")):
 def conductors(fa, key):
     """(hots, neutral) of a circuit, for the home-run ticks."""
     if key in ("RNG", "DRY"): return 2, True
-    if key in ("AC", "EWH", "WH"): return 2, False
+    if key in ("AC", "AH", "EWH", "WH"): return 2, False
     return 1, True
 
 
@@ -983,7 +998,7 @@ def arc_line(p0, p1, rad, t0=.04, t1=.96, n=24):
     return LineString([((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * cx_ + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * cy_ + t * t * p1[1]) for t in np.linspace(t0, t1, n)])
 
 
-HARD_FX = ("range", "wc", "wh", "twh", "furnace", "tub")
+HARD_FX = ("range", "wc", "wh", "twh", "furnace", "tub")        # "furnace": the air handler's fixture key
 BODY_FX = ("fridge", "washer", "dryer", "wdstack")                # plain appliance boxes: a tag may sit on one when nothing nearer is clear
 
 
@@ -994,7 +1009,7 @@ def body_fixtures(fl):
 
 @lru_cache(None)
 def hard_fixtures(fl):
-    """Fixtures no tag or label may sit on: toilets, ranges (burners), heaters, furnaces, appliances, tubs, and the basins of sinks and vanities."""
+    """Fixtures no tag or label may sit on: toilets, ranges (burners), heaters, air handlers, appliances, tubs, and the basins of sinks and vanities."""
     from shapely import affinity
     out = []
     for f in b.LV[fl]["fx"]:
@@ -1052,7 +1067,7 @@ OPEN_ = [[]]                                                      # door opening
 
 
 WH_J = {3: (.5, -.15), 4: (-.2, .5), 5: (-.35, .45)}          # each heater's J, from the tank centre (ft): lower toward the aisle, middle and upper toward the doors
-HR_AIM = {(3, "A", "WH"): (22.8, 7.2), (4, "B", "WH"): (14.5, 11.5), (5, "C", "WH"): (18.0, 14.6), (4, "B", "FUR"): (13.4, 11.5), (4, "B", "MECH"): (15.6, 11.5), (3, "A", "DRY"): (23.5, 4.5), (3, "A", "WSH"): (23.5, 3.2)}      # closet 208: the furnace's home run straight out its door, leaving the door's east half to WH-B's
+HR_AIM = {(3, "A", "WH"): (22.8, 7.2), (4, "B", "WH"): (14.5, 11.5), (5, "C", "WH"): (18.0, 14.6), (4, "B", "AH"): (13.4, 11.5), (4, "B", "MECH"): (15.6, 11.5), (3, "A", "DRY"): (23.5, 4.5), (3, "A", "WSH"): (23.5, 3.2)}      # closet 208: the air handler's home run straight out its door, leaving the door's east half to WH-B's
 
 
 def _hr_pick(p, tgt, own, walls, fxb, syms, arrows, texts, inside=None, hard=()):
@@ -1163,7 +1178,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
                 ax.plot([p[0] for p in pth], [p[1] for p in pth], color=FD, lw=1.0, ls=AC_LS, zorder=9.4)
             pth = jc["path"]; i_ = max(range(len(pth) - 1), key=lambda i: math.dist(pth[i], pth[i + 1])); (a0, b0), (a1, b1) = pth[i_], pth[i_ + 1]
             ang = math.degrees(math.atan2(b1 - b0, a1 - a0)); ang = ang - 180 if abs(ang) > 90 else ang
-            ax.text((a0 + a1) / 2, (b0 + b1) / 2, f"AC-A {ckt_no('A', 'AC')} · AC-B {ckt_no('B', 'AC')} · AC-C {ckt_no('C', 'AC')}", fontsize=3.2, color=FD,
+            ax.text((a0 + a1) / 2, (b0 + b1) / 2, f"HP-A {ckt_no('A', 'AC')} · HP-B {ckt_no('B', 'AC')} · HP-C {ckt_no('C', 'AC')}", fontsize=3.2, color=FD,
                     ha="center", va="center", rotation=ang, zorder=12, fontweight="bold", bbox=dict(fc="white", ec="none", pad=.6))
         for pts, lab in feeder_route(fl):
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=FD, lw=1.6, ls=(0, (4, 1.6)), zorder=9.5, solid_capstyle="butt")
@@ -1189,12 +1204,12 @@ def plan_sheet(pdf, number, fl, mode="power"):
             if not nb.intersects(busy) and not nb.intersects(wl_) and (fx_ is None or fx_.contains(nb)): t.set_position((x + dx, y + dy)); break
     texts0 = [ext(t) for t in ax.texts if t.get_text().strip()] + [elab(fl, r_, light)[2] for r_ in b.LV[fl]["rooms"] if ELAB.get((fl, r_["no"]), (None, None))[0 if light else 1]]
     walls_ = solid(fl).buffer(-.03); fxb = [box(*f[1:5]).buffer(-.08) for f in L["fx"] if f[0] != "panel" and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])]
-    FXH = hard_fixtures(fl); SOFT = soft_lines(fl)                # text never on these: toilets, ranges, heaters, furnaces, tubs, basins; nor across outlines / swings
+    FXH = hard_fixtures(fl); SOFT = soft_lines(fl)                # text never on these: toilets, ranges, heaters, air handlers, tubs, basins; nor across outlines / swings
     shp = {id(d): sym_shape(d) for d in D}
     syms = [(id(d), shp[id(d)]) for d in D]
     if fl in (3, 4) and not light: syms.append((0, Point(*FEEDER_UP).buffer(.3)))
     routes = [] if light else [LineString(pts).buffer(.12) for pts, _l in feeder_route(fl)] + \
-        ([LineString(pth).buffer(.1) for d in D if d["k"] == "JC" for pth in (d["path"], d["path_a"])] if fl == 3 else [])     # feeders and the condenser routes
+        ([LineString(pth).buffer(.1) for d in D if d["k"] == "JC" for pth in (d["path"], d["path_a"])] if fl == 3 else [])     # feeders and the heat pump routes
     arrows = []; inside_ = q.interior_of(fl).buffer(-.3); TIPS.clear(); WALLB[0] = walls_.buffer(.2); WIRES_[0] = []
     OPEN_[0] = door_swings(fl) + [box(a0, w0 - .3, a1, w0 + .3) if ax_ == "h" else box(w0 - .3, a0, w0 + .3, a1) for _t, ax_, w0, a0, a1, *_r in L["doors"]]
     inner = q.interior_of(fl).buffer(.1)
@@ -1235,7 +1250,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
                [elab(fl, r_, light)[2] for r_ in b.LV[fl]["rooms"] if ELAB.get((fl, r_["no"]), (None, None))[0 if light else 1]] + [Point(*q.stack_of(fl)).buffer(.32)] +
                ([Point(*FEEDER_UP).buffer(.32)] if fl in (3, 4) and not light else []))
     TXR = Keep(routes); RT = unary_union(routes) if routes else None
-    (vx0_, vx1_), (vy0_, vy1_) = VIEW[fl]          # feeder and condenser routes: text keeps off; a leader may cross one, not run along it
+    (vx0_, vx1_), (vy0_, vy1_) = VIEW[fl]          # feeder and heat pump routes: text keeps off; a leader may cross one, not run along it
     HARD, WIR, SFT, BODY = Keep(list(FXH) + ([box(*b.CHASE_BOX[fl])] if fl in b.CHASE_BOX else [])), Keep(WIRES), Keep(SOFT + ((box(*b.chase_outline(fl)).boundary.buffer(.04),) if fl in (4, 5) and not light else ())), Keep(body_fixtures(fl))   # a framed chase: no text in it
     def free(bb, lvl):
         """lvl 3: touches nothing; 2: may cross a fixture outline or door swing, or sit on a plain appliance box; 1: may also cross a wire or sit on any fixture."""
@@ -1339,7 +1354,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
                 if me_ > .95:                                       # it will get a leader: that leader must cross nothing
                     e0 = LineString([(x_, y_), (tx_, ty_)]).intersection(bb.boundary); e0 = e0 if e0.geom_type == "Point" else Point(x_, y_)
                     ld_ = LineString([(e0.x, e0.y), (tx_, ty_)]).difference(Point(tx_, ty_).buffer(.15))
-                    if TXT.hit(ld_) or HARD.hit(ld_): continue                    # nor across a furnace, heater, toilet, tub or range
+                    if TXT.hit(ld_) or HARD.hit(ld_): continue                    # nor across an air handler, heater, toilet, tub or range
                 if me_ > min((math.dist((x_, y_), o_[0]) for o_ in tips if o_[0] != (tx_, ty_)), default=99) - .1: amb.append((me_, x_, y_, bb)); continue
                 if best is None or me_ < best[0]: best = (me_, x_, y_, bb)
             if best: break
@@ -1456,17 +1471,17 @@ def panel_room(k):
 
 def vdrop(k, al=False):
     """Feeder voltage drop at the calculated load, % of 240 V: 2 x K x I x L / CM."""
-    I = q.standard(k)[1] / q.V; s = q.T31012[q.MAIN[k]][1 if al else 0]; K = 21.2 if al else 12.9
+    I = q.flat_load(k)[0] / q.V; s = q.T31012[q.MAIN[k]][1 if al else 0]; K = 21.2 if al else 12.9
     return 100 * 2 * K * I * FEEDER_LEN[k] / CM[s] / q.V
 
 
 SCHED_NOTES = [("Panels", ["Each flat: 200 A, 40-space main-breaker", "load center, 120/240 V, copper bus; mains", _mains() + "; Type 2 surge protector", "(230.67). Neutral isolated, ground bar",
                            "bonded to the enclosure (250.24). Typed", "directory on the door (408.4)."]),
-               ("Protection", ["AFCI: combination type (210.12).", "GFCI (210.8): baths, kitchen counters and", "within 6 ft of a sink, laundry incl. the", "dryer, dishwasher (210.8(D)), A/C, ranges.",
+               ("Protection", ["AFCI: combination type (210.12).", "GFCI (210.8): baths, kitchen counters and", "within 6 ft of a sink, laundry incl. the", "dryer, dishwasher (210.8(D)), heat pumps, ranges.",
                                "DF = dual function AFCI + GFCI breaker:", "kitchen, laundry and bath-suite lighting", "circuits; the lower flat's receptacles", "(partly below grade: a basement), except",
                                "its bath receptacles (GFCI breakers).",
-                               "A/C: GFCI breakers (210.8(F)); condensers", "chosen to run on them."]),
-               ("Wire (copper)", ["14 AWG on 15 A, 12 on 20 A, 10 on 30 A,", "6 on the 50 A range. NM-B indoors; A/C", "circuits THWN-2 in conduit outdoors", "(E-201)."])]
+                               "Heat pumps: 2-pole GFCI breakers (210.8(F)).", "Air handlers: 240 V, no AFCI / GFCI."]),
+               ("Wire (copper)", ["14 AWG on 15 A, 12 on 20 A, 10 on 30 A,", "6 on the 50 A range. Air handlers: NM-B", "at 60 C (334.80): 10 on 30 A, 6 on 45 A.", "Heat pumps 12 AWG; THWN-2 in conduit", "outdoors (E-201)."])]
 
 
 def _scale(fig, txt):
@@ -1485,16 +1500,16 @@ def equipment_rows():
     loc = {"A": "laundry / mech. 105", "B": "mech. closet 208", "C": "mech. closet 307"}
     for k in q.FLATS:
         ac = q.AC[k]
-        rows.append([f"F-{k}", "Gas furnace, 2-stage, ECM blower", loc[k], "120 V, 1 ph", f"about {ac['blower'] + 1.0:g} A", ckt_no(k, "FUR"), "15 A, 1 P, AFCI",
-                     "service switch at the unit", "24 V for its thermostat" + (" and ZP-C" if k == "C" else "")])
-        rows.append([f"AC-{k}", f"Condenser, {ac['ton']:g} ton, top-discharge", "west pocket (M-201)", "240 V, 1 ph", f"MCA {ac['mca']:g} A", ckt_no(k, "AC"), f"{ac['mocp']} A, 2 P, GFCI",
+        rows.append([f"AH-{k}", f"Air handler, {ac['kw']} kW strips ({ac['ah']})", loc[k], "240 V, 1 ph", f"MCA {ac['ah_mca']:g} A", ckt_no(k, "AH"), f"{ac['ah_mop']} A, 2 P",
+                     "pull-out disconnect on the unit", AH_WIRE(ac["ah_mca"]).split(" (")[0] + "; 24 V to its thermostat" + (" and ZP-C" if k == "C" else "")])
+        rows.append([f"HP-{k}", f"Heat pump, {ac['ton']:g} ton ({ac['hp']})", "west pocket (M-201)", "240 V, 1 ph", f"MCA {ac['mca']:g} A", ckt_no(k, "AC"), f"{ac['mocp']} A, 2 P, GFCI",
                      f"D-{k}, 30 A non-fused, on 390's south wall", "size to the nameplate bought (E-201)"])
     rows += [["EWH-1", "Electric wall heater, built-in thermostat", "stair hall 213", "240 V, 1 ph", "1,000 W, 4.2 A", ckt_no("C", "EWH"), "15 A, 2 P", "its thermostat with OFF (424.19)", "upper flat (panel C)"],
-             ["ZP-C", "Zone panel, 2 zones (any maker)", "on F-C", "24 V", "-", "from F-C", "-", "-", "cable to T1, T2, MD-1..3 and its leaving-air sensor"],
+             ["ZP-C", "Zone panel for a heat pump (e.g. HZ322)", "on AH-C", "24 V", "-", "from AH-C", "-", "-", "cable to T1, T2, MD-1..3 and its leaving-air sensor"],
              ] + [r_ for k_ in "ABC" for r_ in (
                  [f"WH-{k_}", ("55" if k_ == "C" else "50") + f" gal electric water heater, {q.APPL['wh'][1]:,} W", loc[k_], "240 V, 1 ph", f"{q.APPL['wh'][1] / q.V:.2f} A",
                   ckt_no(k_, "WH"), "30 A, 2 P", "breaker, lockable (422.31(B))", "10/2 NM-B; 125 % = 23.4 A (422.13)"],
-                 ["", "Mech. receptacle: " + {"A": "leak shutoff valve", "B": "leak shutoff, CD pump"}.get(k_, "CD pump (WH-C: own shutoff)"), "beside WH-" + k_,
+                 ["", "Mech. receptacle: " + {"A": "service (210.63)"}.get(k_, "CD pump, service"), "beside WH-" + k_,
                   "120 V", "under 2 A", ckt_no(k_, "MECH"), f"20 A, 1 P, {prot_of(k_, 'MECH')}", "cord and plug", "duplex receptacle (P-001 detail 1)"])] + [
              ["EF", "Bath fan / light (M-001 fan schedule)", "every bath", "120 V", "about 0.5 A (65 W)", "lighting ckt", "15 A, 1 P, DF / AFCI", "ST boost timer", "bath 305: AFCI + GFCI dead-front"],
              ["T", "Thermostats T-A, T-B, T1, T2", "M-101 to M-104", "24 V", "-", "-", "-", "-", "18/5 cable (18/8 for C)"]]
@@ -1512,7 +1527,7 @@ def lowvolt_block(bg, x, y):
 
 
 CLASS = [("Lighting", ("LT", "LT1", "LT2")), ("Receptacles", ("BR-", "LIV", "EXT", "BA-")), ("Kitchen counters and laundry", ("CT", "WSH")),
-         ("Fixed appliances", ("DW", "MW", "FR", "MECH", "WH")), ("Range", ("RNG",)), ("Dryer", ("DRY",)), ("HVAC", ("AC", "FUR")), ("Electric heat", ("EWH",))]
+         ("Fixed appliances", ("DW", "MW", "FR", "MECH", "WH")), ("Range", ("RNG",)), ("Dryer", ("DRY",)), ("HVAC", ("AC", "AH")), ("Electric heat", ("EWH",))]
 
 
 def _cls(key):
@@ -1578,10 +1593,10 @@ def revit_panel(bg, k, x0, ytop):
         cell(x0, y, xa - x0, rh, lab_, bold=True, ha="right"); cell(xa, y, 2 * W_["va"], rh, va_["A"], ha="center"); cell(xa + 2 * W_["va"], y, 2 * W_["va"], rh, va_["B"], ha="center")
         cell(xa + 4 * W_["va"], y, rest, rh); y -= rh
     y -= .14
-    # load classification and panel totals: NEC 220 Part III, the standard method (E-002)
-    srows, ot = q.standard(k)
+    # load classification: NEC 220 Part III, the standard method (E-002); panel totals: the lower legal result (220.82), which sizes the main
+    srows, _st = q.standard(k); ot, meth = q.flat_load(k)
     cw = [2.55, 1.05, 2.4, 1.05]; yc = y
-    for i, t_ in enumerate(["Load Classification (NEC 220, E-002)", "Connected Load", "Demand Factor", "Estimated Demand"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=True, ha="center")
+    for i, t_ in enumerate(["Load Classification (NEC 220 Part III, E-002)", "Connected Load", "Demand Factor", "Estimated Demand"]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=True, ha="center")
     yc -= rh
     for nm, _how, load, dem in srows:
         sub = nm.startswith("  ")
@@ -1593,8 +1608,8 @@ def revit_panel(bg, k, x0, ytop):
         yc -= rh
     tc = sum(r[3] for r in rows); xp = x0 + sum(cw) + .35; wp = tw - (xp - x0)
     cell(xp, y, wp, rh, "Panel Totals", bold=True, ha="center")
-    for j, (kk, v) in enumerate([("Total Conn. Load:", f"{tc:,.0f} VA"), ("Total Est. Demand:", f"{ot:,.0f} VA"), ("Total Conn. Current:", f"{tc / q.V:,.0f} A"),
-                                 ("Total Est. Demand Current:", f"{ot / q.V:,.0f} A"), ("Main breaker:", f"{q.MAIN[k]} A ({ot / q.V / q.MAIN[k] * 100:.0f} % loaded)"),
+    for j, (kk, v) in enumerate([("Total Conn. Load:", f"{tc:,.0f} VA"), (f"Est. Demand ({meth}):", f"{ot:,.0f} VA"), ("Total Conn. Current:", f"{tc / q.V:,.0f} A"),
+                                 (f"Est. Demand Current:", f"{ot / q.V:,.0f} A"), ("Main breaker:", f"{q.MAIN[k]} A ({ot / q.V / q.MAIN[k] * 100:.0f} % loaded)"),
                                  ("Spaces:", f"{nsp - len(free)} used, {len(spare)} spare, {len(free) - len(spare)} space")]):
         cell(xp, y - rh * (j + 1), wp, rh); bg.text(xp + wp * .5, y - rh * (j + 1.5), kk, fontsize=fs, ha="right", va="center"); bg.text(xp + wp * .54, y - rh * (j + 1.5), v, fontsize=fs, va="center")
     yn = min(yc, y - rh * 7) - .1
@@ -1603,8 +1618,8 @@ def revit_panel(bg, k, x0, ytop):
     bg.text(x0 + .6, yn - rh * .55, "AFCI = combination AFCI breaker; GFCI = GFCI breaker; DF = dual-function AFCI + GFCI breaker. GFCI protection is at the breaker: standard TR receptacles."
              + (" * Bath fan / light through a GFCI dead-front in its switch box; the circuit stays AFCI for the alarms." if any("*" in r_[2] for r_ in schedules()[k][0]) else "")
              + (" A.I.C. 22 kA: fully rated, or a listed series rating with meter-main A (240.86(B)), field marked (110.22(C)); E-008." if k == "A" else ""), fontsize=fs, va="center")
-    bg.text(x0 + .6, yn - rh * 1.45, "Total amps and connected current add every circuit at full load at once; the estimated demand is the NEC 220 standard-method calculation on E-002 "
-             "(general loads by floor area), which sizes the main.", fontsize=fs, va="center")
+    bg.text(x0 + .6, yn - rh * 1.45, f"Total amps and connected current add every circuit at full load at once. The estimated demand is the NEC {meth} calculation on E-002 (the lower legal "
+             f"result; the standard method on the left gives {_st:,.0f} VA), which sizes the main.", fontsize=fs, va="center")
     return yn - rh * 2
 
 
@@ -1618,11 +1633,11 @@ def panel_sheet(pdf, k):
 
 def feeder_sheet(pdf):
     fig, bg, _ = b.bsheet("E-008", "Feeders, equipment and internet", 0, SCHED_NOTES[1:], sub="Rear building · feeders, equipment connections"); _scale(fig, "No scale · on 11 x 17")
-    srows_, stot = q.service_standard(); sa = stot / q.V; cu_s, cu_a = q.smallest(sa); al_s, al_a = q.smallest(sa, True)
+    stot, smeth = q.service_load(); sa = stot / q.V; cu_s, cu_a = q.smallest(sa); al_s, al_a = q.smallest(sa, True)
     rows = [["Tag", "From", "To", "OCPD", "Conductors (2 hots + neutral)", "Ground", "Raceway", "Length", "Calc. load", "Voltage drop"],
-            ["SVC", "Mon Power drop", "meter stack, east wall", "-", f"3 x {cu_s} Cu THWN-2 or 3 x {al_s} Al XHHW-2", "-", f"{q.conduit(cu_s)} (Cu) / {q.conduit(al_s, True)} (Al) Sch 80 PVC", "about 25 ft", f"{sa:,.0f} A (E-002)", "-"]]
+            ["SVC", "Mon Power drop", "meter stack, east wall", "-", f"3 x {cu_s} Cu THWN-2 or 3 x {al_s} Al XHHW-2", "-", f"{q.conduit(cu_s)} (Cu) / {q.conduit(al_s, True)} (Al) Sch 80 PVC", "about 25 ft", f"{sa:,.0f} A ({smeth}, E-002)", "-"]]
     for k in "ABC":
-        I = q.standard(k)[1] / q.V; cu, al = q.T31012[q.MAIN[k]]
+        I = q.flat_load(k)[0] / q.V; cu, al = q.T31012[q.MAIN[k]]
         rows.append([f"F{k}", f"meter-main {k}, {q.MAIN[k]} A", f"panel {k}, {panel_room(k)}", f"{q.MAIN[k]} A, 2 P", f"3 x {cu} Cu THWN-2 or 3 x {al} Al XHHW-2 (310.12)", "6 Cu",
                      "2 in. PVC / EMT: fits 200 A later", f"about {FEEDER_LEN[k]} ft", f"{I:,.0f} A", f"{vdrop(k):.1f} % Cu, {vdrop(k, True):.1f} % Al"])
     y = table(bg, .5, 10.1, [.38, 1.05, 1.75, .66, 2.55, .45, 2.0, .65, .8, 1.05], rows, fs=5.0, rh=.17, title="FEEDER AND SERVICE SCHEDULE") - .14
@@ -1656,7 +1671,7 @@ def feeder_sheet(pdf):
 
 # ---------------------------------------------------------------------------------------------- service, meters and feeders
 def service_sheet(pdf):
-    srows_, stot = q.service_standard(); sa = stot / q.V
+    stot, smeth = q.service_load(); sa = stot / q.V
     cu_s, cu_a = q.smallest(sa); al_s, al_a = q.smallest(sa, True)
     notes = [("Existing (inspection 9 Oct 2026)", ["Overhead drop, one service cable down the", "east wall to an old 3-meter socket on the", "stone foundation, north end. Cable not",
                                                     "strapped; ground rod top exposed; three", "100 A panels inside."]),
@@ -1730,7 +1745,7 @@ def service_sheet(pdf):
              "Point of attachment for the drop: at least 10 ft above grade (230.26), 3 ft or more from any window that opens (230.9).",
              "Service head above the point of attachment, with drip loops (230.54(C), (F)).",
              f"Service conductors: 3\u00a0x\u00a0{cu_s} Cu THWN-2 ({cu_a} A) or 3\u00a0x\u00a0{al_s} Al XHHW-2 ({al_a} A), neutral full size, in {q.conduit(cu_s)} (Cu) or {q.conduit(al_s, True)} (Al) Sch 80 PVC. "
-             f"Load {sa:,.0f} A by the NEC 220 standard method (E-002); ampacity from Table 310.16 at 75 C.",
+             f"Load {sa:,.0f} A by NEC {smeth}, the lower legal method (E-002); ampacity from Table 310.16 at 75 C.",
              "Straps within 3 ft of the head, every fitting and the stack, then at most 5 ft apart (Table 352.30). The old cable was found loose.",
              f"Meter stack, ringless, 3 positions, 400 A bus, a meter-main breaker under each meter ({q.MAIN['A']} / {q.MAIN['B']} / {q.MAIN['C']} A): the 3 service disconnects (230.71), marked LOWER, MIDDLE, UPPER FLAT (230.70(B), 110.22(A)). "
              "Neutral bonded here (main bonding jumper, 250.28). Meter height per Mon Power (about 4 to 6 ft to the meter center). Rated 22 kA; mark the available "
@@ -1739,8 +1754,8 @@ def service_sheet(pdf):
              f"Feeders A, B and C: out of the top of the stack in three 2 in. conduits with LB fittings (big enough for 200 A later), through the rim joist into the floor "
              f"framing above the lower flat. " + _feeders(lambda ks, a: f"{ks}: {q.T31012[a][0]} Cu or {q.T31012[a][1]} Al ({a} A)") + "; 2 hots + neutral + 6 Cu ground (310.12). Feeder schedule: E-008.",
              "Grounding: two 5/8 in. x 8 ft rods, 6 ft or more apart, tops at or below grade (the old rod is exposed); 6 AWG Cu to the rods (250.66(A)). Metal water pipe (if any) bonded with "
-             "2 AWG Cu (Table 250.102(C)(1) for this service) within 5 ft of where it enters. Gas pipe bonded (250.104(B)); CSST, if used, with its own bonding "
-             "jumper per its listing. Bonding bar for phone and cable at the stack (250.94).",
+             "2 AWG Cu (Table 250.102(C)(1) for this service) within 5 ft of where it enters. No gas pipe: the building is all electric "
+             "(Mountaineer Gas removes the meters and caps the service). Bonding bar for phone and cable at the stack (250.94).",
              "Internet, cable and phone: one entry box (NEMA 3R) here, for the provider; one 1 in. conduit into the lower flat's ceiling, then one to each flat's network box "
              "beside its panel (E-008). Bonded to the bar at the stack."]
     y = 9.95; cx0 = 5.25
@@ -1778,7 +1793,7 @@ def service_sheet(pdf):
         boxl(bx - .4, 6.6, .8, .62, t, fs=3.8)
     bg.text(rx, 6.42, "Feeders: " + _feeders(lambda ks, a: f"{ks} {q.T31012[a][0]} Cu / {q.T31012[a][1]} Al") + "; + 6 Cu ground, 2 in. conduit (fits 200 A later).", fontsize=4.4, color=INK, va="center")
     bg.plot([12.1, 12.55, 12.55], [8.5, 8.5, 7.95], color="#2f7d32", lw=.9)
-    bg.text(12.6, 7.9, "6 Cu to\n2 rods;\nwater and\ngas bonded", fontsize=4.0, color="#2f7d32", va="top", linespacing=1.05)
+    bg.text(12.6, 7.9, "6 Cu to\n2 rods;\nwater pipe\nbonded", fontsize=4.0, color="#2f7d32", va="top", linespacing=1.05)
     # ================================================================ schematic section: where the feeders go
     sx0, sy0 = 8.45, 3.55
     bg.text(rx, 6.15, "WHERE THE FEEDERS GO: SECTION THROUGH THE HOUSE (schematic, looking north)", fontsize=6.0, fontweight="bold", color=INK, va="center")
@@ -1824,15 +1839,15 @@ def service_sheet(pdf):
     bg.add_patch(Circle((ncx, ncy), .13, fill=False, ec=INK, lw=.5))
     bg.annotate("", xy=(ncx + nv[0] * .12, ncy + nv[1] * .12), xytext=(ncx - nv[0] * .1, ncy - nv[1] * .1), arrowprops=dict(arrowstyle="-|>", lw=.8, color=INK))
     bg.text(ncx + nv[0] * .23, ncy + nv[1] * .23, "N", fontsize=4.6, fontweight="bold", ha="center", va="center", color=INK)
-    bg.text(kx + .18, ky - .3, "A/C condensers: west pocket,\nshutoffs on the south wall (E-201)", fontsize=4.4, color=HV, va="center", ha="left")
+    bg.text(kx + .18, ky - .3, "Heat pumps: west pocket,\nshutoffs on the south wall (E-201)", fontsize=4.4, color=HV, va="center", ha="left")
     bg.text(kx + 13.5 * ks, ky + 14 * ks, "390 FOREST\n(rear building)", fontsize=4.4, color=GREY, ha="center", va="center")
     bad = b.clarity(fig, None, None, bg); print("E-004 text clashes:", len(bad)); [print("   ", m) for m in bad[:10]]
     b.save(fig, "E-004", pdf)
 
 
-# ---------------------------------------------------------------------------------------------- E-201: condenser circuits and shutoffs
+# ---------------------------------------------------------------------------------------------- E-201: heat pump circuits and shutoffs
 def cond_runs():
-    """Each condenser circuit's run, ft: inside (panel up, to its chase, down it, along the line-set route in the lower flat's ceiling to the
+    """Each heat pump circuit's run, ft: inside (panel up, to its chase, down it, along the line-set route in the lower flat's ceiling to the
     junction box at the south wall) and outside (through the wall, wireway, shutoff, down, buried along the units' west side, whip)."""
     import b390_m as m
     import b390_mr as mr
@@ -1858,12 +1873,12 @@ def cond_runs():
 def condenser_sheet(pdf):
     import b390_m as m
     PK = m.pocket(); P_ = m.POCKET; SH = m.SHUT; S = PK["S"]; U = PK["units"]; face = PK["st"].face441; R_ = cond_runs()
-    notes = [("This sheet", ["Power for 390's three condensers in the", "west pocket: where each circuit runs, the", "shutoffs on 390's south wall at the deck's", "west end, the wire."]),
+    notes = [("This sheet", ["Power for 390's three heat pumps in the", "west pocket: where each circuit runs, the", "shutoffs on 390's south wall at the deck's", "west end, the wire."]),
              ("Rules used", ["Shutoff within sight of each unit and", "readily reached (440.14); 3'-0\" clear in", "front (110.26). No service outlet (Code", "Enforcement). Outdoor GFCI (210.8(F)).",
                              "Wire at least the unit's MCA; breaker no", "more than its MOCP (440.32, 440.22).", "Size every one to the nameplate bought."])]
-    fig, bg, _ = b.bsheet("E-201", "Condensers: circuits and shutoffs", 0, notes, sub="Rear yard · west pocket and 390's south wall")
+    fig, bg, _ = b.bsheet("E-201", "Heat pumps: circuits and shutoffs", 0, notes, sub="Rear yard · west pocket and 390's south wall")
     _scale(fig, "Plan and elevation 3/8 in. = 1 ft · on 11 x 17")
-    bg.text(.5, 10.25, "CONDENSER CIRCUITS AND SHUTOFFS", fontsize=9.5, fontweight="bold", color=INK, va="center")
+    bg.text(.5, 10.25, "HEAT PUMP CIRCUITS AND SHUTOFFS", fontsize=9.5, fontweight="bold", color=INK, va="center")
     head = lambda x, y, t: bg.text(x, y, t, fontsize=6.4, fontweight="bold", color=INK, va="center")
 
     # ============ 1 how each circuit gets there (schematic)
@@ -1889,7 +1904,7 @@ def condenser_sheet(pdf):
         bg.plot([wx + .45, wx + .45, wx + .95], [ceil_y - .12, y_ + .1, y_ + .1], color=PW, lw=.8)
         bx(wx + .95, y_ - .02, .38, .24, f"D-{k}", fs=3.8, col=INK, fc="#4a5059")
         bg.plot([wx + 1.33, wx + 1.6], [y_ + .1, y_ + .1], color=PW, lw=.8, ls=(0, (3, 1)))
-        bx(wx + 1.6, y_ - .04, .42, .28, f"AC-{k}", fs=3.9, col=HV)
+        bx(wx + 1.6, y_ - .04, .42, .28, f"HP-{k}", fs=3.9, col=HV)
     for t_, (x_, y_) in (("NM-B inside", (2.6, 7.3)), ("THWN-2 in conduit outside", (wx + 1.45, ceil_y + .25))):
         bg.text(x_, y_, t_, fontsize=3.9, color=GREY, ha="center", va="center")
 
@@ -1951,7 +1966,7 @@ def condenser_sheet(pdf):
     for x in sorted(U, key=lambda u_: u_["k"]):
         k = x["k"]; ac = q.AC[k]; wire = {15: "12", 20: "12", 30: "10"}[ac["mocp"]]; cmil = {"12": 6530, "10": 10380}[wire]; L_ = R_[k]["total"]
         vd = 100 * 2 * 12.9 * ac["mca"] * L_ / cmil / q.V
-        rows.append([f"AC-{k}, MCA {ac['mca']:g} A", ckt_no(k, 'AC'), f"{ac['mocp']} A, 2 P, GFCI", f"{wire}/2 with ground", f"2 #{wire} + #{wire} G, 3/4 in.", f"D-{k}, 30 A", f"about {L_:.0f} ft", f"{vd:.1f} %"])
+        rows.append([f"HP-{k}, MCA {ac['mca']:g} A", ckt_no(k, 'AC'), f"{ac['mocp']} A, 2 P, GFCI", f"{wire}/2 with ground", f"2 #{wire} + #{wire} G, 3/4 in.", f"D-{k}, 30 A", f"about {L_:.0f} ft", f"{vd:.1f} %"])
     y = table(bg, .5, 5.4, [.95, .55, .7, .72, 1.05, .52, .52, .6], rows, fs=4.4, rh=.135) - .14
     for t_ in ["Inside: the cables run with the line sets (M-202): B and C down the chase, all three across the lower flat's ceiling to a",
                "4-11/16 in. junction box at the south wall. Bundled, they still carry their load (334.80: 6 conductors at 80 % of the 90 C",
@@ -1960,8 +1975,8 @@ def condenser_sheet(pdf):
                "own 3/4 in. Sch 80 PVC, west along the wall just above the deck, into the ground past the rail post, buried 18 in. (Table 300.5)",
                "along the units' west side; up at each pad into a 3/4 in. liquidtight whip (LFNC, 6 ft max.) to the control box.",
                "No service outlet at the units: Morgantown Code Enforcement agreed to no outdoor receptacles (210.63); keep that approval with the permit.",
-               "The A/C breakers are GFCI (210.8(F)): choose condensers that run on a GFCI breaker.",
-               "Breakers and wire are drawn to the worst case of the units compared for M-001: a unit with a lower MCA / MOCP still fits.",
+               "The heat pump breakers are 2-pole GFCI (210.8(F)): confirm with the maker that the unit runs on one.",
+               "Breakers and wire: Goodman GLZS4B, MCA 11.2 A, max. 15 A; 12 AWG gives room for another unit up to 20 A (its own breaker).",
                "Junction box J in the lower flat's ceiling stays accessible: an access panel if the ceiling is closed (314.29).",
                "The rail's end post stands about 10 in. off the wall so the conduits pass behind it; fill the gap between the post and the wall so no",
                "4 in. sphere passes (guard rule). At the deck's end the conduits go down into the ground: 18 in. of cover (Table 300.5)."]:
@@ -1981,12 +1996,12 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Service: replace the service entrance in its present place, east wall north end (left side seen from Forest Ave): new conductors, "
        "3-position meter stack with a meter-main for each flat (" + _mains() + "), new grounding. Mon Power to set the drop and meters. See E-004.",
        "Panels: one 200 A, 40-space main-breaker load center in each flat (A lower, B middle, C upper incl. the attic and its stair hall), mains "
-       + _mains() + ": each flat's load by the NEC standard method is 90 % of its main or less (E-002). Type 2 surge protector in each; feeders "
+       + _mains() + ": each flat's load by the lower legal NEC method (220.82; the standard method is also shown) is 90 % of its main or less (E-002). Type 2 surge protector in each; feeders "
        "in 2 in. conduit so a 200 A main and feeder can follow. Directories typed. Working space 30 x 36 in., 6.5 ft high, clear at all three (E-005 to E-007). "
        "Interrupting ratings (fault study E-008): meter-mains and panel A 22 kA (fully rated, or a listed series rating with the meter-main, 240.86(B)); "
        "panels B and C 10 kA. Available fault current marked on the meter stack (110.24).",
        "Wiring: copper NM-B in walls and floors of each flat; feeders in conduit (E-004, E-008). A flat's cables stay in that flat or the chase, except "
-       "the condenser circuits AC-B and AC-C, which cross the lower flat's ceiling to junction box J (E-201). Boxes in the "
+       "the heat pump circuits HP-B and HP-C, which cross the lower flat's ceiling to junction box J (E-201). Boxes in the "
        "fire-rated walls and floors between flats: listed, putty pads where boxes are back to back, firestop every penetration.",
        "Kitchens: 3 or 4 counter circuits per flat, 20 A each, counter receptacles alternating between them so high-wattage appliances "
        "(air fryers, kettles, toasters) are spread out; refrigerator, dishwasher and microwave-hood each on their own 20 A circuit; range 50 A, 240 V.",
@@ -2002,9 +2017,10 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "(AFCI); living room and hall receptacles and the network box share one circuit. GFCI protection is at the breaker (GFCI or DF, E-005 to E-007): "
        "receptacles are standard tamper resistant; GFCI on the plans marks the outlets that need it anywhere (counters, baths, laundry). In the "
        "lower flat (partly below grade) every receptacle is GFCI protected by its DF breaker (210.8(A)(5)).",
-       "Heating and cooling (M-001): gas furnace on its own 15 A circuit with a service switch at the unit. Condensers in the west pocket on 2-pole "
-       "circuits at the worst-case nameplate (A 20 A, B 20 A, C 30 A), shutoffs on 390's south wall at the deck's west end (E-201). "
-       "Upper flat's stair hall: 1,000 W wall heater EWH-1 on panel C. Zone panel, dampers and thermostats are 24 V from the furnaces. Condensate pump "
+       "Heating and cooling (M-001), all electric: each air handler (backup strips built in) on its own 240 V 2-pole circuit to the pull-out disconnect on "
+       "the unit, NM-B sized at 60 C (334.80): " + "; ".join(f"{k} {q.AC[k]['ah_mop']} A, {AH_WIRE(q.AC[k]['ah_mca']).split('/')[0]} AWG" for k in "ABC") + ". Heat pumps in the west pocket on 2-pole "
+       "GFCI circuits at their nameplate (" + ", ".join(f"{k} {q.AC[k]['mocp']} A" for k in "ABC") + "), shutoffs on 390's south wall at the deck's west end (E-201). "
+       "Upper flat's stair hall: 1,000 W wall heater EWH-1 on panel C. Zone panel, dampers and heat pump thermostats are 24 V from the air handlers. Condensate pump "
        "(if needed) on the mechanical circuit. Equipment connection schedule: E-008.",
        "Switches: on the latch side of each door, 48 in. to the center; never behind a door, inside its swing or beside tall equipment. Every switch "
        "is checked against every door; where the latch side has no wall, the switch goes on the nearest clear wall (E-101 to E-104). 3-way pairs "
@@ -2029,18 +2045,18 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "(short = hot, long = neutral; every cable has a ground). Dashed arcs: switch legs. Symbols: the legend on this sheet.",
        "Mounting heights to the center: receptacles 16 in., counters 44 in., switches 48 in., microwave-hood receptacle in the cabinet above the "
        "range (about 66 in.). Receptacles tamper resistant (406.12). "
-       "No outdoor receptacles, including at the condensers: agreed with Morgantown Code Enforcement (210.52(E), 210.63); keep their approval with the permit.",
+       "No outdoor receptacles, including at the heat pumps: agreed with Morgantown Code Enforcement (210.52(E), 210.63); keep their approval with the permit.",
        "Water heaters (P-001): electric tanks, 4,500 W at 240 V (A, B 50 gal; C 55 gal). Each on its own 30 A 2-pole breaker in its flat's panel, "
        "10/2 NM-B with ground (422.13: 18.75 A x 125 % = 23.4 A), to junction box J on the heater. Disconnect: that breaker, lockable in the open "
-       "position (422.31(B)), or a switch within sight of the heater. A 20 A receptacle MECH beside each heater feeds its leak shutoff valve (A, B) "
-       "and the condensate pump (B, C); WH-C has its own built-in leak shutoff. The furnace needs power only for its blower, inducer and igniter; "
-       "its box placed so the gas pipe, vents and ducts run clear of it (M-101 to M-104, P-101 to P-103)."]
+       "position (422.31(B)), or a switch within sight of the heater. A 20 A receptacle MECH beside each heater: the air handler's "
+       "service receptacle (210.63) and the condensate pump (B, C). No separate leak shutoff valves (owner); WH-C has its own built in. "
+       "The air handler's junction box placed so the ducts and condensate run clear of it (M-101 to M-104, P-101 to P-103)."]
 
 
 def notes_sheet(pdf):
     notes = [("Read with", ["E-002 loads, E-003 lighting calculations,", "E-004 service, E-005 to E-007 panel", "schedules, E-008 feeders and equipment,", "E-101 to E-104 lighting and E-111 to",
-                            "E-114 power plans, E-201 condenser", "circuits, E-301 to E-304 lighting", "calculation points. Mechanical: M-001,", "M-101 to M-104, M-201, M-202."]),
-             ("Owner's choices built in", ["Electric ranges, dryers and water heaters", "(tenants pay utilities); gas furnaces;", "central air.", "Student rentals: 3 or 4 kitchen counter", "circuits and a data outlet in each bedroom.",
+                            "E-114 power plans, E-201 heat pump", "circuits, E-301 to E-304 lighting", "calculation points. Mechanical: M-001,", "M-101 to M-104, M-201, M-202."]),
+             ("Owner's choices built in", ["Electric ranges, dryers and water heaters", "(tenants pay utilities); heat pumps with", "backup heat: all electric, no gas.", "Student rentals: 3 or 4 kitchen counter", "circuits and a data outlet in each bedroom.",
                                          "Every bath: one fan / light combo and an", "LED anti-fog mirror on its own switch.", "All recessed lights; no dimmers, sensors,", "closet lights or outdoor receptacles;",
                                          "smoke / CO alarms everywhere."])]
     fig, bg, _ = b.bsheet("E-001", "Electrical general notes and legend", 0, notes, sub="Rear building · all flats"); _scale(fig, "No scale · on 11 x 17")
@@ -2069,9 +2085,10 @@ SHEETS = [("E-001", "Electrical general notes and legend", notes_sheet), ("E-002
           [(f"E-10{i + 1}", f"{TITLE[fl]}: lighting", fl, "light") for i, fl in enumerate((3, 4, 5, 6))] +
           [(f"E-11{i + 1}", f"{TITLE[fl]}: power", fl, "power") for i, fl in enumerate((3, 4, 5, 6))]] + \
          [(f"E-30{i + 1}", f"{TITLE[fl]}: lighting calculation points", (lambda fl_, n_: (lambda pdf: q.light_plan(pdf, n_, fl_)))(fl, f"E-30{i + 1}"))
-          for i, fl in enumerate((3, 4, 5, 6))] + [("E-201", "Condensers: circuits and shutoffs", condenser_sheet)]
+          for i, fl in enumerate((3, 4, 5, 6))] + [("E-201", "Heat pumps: circuits and shutoffs", condenser_sheet)]
 
 if __name__ == "__main__":
+    _check_mech()
     from matplotlib.backends.backend_pdf import PdfPages
     out = os.path.join(b.HERE, "drawings", "390-Forest_Electrical_Rev3.pdf" if len(sys.argv) < 2 else "_test_e.pdf")
     with PdfPages(out) as pdf:

@@ -31,7 +31,7 @@ EXISTING = dict(  # home inspection report, Oasis Home Inspections, 9 Oct 2026, 
 CHIMNEY = (15.7, 6.1, 17.8, 8.5)
 STACK = (17.2, 7.9)            # new 3 in. drain stack inside the shaft, same spot on every level
 # The pipe chase that replaces the chimney. Its pipes run straight up in the strip every floor shares: x 16.71 to 17.75, y 6.2 to 8.4
-# (12.5 x 26 in. clear). The middle flat's chase is new framing beside closet 208 (14 in. furnace and 50-gal tank side by side). The upper flat's and the
+# (12.5 x 26 in. clear). The middle flat's chase is new framing beside closet 208 (air handler and 50-gal tank side by side). The upper flat's and the
 # attic's chases keep their walls (a little bigger, to the west).
 CHASE_BOX = {4: (16.708, 6.04, 18.74, 8.4)}
 CHASE_CLEAR = (16.708, 6.2, 17.75, 8.4)
@@ -104,7 +104,7 @@ LV = {
                 ("tub", 25.25, 2.14, 30.25, 4.64, True), ("wc", 24.63, 6.4, "x+", True), ("van", 24.63, 8.3, 26.38, 11.3, True),
                 ("fridge", 18.27, 16.4, 20.77, 19.15), ("range", 18.6, 19.15, 20.77, 21.65), ("dw", 18.69, 21.65, 20.77, 23.65), ("sinkbase", 18.69, 23.65, 20.77, 26.65),
                 # mechanical: all three units along the south (wet) wall, fronts to a 3'-8" aisle; panel on the outside (east) wall
-                ("wdstack", 17.95, 2.45, 20.53, 4.85), ("furnace", 18.2, 5.1, 20.62, 6.56), ("wh", 19.04, 7.85), ("panel", 21.6, 2.4, 22.85, 2.4, 1)],   # W/D south, F-A 3 in. clear (IMC 306.1.1), tank in a 24 in. pan by the pipe wall
+                ("wdstack", 17.95, 2.45, 20.53, 4.85), ("furnace", 18.2, 5.0, 20.62, 6.6875), ("wh", 19.04, 7.85), ("panel", 21.6, 2.4, 22.85, 2.4, 1)],   # W/D south; AH-A (air handler, 20-1/4 in. wide, its front at x 20.62; return drop at its south front corner (b390_mr.RET); key "furnace" kept for the code); tank in a 24 in. pan by the pipe wall
             furn=[("bed", 4.6, 0.95, "y+"), ("night", 7.2, 0.95, 8.7, 2.45), ("desk", 10.03, 2.95, 12.03, 6.45), ("dresser", 8.0, 11.28, 10.4, 12.78),
                   ("bed", 25.4, 26.07, "y-"), ("desk", 28.25, 16.0, 30.25, 20.0), ("dresser", 21.11, 16.5, 22.61, 19.5),
                   ("couch", 9.4, 19.5, 12.4, 26.5, "x+"), ("tv", 1.1, 21.8, 2.5, 26.3), ("ctable", 5.0, 22.3, 7.0, 25.7), ("table", 4.0, 13.6, 9.0, 16.6)],
@@ -113,8 +113,8 @@ LV = {
                    (2, (11.2, 7.75), "New wall 11 in. inside the old one; old wall out. Tub valve at this end; access panel AP on the bedroom side, kept clear of furniture."),
                    (3, (16.3, 2.2), "2x6 wet wall with drain stack S (circle). Chimney base removed; patch the floor."),
                    (4, (2.5, 11.7), "New closet for bedroom 1, 4'-7\" bifold."),
-                   (5, (22.2, 4.7), "Laundry / mechanical (the old bath): furnace (3 in. clear round it), 50-gal electric tank in a 24 in. pan and stacked washer-dryer along the south wall, 30 in. clear in front on a 3'-8\" aisle. New electrical panel on the outside wall, 30 x 36 in. kept clear. 5/8 in. type X board. No sink. WH-A, 58-7/8 in. tall on its 6 in. stand (no vent), clears the 7'-0\" ceiling; check the ducts over it."),
-                   (6, (22.3, 10.45), "New 3'-0\" solid door (34 in. clear): a 27 in. washer, the furnace and the water heater fit through. It opens back against the north wall. Hall wall rebuilt in one straight line; hall 3'-0\" clear."),
+                   (5, (22.2, 4.7), "Laundry / mechanical (the old bath): air handler AH-A (20-1/4 in. wall-mount cabinet on its sealed return box; the return duct drops at its south front corner), 50-gal electric tank in a 24 in. pan and stacked washer-dryer along the south wall, 30 in. clear in front on a 3'-8\" aisle. New electrical panel on the outside wall, 30 x 36 in. kept clear. 5/8 in. type X board. No sink. WH-A, 58-7/8 in. tall on its 6 in. stand (no vent), clears the 7'-0\" ceiling; check the ducts over it."),
+                   (6, (22.3, 10.45), "New 3'-0\" solid door (34 in. clear): a 27 in. washer, the air handler and the water heater fit through. It opens back against the north wall. Hall wall rebuilt in one straight line; hall 3'-0\" clear."),
                    (7, (28.75, 6.3), "Bath 2, private to bedroom 2 (the old laundry): toilet, 36 in. vanity; the old storage closet becomes the 60 in. tub alcove, 2x6 wet wall, access panel AP on the laundry side. Door opens back against the outside wall. The old electrical panel here is removed."),
                    (8, (31.6, 5.8), "Old laundry outside door closed up and insulated (patch outside)."),
                    (9, (23.6, 11.9), "Old laundry doorway walled up."),
@@ -188,7 +188,7 @@ LV = {
                 ("fridge", 19.9, 18.22, 22.9, 20.72), ("dw", 22.9, 18.64, 24.9, 20.72), ("base", 24.9, 18.64, 25.9, 20.72), ("sinkbase", 25.9, 18.64, 28.9, 20.72), ("base", 28.9, 18.64, 31.06, 20.72),
                 ("base", 28.98, 17.7, 31.06, 18.64), ("range", 28.9, 15.2, 31.06, 17.7),
                 ("washer", 17.2, 11.76, 19.45, 14.3), ("dryer", 19.45, 11.76, 21.7, 14.3),
-                ("furnace", 12.755, 6.29, 13.938, 8.71), ("wh", 15.23, 7.13), ("panel", 16.0, 11.8, 16.0, 13.05, -1, -0.3)],   # 14 in. furnace, 3 in. round it (IMC 306.1.1); 22 in. tank in a 24 in. pan (x 14.19 to 16.27) beside it
+                ("furnace", 12.505, 6.29, 14.1925, 8.71), ("wh", 15.23, 7.13), ("panel", 16.0, 11.8, 16.0, 13.05, -1, -0.3)],   # AH-B: 20-1/4 in. air handler against the west wall, its front at y 8.71, return drop on the closet's front wall (b390_mr.RET); 22 in. tank in a 24 in. pan (x 14.19 to 16.27) beside it
             furn=[("bed", 0.05, 7.2, "x+"), ("night", 0.05, 9.8, 1.55, 11.3), ("desk", 1.0, 11.81, 5.0, 13.81), ("dresser", 0.05, 0.54, 1.55, 3.54),
                   ("bed", 0.05, 24.89, "x+"), ("night", 0.05, 20.85, 1.55, 22.35), ("desk", 11.0, 25.39, 15.0, 27.39), ("dresser", 0.05, 14.6, 1.55, 17.6),      # bedroom 1: bed along the outside wall, before the projection
                   ("couch", 19.2, 2.0, 22.2, 9.0, "x-"), ("tv", 28.2, 13.35, 30.9, 14.75), ("ctable", 24.5, 3.5, 26.5, 7.5), ("table", 28.2, 0.9, 30.9, 3.6)],     # TV and table where the video shows them
@@ -197,7 +197,7 @@ LV = {
             notes=[(1, (17.5, 3.0), "Bath 2, private to bedroom 2, where its old closet and the old furnace closet were: 60 in. tub, toilet, 36 in. vanity. Door is the old closet doorway widened to 2'-6\"."),
                    (2, (17.5, 4.6), "New 2x6 wet wall, tub valve at this end. No access panel (chase behind): glued waste and overflow (no slip joints, IPC 405.8); valve serviced through its trim."),
                    (3, (17.5, 1.35), "Not seen by the scan. Bath 2 is drawn 8'-6\" long and needs at least 7'-6\": open up and measure before ordering the tub."),
-                   (4, (14.2, 11.6), "Mech. closet 3'-11\" x 3'-6\", 2x3 walls: F-B (14 in. cabinet) 3 in. clear at sides, back, top (IMC 306.1.1); 50-gal tank (22 in. max.) in a 24 in. pan; 30 in. in front with doors open. Louvered doors (funnel drain, IPC 802.4)."),
+                   (4, (14.2, 11.6), "Mech. closet 3'-11\" x 3'-6\", 2x3 walls: air handler AH-B (20-1/4 in., on its return box) and 50-gal tank (22 in. max.) in a 24 in. pan; 30 in. in front with doors open. Louvered doors (IPC 802.4)."),
                    (5, (18.05, 7.3), "Chimney removed, roof to lower flat. New pipe chase: pipes in a 12 x 26 in. zone in line on every floor. Frame the old floor opening under the tank."),
                    (6, (7.7, 7.3), "New closet for bedroom 2, 3'-0\" bifold, in the old east end of the hall."),
                    (7, (6.3, 11.0), "Bedroom 2's door moves 2 ft west in the same wall; the old opening becomes closet front."),
@@ -267,15 +267,15 @@ LV = {
             fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 20.3, 12.15, 22.3, True), ("wc", 16.0, 23.25, "x-", True),
                 ("base", 0.05, 25.02, 2.13, 27.1), ("dw", 2.13, 25.02, 4.13, 27.1), ("sinkbase", 4.13, 25.02, 7.13, 27.1), ("base", 7.13, 25.02, 7.7, 27.1),
                 ("base", 0.05, 23.02, 2.13, 25.02), ("range", 0.05, 20.52, 2.22, 23.02), ("base", 0.05, 16.3, 2.13, 20.52), ("fridge", 0.05, 13.8, 2.88, 16.3),
-                ("washer", 7.2, 18.4, 9.9, 20.7), ("dryer", 7.2, 20.7, 9.9, 23.0), ("furnace", 16.2, 9.3, 17.66, 11.72), ("wh", 19.0, 10.2),
+                ("washer", 7.2, 18.4, 9.9, 20.7), ("dryer", 7.2, 20.7, 9.9, 23.0), ("furnace", 15.9725, 9.3, 17.66, 11.72), ("wh", 19.0, 10.2),
                 ("panel", 15.35, 1.75, 15.35, 2.95, -1), ("xequip", 24.9, 24.9, 31.0, 26.9, "")],
             furn=[("couch", 0.25, 1.4, 3.25, 8.4, "x-"), ("tv", 13.95, 5.6, 15.35, 9.8), ("ctable", 6.0, 3.3, 8.0, 6.7), ("table", 5.5, 9.6, 10.5, 12.6),
                   ("bed", 31.2, 5.6, "x-"), ("night", 29.7, 8.3, 31.2, 9.8), ("desk", 19.9, 0.2, 23.9, 2.2), ("dresser", 25.5, 0.2, 28.5, 1.7),
                   ("bed", 28.7, 27.1, "y-"), ("desk", 29.2, 16.2, 31.2, 20.2)],
             tagpos={"301": (25.2, 15.9)}, lead={2: (17.5, 7.0), 3: (16.0, 11.9), 15: (19.5, 25.6), 16: (16.35, 21.4), (7, 1): (25.5, 25.9), 19: (5.0, 13.9)},
             notes=[(1, (16.35, 7.5), "Chimney removed, roof to lower flat, with the mantels on both sides of it (video). Walls rebuilt flush (red). Patch floor, ceiling and roof."),
-                   (2, (19.5, 7.5), "The chimney's own place becomes the pipe chase, directly under the attic's: drain stack S, feeder C, line set C and its cable, furnace vents to the roof (no ducts: M-003)."),
-                   (3, (14.6, 11.9), "Mechanical closet, 4'-7\" x 4'-4\": furnace and 50-gal tank (in a 24 in. pan) move here from Room B. Pair of louvered doors (1'-10\" leaves): the funnel drain needs air (IPC 802.4)."),
+                   (2, (19.5, 7.5), "The chimney's own place becomes the pipe chase, directly under the attic's: drain stack S, feeder C, line set C and its cable (no ducts: M-003; no flues: all electric)."),
+                   (3, (14.6, 11.9), "Mechanical closet, 4'-7\" x 4'-4\": air handler AH-C (in place of the old furnace) and the 55-gal tank (in a 26 in. pan) move here from Room B. Pair of louvered doors (1'-10\" leaves): the funnel drain needs air (IPC 802.4)."),
                    (4, (21.9, 14.8), "Centre wall of the house: it almost certainly carries the attic floor. The beam (19), the mechanical doors and bedroom 4's closet opening need one engineer's design before any of it is cut."),
                    (4, (29.6, 14.85), ""),
                    (5, (27.6, 12.3), "New closet for bedroom 4, 2'-0\" deep, taken from old Room A; 5'-0\" bifold through the centre wall."),
@@ -343,7 +343,7 @@ LV = {
             tagpos={}, lead={11: (17.6, 22.6)},
             mask=[[(11.45, 5.4), (15.4, 5.4), (15.4, 6.24), (11.45, 6.24)], [(18.05, 5.3), (19.57, 5.3), (19.57, 6.24), (18.05, 6.24)], [(31.48, 4.4), (32.3, 4.4), (32.3, 21.4), (31.48, 21.4)],
                   [(-0.6, 4.6), (-0.08, 4.6), (-0.08, 21.5), (-0.6, 21.5)]],
-            notes=[(1, (16.35, 7.4), "Old chimney shaft, kept: the brick comes out through the roof (frame and sheath the hole, re-shingle) and the shaft is the chase for stack S and the furnace vents (no ducts: M-003). If the plaster is on the brick, frame 2x4 walls on the same lines."),
+            notes=[(1, (16.35, 7.4), "Old chimney shaft, kept: the brick comes out through the roof (frame and sheath the hole, re-shingle) and the shaft is the chase for stack S and line set C (no ducts: M-003; no flues: all electric). If the plaster is on the brick, frame 2x4 walls on the same lines."),
                    (2, (13.0, 12.3), "Baths A and B are mirror images, back to back on the wall between the bedrooms. 30 in. vanity and mirror on that wall, straight ahead as you walk in, under the full-height ceiling. Toilet in the alcove beside the chase, out of the sight line; its front stops 1 in. short of the vanity end. Use a round-front toilet, 12 in. rough-in: an elongated bowl would stick out past the vanity. 60 in. tub at the west end: hold 60 in. between studs."),
                    (2, (20.5, 12.3), ""),
                    (3, (13.45, 5.7), "New 2x4 knee wall, one straight line on both sides of the chase, where the ceiling is 6'-5\" (see the section). The toilets back onto it. The old knee wall and the cold eave stay behind it. Tubs, vanities and doors are under the flat 7'-9\" ceiling. No dormer is added."),
@@ -629,7 +629,7 @@ def draw_base(ax, fl, mode="arch", labels=True):
         elif k == "washer": s_box(ax, *f[1:5], "W")
         elif k == "dryer": s_box(ax, *f[1:5], "D")
         elif k == "lsink": s_van(ax, *f[1:5], FXE)
-        elif k == "furnace": s_box(ax, *f[1:5], "F", MECHC, "#f3e9f7", 4.0)
+        elif k == "furnace": s_box(ax, *f[1:5], "AH", MECHC, "#f3e9f7", 4.0)        # air handler (key kept)
         elif k == "twh": s_box(ax, *f[1:5], "TWH", MECHC, "#f3e9f7", 3.4)
         elif k == "wh":
             ax.add_patch(plt.Circle((f[1], f[2]), 0.92, fc="#f3e9f7", ec=MECHC, lw=0.7, zorder=6)); ax.text(f[1], f[2], "WH", fontsize=3.6, color=MECHC, ha="center", va="center", zorder=6.2, fontweight="bold", gid="own")

@@ -46,12 +46,13 @@ APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electr
             mw=("Over-range microwave with vented hood", 1650), fridge=("Refrigerator (own circuit)", 720),
             fan=("Bath exhaust fan, 80 cfm, humidity sensing", 50), mirror=("LED mirror, built-in light and anti-fog pad", 60),
             wh=("Electric water heater, 4,500 W, 240 V", 4500))                   # tank heaters (owner: tenants pay utilities): A, B 50 gal, C 55 gal (P-001)
-# Gas furnace with a split air conditioner (outdoor condenser + coil on the furnace). MCA = minimum circuit ampacity on the
-# condenser nameplate (125 % of the compressor current + the fan); MOCP = largest breaker it allows. Blower = furnace fan current.
-# From the mechanical design (M-001; b390_mq.AC_ELEC): sizes 1.5 / 1.5 / 2 ton, MCA and MOCP of the store unit (Goodman GLXS4BA1810 /
-# 2410, the same as 441's); wire is 12 AWG on every unit so a different unit up to 20 A fits it (its own breaker size from its nameplate);
-# blower about 7 A (2-stage furnace, ECM blower). b390_e checks these match.
-AC = {"A": dict(ton=1.5, mca=12.8, mocp=15, blower=7.0), "B": dict(ton=1.5, mca=12.8, mocp=15, blower=7.0), "C": dict(ton=2.0, mca=16.8, mocp=20, blower=7.0)}
+# All electric (owner, 14 Dec 2026): per flat a heat pump outdoors (Goodman GLZS4B: MCA 11.2 A, max. breaker 15 A, 240 V) and a wall-mount
+# air handler with electric backup strips (Goodman AWST: strips kW, MCA and max. breaker on its nameplate; blower about 2 A at 240 V).
+# MCA = minimum circuit ampacity (125 % of the largest motor + the rest). From the mechanical design (M-001; b390_mq.HP / AH); b390_e checks
+# these match. Loads: heat pump = its MCA x 240 V (the worst case, as for an air conditioner); air handler = strips kW + blower.
+AC = {"A": dict(ton=1.5, mca=11.2, mocp=15, blower=2.0, kw=5, ah="AWST18SU1305", ah_mca=28.3, ah_mop=30, hp="GLZS4BA1810"),
+      "B": dict(ton=1.5, mca=11.2, mocp=15, blower=2.0, kw=5, ah="AWST18SU1305", ah_mca=28.3, ah_mop=30, hp="GLZS4BA1810"),
+      "C": dict(ton=2.0, mca=11.2, mocp=15, blower=2.0, kw=8, ah="AWST24SU1308", ah_mca=41.3, ah_mop=45, hp="GLZS4BA2410")}
 EWH = {"C": ("Electric wall heater EWH-1, stair hall 213", 1000)}         # 240 V, built-in thermostat (M-001): heat only, on panel C
 FLATS = {"A": dict(name="Lower flat", short="lower", levels=(3,), sa=3, baths=2, beds=2),
          "B": dict(name="Middle flat", short="middle", levels=(4,), sa=3, baths=2, beds=2),
@@ -81,12 +82,32 @@ AREA, AREA_HOW = areas()
 
 
 # ---------------------------------------------------------------------------------------------- per-flat loads
+def hp_va(k):
+    """Heat pump compressor and outdoor fan: its MCA x 240 V."""
+    return AC[k]["mca"] * V
+
+
+def blower_va(k):
+    return AC[k]["blower"] * V
+
+
+def strips_va(k):
+    return AC[k]["kw"] * 1000
+
+
 def ac_va(k):
-    a = AC[k]; return a["mca"] * V + a["blower"] * 120
+    """Cooling: the heat pump + the air handler's blower."""
+    return hp_va(k) + blower_va(k)
 
 
 def heat_va(k):
-    return (AC[k]["blower"] + 1.0) * 120 + EWH.get(k, ("", 0))[1]      # gas furnace: blower + inducer and igniter (about 1 A); + EWH-1 (C)
+    """Heating, all of it can run at once: heat pump + backup strips (second stage, not locked out) + blower; + EWH-1 (C)."""
+    return hp_va(k) + strips_va(k) + blower_va(k) + EWH.get(k, ("", 0))[1]
+
+
+def heat_82(k):
+    """220.82(C)(3)/(4): heat pump compressor (and blower) at 100 % + 65 % of the supplementary strips (and of EWH-1: fewer than 4 separate units)."""
+    return hp_va(k) + blower_va(k) + 0.65 * (strips_va(k) + EWH.get(k, ("", 0))[1])
 
 
 def fixed_items(k):
@@ -114,7 +135,7 @@ def standard(k):
              ("Clothes dryer, 220.54", f"nameplate {APPL['dryer'][1]:,} VA (at least 5,000)", APPL["dryer"][1], max(5000, APPL["dryer"][1])),
              ("Range, Table 220.55 Column C", "one range, 12 kW or less: 8 kW", APPL["range"][1], 8000)]
     c, h = rhu(ac_va(k)), rhu(heat_va(k))
-    rows.append(("Cooling or heating, larger only, 220.60", f"cooling {c:,.0f} (condenser MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120) vs heat {h:,.0f}", c, max(c, h)))
+    rows.append(("Heating or cooling, larger only, 220.51 + 220.60", f"heat {h:,.0f} (heat pump + {AC[k]['kw']} kW strips + blower{' + EWH-1' if k in EWH else ''}) vs cooling {c:,.0f}", h, max(c, h)))
     tot = d1 + dfx + max(5000, APPL["dryer"][1]) + 8000 + max(c, h)
     return rows, tot
 
@@ -126,20 +147,21 @@ def optional(k):
              ("Small-appliance and laundry circuits, (B)(2)", f"1,500 x ({f['sa']} + 1)", 1500 * (f["sa"] + 1)),
              ("Range, (B)(3) nameplate", APPL["range"][0], APPL["range"][1]), ("Dryer, (B)(3)", APPL["dryer"][0], APPL["dryer"][1]),
              ("Refrigerator on its own circuit, (B)(3)", "nameplate", APPL["fridge"][1])] + [(n + ", (B)(3)", "nameplate", v) for n, v in fixed_items(k)]
-    g = sum(v for _n, _h, v in items); dg = min(g, 10000) + 0.4 * max(0, g - 10000)
-    c = ac_va(k)
+    g = sum(v for _n, _h, v in items); dg = rhu(min(g, 10000) + 0.4 * max(0, g - 10000))
+    c = rhu(max(ac_va(k), heat_82(k)))                              # 220.82(C): the largest of (1) cooling 100 % and (3)/(4) heat pump + 65 % strips
     return items, g, dg, c, dg + c
 
 
 def service():
-    """NEC 220.84, optional method for a multifamily dwelling: 3 or more units, each with electric cooking and air conditioning."""
+    """NEC 220.84, optional method for a multifamily dwelling: 3 or more units, each with electric cooking and electric heat and air conditioning.
+    Connected load per unit (C)(1) to (5), the larger of the cooling and the fixed electric space heating at nameplate; Table 220.84: 3 units 45 %."""
     per = {}
     for k in FLATS:
         f = FLATS[k]
         per[k] = [("3 VA per sf", 3 * AREA[k]), ("Small-appliance and laundry circuits", 1500 * (f["sa"] + 1)), ("Range", APPL["range"][1]),
-                  ("Dryer", APPL["dryer"][1]), ("Refrigerator", APPL["fridge"][1])] + fixed_items(k) + [("Air conditioning (larger than gas heat)", ac_va(k))]
+                  ("Dryer", APPL["dryer"][1]), ("Refrigerator", APPL["fridge"][1])] + fixed_items(k) + [("Electric heat (larger than cooling), (C)(5)", rhu(max(ac_va(k), heat_va(k))))]
     conn = {k: sum(v for _n, v in it) for k, it in per.items()}
-    tot = sum(conn.values()); dem = 0.45 * tot
+    tot = sum(conn.values()); dem = rhu(0.45 * tot)
     return per, conn, tot, dem
 
 
@@ -148,9 +170,23 @@ def service_standard():
     s = sum(3 * AREA[k] + 1500 * FLATS[k]["sa"] + 1500 for k in FLATS); d1 = 3000 + 0.35 * (s - 3000)
     fx = sum(v for k in FLATS for _n, v in fixed_items(k)); dfx = 0.75 * fx
     dry = 3 * max(5000, APPL["dryer"][1]); rng = 14000; c = sum(max(ac_va(k), heat_va(k)) for k in FLATS)
+    d1, dfx, c = rhu(d1), rhu(dfx), rhu(c)
     rows = [("Lighting, small-appliance and laundry, Table 220.42", s, d1), ("Fixed appliances at 75 %", fx, dfx), ("Dryers, Table 220.54 (3 dryers: 100 %)", dry, dry),
-            ("Ranges, Table 220.55 Column C (3 ranges: 14 kW)", 3 * APPL["range"][1], rng), ("Cooling (larger than heat), 100 %, 220.60", c, c)]
+            ("Ranges, Table 220.55 Column C (3 ranges: 14 kW)", 3 * APPL["range"][1], rng), ("Electric heat (larger than cooling), 100 %, 220.51, 220.60", c, c)]
     return rows, d1 + dfx + dry + rng + c
+
+
+# ---------------------------------------------------------------------------------------------- the result used for sizing: the lower legal one
+def flat_load(k):
+    """(VA, method) for one flat's feeder and main: the lower of the standard method (Part III) and the optional method 220.82."""
+    st, op = standard(k)[1], optional(k)[4]
+    return (op, "220.82") if op < st else (st, "Part III")
+
+
+def service_load():
+    """(VA, method) for the building service: the lower of Part III for the whole building and the multifamily optional method 220.84."""
+    st, op = service_standard()[1], service()[3]
+    return (op, "220.84") if op < st else (st, "Part III")
 
 
 # ---------------------------------------------------------------------------------------------- conductor sizing tables (copper / aluminum, 75 C column of Table 310.16)
@@ -197,7 +233,7 @@ def fault_study():
     rt = zt / math.sqrt(1 + S["xr"] ** 2); ZT = complex(rt, rt * S["xr"])
     def run(r, x, L): return complex(2 * L * r / 1000, 2 * L * x / 1000)
     drop = run(R_AL[S["drop"][0]], .030, S["drop"][1])                              # overhead triplex: lower reactance than in conduit
-    svc = smallest(service_standard()[1] / V)[0]; sec = run(R_CU[svc], X_PVC[svc], S["sec"])
+    svc = smallest(service_load()[0] / V)[0]; sec = run(R_CU[svc], X_PVC[svc], S["sec"])
     buses = []; zs = drop + sec
     def bus(name, z_up, note):
         ill, iln = 240 / abs(ZT + z_up), 120 / abs(ZT / 3 + z_up); top = max(ill, iln)
@@ -210,8 +246,9 @@ def fault_study():
     return buses
 
 
-MARGIN = 0.90                         # each flat's main and feeder: the calculated load (standard method) is 90 % of it or less
-MAIN = {k: next_rating(standard(k)[1] / V / MARGIN) for k in FLATS}
+MARGIN = 0.90                         # each flat's main and feeder: the calculated load (the lower legal method) is 90 % of it or less
+MAIN = {k: next_rating(flat_load(k)[0] / V / MARGIN) for k in FLATS}
+STACK_BUS = 400                       # the 3-position meter stack's bus rating, A
 
 
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
@@ -319,7 +356,7 @@ def room_poly(r):
 
 @lru_cache(None)
 def keepout_of(fl):
-    """Where no ceiling light goes: over tall equipment (fridge, range and its hood, stacked washer / dryer, furnace, water heater),
+    """Where no ceiling light goes: over tall equipment (fridge, range and its hood, stacked washer / dryer, air handler, water heater),
     the drain stack, and the old chimney chase."""
     L = b.LV[fl]; parts = [Point(*stack_of(fl)).buffer(.3)]
     for f in L["fx"]:
@@ -390,7 +427,7 @@ def calc_points(fl, no):
     def axis(a0, a1, sh):
         n = max(1, int(math.floor((a1 - a0 - 1.0) / G + 1e-9)) + 1); s0 = a0 + (a1 - a0 - (n - 1) * G) / 2 + sh * G / GRID
         return [s0 + i * G - G for i in range(n + 2)]
-    for clr in EQ_CLR:                                                # points EQ_CLR[0] clear of a fridge, furnace, water heater or stacked W/D
+    for clr in EQ_CLR:                                                # points EQ_CLR[0] clear of a fridge, air handler, water heater or stacked W/D
         Pi = S.buffer(-.5, join_style=2).difference(eq.buffer(clr)).difference(hung); best = None      # (and 0.5 ft from walls); a closet-size room: EQ_CLR[1]
         for dx in (0, -.25, .25, -.5, .5, -.75, .75):
             for dy in (0, -.25, .25, -.5, .5, -.75, .75):
@@ -744,14 +781,15 @@ def calc(fl, r):
 
 # ---------------------------------------------------------------------------------------------- sheets
 def _flat_block(bg, x, y, k):
-    """One flat, NEC 220 Part III (standard method), item by item with the arithmetic written out."""
+    """One flat: NEC 220 Part III (standard method) and 220.82 (optional method), item by item with the arithmetic written out."""
     f = FLATS[k]; A = AREA[k]; rows, tot = standard(k)
     lt, sa, ld = 3 * A, 1500 * f["sa"], 1500; s3 = lt + sa + ld; d3 = rhu(min(s3, 3000) + 0.35 * max(0, s3 - 3000))
     fx = fixed_items(k); sfx = sum(v for _n, v in fx); dfx = rhu(0.75 * sfx)
     short = {"Dishwasher": "DW", "Microwave / hood": "MW/hood", "Water heater": "WH"}
     fxt = " + ".join((f"{short[n]} {v:,}" if n in short else (f"{f['baths']} fans {v:,}" if "fans" in n else f"{f['baths']} mirrors {v:,}")) for n, v in fx)
-    bg.text(x, y, f"PANEL {k} · {f['name'].upper()} · {A:,} sf ({AREA_HOW[k]})", fontsize=6.4, fontweight="bold", color=INK, va="center"); y -= .17
-    T = [["Item", "Rule and arithmetic", "Load VA", "Demand VA"],
+    a = AC[k]; ew = EWH.get(k, ("", 0))[1]; h, c = rhu(heat_va(k)), rhu(ac_va(k))
+    bg.text(x, y, f"PANEL {k} · {f['name'].upper()} · {A:,} sf ({AREA_HOW[k]})", fontsize=6.0, fontweight="bold", color=INK, va="center"); y -= .15
+    T = [["Standard method, Part III", "Rule and arithmetic", "Load VA", "Demand VA"],
          ["General lighting and receptacles", f"3 VA x {A:,} sf (220.14(J))", f"{lt:,}", ""],
          ["Kitchen small-appliance circuits", f"1,500 VA x {f['sa']} counter circuits (220.52(A))", f"{sa:,}", ""],
          ["Laundry circuit", "1,500 VA x 1 (220.52(B))", f"{ld:,}", ""],
@@ -759,52 +797,70 @@ def _flat_block(bg, x, y, k):
          ["Range (electric)", "Table 220.55 Column C: one range up to 12 kW = 8 kW", f"{APPL['range'][1]:,}", "8,000"],
          ["Clothes dryer (electric)", f"220.54: nameplate {APPL['dryer'][1]:,}, not less than 5,000", f"{APPL['dryer'][1]:,}", f"{max(5000, APPL['dryer'][1]):,}"],
          ["Fixed appliances", fxt + f" = {sfx:,}; 75 % (220.53)", f"{sfx:,}", f"{dfx:,.0f}"],
-         ["Cooling or heating, larger only", f"cooling: MCA {AC[k]['mca']:g} A x 240 + blower {AC[k]['blower']:g} A x 120, {AC[k]['ton']:g} ton; heat {heat_va(k):,.0f} (220.60)",
-          f"{rhu(ac_va(k)):,}", f"{max(rhu(ac_va(k)), rhu(heat_va(k))):,}"],
-         ["TOTAL", "VA / 240 V", "", f"{tot:,.0f} = {tot / V:,.0f} A"]]
-    y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=5.0, rh=.158) - .02
-    bg.text(x, y - .08, f"Panel {k}: {tot / V:,.0f} A calculated, so a {MAIN[k]} A feeder and main breaker ({tot / V / MAIN[k] * 100:.0f} % loaded); the panel is 200 A, 40 spaces.",
-            fontsize=5.1, color=INK, va="center", fontweight="bold"); return y - .3
+         ["Heating or cooling, larger only", f"heat (220.51, 100 %): HP {hp_va(k):,.0f} + strips {strips_va(k):,.0f} + blower {blower_va(k):,.0f}" + (f" + EWH-1 {ew:,}" if ew else "")
+          + f" = {h:,}; cool {c:,} (220.60)", f"{h:,}", f"{max(c, h):,}"],
+         ["TOTAL, standard method", "VA / 240 V", "", f"{tot:,.0f} = {tot / V:,.0f} A"]]
+    y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=4.6, rh=.132) - .04
+    items, g, dg, cc, ot = optional(k)
+    T = [["Optional method, 220.82", "Rule and arithmetic", "Load VA", "Demand VA"],
+         ["General loads, 220.82(B)", f"3 VA x {A:,} sf + 1,500 x ({f['sa']} + 1) + range, dryer, fridge, DW, MW, WH, fans, mirrors at nameplate", f"{g:,}", ""],
+         ["  First 10 kVA 100 %, rest 40 %", f"10,000 + 40 % x {g - 10000:,}", "", f"{dg:,}"],
+         ["Heat or cooling, 220.82(C), largest", f"(3) HP {hp_va(k):,.0f} + blower {blower_va(k):,.0f} + 65 % x (strips {strips_va(k):,.0f}" + (f" + EWH-1 {ew:,}" if ew else "")
+          + f") = {rhu(heat_82(k)):,}; (1) cool {c:,}", "", f"{cc:,}"],
+         ["TOTAL, 220.82", "VA / 240 V", "", f"{ot:,.0f} = {ot / V:,.0f} A"]]
+    y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=4.6, rh=.132) - .02
+    use, how = flat_load(k)
+    bg.text(x, y - .07, f"Panel {k}: standard {tot / V:,.0f} A, 220.82 {ot / V:,.0f} A. The lower ({how}) sizes it: {MAIN[k]} A feeder and main ({use / V / MAIN[k] * 100:.0f} % loaded); panel 200 A, 40 spaces.",
+            fontsize=4.9, color=INK, va="center", fontweight="bold"); return y - .25
 
 
 def load_sheet(pdf):
-    srows, stot = service_standard(); sa = stot / V; cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True)
+    srows, stot = service_standard(); per, conn, ctot, dem = service(); use, how = service_load(); sa = use / V
+    cu_s, cu_a = smallest(sa); al_s, al_a = smallest(sa, True)
     notes = [("What this sheet does", ["Sizes each flat's panel and feeder, and the", "building's service, by the NEC. Every value", "is worked out in the tables: area x rate,", "nameplate, then the code's demand factor."]),
-             ("Method", ["NEC 220 Part III, the standard method,", "for each flat and for the whole building:", "the more conservative of the code's", "methods (the optional ones, 220.82 and",
-                         "220.84, give less and are not used).", "Each main is sized so the calculated", "load is 90 % of it or less."]),
-             ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.11, 220.14(J)).", "Electric range and dryer, dishwasher,", "microwave-hood, bath fan / lights, LED",
-                         "mirrors; gas furnace (fan only); electric", "water heater 4,500 W. Central air 1.5, 1.5", "and 2 ton (M-001) at the worst-case", "nameplate. Upper flat: 1 kW heater.",
-                         "Confirm the nameplates when bought,", "then rebuild."])]
+             ("Method", ["Both the standard method (Part III) and", "the optional methods are worked out:", "220.82 for each flat's feeder, 220.84", "(3 or more units, each with electric",
+                         "cooking and electric heat and cooling)", "for the service. The lower legal result", "sizes the equipment. Each main: the", "calculated load is 90 % of it or less."]),
+             ("Inputs", ["Areas: measured to the outside faces of", "the walls on the plans (220.11, 220.14(J)).", "Electric range, dryer, water heater", "4,500 W, dishwasher, microwave-hood, bath",
+                         "fans, mirrors. All electric heat: heat pump", "(MCA 11.2 A) + air handler strips 5, 5 and", "8 kW + blower (M-001). Upper flat: 1 kW", "heater. Confirm nameplates, then rebuild."])]
     fig, bg, _ = b.bsheet("E-002", "Electrical load calculations", 0, notes, sub="Rear building · all three flats")
     from matplotlib.text import Text
     for t_ in fig.findobj(Text):
         if t_.get_text().startswith("Scale 1/4 in. = 1 ft"): t_.set_text("No scale · on 11 x 17")
-    bg.text(0.5, 10.25, "ELECTRICAL LOAD CALCULATIONS · NEC 220 STANDARD METHOD · " + CODE + " · 120/240 V single phase", fontsize=9.0, fontweight="bold", color=INK, va="center")
+    bg.text(0.5, 10.25, "ELECTRICAL LOAD CALCULATIONS · NEC 220 STANDARD AND OPTIONAL METHODS · " + CODE + " · 120/240 V", fontsize=8.6, fontweight="bold", color=INK, va="center")
     y = 9.98
     for k in ("A", "B", "C"):
         y = _flat_block(bg, 0.5, y, k)
     x = 8.6; yy = 10.0
-    bg.text(x, yy, "BUILDING SERVICE · NEC 220 PART III, WHOLE BUILDING", fontsize=6.6, fontweight="bold", color=INK, va="center"); yy -= 0.17
-    for t in ("All three flats together, with the code's demand factors", "for the combined loads (3 ranges, 3 dryers)."):
-        bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
-    r2 = [["Item", "Load VA", "Demand VA"]] + [[n, f"{v:,.0f}", f"{d:,.0f}"] for n, v, d in srows] + [["TOTAL", "", f"{stot:,.0f} = {sa:,.0f} A"]]
-    yy = table(bg, x, yy - .04, [2.25, 0.6, 0.85], r2, fs=4.9, rh=0.145) - 0.12
-    for t, bold in ((f"Service load: {stot:,.0f} VA / 240 V = {sa:,.0f} A.", True), ("No house loads: everything is on the flats' panels.", False)):
-        bg.text(x, yy, t, fontsize=5.4, color=INK, va="center", fontweight="bold" if bold else "normal"); yy -= 0.15
-    yy -= 0.12
-    bg.text(x, yy, "CONDUCTORS", fontsize=6.6, fontweight="bold", color=INK, va="center"); yy -= 0.17
+    bg.text(x, yy, "BUILDING SERVICE · PART III, WHOLE BUILDING", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= 0.15
+    r2 = [["Item", "Load VA", "Demand VA"]] + [[n, f"{v:,.0f}", f"{d:,.0f}"] for n, v, d in srows] + [["TOTAL, standard method", "", f"{stot:,.0f} = {stot / V:,.0f} A"]]
+    yy = table(bg, x, yy, [2.55, 0.55, 0.85], r2, fs=4.6, rh=0.13) - 0.12
+    bg.text(x, yy, "BUILDING SERVICE · 220.84 MULTIFAMILY OPTIONAL METHOD", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= 0.15
+    r3 = [["Flat: connected load, 220.84(C)(1) to (5)", "VA"]]
+    for k in FLATS:
+        hc = dict(per[k])["Electric heat (larger than cooling), (C)(5)"]
+        r3.append([f"{k}: 3 VA/sf, small-appl. + laundry, range, dryer, fridge, fixed, heat {hc:,}", f"{conn[k]:,}"])
+    r3 += [["Total connected", f"{ctot:,}"], ["Table 220.84: 3 units at 45 %", f"{dem:,} = {dem / V:,.0f} A"]]
+    yy = table(bg, x, yy, [3.25, 0.7], r3, fs=4.6, rh=0.13) - 0.1
+    for t, bold in ((f"Service: standard {stot / V:,.0f} A, 220.84 {dem / V:,.0f} A. The lower ({how}) sizes it: {sa:,.0f} A.", True),
+                    (f"Meter stack bus {STACK_BUS} A: " + (f"{sa:,.0f} A is within it." if sa <= STACK_BUS else f"{sa:,.0f} A is MORE than the bus: a larger stack (cost item)."), True),
+                    (f"Meter-mains {' + '.join(str(MAIN[k]) for k in FLATS)} = {sum(MAIN.values())} A " + ("(within the bus)." if sum(MAIN.values()) <= STACK_BUS else "(more than the bus)."), False),
+                    ("No house loads: everything is on the flats' panels.", False)):
+        bg.text(x, yy, t, fontsize=5.0, color=INK, va="center", fontweight="bold" if bold else "normal"); yy -= 0.14
+    yy -= 0.08
+    bg.text(x, yy, "CONDUCTORS", fontsize=6.2, fontweight="bold", color=INK, va="center"); yy -= 0.15
     cond = [["Run", "Carries", "Copper", "Aluminum"], ["Service: weatherhead to meters", f"{sa:,.0f} A", f"{cu_s} ({cu_a} A)", f"{al_s} ({al_a} A)"]]
     for mr_ in sorted(set(MAIN.values())):
         ks = ", ".join(k for k in FLATS if MAIN[k] == mr_)
         cond.append([f"Feeder{'s' if len(ks) > 1 else ''} {ks}", f"{mr_} A", f"{T31012[mr_][0]} (310.12)", f"{T31012[mr_][1]} (310.12)"])
     cond += [["Equipment ground in each feeder", "up to 200 A", "6 (250.122)", "4 (250.122)"], ["Grounding electrode conductor", "to the rods", "6 (250.66(A))", "-"]]
-    yy = table(bg, x, yy, [1.45, 0.55, 0.72, 0.95], cond, fs=4.9, rh=0.145) - 0.08
+    yy = table(bg, x, yy, [1.45, 0.55, 0.72, 0.95], cond, fs=4.6, rh=0.13) - 0.08
     for t in ("Service conductors: Table 310.16, 75 C. The 83 % rule of", "310.12 is for one dwelling's own service or feeder, so it", "applies to the three feeders but not to the building service.",
               f"The meter-main breakers ({' + '.join(str(MAIN[k]) for k in FLATS)} A) add to more than the service", "conductors carry: allowed by 230.90(A) Exc. 3 because the",
-              "calculated load is within the conductors' ampacity.", "",
-              "Refrigerator: its own 20 A circuit, not a small-appliance", "circuit (220.52(A) Exception) and not fastened in place,",
-              "so it is in neither line. Water-pipe bond 2 AWG Cu", "(Table 250.102(C)(1)), E-004."):
-        bg.text(x, yy, t, fontsize=5.0, color=GREY, va="center"); yy -= 0.13
+              "calculated load is within the conductors' ampacity.",
+              "Heat pumps: compressor and strips can run together (no", "lockout): 100 % of both in Part III and 220.84; 220.82(C)(3)", "takes 65 % of the strips. Refrigerator: own circuit, in",
+              "neither line of Part III (220.52(A) Exc.); water-pipe bond", "2 AWG Cu (Table 250.102(C)(1)), E-004."):
+        bg.text(x, yy, t, fontsize=4.8, color=GREY, va="center"); yy -= 0.125
+    bad = b.clarity(fig, None, None, bg); print("E-002 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
     b.save(fig, "E-002", pdf)
 
 

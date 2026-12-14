@@ -67,7 +67,7 @@ def room_fin(fl, name):
     """Finish codes of one room of the layout: (floor, base, walls, ceiling, notes)."""
     n = name.replace("\n", " ").lower()
     if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-3" if fl == "B" else "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2; solid-core door (DR-1)")
-    if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "furnace and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
+    if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "air handler and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
     if n == "": return ("FL-2", "tile base", "WL-2", "CL-3" if fl == "B" else "CL-2", "washer and dryer closet: bifold doors (layout); the drain pan and the dryer vent are on the P and M sets")
     if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-3", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
     if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1; the 24 in. washer and dryer sit under the south counter")

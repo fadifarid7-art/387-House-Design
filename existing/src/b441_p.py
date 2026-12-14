@@ -1,10 +1,10 @@
-"""441 Baird St plumbing and gas draft (PB sheets), in the fabrication look the owner picked: two-line pipes at their real width, one
-colour per system, fittings, heights and a material list. One system per sheet (water, drains, vents, gas), then combined sheets with
-the ducts for coordination. Every pipe comes from ONE model, b441_pr.py; the ducts from the mechanical model, b441_mr.py.
+"""441 Baird St plumbing draft (PB sheets), in the fabrication look the owner picked: two-line pipes at their real width, one
+colour per system, fittings, heights and a material list. One system per sheet (water, drains, vents), then combined sheets with
+the ducts for coordination. No gas (owner, 14 Dec 2026: all-electric; the gas sheet PB-401 is out of the set). Every pipe comes from ONE model, b441_pr.py; the ducts from the mechanical model, b441_mr.py.
 
 PB-001 notes, fixtures, sizing              PB-101..103 water (basement, first, second)
 PB-201..203 drains                           PB-301..303 vents
-PB-401 gas                                   PB-501..503 everything together, with the ducts (coordination)
+PB-501..503 everything together, with the ducts (coordination)
 """
 import math
 import os
@@ -41,7 +41,7 @@ BAD = [0]
 
 def setup():
     m.setup()
-    sx.KIND[:] = ["PLUMBING AND GAS · DRAFT", "2 UNITS (IRC) · FULL GUT"]
+    sx.KIND[:] = ["PLUMBING · DRAFT", "2 UNITS (IRC) · FULL GUT"]
     sx.ISSUE2[:] = [ISSUE]
     sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "First pass for the owner to check. Sizes and\nroutes to be confirmed by the licensed plumber."]
 
@@ -75,7 +75,7 @@ def base(ax, lvl, joists=False):
         ax.text((c_[0] + c_[2]) / 2 + (1.9 if c_ is pr.PC1 else -1.2), c_[1] - .17, "pipe chase", fontsize=3.4, color="#7b828c", ha="center", va="center", zorder=7)
     names = {"B": (((5.1, 17.1), "KS"), ((22.45, 17.05), "LAV"), ((23.98, 17.05), "WC"), ((26.48, 18.6), "TUB"), ((30.3, 17.7), "W/D"), ((7.9, 17.1), "range")),
              "1": (((1.58, 18.2), "TUB"), ((4.25, 17.55), "WC"), ((6.97, 16.3), "LAV"), ((24.52, 16.3), "LAV"), ((26.85, 17.55), "WC"), ((29.36, 18.2), "TUB"), ((29.3, 10.5), "KS"),
-                   ((29.6, 9.15), "DW"), ((25.38, 13.3), "W"), ((27.48, 13.3), "D"), ((21.71, 16.3), "WH-1"), ((21.7, 18.95), "F-1"))}
+                   ((29.6, 9.15), "DW"), ((25.38, 13.3), "W"), ((27.48, 13.3), "D"), ((21.71, 16.3), "WH-1"), ((21.3, 18.95), "AH-1"))}
     names["2"] = tuple((p, s.replace("-1", "-2")) for p, s in names["1"])
     for p, s in names[lvl]: lk.txt(ax, C, p[0], p[1], s, fs=4.6, bold=True, col="#6b7480", z=8.3)
 
@@ -199,23 +199,15 @@ def plan_note(lvl, wb=True):
 
 
 def roof_key(ax, org=(11.3, 5.3), k=.176):
-    """A small plan of the whole roof on the second floor's vent sheet: the two plumbing vents and the two furnace vent kits (north down, as the plans)."""
+    """A small plan of the whole roof on the second floor's vent sheet: the two plumbing vents (north down, as the plans). No appliance vents (all-electric)."""
     T = lambda q: (org[0] + q[0] * k, org[1] + q[1] * k)
     b = mr.FOOT.bounds; col = lk.CC["V"][1]
     ax.add_patch(Rectangle((org[0] - .25, org[1] - .25), b[2] * k + .5, b[3] * k + 1.15, fc="white", ec="#4a5562", lw=.7, zorder=14))
     ax.add_patch(MPoly([T(q) for q in mr.FOOT.exterior.coords], closed=True, fc="#f4f4f1", ec="#4a5562", lw=.8, zorder=14.1))
     ax.text(org[0] - .1, org[1] + b[3] * k + .62, "ROOF KEY PLAN (whole house, north down)", fontsize=4.6, fontweight="bold", color="#1d2530", va="center", zorder=15)
-    ax.text(org[0] - .1, org[1] + b[3] * k + .28, "the two plumbing vents and the two furnace vent kits", fontsize=3.8, color="#4a5562", va="center", zorder=15)
-    kits = [v["kit"] for v in mr.VENTS.values()]
-    for q in kits: ax.add_patch(Circle(T(q), .07, fc="#bfe0da", ec="#1f7a6d", lw=.5, zorder=14.4))
-    kc = (sum(q[0] for q in kits) / len(kits), sum(q[1] for q in kits) / len(kits))
-    ax.text(T(kc)[0], T(kc)[1] - .42, f"{len(kits)} vent kits\n(MB-103)", fontsize=3.4, color="#1f7a6d", ha="center", va="center", zorder=15, linespacing=1.0)
+    ax.text(org[0] - .1, org[1] + b[3] * k + .28, "the two plumbing vents (no appliance vents: all-electric)", fontsize=3.8, color="#4a5562", va="center", zorder=15)
     for nm, t in (("VTR-E", pr.VTR_E), ("VTR-W", pr.VTR_W)):
-        near = min(kits, key=lambda q: math.dist(q, t)); dd = math.dist(near, t)
-        ax.plot(*zip(T(t), T(near)), color=col, lw=.4, ls=(0, (2, 1.5)), zorder=14.2)
         ax.add_patch(Circle(T(t), .13, fc="white", ec=col, lw=.9, zorder=14.5))
-        mid = ((T(t)[0] + T(near)[0]) / 2, (T(t)[1] + T(near)[1]) / 2)
-        ax.text(mid[0] + (.38 if nm == "VTR-W" else 0), mid[1] + (.0 if nm == "VTR-W" else .2), f"{dd:.1f} ft", fontsize=3.4, color=col, ha="center", va="center", zorder=15)
         ax.text(T(t)[0] - (.62 if nm == "VTR-W" else 0), T(t)[1] + (.0 if nm == "VTR-W" else -.34), nm, fontsize=3.8, fontweight="bold", color=col, ha="center", va="center", zorder=15)
     w = pr.VTR_W; fx, fy = b[2] - w[0], b[3] - w[1]                              # VTR-W from the outside faces of the west and south walls
     ax.plot(*zip(T(w), T((b[2], w[1]))), color="#4a5562", lw=.35, zorder=14.2); ax.plot(*zip(T(w), T((w[0], b[3]))), color="#4a5562", lw=.35, zorder=14.2)
@@ -325,7 +317,7 @@ def drains(pdf, lvl):
                  (pr.S2, (25.0, 8.9), "S-2, 3 in. stack behind the toilet", "SAN"),
                  ((30.25, 13.0), (27.2, 11.2), "Kitchen sink (+ DW): 2 in. arm in the\nbase cabinets, through the wall,\nvent in the wall, down under the\ntub's rim, then one joist to S-3", "SAN"),
                  ((28.9, 15.45), (25.9, 19.25), "Tub 2: 1-1/2 in. through one joist to\nits vent at the chase's end, then S-3 (2 in.)", "SAN"),
-                 ((20.87, 17.95), (16.8, 9.6), "Mech. closet: the coil's and furnace's\ncondensate and the heater's pan drain,\n1 in., to the 2 in. drain stack at the\ncloset's back, exposed (MB-401)", "CD")]
+                 ((20.87, 17.95), (16.8, 9.6), "Mech. closet: the air handler's coil\ncondensate and the heater's pan drain,\n1 in., to the 2 in. drain stack at the\ncloset's back, exposed (MB-401)", "CD")]
         side = [("This sheet", [f"Apt {ap}'s drains: every fixture's arm", "to its stack. Dashed = under this", f"floor, {un.split(' (')[0]}.", "Solid = in a chase, wall or cabinet."]),
                 ("Why the chases", ["The baths' north wall stands on the", "basement's foundation wall: no pipe", "can go down inside it. So every stack", "and drop is in a 6 in. chase just",
                                     "south of it (owner to approve: each", "toilet and vanity sits 6 in. forward)."]),
@@ -362,12 +354,12 @@ def vents(pdf, lvl):
                  (pr.KV, (27.05, 9.95), "KV: the kitchen sink's vent,\n" + ("1-1/2 in., up in the\ntub's valve wall" if lvl == "1" else "2 in. from here\n(both sinks), up"), "V")]
         if lvl == "1": items += [((23.95, pr.YV), (18.4, 13.2), "From the basement: the bath's and the\nwasher's vents join this header;\nthe kitchen sink's joins bath 1's", "V")]
         else:
-            items += [(pr.VTR_E, (9.5, 17.9), f"VTR-E, 3 in. through the roof,\n12 in. above it; {min(math.dist(pr.VTR_E, v['kit']) for v in mr.VENTS.values()):.1f} ft from\nthe nearest furnace vent kit", "V"),
+            items += [(pr.VTR_E, (9.5, 17.9), "VTR-E, 3 in. through the roof,\n12 in. above it (the only roof\npenetrations are the two plumbing vents)", "V"),
                       (pr.VTR_W, (22.5, 19.6)[::1], "", None)]
             items = items[:-1] + [((28.3, 19.6), (24.9, 20.48), "In the attic, 2 in., sloped back, to VTR-W on the south\nslope: off this view, placed on the ROOF KEY PLAN below", "V")]
         side = [("This sheet", [f"Apt {ap}'s vents: one on every trap,", "a header in each chase, a riser.", "Dashed = in the attic." if lvl == "2" else "The risers go on up through Apt B's", "" if lvl == "2" else "chases to the attic (PB-303)."]),
-                ("Roof", ["Two terminals, 3 in., flashed with the", "reroof: VTR-E over bath 1 (north", "slope), VTR-W on the south slope.", "Each 10 ft or more from the two",
-                          "furnace vent kits' air intakes", "(IPC 903.5; MB-103)."]),
+                ("Roof", ["Two terminals, 3 in., flashed with the", "reroof: VTR-E over bath 1 (north", "slope), VTR-W on the south slope.", "No appliance vent or air intake on",
+                          "the roof (all-electric)."]),
                 ("1-hr floor", ["VS-1 and VS-2 pass it in the chases,", "KV in the tub's valve wall: each in a", "listed firestop collar (R302.4.1)."])]
         side[0] = (side[0][0], [s for s in side[0][1] if s])
         how = (f"How Apt {ap} is vented", ["Every trap has its own vent: tub and lavatory 1-1/2 in., toilet 2 in. (off the top of its arm), washer", "1-1/2 in., kitchen sink 1-1/2 in. In each chase they join a 2 in. header 3'-6\" above the floor",
@@ -378,60 +370,6 @@ def vents(pdf, lvl):
                                                          "No air admittance valves."])
         extra = [("Firestop collar at the 1-hr floor", "2 in.", "3")] if lvl == "1" else [("Roof flashing boot", "3 in.", "2"), ("Increaser at the roof", "2 x 3 in.", "2")]
     frame(pdf, n, f"{LVL[lvl]}: vents", lvl, f"Vents only. Drains: PB-20{i + 1}. Water: PB-10{i + 1}. Everything together with the ducts: PB-50{i + 1}.", side, ("V",), items, leg, extra, how, after=roof_key if lvl == "2" else None)
-
-
-# ---------------------------------------------------------------------------------------------- gas
-GASCAP = smp.GASCAP
-GAS_LOAD = mq.system("1")["furn"] // 1000                                   # kBtu/h: each apartment's only gas load is its furnace (the water heaters are electric, owner)
-assert mq.system("2")["furn"] // 1000 == GAS_LOAD
-
-
-def gas_runs():
-    out = {}
-    for k, g, up in (("1", pr.GA, 7.0), ("2", pr.GB, 16.0)):
-        main = next(p for p in pr.PIPES if p["sy"] == "G" and p["lvl"] == "B" and p["apt"] == k)
-        inside = max(pr.length(p) for p in pr.PIPES if p["sy"] == "G" and p["lvl"] == k and p.get("fx"))
-        tot = pr.length(main) + up + 2.0 + inside + 3.0                      # plan run + the rise + the closet + drops and the meter's set
-        col = next(c for c in sorted(GASCAP) if c >= tot)
-        i = next(j for j, v in enumerate(GASCAP[col]) if v >= GAS_LOAD)                 # the smallest pipe that carries the furnace over the whole run (1,000 Btu per cu ft)
-        main = ("1/2", "3/4", "1")[i]
-        if main != pr.GAS_MAIN: print(f"   PB-401: closet {k}'s gas main sizes to {main} in., the pipe model has {pr.GAS_MAIN} in. (b441_pr.GAS_MAIN)")
-        out[k] = dict(run=tot, col=col, cap=GASCAP[col], main=main, main_cap=GASCAP[col][i])
-    return out
-
-
-def gas(pdf):
-    fig, bg = sheet("PB-401", "Gas: meters to the two mech. closets", "B", [
-        ("This sheet", ["Gas for the two gas appliances: the", "furnace in each apartment's mech.", "closet. Water heaters, ranges and", "dryers are electric."]),
-        ("Meters", ["Where they are today (owner): south", "wall, a couple of feet west of the", "electric meters. The gas company sets", "them and checks their clearance to",
-                    "the new electric meter socket."]),
-        ("Rules", ["Black steel, Sch. 40, threaded. No", "fitting inside a wall but a coupling.", "Each appliance: a shut-off within 6 ft,", "a union and a sediment trap. Test 3 psi,",
-                   "10 min, before covering (IFGC 406.4)."])], sub="Front building · both apartments")
-    m.head(bg, "Gas: from the meters to the two mech. closets", "Gas only. Plan of the basement ceiling; the two closets are shown in the diagram below. Everything together with the ducts: PB-501.")
-    ax = view(fig, "B", joists=True); north(bg)
-    draw(ax, "B", ("G",)); symbols(ax, "B", ("G",))
-    notes_on(ax, [((pr.GM[0][0], 29.9), (13.3, 27.4), "GM-A and GM-B: one meter per apartment,\noutside on the south wall, where they\nare today (west of the electric meters)", "G"),
-                  ((pr.GM[0][0], 23.0), (12.9, 22.0), f"G-A and G-B, {pr.GAS_MAIN} in. each: side by side\nbetween two joists, strapped at mid-depth", "G"),
-                  ((20.3, pr.GA[1]), (15.2, 15.9), f"Through {len(pr.joists_crossed(next(p for p in pr.PIPES if p['sy'] == 'G' and p['lvl'] == 'B')))} joists ({ {'1/2': '1-1/8', '3/4': '1-3/8'}[pr.GAS_MAIN]} in. holes,\n4-3/4 in. apart) to the closets' risers", "G"),
-                  (pr.GA, (25.0, 21.4), "G-A up into closet 1.\nG-B up closet 1's back corner\n(firestop at the 1-hr floor) to closet 2", "G")])
-    R = gas_runs(); y = 3.0
-    legend(bg, .75, y, [("G", "3/4", "Gas, black steel"), ("up", "G", "3/4", "Gas riser"), ("gm", "Gas meter"), ("joist", "Joist, ASSUMED (16 in. o.c.)")])
-    rows = [["Apt", "Pipe section", "Load kBtu/h", "Longest run", "Size", "Table"]]
-    for k, a in (("1", "A"), ("2", "B")):
-        r = R[k]; c = r["cap"]
-        rows += [[a, f"Meter to closet {k}", f"{GAS_LOAD}", f"{r['run']:.0f} ft (use {r['col']})", f"{r['main']} in.", f"{r['main_cap']}"], ["", f"To F-{k} ({GAS_LOAD}k)", f"{GAS_LOAD}", "", "1/2 in.", f"{c[0]}"]]
-    lk.tbl(bg, C, 3.6, 3.08, "Gas sizing · longest-run method, IFGC Table 402.4(2)", [.4, 1.35, .85, 1.25, .6, .55], rows, fs=4.6, rh=.165)
-    # the two closets as a small diagram
-    x0, y0 = 9.2, 2.95; lk.txt(bg, C, x0, y0 + .05, "In each closet", fs=6.2, ha="left", bold=True, halo=False)
-    for j, (k, yy) in enumerate((("2", y0 - .55), ("1", y0 - 1.55))):
-        lk.pipe(bg, C, "G", pr.GAS_MAIN, [(x0 + .2, yy - .6), (x0 + .2, yy), (x0 + 1.2, yy)], k=.6)
-        for xx, nm in ((x0 + 2.4, f"F-{k}\n{GAS_LOAD}k"),):
-            lk.pipe(bg, C, "G", "1/2", [(x0 + 1.2, yy), (xx, yy), (xx, yy - .33)], k=.6)
-            lk.valve(bg, C, (xx, yy - .13), vert=True, k=.5); bg.add_patch(Rectangle((xx - .2, yy - .62), .4, .28, fc="#f3e9f7", ec="#7d6a93", lw=.6))
-            lk.txt(bg, C, xx + .28, yy - .47, nm, fs=4.2, ha="left", halo=False)
-        lk.txt(bg, C, x0 + .32, yy + .12, (f"closet {k}: 1/2 in. in and on to the furnace" if pr.GAS_MAIN == "1/2" else f"closet {k}: {pr.GAS_MAIN} in. in, 1/2 in. to the furnace"), fs=4.4, ha="left", halo=False)
-    lk.txt(bg, C, x0, y0 - 2.33, "Valve, union and sediment trap at the furnace. 1,000 Btu per cu ft, under 2 psi, 0.5 in. w.c. drop. Water heaters: electric.", fs=4.4, ha="left", halo=False, col="#55606e")
-    save(fig, "PB-401", pdf)
 
 
 # ---------------------------------------------------------------------------------------------- everything together, with the ducts
@@ -449,12 +387,11 @@ def combined(pdf, lvl):
              "2": "Second floor and attic: all pipes and ducts together"}[lvl]
     chk = pr.checks(); mine = [c for c in chk if c[0] in ("CLASH", "FLAG", "PROBLEM")]
     side = [("This sheet", ["Coordination. Every pipe of the", "plumbing sheets and every duct of the", "mechanical sheets that share this", "space, drawn together to scale."]),
-            ("Who goes where", {"B": ["Under the joists: ducts (MB-101) and", "the one drain offset over the tub.", "Through the joists: water, gas,", "condensate. Between two joists: toilet", "arms, gas, duct boots. In the wall",
+            ("Who goes where", {"B": ["Under the joists: ducts (MB-101) and", "the one drain offset over the tub.", "Through the joists: water and", "condensate. Between two joists: toilet", "arms, duct boots. In the wall",
                                       "furring: the vents. Under the slab:", "drains only."],
-                                "1": ["In the chases: stacks, vents, water.", "In the 1-hr floor's joists: Apt B's", "toilet and tub arms. Under it, in the", "baths' dropped ceilings: the two bath", "fans' ducts (MB-102). In the closet: the",
-                                      "furnace's vents, gas, water."],
-                                "2": ["In the soffit: the 12 x 8 duct and the", "two water pipes to bath 1. In the", "attic: ducts (MB-103), plumbing vents,", "the bath fans (out the gable walls).", "Through the roof: two vent kits and",
-                                      "two plumbing vents."]}[lvl]),
+                                "1": ["In the chases: stacks, vents, water.", "In the 1-hr floor's joists: Apt B's", "toilet and tub arms. Under it, in the", "baths' dropped ceilings: the two bath", "fans' ducts (MB-102). In the closet:", "water and the condensate stack."],
+                                "2": ["In the soffit: the 12 x 8 duct and the", "two water pipes to bath 1. In the", "attic: ducts (MB-103), plumbing vents,", "the bath fans (out the gable walls).", "Through the roof: only the two",
+                                      "plumbing vents."]}[lvl]),
             ("Checked by the model", ["Each pipe against each duct in the", "same layer, the joists, and the roof", "terminals' distances. Open items are", "ringed in red and listed below."])]
     fig, bg = sheet(n, title, lvl, side + [plan_note(lvl, False)], sub=SUB[lvl])
     m.head(bg, title, "All systems on one plan, for coordination. Purple = ducts and mechanical (grey labels: see the MB sheets). Build from the single-system sheets; use this one to see who is where.")
@@ -468,7 +405,7 @@ def combined(pdf, lvl):
             if b["tag"] in DTAG_AT: c = m.Point(*DTAG_AT[b["tag"]])                        # a label a pipe would cover: moved along its duct
             if b["kind"] in ("trunk", "supply", "exhaust", "return", "ls") and b["shape"].area > .8 and b["tag"] not in dtags and not b["tag"].startswith("plenum") and YL[lvl][0] + .4 < c.y < YL[lvl][1] - .4:
                 dtags.append(b["tag"]); lk.txt(ax, C, c.x, c.y, b["tag"], fs=3.6, col="#6d5a86", z=8.4)
-    draw(ax, lvl, ("SAN", "V", "G", "CD", "CW", "HW"), zones=ZONES[lvl], tags=False, by_zone=DASH[lvl])
+    draw(ax, lvl, ("SAN", "V", "CD", "CW", "HW"), zones=ZONES[lvl], tags=False, by_zone=DASH[lvl])
     for r in pr.RISERS:
         if r["lvl"] == lvl: lk.updown(ax, C, r["p"], r["sy"], r["size"], up=r["up"])
     for k_, t in mine:                                                       # ring each open item where it is
@@ -486,7 +423,6 @@ def combined(pdf, lvl):
     elif lvl == "B":
         notes_on(ax, [((27.4, 15.25), (24.0, 20.9), "The one pipe under the joists: S-2's offset to the\nbath / W-D wall, over the tub. Clear of the plenum\n(5 ft east) and of bath fan EF-1C's duct.", "SAN"),
                       ((9.0, pr.YA), (3.4, 21.5), "Water (cold, hot), through the joists at mid-depth:\nthe ducts hang below, so they never meet", "CW"),
-                      ((pr.GM[0][0], 20.5), (13.6, 26.3), "Gas, between two joists, then through\nthem at mid-depth; the ducts hang below", "G"),
                       ((22.8, 17.15), (18.0, 22.6), "Condensate and pan drains, 2 in.,\nthrough the joists to their own\nreceptor CR (ends open: air gap)", "CD")])
     else:
         notes_on(ax, [((4.25, 15.8), (7.4, 12.3), "In the 1-hr floor above: Apt B's toilet and tub arms\n(dashed), each between or through its joists. The bath\nfans' ducts run UNDER the joists, in dropped ceilings", "SAN"),
@@ -494,13 +430,13 @@ def combined(pdf, lvl):
                       ((30.25, 14.2), (25.2, 8.7), "Corner cabinet: dryer duct DV-1 runs 19 to 23 in.\nover the floor; UNDER it the sink's drain (centre\n15 in.) and its water (10-1/2 in.)", "SAN")])
     has_open = any(c[0] != "OK" and ((lvl == "2") == ("soffit" in c[1])) for c in chk)
     y = legend(bg, .75, 3.0, [("duct", "Duct or mechanical item (MB sheets)"), ("SAN", "3", "Drain"), ("V", "2", "Vent"), ("CW", "3/4", "Cold water"), ("HW", "3/4", "Hot water")]
-               + ([("G", "3/4", "Gas")] if lvl != "2" or True else []) + [("CD", "1", "Condensate, pan drains")] + ([("clash", "Open item")] if has_open else []))
+               + [("CD", "1", "Condensate, pan drains")] + ([("clash", "Open item")] if has_open else []))
     rows = [["Result", "What the model found"]]
     here = [c for c in chk if (c[0] != "OK") and ((lvl == "2") == ("soffit" in c[1])) and not (c[0] == "CLASH" and "soffit duct" in c[1])]   # the soffit's FLAG row says it in full + [c for c in chk if c[0] == "OK" and lvl == "2"]
     for k_, t in here[:6]:
         w = m.wrap(t, 118)
         rows.append([{"CLASH": "OPEN", "FLAG": "OPEN", "PROBLEM": "FIX", "OK": "OK"}[k_], w[0]]); rows += [["", x] for x in w[1:]]
-    if len(rows) == 1: rows.append(["OK", "No pipe meets a duct, a duct boot, the furnace's floor opening or a joist in this space."])
+    if len(rows) == 1: rows.append(["OK", "No pipe meets a duct, a duct boot, the air handler's floor opening or a joist in this space."])
     for k_, t in chk:                                                        # the kitchen's corner cabinet, where the dryer's duct, the sink's drain and its water pass by height
         if k_ == "OK" and f"floor {lvl}, kitchen corner cabinet" in t:
             w = m.wrap(t[0].upper() + t[1:], 118); rows.append(["OK", w[0]]); rows += [["", x] for x in w[1:]]
@@ -523,19 +459,20 @@ def gpm(w):
 
 
 def notes_sheet(pdf):
-    side = [("Read with", ["PB-101 to 103 water, PB-201 to 203", "drains, PB-301 to 303 vents, PB-401", "gas, PB-501 to 503 everything with", "the ducts. Layout D-101 to D-103;",
-                           "mechanical MB-001 to MB-402."]),
+    side = [("Read with", ["PB-101 to 103 water, PB-201 to 203", "drains, PB-301 to 303 vents, PB-501", "to 503 everything with the ducts.", "Layout D-101 to D-103; mechanical",
+                           "MB-001 to MB-402. No gas sheet."]),
             ("Owner decided", ["The main valve on the first floor, in", "mech. closet 1. A basement disconnect.", "A 2 in. condensate drain (oversized).", "Apt B's hall soffit 3 in. wider.",
                                "First-floor bath ceilings at 7'-4\"."]),
             ("Owner to approve", ["A 6 in. pipe chase behind the toilet", "and vanity of each bath, both floors", "(on D-102 and D-103).", "One hose bibb (south wall)."]),
             ("Not known: find out", ["Water service: where it enters, its", "size, the street pressure, one meter", "or two. Sewer: where the drain leaves,", "its depth and state (camera).",
-                                    "Gas: where the meters are today.", "The joists: direction, size, spacing."])]
-    fig, bg = sheet("PB-001", "Plumbing and gas notes, fixtures and sizing", "B", side, sub="Front building · both apartments", scale="Notes and schedules · no scale")
-    m.head(bg, "Plumbing and gas: general notes, fixtures and sizing", "First draft for the owner to check. One system per sheet, then combined sheets with the ducts.")
-    G = ["Scope: full gut; all water, drain, vent and gas piping is new from the points of entry. Two dwelling units under the IRC: Apt A = first floor + basement, Apt B = second floor. Design intent to the IRC 2018 "
-         "plumbing and fuel-gas chapters (IPC / IFGC rules quoted where clearer) as adopted in West Virginia: confirm the edition Morgantown enforces. This is a FIRST PASS: routes and sizes for pricing and "
+                                    "The joists: direction, size, spacing."]),
+            ("No gas service", ["Mountaineer Gas removes the meters", "and caps the service (owner: all-", "electric, 14 Dec 2026)."])]
+    fig, bg = sheet("PB-001", "Plumbing notes, fixtures and sizing", "B", side, sub="Front building · both apartments", scale="Notes and schedules · no scale")
+    m.head(bg, "Plumbing: general notes, fixtures and sizing", "First draft for the owner to check. One system per sheet, then combined sheets with the ducts.")
+    G = ["Scope: full gut; all water, drain and vent piping is new from the points of entry. Two dwelling units under the IRC: Apt A = first floor + basement, Apt B = second floor. Design intent to the IRC 2018 "
+         "plumbing chapters (IPC rules quoted where clearer) as adopted in West Virginia: confirm the edition Morgantown enforces. This is a FIRST PASS: routes and sizes for pricing and "
          "coordination, to be confirmed by the licensed plumber.",
-         "The sheets: each system has its own sheet per floor (water 100s, drains 200s, vents 300s, gas 401). A pipe is drawn at its real width, in its system's colour, solid where it is on that floor (chase, wall, "
+         "The sheets: each system has its own sheet per floor (water 100s, drains 200s, vents 300s; no gas). A pipe is drawn at its real width, in its system's colour, solid where it is on that floor (chase, wall, "
          "cabinet, basement ceiling) and dashed where it is under the floor or in the attic. PB-501 to PB-503 put every system and the ducts on one plan for coordination.",
          "Pipe chases (owner to approve): the baths' north wall stands on the basement's foundation wall, so nothing can go down inside it. Each bath gets a 6 in. chase behind its toilet and vanity, just south of "
          "that wall, the same place on both floors: every stack, drain, vent and water riser of the bath stands in it. The toilet and vanity sit 6 in. forward (D-102, D-103).",
@@ -545,7 +482,7 @@ def notes_sheet(pdf):
          f"{gpm(sum(f[1] * f[8] for f in FX)):.0f} and {gpm(sum(f[2] * f[8] for f in FX)):.0f} gpm (IPC Table E103.3(3)). All pipes inside the heated building: none in the attic, none in an outside wall. Hot pipes insulated. "
          "Water hammer arresters at the washer boxes and dishwashers.",
          "Hot water: one ELECTRIC tank heater per apartment (owner: the tenants pay their own power), in its mech. closet (MB-401): Apt A WH-1, 55 gal (e.g. Rheem Gladiator XE55T12CS45U0, "
-         "its leak detection and water shutoff built in); Apt B WH-2, 50 gal (e.g. Rheem Performance XE50T06ST45U1) with a leak shutoff valve on its cold. Each stands in a 26 in. pan with a 1 in. pan drain, "
+         "its leak detection and water shutoff built in); Apt B WH-2, 50 gal (e.g. Rheem Performance XE50T06ST45U1), no separate leak shutoff valve (owner). Each stands in a 26 in. pan with a 1 in. pan drain, "
          "a relief valve piped to the pan, and a 2 gal thermal expansion tank on its cold pipe (required wherever the "
          "service has a PRV, check valve or backflow preventer, IRC P2903.4; drawn as included: plumber to confirm with the water utility). Tub / shower valves pressure-balanced, 120 F max. (ASSE 1016).",
          "Drains: PVC DWV (ASTM D2665), solvent-welded, 1/4 in. per ft. Three stacks: S-1 (3 in.) behind bath 1's toilets, S-2 (3 in.) behind bath 2's, S-3 (2 in.) for bath 2's tubs and the kitchen sinks. Toilet arms "
@@ -553,16 +490,16 @@ def notes_sheet(pdf):
          f"(Apt A {sum(f[1] * f[7] for f in FX)} + Apt B {sum(f[2] * f[7] for f in FX)} = {sum((f[1] + f[2]) * f[7] for f in FX)} drainage fixture units). The existing drain and the sewer are NOT KNOWN: camera them first; reuse what is sound. Cleanouts "
          "at each stack's foot, at the upper end of the building drain and at the wall where it leaves.",
          "Vents: a vent on every trap (the basement bath is one wet-vented group, IPC 912). In each chase the vents join a 2 in. header 3'-6\" above the floor and leave by one 2 in. riser; the kitchen sinks have "
-         "their own riser (KV) in the tub's valve wall. Two roof terminals, 3 in., 12 in. above the roof, each 10 ft or more from the appliance vent kits' air intakes (IPC 903.5). No air admittance valves.",
-         f"Gas: one meter per apartment, on the south wall west of the electric meters (owner). Black steel, Sch. 40, {pr.GAS_MAIN} in. to each closet's furnace, the only gas appliance; sized by the longest-run method (PB-401). Water heaters, ranges and dryers are "
-         "electric. At the furnace: shut-off, union, sediment trap.",
-         "The 1-hr floor between the apartments (IRC R302.3): plumbing passes it at the two bath chases (S-1, S-2, S-3, two vent risers, KV in the wall beside bath 2's chase) and in the closets (Apt B's cold main, gas, condensate "
+         "their own riser (KV) in the tub's valve wall. Two roof terminals, 3 in., 12 in. above the roof; no appliance vent or air intake is on the roof (all-electric). No air admittance valves.",
+         "NO GAS SERVICE (owner, 14 Dec 2026: all-electric; the tenants pay every utility): Mountaineer Gas removes the meters and caps the service. Heat pumps with electric backup heat, "
+         "electric water heaters, ranges and dryers. No gas piping, meters, risers or appliance vents anywhere in the building.",
+         "The 1-hr floor between the apartments (IRC R302.3): plumbing passes it at the two bath chases (S-1, S-2, S-3, two vent risers, KV in the wall beside bath 2's chase) and in the closets (Apt B's cold main, condensate "
          "and pan drain). Every pipe in a listed firestop system for that pipe and that floor (R302.4.1): PVC in intumescent collars. Apt B's toilet and tub arms lie inside the floor's joists, above its ceiling "
          "membrane. The one complete list of what passes the floor, with each pipe's protection, is the table on MB-003 (made from the same pipe model as these sheets).",
-         "Condensate (two coils, two furnaces with neutralizers) and the two heaters' pan drains, OVERSIZED ON PURPOSE (owner: never a clog): 1 in. PVC branches with a cleanout tee at each trap, to ONE 2 in. PVC stack "
+         "Condensate (the two air handlers' coils; no neutralizer, no furnace) and the two heaters' pan drains, OVERSIZED ON PURPOSE (owner: never a clog): 1 in. PVC branches with a cleanout tee at each trap, to ONE 2 in. PVC stack "
          "exposed in the closets' back corner (a capped cleanout tee at its top), a 2 in. line through the basement's joists with a cleanout at each turn, ending open (air gap) over its OWN receptor CR: a 2 in. standpipe with a trap "
          "and a vent, beside the basement washer box. Nothing else drains into it. PLUMBER TO CONFIRM the shared stack.",
-         "Testing: water 100 psi (or 50 psi air where the PEX maker allows), drains and vents 10 ft of water or 5 psi air, gas 3 psi: each 15 min (gas 10) with the inspector, before anything is covered."]
+         "Testing: water 100 psi (or 50 psi air where the PEX maker allows), drains and vents 10 ft of water or 5 psi air: each 15 min with the inspector, before anything is covered."]
     y = 9.72
     for i, t in enumerate(G):
         bg.text(.7, y, f"{i + 1}.", fontsize=5.0, fontweight="bold", color=m.INK, va="center")
@@ -579,7 +516,7 @@ def notes_sheet(pdf):
 
 
 SHEETS = [("PB-001", notes_sheet)] + [(f"PB-10{i + 1}", lambda pdf, l=l: water(pdf, l)) for i, l in enumerate("B12")] + [(f"PB-20{i + 1}", lambda pdf, l=l: drains(pdf, l)) for i, l in enumerate("B12")] \
-    + [(f"PB-30{i + 1}", lambda pdf, l=l: vents(pdf, l)) for i, l in enumerate("B12")] + [("PB-401", gas)] + [(f"PB-50{i + 1}", lambda pdf, l=l: combined(pdf, l)) for i, l in enumerate("B12")]
+    + [(f"PB-30{i + 1}", lambda pdf, l=l: vents(pdf, l)) for i, l in enumerate("B12")] + [(f"PB-50{i + 1}", lambda pdf, l=l: combined(pdf, l)) for i, l in enumerate("B12")]
 
 
 def main(only=None):

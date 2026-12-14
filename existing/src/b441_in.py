@@ -6,7 +6,11 @@ I-101  basement   I-102  first floor   I-103  second floor (plans: where each as
 The envelope itself (foundation, exterior walls, siding, windows, roof) stays: only the inside is gutted, so insulation goes into walls that
 are open to the studs. Code basis: 2015 IECC with West Virginia amendments (in force since 1 Aug 2022), climate zone 5A ASSUMED (the state
 spans 4A and 5A); the building official decides how it treats an alteration, so every number is a design target, checked with the city.
+Owner, 14 Dec 2026: STANDARD insulation, nothing special: no spray foam. Fiberglass or mineral wool batts in the walls (R-15 in a 2x4), standard air
+sealing (caulk / can foam at plates, holes and the rim), blown R-49 on the attic floor, a vented low roof (baffles + R-30 batts), and the basement's
+2 in. foam board kept (the code's continuous insulation on a masonry wall, the standard build there).
 Run: python3 src/b441_in.py  ->  drawings/441-Baird_Insulation_Draft.pdf and drawings/png/I-*.png"""
+import math
 import os
 import sys
 
@@ -62,6 +66,11 @@ def qty():
     in2 = shell_poly("2").buffer(-d.T, join_style=2)
     out["att"] = in2.intersection(box(-1, ATTIC_Y, 40, 40)).area                # ceiling under the attic (south part)
     out["nroof"] = in2.intersection(box(-1, -1, 40, ATTIC_Y)).area              # ceiling under the low-slope roof (north part: no attic)
+    x0, y0, x1, y1 = in2.bounds; oc = 16 / 12
+    out["baf_s"] = math.ceil((x1 - x0) / oc) + 1                                  # baffles: one per rafter bay at the south eave (C1)
+    out["baf_n"] = math.ceil((x1 - x0) / oc) + 1                                  # and at the north eave of the low roof (C2)
+    out["batt_w"] = out["1"]["wall"] + out["2"]["wall"]                           # R-15 / R-21 batts, 1st + 2nd floor walls
+    out["batt_w21"] = out["recess"] * H_WALL                                       # of it, the new 2x6 wall's R-21
     return out
 
 
@@ -91,12 +100,12 @@ def tag(ax, x, y, t, color=RED, r=.52, fs=4.2):
 
 
 ROWS = {                                                       # assembly id -> (where, build, R, code target)
-    "W1": ("First and second floor exterior walls (existing)", "Stripped to the studs. 2 in. closed-cell spray foam on the back of the sheathing (air barrier, vapor retarder), the rest of the cavity dense-packed (cellulose or mineral wool). Stud size is found when the walls are open.", "R-18 in a 2x4, R-25 in a 2x6", "R-20 or 13+5. Existing exposed cavities: filled (R503.1.1 as read; city)"),
-    "W2": ("The new west wall that closes the recess (first floor)", "NEW framing: 2x6 at 16 in., same build as W1 (2 in. closed-cell foam + dense-pack). Sealed to the old sill and the old floor above.", "R-25", "R-20 or 13+5: meets the new-construction value"),
-    "W3": ("Basement brick walls: east, west, south, and the north earth wall", "Masonry repaired and the water source fixed first (D-101). 2 in. XPS (R-10), or 2-1/2 in. EPS for the same R-10, glued to the brick, taped, then a 2x4 wall 1/2 in. off the foam, mineral wool (no poly), 1/2 in. drywall (foam must be covered).", "R-10 + R-15 = R-25", "R-15 continuous or R-19 cavity"),
+    "W1": ("First and second floor exterior walls (existing)", "Stripped to the studs. Air-seal first: caulk or can foam at the top and bottom plates, round every wire, pipe and box, and the sheathing's gaps. Then R-15 fiberglass or mineral wool batts (high density, 3-1/2 in.) filling each 2x4 bay, cut round wires and boxes, no gaps or folds; drywall sealed at its edges is the air barrier. A 2x6 found when open: R-21 batts.", "R-15 in a 2x4 (R-21 in a 2x6)", "R-20 or 13+5. Existing exposed cavities: filled (R503.1.1 as read; city)"),
+    "W2": ("The new west wall that closes the recess (first floor)", "NEW framing: 2x6 at 16 in., R-21 batts (fiberglass or mineral wool); plates sealed to the old sill and the old floor above with sealant and can foam, as W1.", "R-21", "R-20 or 13+5: meets the new-construction value"),
+    "W3": ("Basement brick walls: east, west, south, and the north earth wall", "Masonry repaired and the water source fixed first (D-101). 2 in. XPS foam board (R-10), or 2-1/2 in. EPS for the same R-10, glued to the brick, seams taped (the standard continuous layer on masonry: no spray foam), then a 2x4 wall 1/2 in. off the foam with R-15 mineral wool batts (no poly), 1/2 in. drywall (foam must be covered).", "R-10 + R-15 = R-25", "R-15 continuous or R-19 cavity (R-10 c.i. + R-15 beats both)"),
     "C1": ("2nd-floor ceiling, SOUTH part: under the attic", "Air-seal the ceiling plane first (top plates, chases, wire and pipe holes, the old chimney opening). Baffles at the eaves. Blown fiberglass or cellulose to R-49, at least R-38 over the exterior top plate. Insulated, gasketed attic hatch.", "R-49 (about 17 to 20 in. fiberglass, 14 in. cellulose): measure the attic first, it is low", "R-49"),
-    "C2": ("2nd-floor ceiling, NORTH part: no attic", "The roof sits only 4 to 7 in. over the top plate (M sets): no room to blow. Air-seal the ceiling plane, then fill the roof-joist bays: dense-pack, or closed-cell foam against the underside of the roof deck. A bay with no air gap must not be left vented or filled with fiber alone: unvented roofs need foam against the deck (IRC R806.5). Roofer, engineer and the city decide with the reroof.", "as deep as the joists allow, R-20 to R-30 (verify the depth)", "R-49, or R-30 where the roof leaves no room (IECC R402.2.2: up to 500 sf or 20 %; city confirms)"),
-    "RJ": ("Rim joists at the first and second floor decks", "Cut-and-seal rigid foam in every joist bay at the exterior wall, or 2 in. closed-cell spray foam; sealed to the sill and the subfloor. Not insulated from the outside: the siding stays. Where the basement ceiling is left open, foam in the rim bays gets a 1/2 in. drywall or other thermal barrier (IRC R316.4).", "R-13 or better", "R-20 or 13+5 (same as the wall)"),
+    "C2": ("2nd-floor ceiling, NORTH part: no attic (the low roof)", "VENTED, the simplest standard build (owner: no spray foam): air-seal the ceiling plane; in each roof-joist bay a baffle keeps a 1 in. air path under the deck from a soffit vent at the north eave to the south attic (vented at its ridge and gables) or a vent at the high edge; R-30 high-density batts (7-1/4 in.) under the baffle; fur the joists down (2x strips) where they are too shallow for baffle + batt. The roofer and the city confirm with the reroof.", "R-30, vented", "R-49, or R-30 where the roof leaves no room (IECC R402.2.2: up to 500 sf or 20 %; city confirms)"),
+    "RJ": ("Rim joists at the first and second floor decks", "Cut-and-seal: 2 in. rigid foam board (XPS or foil-faced polyiso) cut to fit every joist bay at the exterior wall, its edges sealed with can foam to the sill, the rim and the subfloor (standard air sealing, no spray foam). Not insulated from the outside: the siding stays. Where the basement ceiling is left open, the board gets a 1/2 in. drywall cover or a mineral wool batt with a sealed rigid air barrier instead (IRC R316.4).", "R-10 to R-13", "R-20 or 13+5 (same as the wall)"),
     "X1": ("The floor between the flats, and walls between rooms (optional)", "Mineral wool batts for sound in the joist bays between flats and in the bathroom and bedroom walls. Not an energy item; fire separation is not being changed (owner); the code status is to be confirmed.", "R-15 to R-23", "none required for energy"),
     "F1": ("The basement slab, and the floor over the north half (unknown)", "Slab: a dimple mat and a sealed vapor layer under the finish floor (D-101). No insulation: the slab is existing and is not being replaced (a NEW slab in zone 5 would need R-10 for 2 ft). The first floor's north half over the 'solid ground' is checked when the floor is opened: a crawl needs R-30 under the joists, a floor on grade needs nothing.", "-", "Floor over unconditioned: R-30"),
 }
@@ -126,7 +135,7 @@ def plan_sheet(pdf, fl):
             ax.text(15.5, 2.3, "North half: floor over 'solid ground' (F1): check", fontsize=4.0, color=GREY, ha="center", va="center", zorder=8)
         else:
             tag(ax, 24.0, 18.2, "C1", color=GRN, r=.6); tag(ax, 15.5, 8.0, "C2", color=GRN, r=.6)
-            ax.text(15.5, 9.6, "NORTH PART: no attic. Air-seal, fill the roof-joist bays (C2).\nThe roofer sets the build with the reroof.", fontsize=4.0, color=GRN, ha="center", va="center", zorder=8, linespacing=1.3, bbox=dict(fc="white", ec="none", pad=.5, alpha=.9))
+            ax.text(15.5, 9.6, "NORTH PART: no attic. Air-seal; baffles + R-30 batts in the\n(furred) roof-joist bays, vented (C2). Roofer confirms.", fontsize=4.0, color=GRN, ha="center", va="center", zorder=8, linespacing=1.3, bbox=dict(fc="white", ec="none", pad=.5, alpha=.9))
             ax.text(24.0, 16.6, "ATTIC FLOOR (south part): air-seal, then R-49.\nHatch: gasketed and insulated.", fontsize=4.0, color=GRN, ha="center", va="center", zorder=8, linespacing=1.3, bbox=dict(fc="white", ec="none", pad=.5, alpha=.9))
             ch = box(*cg.model("2")["chimney"])
             ax.add_patch(Rectangle((ch.bounds[0], ch.bounds[1]), ch.bounds[2] - ch.bounds[0], ch.bounds[3] - ch.bounds[1], fc="#f6c9c4", ec=RED, lw=.7, hatch="////", zorder=4.6))
@@ -134,10 +143,10 @@ def plan_sheet(pdf, fl):
             ax.text(15.5, 27.0, "chimney hole: frame, deck and roof it over (roofer),\nthen air-seal and insulate the ceiling over it", fontsize=3.8, color=RED, ha="center", va="center", zorder=8, linespacing=1.2, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
-    sw = [(dict(fc=EPS if fl == "B" else FOAM, ec=INK, lw=.7), "Basement brick wall: rigid foam + insulated wall (W3)" if fl == "B" else "Exterior wall: foam + dense-pack fill (W1)")]
-    if fl == "1": sw.append((dict(fc="#e9c9a0", ec=BRN, lw=.9), "New 2x6 wall closing the recess (W2)"))
+    sw = [(dict(fc=EPS if fl == "B" else FOAM, ec=INK, lw=.7), "Basement brick wall: foam board + insulated wall (W3)" if fl == "B" else "Exterior wall: R-15 batts + air sealing (W1)")]
+    if fl == "1": sw.append((dict(fc="#e9c9a0", ec=BRN, lw=.9), "New 2x6 wall closing the recess, R-21 (W2)"))
     if fl == "2": sw.append((dict(fc=ATT, ec=GRN, hatch="....", lw=.5), "Attic floor insulation, R-49, south part (C1)"))
-    if fl == "2": sw.append((dict(fc="#d9ecd3", ec=GRN, hatch="////", lw=.5), "North part, no attic: fill the roof-joist bays (C2)"))
+    if fl == "2": sw.append((dict(fc="#d9ecd3", ec=GRN, hatch="////", lw=.5), "North part, no attic: baffles + R-30 batts, vented (C2)"))
     sw += [(dict(fc="#cfe3f7", ec=BLUE), "Window: stays; seal its rough opening (D5)"), (dict(fc="#e4e6e9", ec="#b9bdc3", lw=.35), "New layout wall (reference)")]
     if fl != "B": sw.append((dict(fc="white", ec=BLUE, lw=.9), "RJ tag: rim joist insulated and sealed (D2)"))
     y = cx.legend(bg, x, 9.95, sw)
@@ -149,14 +158,15 @@ def plan_sheet(pdf, fl):
     y -= .1
     y = cx.h2(bg, x, y, "ON THIS LEVEL, DO", fs=6.0)
     todo = {"B": ["Repair the brick, fix water first; then foam, wall, wool, drywall (D3).",
-                  "Rim joist: foam each joist bay at the top of the wall (D2), after the plumbing and wiring are through.",
+                  "Rim joist: foam board cut to fit each joist bay, sealed with can foam (D2), after the plumbing and wiring are through.",
                   "Seal every pipe, wire and duct that goes up into the first floor at its hole.",
                   "Slab: dimple mat and vapor layer under the finish floor (D-101); no insulation needed. This level is conditioned (Apt A's ducts and equipment are in it)."],
             "1": ["Seal the top and bottom plates of every exterior wall; seal behind each tub and shower on an outside wall.",
-                  "Block each balloon-framed bay at the floor line before the fill (I-002).",
-                  "New wall (W2): frame, sheathe, flash, then foam and fill like W1 (D1)."],
+                  "Block each balloon-framed bay at the floor line before the batts (I-002).",
+                  "New wall (W2): frame, sheathe, flash, seal the plates, then R-21 batts (D1)."],
             "2": ["Wall build as the first floor (W1 and D1).",
                   "Attic floor: seal first, then blow R-49 (D4). Baffles at every eave bay.",
+                  "North part (C2): baffles in every roof-joist bay, then R-30 batts; fur the joists if shallow.",
                   "Bath fan and dryer ducts: sealed to the housing, insulated through the attic, with caps and dampers (M sets)."]}[fl]
     for t in todo: y = cx.para(bg, x, y, t, 62, fs=4.8, lh=.112, bullet="•", gap=.03)
     cx.save(fig, number, pdf)
@@ -178,7 +188,7 @@ def notes_sheet(pdf):
               "THE LIMIT HERE: an old 1911 duplex. The stud size, the sheathing and the fill in the walls are unknown until the plaster is off. The walls are opened by the gut, so the build below is cheap to do now and costly to do later."]:
         y = cx.para(bg, X[0], y, t, n, fs=FS, lh=.175, gap=.08, bullet="•")
     y -= .06; y = cx.h2(bg, X[0], y, "TARGETS AND WHAT THIS DESIGN DOES (ZONE 5A)")
-    rows = [("Attic floor (south)", "R-49", "R-49 blown (C1)"), ("Roof, north (no attic)", "R-49 or R-30", "fill the bays (C2)"), ("Frame wall", "R-20 or 13+5", "R-18 (2x4) to R-25 (2x6); new wall R-25"),
+    rows = [("Attic floor (south)", "R-49", "R-49 blown (C1)"), ("Roof, north (no attic)", "R-49 or R-30", "R-30 batts, vented (C2)"), ("Frame wall", "R-20 or 13+5", "R-15 (2x4) batts; new 2x6 wall R-21"),
             ("Basement wall", "R-15 c.i. or R-19", "R-10 foam + R-15 wool (W3)"), ("Floor over unheated", "R-30", "not applicable; verify the north half (F1)"),
             ("Air leakage", "3 ACH50 (new buildings)", "goal 5 ACH50 or better; test twice (I-002)"), ("Ducts outside", "sealed, R-8, tested", "Apt B only (I-002)")]
     y = cx.table(bg, X[0], y, ["Element", "2015 IECC, zone 5", "This design"], rows, [.95, 1.2, 1.8], [14, 18, 28], fs=5.0)
@@ -193,12 +203,12 @@ def notes_sheet(pdf):
     y = 9.75; y = cx.h2(bg, X[2], y, "ROUGH QUANTITIES (SHELLS; HEIGHTS ASSUMED)")
     q = qty(); wall = q["1"]["wall"] + q["2"]["wall"]
     rows = [("Exterior walls, 1st + 2nd", f"{wall:.0f} sf", "after windows (4 ft tall, assumed); 9 ft = 8 ft room + floor depth"),
-            ("   of it: foam 2 in.", f"{wall:.0f} sf", "closed-cell, 2 in. thick"),
-            ("   of it: dense-pack fill", f"{wall:.0f} sf", "to the stud depth"),
-            ("New 2x6 recess wall", f"{q['recess']:.0f} ft", f"{q['recess'] * H_WALL:.0f} sf, in the total above"),
+            ("   of it: R-15 batts (2x4)", f"{wall - q['batt_w21']:.0f} sf", "fiberglass or mineral wool, 3-1/2 in."),
+            ("   of it: R-21 batts (2x6)", f"{q['batt_w21']:.0f} sf", f"the new recess wall, {q['recess']:.0f} ft long"),
             ("Basement brick walls", f"{q['B']['wall']:.0f} sf", f"{q['B']['per']:.0f} ft perimeter, 8 ft high to the rim (assumed)"),
             ("Attic floor, R-49 (C1)", f"{q['att']:.0f} sf", "south part of the 2nd-floor ceiling"),
-            ("Low-slope roof bays (C2)", f"{q['nroof']:.0f} sf", "north part, no attic"),
+            ("Low roof bays, R-30 batts (C2)", f"{q['nroof']:.0f} sf", "north part, no attic; vented"),
+            ("Baffles (16 in. bays)", f"{q['baf_s'] + q['baf_n']}", f"{q['baf_s']} at the south eave (C1), {q['baf_n']} at the north (C2)"),
             ("Rim joists, 2 floors", f"{q['1']['per'] + q['2']['per']:.0f} ft", "about 10 in. tall"),
             ("Windows to seal", f"{q['1']['nwin'] + q['2']['nwin'] + q['B']['nwin']}", "rough openings (D5); the 3 doors too")]
     y = cx.table(bg, X[2], y, ["Item", "Quantity", "Note"], rows, [1.45, .75, 1.8], [22, 11, 30], fs=5.0)
@@ -206,7 +216,7 @@ def notes_sheet(pdf):
     for t in ["The roof leak, the attic ventilation and the rafter separation the inspection found: the roofer and engineer fix them first (S-001). Nothing goes over wet or rotted wood.",
               "Wood moisture under 19 % in every stud and joist the insulation touches (meter readings written on the walk).",
               "Pest treatment done and the lead and mold work finished (DM-001) before the cavities close.",
-              "Wiring, plumbing and ducts roughed in and inspected: insulation goes on top of them, not before them (I-002 order)."]:
+              "Wiring, plumbing and ducts roughed in and inspected: insulation goes in after them, not before them (I-002 order)."]:
         y = cx.para(bg, X[2], y, t, n - 6, fs=FS, lh=.175, gap=.08, bullet="•")
     cx.save(fig, number, pdf)
 
@@ -233,11 +243,11 @@ def air_sheet(pdf):
         y = cx.para(bg, X[0], y, t, n, fs=FS - .2, lh=.166, gap=.06, bullet="•")
     y = 9.75; y = cx.h2(bg, X[1], y, "DUCTS AND VENTILATION")
     for t in ["APT A: ducts run on the basement ceiling, inside the conditioned space: seal them with mastic anyway; no duct insulation or test is required for ducts wholly inside the envelope.",
-              "APT B: the furnace is in the second-floor mech. closet (inside); its trunk, the south-room branches and the fan ducts run in the low attic, OUTSIDE the envelope. Seal every joint with mastic, wrap R-8, and the 2015 IECC (R403.3.3) asks the total leakage to be tested: 4 cfm or less per 100 sq ft. The R-49 blown insulation buries the ducts; bury them only as the mechanical engineer allows.",
-              "COMBUSTION: the furnaces and water heaters are direct-vent (sealed combustion), so tightening the shell does not starve them. CO alarms stay on every level.",
+              "APT B: the air handler is in the second-floor mech. closet (inside); its trunk, the south-room branches and the fan ducts run in the low attic, OUTSIDE the envelope. Seal every joint with mastic, wrap R-8, and the 2015 IECC (R403.3.3) asks the total leakage to be tested: 4 cfm or less per 100 sq ft. The R-49 blown insulation buries the ducts; bury them only as the mechanical engineer allows.",
+              "NO COMBUSTION: all-electric (owner, 14 Dec 2026: heat pumps, electric water heaters, ranges and dryers; no gas), so tightening the shell starves nothing. The combination smoke / CO alarms stay (E set).",
               "FANS AND DRYERS: ducted to outside, sealed at the housing and the cap, backdraft damper, insulated where they cross the attic (M sets).",
               "FRESH AIR: a tight shell needs whole-dwelling ventilation (2015 IECC R403.6; IRC M1505). The M set's bath and kitchen fans are not yet a continuous-ventilation scheme: OPEN, the mechanical engineer sizes a continuous low-speed fan or an ERV per flat before the walls close.",
-              "MOISTURE: no polyethylene sheet on the warm side. Foam is the vapor control; paint is the rest (smart membrane is the alternative in the walls if the foam is dropped)."]:
+              "MOISTURE: zone 5 asks a Class I or II vapor retarder on the warm side (IRC R702.7): kraft-faced batts, or unfaced batts and a vapor-retarder primer on the drywall. No polyethylene sheet (or a smart membrane instead)."]:
         y = cx.para(bg, X[1], y, t, n - 2, fs=FS - .2, lh=.166, gap=.07, bullet="•")
     y = 9.75; y = cx.h2(bg, X[2], y, "TESTING")
     for t in ["BLOWER DOOR before drywall, with the walls and ceiling still open: finds the leaks while they can be fixed. The code number for a NEW building is 3 ACH50; an old frame house under alteration is not required to test, so the goal here is 5 ACH50 or better (the owner and the city decide).",
@@ -247,9 +257,9 @@ def air_sheet(pdf):
         y = cx.para(bg, X[2], y, t, n - 6, fs=FS - .2, lh=.166, gap=.07, bullet="•")
     y -= .08; y = cx.h2(bg, X[2], y, "ORDER OF WORK")
     steps = ["Roof, rafters and attic ventilation fixed. Pest treatment done. Moisture checked.",
-             "Rough-in: framing, plumbing, gas, wiring, ducts, fans. Rough-in inspections.",
+             "Rough-in: framing, plumbing, wiring, ducts, fans (no gas: all-electric). Rough-in inspections.",
              "Air sealing of every hole listed here; blocking; boxes; window and door openings.",
-             "Foam the exterior walls and rim joists, then the dense-pack fill; basement foam and walls; blow the attic last (D1 to D5).",
+             "Rim-joist foam board, sealed; batts in the exterior walls; basement foam board and walls; baffles and R-30 batts in the north roof bays; blow the attic last (D1 to D5).",
              "Blower-door test (open walls), duct test (Apt B), insulation inspection by the city.",
              "Drywall. Second blower-door test."]
     for i, t in enumerate(steps): y = cx.para(bg, X[2], y, f"{i + 1}.  " + t, n - 10, fs=FS - .2, lh=.166, gap=.06)
@@ -271,12 +281,12 @@ def d1(bg, x, y):                                                 # plan section
     _r(bg, x, top - sid, W, sid, "#d8c8a8"); _r(bg, x, top - sid - sh, W, sh, "#cfa86a")
     yf = top - sid - sh; dep = 3.5 * s
     for xx in (0, W - sw_): _r(bg, x + xx, yf - dep, sw_, dep, "#efe3c8")
-    _r(bg, x + sw_, yf - foam, W - 2 * sw_, foam, FOAM); _r(bg, x + sw_, yf - dep, W - 2 * sw_, dep - foam, FILL, hatch="..", ec="#a89f8c", lw=.3)
+    _r(bg, x + sw_, yf - dep, W - 2 * sw_, dep, WOOL, hatch="||", ec="#c47c8c", lw=.3)                 # the batt fills the bay
     _r(bg, x, yf - dep - dw, W, dw, "#f2f2f2")
-    xl = x + W + .1; ys = [top - sid / 2, top - sid - sh / 2, yf - foam / 2, yf - foam - (dep - foam) / 2, yf - dep - dw / 2]
-    for yy, tt in zip(ys, ["siding (stays)", "old sheathing", "2 in. closed-cell foam", "dense-pack fill", "1/2 in. drywall"]): _t(bg, xl, yy, tt, fs=4.2)
+    xl = x + W + .1; ys = [top - sid / 2, top - sid - sh / 2, yf - dep / 2, yf - dep - dw / 2]
+    for yy, tt in zip(ys, ["siding (stays)", "old sheathing", "R-15 batt (R-21 in 2x6)", "1/2 in. drywall"]): _t(bg, xl, yy, tt, fs=4.2)
     _t(bg, x + .1, top + .12, "OUTSIDE", fs=4.2, col=GREY); _t(bg, x + .1, yf - dep - dw - .12, "INSIDE (stud 3-1/2 in.; 5-1/2 in. in the new wall)", fs=4.2, col=GREY)
-    _t(bg, x, y + .1, "Foam on the back of the sheathing makes the air barrier and the vapor control; the fill is\nblown into the rest. 2x4: R-18; 2x6: R-25. Studs are left bare of foam on their face so\nthe drywall sits flat. Never foam over wiring: the electrician pulls the wire first,\nthe foam goes round it.", fs=4.4)
+    _t(bg, x, y + .1, "Seal the plates, the sheathing's gaps and every hole first (caulk, can foam). Batts fill the\nbay full depth, split round wires, cut round boxes, no gaps or folds. 2x4: R-15; 2x6: R-21.\nKraft facing (or vapor-retarder primer) on the warm side; the drywall, sealed at its edges,\nis the air barrier. No spray foam.", fs=4.4)
 
 
 def d2(bg, x, y):                                                 # section through a rim joist at the top of a foundation wall
@@ -287,9 +297,9 @@ def d2(bg, x, y):                                                 # section thro
     _r(bg, x + .32, y + 2.44, .34, .68, FOAM)
     _t(bg, x + 2.85, y + 1.8, "brick foundation", fs=4.2); bg.plot([x + .85, x + 2.8], [y + 1.8, y + 1.8], color=GREY, lw=.4)
     _t(bg, x + 2.85, y + 2.75, "joist", fs=4.2); _t(bg, x + 1.0, y + 2.28, "sealant under the sill", fs=4.0, col=BRN); bg.plot([x + .55, x + .45], [y + 2.28, y + 2.33], color=BRN, lw=.4)
-    _t(bg, x + 1.1, y + 2.0, "foam or rigid-foam plug, sealed, in EVERY joist bay", fs=4.2, col=BRN)
+    _t(bg, x + 1.1, y + 2.0, "rigid foam board, cut to fit and sealed, in EVERY joist bay", fs=4.2, col=BRN)
     bg.plot([x + .5, x + .5], [y + 1.95, y + 2.4], color=BRN, lw=.4)
-    _t(bg, x, y + .15, "The rim joist is the leakiest part of an old house: the bays at the exterior walls get a plug of\nclosed-cell foam (or rigid foam cut to fit and sealed with can foam), sealed to the sill below\nand the subfloor above, on both the basement top and the second-floor deck. Done after the\nwiring and plumbing are through it.", fs=4.4)
+    _t(bg, x, y + .15, "The rim joist is the leakiest part of an old house: the bays at the exterior walls get 2 in. rigid\nfoam board cut to fit, its edges sealed with can foam to the sill below, the rim and the subfloor\nabove (cut-and-seal), on both the basement top and the second-floor deck. Done after the\nwiring and plumbing are through it. Open basement ceiling: cover it (R316.4).", fs=4.4)
 
 
 def d3(bg, x, y):                                                 # plan section through a basement brick wall; the earth is at the top

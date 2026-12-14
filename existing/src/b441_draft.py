@@ -6,16 +6,16 @@ basement becomes a private apartment that shares the first-floor flat's electric
 and water (shut-off valves). The structure in the middle of the basement is a chimney: it comes out, basement to roof.
 
 Owner's decisions for the trade sets (2 Dec 2026): mechanical first, then electrical, then plumbing. Electric ranges, as at 390
-(dryers assumed electric too; gas only for the furnaces and water heaters). Central air: two condensers in the under-deck bay
-between 390 and 441 (the studies kept as SK-201 to SK-205): one for F-1 (first floor + basement), one for F-2. Electrical choices
+(dryers electric too). Owner, 14 Dec 2026: ALL-ELECTRIC, no gas at all (the tenants pay every utility): two heat-pump splits, the outdoor
+units in the open notch behind the kitchens, one for AH-1 (first floor + basement), one for AH-2. Electrical choices
 as at 390 (recessed downlights only, combo bath fan / lights, no outdoor outlets, Cat 6 + TV, doorbells).
 
 Geometry is the scan export (Polycam, 5 Oct 2026) in feet, walls drawn 4 in. thick. TRUE orientation (QC M3, from a Street View photo,
 the scan's doors and the county outline): the drawings' +x is WEST and +y is SOUTH, the house turned 180 deg from the labels on EX-202 /
 EX-203; true north points down the sheet, about 8 deg toward +x. The y = 0 wall faces north (390 and the deck), x = 0 faces east (the
 first-floor doors and the outside stair), y = 29.95 faces south (Baird St, the basement door), x = 30.94 faces west.
-Owner (QC M3): the north half under the first floor (y < 14.46) is solid ground, not dug. Owner (M8, 2 Dec 2026): on both floors the furnace
-and water heater move into today's W/D + linen spot (x 20.23 to 22.75, y 14.78 to 19.78, over the basement; doors on the hall side) and the
+Owner (QC M3): the north half under the first floor (y < 14.46) is solid ground, not dug. Owner (M8, 2 Dec 2026): on both floors the air handler
+(was the furnace) and water heater move into today's W/D + linen spot (x 20.23 to 22.75, y 14.78 to 19.78, over the basement; doors on the hall side) and the
 old mech. rooms (the old bath) become laundries (no linen closet: owner, 5 Dec); the basement storage stays one big room.
 Run: python3 src/b441_draft.py  ->  drawings/441-Baird_Layout-Draft.pdf and drawings/png/D-101..D-103.png
 """
@@ -94,10 +94,13 @@ S101_CHASE = (BR1_LEG[0], B1[1], 11.74, 15.2)    # first floor, the door end's n
 LIVING = [(0.33, 0.33, 19.31, 8.0), (0.33, 8.0, 15.34, 14.45)]   # the open living / dining room: the old bath 1 and the laundry are part of it
 # M8 (owner): the mech. closets, both floors, in the old W/D + linen spot, over the basement; doors (bifolds) on the hall side
 BATH2_X = 23.355                                 # bath 2's east wall (centre line), moved 5-1/4 in. west from 22.915 for the closet's depth (owner to OK)
-MECH_BOX = (20.23, 14.78, BATH2_X - T / 2, 19.78)  # 35-1/2 in. clear by 60 in.: the furnace's 29-1/2 in. + 3 in. behind (M1305.1.1) + 3 in. to the doors
-MFURN = (20.48, 18.36, 22.938, 19.53)             # the furnace at the south end: 14 in. wide (y), 29-1/2 in. deep (x), front to the hall (east); 3 in. all round
+MECH_BOX = (20.23, 14.78, BATH2_X - T / 2, 19.78)  # 35-1/2 in. clear by 60 in. (sized for the old furnace; the air handlers are smaller)
+# the air handlers at the south end, fronts to the hall (east), in place of the furnaces (owner, 14 Dec 2026: all-electric). Apt A: AMST24 downflow,
+# 17-9/16 in. wide (y) x 21 in. deep (x), over its supply opening in the floor; Apt B: AWST18 wall-mount, 20-1/4 in. wide x 16-1/8 in. deep, on its return platform
+MAH = {"1": (20.56, 18.15, 22.31, 19.613), "2": (20.48, 17.84, 21.824, 19.528)}
+MFURN = MAH["1"]                                  # (old name, kept for readers that want one box: the larger, AH-1)
 MWH = (21.75, 15.87)                             # the water heater: electric, 50 / 55 gal, in a 26 in. pan (round) on the floor, front to the hall
-MCHASE = (21.19, 16.96, BATH2_X - T / 2, 18.11)  # between them, at the back: the risers' corner, OPEN (owner, 11 Dec 2026: no framed chase; the pipes run exposed, straight up and down), both closets
+MCHASE = (21.95, 16.96, BATH2_X - T / 2, 18.0)   # between them (smaller now: only the 2 in. condensate / pan drain stack), at the back: the risers' corner, OPEN (owner, 11 Dec 2026: no framed chase; the pipes run exposed, straight up and down), both closets
 KSTACK = (20.27, 14.8, 20.94, 15.13)             # first floor only: the kitchen's supply stack (4 x 8 in.) in the closet's north-east corner
 MDOOR = (15.15, 19.62)                           # bifolds on the hall side (y), about 54 in.
 MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. working space in the hall in front of each, doors open (M1305.1)
@@ -147,7 +150,7 @@ def flat(fl):
         ("Bath 1", B1, None, dict(at=(4.25, 18.55), size="40 sf")),
         ("Bedroom 2", (15.02, 20.11, 27.38, 29.62), None, dict(at=(23.9, 26.3), size=f"{br2} sf")),
         ("Bath 2", (BATH2_X + T / 2, 14.78, 30.61, 19.78), None, dict(at=(26.7, 18.3))),
-        ("Mech.\nF-%s,\nWH-%s" % ((1, 1) if one else (2, 2)), MECH_BOX, "small", dict(at=(20.7, 17.5), size="")),   # in front of the risers
+        ("Mech.\nAH-%s,\nWH-%s" % ((1, 1) if one else (2, 2)), MECH_BOX, "small", dict(at=(20.78, 17.3), size="")),   # in front of the risers
         ("Hall", (12.73, 14.62, 19.9, 19.78), "hall", dict(at=(16.0, 19.0) if one else (16.4, 16.6), size="")),
         ("Wardrobe", (12.73, 20.11, 14.69, 29.62), "small", dict(at=(13.8, 26.6), rot=True)),
         ("Closet", (27.71, 23.36, 30.61, 29.62), "small", {}),
@@ -180,7 +183,7 @@ def flat(fl):
           ("sink", 28.61, 10.2, 30.61, 12.6), ("dw", 28.61, 8.15, 30.61, 10.15),         # sink and dishwasher stack on both floors (QC)
           ("uw", *KWASH, "W"), ("uw", *KDRY, "D"),                                     # 24 in. washer and dryer under the south counter
           ("bed", 1.2, 22.95, 6.2, 29.62), ("bed", 15.02, 23.3, 21.69, 28.3, "x"),   # bed 2: headboard on the west wall, clear of the closet
-          ("furn", *MFURN), ("wh", *MWH)]                                              # M8: the mech. closet (furnace south, heater north)
+          ("furn", *MAH[fl]), ("wh", *MWH)]                                            # M8: the mech. closet (air handler south, heater north)
     if not one:
         fx += [("panel", 0.35, 7.5, 0.35, 9.5, "P-2", (0.33, 7.25, 3.33, 9.75))]
     else:
@@ -365,7 +368,7 @@ def fixture(ax, f):
         if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
-        lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "F", "bed": "queen", "island": "island", "dw": "DW"}[k]
+        lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "AH", "bed": "queen", "island": "island", "dw": "DW"}[k]
         ec = {"furn": MECH, "bed": "#b9a77f"}.get(k, FXE); fc = {"furn": "#f3e9f7", "bed": "#fbf5ea"}.get(k, "white")
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=.5, zorder=5.8 if k in ("counter", "bed") else 6))
         if lab: ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab, fontsize=3.6, color=ec, ha="center", va="center", zorder=6.2,
@@ -398,7 +401,7 @@ NOTES = {
                           "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
                           "scanned south half (about 450 sf).",
                           "Storage: one room, its door from the living", "room (louvered); only DH-1, the dehumidifier.",
-                          "Apt A's furnace and heater stand in the", "first floor's mech. closet over the bath;",
+                          "Apt A's air handler and heater stand in the", "first floor's mech. closet over the bath;",
                           "its ducts run on this open ceiling.",
                           "SP-B: south wall by the entrance, behind the", "meters; 30 x 36 in. clear. Water main valve: upstairs; the",
                           "basement's disconnect: storage ceiling.", "Smoke / CO alarms linked. Chimney removed."]),
@@ -417,7 +420,7 @@ NOTES = {
                           "the dryer's duct through the corner cabinet", "to the west wall (the existing vent place).",
                           "Bath 2: 24 in. vanity. The west recess is", "closed in. Kitchen: U-shaped, no island.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
-                          "Mech. closet: F-1, WH-1; F-1's pipes rise", "exposed at the back (dashed), no chase.",
+                          "Mech. closet: AH-1, WH-1; the drain pipes", "rise exposed at the back (dashed), no chase.",
                           "P-1: hall wall. 1-hr floor: owner to confirm."]),
           ("Verify", ["Entrance door 2'-6\" (existing, east wall):", "the city to accept it (R311.2 asks 32 in.).",
                       "Dryer cap, west wall: under 3 ft to the", "county's lot line and by the kitchen window",
@@ -433,7 +436,7 @@ NOTES = {
                           "to the west wall (the existing vent place).",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Entrance in the north wall, onto the deck.", "1-hr floor below: owner to confirm.",
-                          "Mech. closet: F-2, WH-2 (electric). The", "furnaces' vents rise exposed at the back.",
+                          "Mech. closet: AH-2, WH-2 (electric). No", "gas, no vents: all-electric (owner).",
                           "No attic north: a soffit (dashed, 7'-2\")", "along the hall and across its mouth."]),
           ("Verify", ["Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
                       "Dryer cap, west wall: under 3 ft to the lot", "line, under the kitchen window (owner: the",

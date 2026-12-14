@@ -1,6 +1,6 @@
 """441 Baird St electrical: the device model (receptacles, switches, lights, alarms, data) and the circuits.
 
-Built from the owner-approved layout (b441_draft, draft 14) and the mechanical model (b441_mr: bath fans, closets, condensers), with
+Built from the owner-approved layout (b441_draft, draft 14) and the mechanical model (b441_mr: bath fans, closets, heat pumps), with
 390's rules (owner): recessed downlights only, plain switches, no closet lights, one fan / light combo per bath (its place from the
 mechanical sheets), combination smoke / CO alarms, kitchen cans over the counters' front edge, suite lighting circuits for a bedroom with
 its own bath, each bath's receptacle on its own 20 A GFCI circuit, the common lighting circuit carrying the alarms (AFCI only).
@@ -435,11 +435,15 @@ def circuits():
         ckt(pn, "RNG", "Electric range, 50 A receptacle", 50, 2, "GFCI", "Range", va=12000)
         ckt(pn, "WSH", "Washer (under the counter)", 20, 1, "DF", "Kitchen and laundry", va=1500)
         ckt(pn, "DRY", "Electric dryer, 30 A receptacle", 30, 2, "GFCI", "Dryer", va=5500)
-        ckt(pn, "FUR", f"Furnace F-{1 if one else 2}, service switch", 15, 1, "AFCI", "HVAC", va=round((7.0 + 1.0) * 120))
-        ckt(pn, "MECH", "Mech. closet receptacle" + ("" if one else ": WH-2's leak shutoff valve"), 20, 1, "DF", "Receptacles", va=180)   # 210.63 servicing; P-2: the leak valve plugs in
+        a = mq.system("1" if one else "2")["ah"]                                       # the air handler with its backup heat (owner, 14 Dec 2026: all-electric)
+        awg = next(g for g, amp in (("10", 30), ("8", 40), ("6", 55), ("4", 70)) if amp >= a["mca"])          # NM-B at its 60 C ampacity (334.80) >= the MCA
+        brk = next(b for b in (15, 20, 25, 30, 35, 40, 45, 50, 60) if b >= a["mca"])                          # the smallest standard breaker >= the MCA, never over its max.
+        assert brk <= a["mop"], (a, brk)
+        ckt(pn, "AH", f"Air handler AH-{1 if one else 2}, {a['kw']} kW backup heat", brk, 2, "-", "HVAC", va=round(a["kw240"] * 1000 + a["fla"] * 240), wire=f"{awg}/2 NM-B")
+        ckt(pn, "MECH", "Mech. closet receptacle", 20, 1, "DF", "Receptacles", va=180)   # 210.63 servicing
         ckt(pn, "WH", f"Water heater WH-{1 if one else 2}, 4,500 W, hard-wired", 30, 2, "-", "Fixed appliances", va=4500, wire="10/2 NM-B")   # 422.13: 18.75 A x 125 % = 23.4 A; the breaker is its lockable disconnect (422.31(B))
         s = mq.system("1" if one else "2"); mca, br = mq.UNIT["mca"][s["tons"]]
-        ckt(pn, "AC", f"Condenser AC-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
+        ckt(pn, "AC", f"Heat pump HP-{1 if one else 2}, via shutoff D-{1 if one else 2}", br, 2, "GFCI", "HVAC", va=round(mca * 240),
             wire=f"{12 if br == 20 else 14}/2 NM-B *")
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
         if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "DF", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
@@ -507,12 +511,12 @@ def flat_devices(fl):
     dev(fl, "R", (25.85, 5.42 + .05), (0, 1), C(fl, "RNG"), tag="50A")                       # range: 50 A behind it, low
     dev(fl, "R", (25.0, 14.46), (0, -1), C(fl, "WSH"), tag="W")                              # washer, behind it
     dev(fl, "R", (27.6, 14.46), (0, -1), C(fl, "DRY"), tag="30A")                            # dryer, behind it
-    dev(fl, "R", (22.4, 14.78), (0, 1), C(fl, "MECH"), tag="MECH")                           # mech. closet, north wall by the heater: servicing (210.63); P-2: WH-2's leak shutoff valve
+    dev(fl, "R", (22.4, 14.78), (0, 1), C(fl, "MECH"), tag="MECH")                           # mech. closet, north wall by the heater: servicing (210.63)
     dev(fl, "J", mr.WH_JBOX, (0, 0), C(fl, "WH"), tag="WH")                                  # the water heater, hard-wired: 240 V junction box on its top
-    dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "FUR"), tag="SS")                              # furnace: service switch on the hall-side jamb
-    # ---- outdoors (NEC 210.52(E); the back one also serves the condensers, 210.63)
+    dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "AH"), tag="AH")                               # the air handler: 240 V to its disconnect (built in / its heat kit's breaker)
+    # ---- outdoors (NEC 210.52(E); the back one also serves the heat pumps, 210.63)
     if one:
-        dev(fl, "WP", (10.7, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                           # back: under the deck, within 25 ft of the condensers in the notch (210.63)
+        dev(fl, "WP", (10.7, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                           # back: under the deck, within 25 ft of the heat pumps in the notch (210.63)
     else:
         dev(fl, "WP", (5.0, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                            # on the deck
     # ---- low voltage
@@ -564,7 +568,7 @@ def basement_devices(fl):
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
     dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
     dev(fl, "R", mr.DH["plug"], (-1, 0), ("P-1", "DH"), tag="DH")                                 # DH-1's receptacle, on the storage's west wall behind the unit (dedicated, GFCI, P-1)
-    dev(fl, "WP", (12.1, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                            # Apt A's front receptacle: at grade, 3 ft west of the gas meters (their regulators' vents)
+    dev(fl, "WP", (12.1, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                            # Apt A's front receptacle: at grade, west of the meters
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
 

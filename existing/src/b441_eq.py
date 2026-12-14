@@ -2,7 +2,11 @@
 
 Two dwelling units (IRC): Apt A = first floor + basement (P-1 for the first floor, its own panel SP-B for the basement, each on its own service disconnect at the meter), Apt B = second floor (P-2).
 Each apartment its own meter on the south wall; Apt A has two service disconnects at its meter (MB-A1 for P-1, MB-A2 for SP-B), Apt B one (MB-B), beside the basement door, where the meters are today (owner); the utility confirms the
-service point. NEC 220 Part III (standard method) for every unit, panel and the service (the conservative method, as 390).
+service point. ALL-ELECTRIC (owner, 14 Dec 2026): heat pumps with electric backup heat, no gas.
+Loads (owner, 14 Dec 2026: new calcs): NEC 220 Part III (standard method) for every unit, panel and the service, AND the optional methods the NEC allows:
+220.82 for a dwelling unit whose whole load is on ONE set of feeder or service conductors of 100 A or more (Apt B; Apt A has two, MB-A1 to P-1 and MB-A2 to
+SP-B, so 220.82(A) does not apply to it and P-1 / SP-B stay on Part III), and 220.85 for the two-unit service (the lesser of Part III or 220.84 for three units,
+taken as three units like the larger, Apt A; 220.84(A)(1) also asks that no unit be fed by more than one feeder, which Apt A is). The lower LEGAL result sizes each.
 Same style and rules as 390 (b390_eq): MARGIN 0.90, Table 310.12 for each apartment's main feeder, 310.16 75 C otherwise.
 """
 import math
@@ -33,12 +37,13 @@ APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electr
             hood=("Range hood, ducted, fan + light", 360), hoodr=("Range hood, recirculating", 150), fridge=("Refrigerator", 720),
             fan=("Bath fan / light, 80 cfm", 50), efd=("Living-area fan EF-1D, continuous", 30), mirror=("LED mirror, light + anti-fog", 60),
             wh=("Electric water heater, 4,500 W at 240 V", 4500), dh=("Dehumidifier DH-1 (basement storage)", 780))   # wh: WH-1 (P-1), WH-2 (P-2), tenants pay their power (owner); DH-1 on P-1 (owner, 5 Dec): 6.5 A at 120 V
-BLOWER = 7.0                                  # A, variable-speed furnace blower (as 390)
-
-
 def ac(apt):
-    s = mq.system("1" if apt == "A" else "2"); mca, br = mq.UNIT["mca"][s["tons"]]
-    return dict(tag=f"AC-{1 if apt == 'A' else 2}", tons=s["tons"], mca=mca, mocp=br, cool=rhu(mca * V + BLOWER * 120), heat=rhu((BLOWER + 1.0) * 120))
+    """Apt A or B's heat pump split (b441_mq): the outdoor unit HP-n at its MCA x 240 V (conservative, as before), the air handler AH-n's blower at its FLA,
+    its backup strips at their kW at 240 V. Cooling = HP + blower; heating = HP + blower + strips (a heat pump with supplementary heat counts together, 220.60)."""
+    s = mq.system("1" if apt == "A" else "2"); mca, br = mq.UNIT["mca"][s["tons"]]; a = s["ah"]; k = "1" if apt == "A" else "2"
+    hp = rhu(mca * V); fan = rhu(a["fla"] * V); strips = rhu(a["kw240"] * 1000)
+    return dict(tag=f"HP-{k}", ah=f"AH-{k}", tons=s["tons"], mca=mca, mocp=br, hp=hp, fan=fan, strips=strips, kw=a["kw"], ahm=a,
+                cool=hp + fan, heat=hp + fan + strips, opt=hp + fan + rhu(.65 * strips))
 
 
 UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=2, ranges=2,
@@ -75,7 +80,8 @@ def standard(k):
     hv = 0
     if k in ("A", "B", "P-1"):
         a = ac("A" if k == "P-1" else k); hv = max(a["cool"], a["heat"])
-        rows.append(("Cooling or heating, larger only, 220.60", f"cooling {a['cool']:,} ({a['tag']} MCA {a['mca']:g} A x 240 + blower {BLOWER:g} A x 120) vs heat {a['heat']:,}", a["cool"], hv))
+        rows.append(("Heating or cooling, larger only, 220.60", f"heat {a['heat']:,} = {a['tag']} {a['hp']:,} (MCA {a['mca']:g} A x 240) + {a['ah']} blower {a['fan']:,} + strips {a['strips']:,} "
+                     f"(220.51, 100 %) vs cooling {a['cool']:,}", a["heat"], hv))
     tot = d1 + dfx + dry + rng + hv
     return rows, tot
 
@@ -88,19 +94,72 @@ def service_standard():
     dry = rhu(n_d * max(5000, APPL["dryer"][1]) * DRYER_DF[n_d]); rng = RANGE_C[n_r]; c = sum(max(ac(k)["cool"], ac(k)["heat"]) for k in ("A", "B"))
     rows = [("Lighting, small-appliance and laundry, Table 220.42", s, d1), ("Fixed appliances at 75 %, 220.53", fx, dfx),
             (f"Dryers, Table 220.54 ({n_d} dryers: 100 %)", n_d * APPL["dryer"][1], dry), (f"Ranges, Table 220.55 Column C ({n_r} ranges: {rng // 1000} kW)", n_r * APPL["range"][1], rng),
-            ("Cooling (larger than heat), 100 %, 220.60", c, c)]
+            ("Heat pumps + backup heat (larger than cooling), 100 %, 220.51 / 220.60", c, c)]
     return rows, d1 + dfx + dry + rng + c
 
 
+OPT_DF = {3: .45, 4: .45, 5: .45}                            # Table 220.84, 3 to 5 units
+
+
+def optional(k):
+    """NEC 220.82 for one dwelling unit (k = 'A' or 'B'): (B) every general load at nameplate (3 VA / sf, 1,500 VA per small-appliance and laundry circuit,
+    appliances fastened in place, the ranges and dryers at nameplate): the first 10 kVA at 100 %, the rest at 40 %; (C) the largest of the heating / cooling
+    items: 100 % cooling, or 100 % the heat pump compressor (and its blower) + 65 % of the supplementary heat (220.82(C)(1), (3)). Returns (rows, total VA)."""
+    u = UNITS[k]; A = AREA[k]; rows = []
+    lt, sa, ld = 3 * A, 1500 * u["sa"], 1500 * u["laundry"]; sfx = sum(v for _n, v in u["fixed"])
+    dry = u["dryers"] * APPL["dryer"][1]; rng = u["ranges"] * APPL["range"][1]
+    gen = lt + sa + ld + sfx + dry + rng; dg = rhu(10000 + .4 * max(0, gen - 10000))
+    rows += [("General lighting and receptacles, 220.82(B)(1)", f"3 VA x {A:,} sf", lt, None),
+             ("Small-appliance and laundry, 220.82(B)(2)", f"1,500 VA x {u['sa'] + u['laundry']}", sa + ld, None),
+             ("Appliances fastened in place, 220.82(B)(3)", ", ".join(f"{n} {v:,}" for n, v in u["fixed"]), sfx, None),
+             ("Ranges and dryers at nameplate, 220.82(B)(3)", f"{u['ranges']} x {APPL['range'][1]:,} + {u['dryers']} x {APPL['dryer'][1]:,}", rng + dry, None),
+             ("  General loads, 220.82(B)", f"first 10,000 at 100 % + {gen - 10000:,} at 40 %", gen, dg)]
+    a = ac(k); hv = max(a["cool"], a["opt"])
+    rows.append(("Heating / cooling, largest, 220.82(C)", f"(3) heat pump {a['hp']:,} + blower {a['fan']:,} + 65 % of strips {a['strips']:,} = {a['opt']:,} vs (1) cooling {a['cool']:,}",
+                 a["heat"], hv))
+    return rows, dg + hv
+
+
+def connected_84(k):
+    """One unit's connected load as 220.84(C) counts it (the larger of heating or cooling, 100 %)."""
+    u = UNITS[k]; a = ac(k)
+    return 3 * AREA[k] + 1500 * (u["sa"] + u["laundry"]) + sum(v for _n, v in u["fixed"]) + u["dryers"] * APPL["dryer"][1] + u["ranges"] * APPL["range"][1] + max(a["heat"], a["cool"])
+
+
+def service_85():
+    """220.85: two dwelling units on one service may use the lesser of Part III or 220.84 for THREE identical units; the units differ, so three units like
+    the larger (Apt A). 220.84(A)(1) also asks that no unit be supplied by more than one feeder: Apt A has two (MB-A1, MB-A2), so it may not be used here anyway."""
+    big = max(("A", "B"), key=connected_84); c = connected_84(big)
+    return dict(unit=big, each=c, conn=3 * c, df=OPT_DF[3], va=rhu(3 * c * OPT_DF[3]), legal=False,
+                why="220.84(A)(1): Apt A is supplied by two sets of conductors (MB-A1 to P-1, MB-A2 to SP-B)")
+
+
+OPT_OK = {"A": False, "B": True}                             # 220.82(A): the unit's whole load on one set of conductors (Apt A: two, P-1 and SP-B)
+OPT_WHY = {"A": "not allowed: Apt A's load is on two sets of conductors (MB-A1 to P-1, MB-A2 to SP-B); 220.82(A) asks for one",
+           "B": "allowed: Apt B's whole load is on feeder FB from MB-B (one set, 100 A or more)"}
+
+
+def method(k):
+    """The legal load that sizes k's main and feeder: ('NEC 220.82' or 'NEC 220 Part III', VA)."""
+    st = standard(k)[1]
+    if k in OPT_OK and OPT_OK[k]:
+        op = optional(k)[1]
+        if op < st: return "NEC 220.82 (optional)", op
+    return "NEC 220 Part III (standard)", st
+
+
 # ---------------------------------------------------------------------------------------------- mains, feeders, service
-LOAD = {k: standard(k)[1] for k in UNITS}
+LOAD = {k: method(k)[1] for k in UNITS}
+METHOD = {k: method(k)[0] for k in UNITS}
 MAIN = {k: next_rating(LOAD[k] / V / MARGIN, (100, 125, 150, 175, 200, 225)) for k in UNITS}
-SVC_VA = service_standard()[1]; SVC_A = SVC_VA / V
+SVC85 = service_85()
+SVC_VA = service_standard()[1] if not SVC85["legal"] else min(service_standard()[1], SVC85["va"]); SVC_A = SVC_VA / V
+SVC_METHOD = "NEC 220 Part III (standard)" if SVC_VA == service_standard()[1] else "NEC 220.85 / 220.84 (optional)"
 SVC_COND = smallest(SVC_A)[0]                                  # copper, 75 C (Table 310.16): 310.12 is for one dwelling only
 SVC_COND_AL = smallest(SVC_A, al=True)[0]
 METER_X = (4.3, 6.9)                                           # the meters: south wall, west of the basement door (owner: where they are today)
 EGC = {100: "8", 125: "6", 150: "6", 175: "6", 200: "6", 225: "4"}              # Table 250.122, copper
-GEC = "2"                                                                         # Table 250.66: over 3/0 through 350 kcmil Cu (or over 250 through 500 kcmil Al) service conductors; #6 Cu to rods (250.66(A))
+GEC = {"250 kcmil": "2", "300 kcmil": "2", "350 kcmil": "2", "400 kcmil": "1/0", "500 kcmil": "1/0"}[SVC_COND]   # Table 250.66 (Cu); #6 Cu to rods (250.66(A))
 
 
 def feeder_size(k):
@@ -219,8 +278,12 @@ def tag(key):
 if __name__ == "__main__":
     for k in UNITS:
         rows, t = standard(k)
-        print(f"{k}: {t:,} VA = {t / V:.1f} A -> main {MAIN[k]} A ({AREA_HOW[k]})")
+        print(f"{k}: standard {t:,} VA = {t / V:.1f} A" + (f"; optional {optional(k)[1]:,} VA = {optional(k)[1] / V:.1f} A ({'legal' if OPT_OK[k] else 'not legal'})" if k in OPT_OK else "")
+              + f" -> {METHOD[k]}, main {MAIN[k]} A ({AREA_HOW[k]})")
         for r in rows: print("    ", r)
+        if k in OPT_OK:
+            for r in optional(k)[0]: print("     opt", r)
+    print("220.85:", SVC85)
     rows, t = service_standard(); print(f"service {t:,} VA = {t / V:.1f} A; {SVC_COND} Cu / {SVC_COND_AL} Al"); [print("    ", r) for r in rows]
     for f in feeder_rows(): print(f["tag"], f["main"], f["cu"], f["al"], f["tab"], f"{f['I']:.1f} A {f['L']} ft {f['pct']:.2f} %", "EGC", f["egc"])
     for b in fault_study(): print(f"  {b['name']:24s} {b['top']:8,.0f} A -> {b['need']:,} AIC  ({b['note']})")

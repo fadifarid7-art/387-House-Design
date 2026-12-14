@@ -154,13 +154,14 @@ def flat_grille(sc, p, z, wx, wy, up=True, col="#fbfbf9"):
 
 
 def furnace(sc, unit, z, glass=False):
-    """The furnace's stack of cabinets in its closet. Returns the key objects' ids by part."""
+    """The air handler's stack of cabinets in its closet. Returns the key objects' ids by part."""
     f = mr.FURN[unit]; Z = mr.FURN_Z[unit]; out = {}; a = .3 if glass else 1.0
     def cab(z0, z1, col, key):
         o = sc.obj(key=not glass); sc.box(f[0], f[1], z + z0, f[2], f[3], z + z1, col, obj=o, alpha=a, mat=METAL); out[key] = o
         if not glass:                                                       # the front (east) panel's reveal
             sc.box(f[0] - .012, f[1] + .08, z + z0 + .08, f[0], f[3] - .08, z + z1 - .08, col, obj=o, mat=METAL)
-    cab(*Z["furn"], STEELM, "furn"); cab(*Z["coil"], "#dbe6f1", "coil")
+    cab(*Z["furn"], STEELM, "furn")
+    if "coil" in Z: cab(*Z["coil"], "#dbe6f1", "coil")
     if "ret" in Z: cab(*Z["ret"], RETM, "ret")
     if "sup" in Z: cab(*Z["sup"], SUPM, "sup")
     if "plat" in Z:
@@ -222,8 +223,8 @@ def basement(bg, m, x0, y0, x1, y1):
     tags.append((((t[0][0] + t[1][0]) / 2 - 1.0, t[0][1], ZC), f"SUPPLY TRUNK {mr.TRUNK_SIZE['1']} in.\nhung under the joists", SUP, True))
     fo = furnace(sc, "1", 0.0, glass=True)
     o = mr.F1_OPENING; sc.box(o[0], o[1], ZC, o[2], o[3], 0.0, SUPM, obj=sc.obj(key=True), mat=METAL)
-    tags.append(((mr.FURN["1"][0], mr.FURN["1"][1], 3.2), "FURNACE F-1 stands above, in the first-floor\ncloset (shown as glass). It blows DOWN\ninto the plenum under it", SUP, True))
-    tags.append(((p[0] + .3, p[1], zt0 + th / 2), "Plenum under the furnace", SUP, False))
+    tags.append(((mr.FURN["1"][0], mr.FURN["1"][1], 3.2), "AIR HANDLER AH-1 stands above, in the first-floor\ncloset (shown as glass). It blows DOWN\ninto the plenum under it", SUP, True))
+    tags.append(((p[0] + .3, p[1], zt0 + th / 2), "Plenum under the air handler", SUP, False))
     for r in regs:
         own = r["fl"] == "B"; rad = r["d"] / 24; zb_ = ZC - rad - .04; pth = r.get("path") or []; size = r["g"].replace("x", " x ")
         if len(pth) > 1:
@@ -237,7 +238,7 @@ def basement(bg, m, x0, y0, x1, y1):
         rm = m.ROOM_SAY.get(r["room"], r["room"].lower())
         if r["kind"] == "floor":
             e = pth[-1]; bo = sc.obj(key=True); sc.box(e[0] - .25, e[1] - .42, zb_ - rad, e[0] + .25, e[1] + .42, 0.0, SUPM, obj=bo, mat=METAL)
-            b_ = mr.floor_reg_box(r["p"]).bounds; flat_grille(sc, r["p"], 0.0, b_[2] - b_[0], b_[3] - b_[1])
+            b_ = mr.reg_box(r).bounds; flat_grille(sc, r["p"], 0.0, b_[2] - b_[0], b_[3] - b_[1])
             tags.append(((r["p"][0], r["p"][1], 0.04), f"{say(r, m)}\nboot up between two joists to a\nfloor register {size}, {rm}", SUP, True))
         elif r["fl"] == "1":
             st = r["wallc"]; sw = (.33, .17) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
@@ -251,11 +252,11 @@ def basement(bg, m, x0, y0, x1, y1):
             how = "in the plenum's north face" if r["kind"] == "plenum" else "over the storage door,\noff the trunk's end" if r.get("over_door") else "high on the wall"
             where = {"LIV": "basement living room", "KIT": "basement living room, kitchen end", "BR": "basement bedroom", "BA": "basement bath"}[r["code"]]
             tags.append(((r["p"][0] + r["n"][0] * .06, r["p"][1] + r["n"][1] * .06, zr), f"{say(r, m)}\nregister {size} {how}\n{where}; lever to open and close", SUP, True))
-    # the basement's return: a filter grille low in the bedroom wall, two stacks up the wall to F-1's return box
+    # the basement's return: a filter grille low in the bedroom wall, two stacks up the wall to AH-1's return box
     wall_grille(sc, rt["p"], rt["n"], ZB + 1.35, rt["w"], 20 / 12, blades=6)
     for a, b in mr.R1B_BAYS: sc.box(a, mr.R1B_WALL[0] + .03, ZB + .5, b, mr.R1B_WALL[1] - .03, 4.8, RETM, obj=sc.obj(key=True), mat=METAL)
     tags.append(((rt["p"][0], rt["p"][1], ZB + 1.35), f"RETURN {rt['name']} · {rt['cfm']:.0f} CFM\nfilter grille {rt['size'].replace('x', ' x ')} low in the bedroom wall,\nfacing the bedroom (behind these walls here:\ndashed leader; see MB-101)", RET, True, True))
-    a, b = mr.R1B_BAYS[1]; tags.append((((a + b) / 2, sum(mr.R1B_WALL) / 2, 2.6), "Two metal stacks up inside the wall\nto F-1's return box", RET, False))
+    a, b = mr.R1B_BAYS[1]; tags.append((((a + b) / 2, sum(mr.R1B_WALL) / 2, 2.6), "Two metal stacks up inside the wall\nto AH-1's return box", RET, False))
     for tg in [t_ for t_ in D["tgs"] if t_["fl"] == "B"]:
         for q, zz in ((tg["a"], 6.3), (tg["b"], .5)):
             n = (float(np.sign(q[0] - tg["c"])), 0) if tg["axis"] == "v" else (0, float(np.sign(q[1] - tg["c"])))
@@ -283,30 +284,30 @@ def first_floor(bg, m, x0, y0, x1, y1):
             glass.append((wall_piece("1", tg["a"], n, 1.1), CUT, H))
     ts = mr.TSTAT["T-1"]; glass.append((wall_piece("1", (ts[1], ts[2]), ts[3], .9), CUT, H))
     level(sc, "1", 0.0, glass=glass)
-    # the mech. closet: the furnace's stack and the water heater stand taller than the cut
+    # the mech. closet: the air handler's stack and the water heater stand taller than the cut
     furnace(sc, "1", 0.0); heater(sc, "1", 0.0); f = mr.FURN["1"]; Z = mr.FURN_Z["1"]
-    tags.append(((f[0], f[1], Z["furn"][0] + 1.6), "FURNACE F-1 (downflow): air in at the top,\nDOWN through the floor into the ducts\non the basement ceiling (MB-502)", SUP, True))
-    tags.append(((f[0], f[1] + .2, Z["coil"][0] + .9), "Cooling coil CC-1, under the furnace", "#2b5c8f", False))
+    tags.append(((f[0], f[1], Z["furn"][0] + 1.6), "AIR HANDLER AH-1 (downflow): air in at the top,\nDOWN through the floor into the ducts\non the basement ceiling (MB-502)", SUP, True))
+    tags.append(((f[0], f[1] + .2, Z["furn"][0] + .9), "AH-1's coil and heat strips, inside its cabinet", "#2b5c8f", False))
     tags.append(((mr.WH["1"][0], mr.WH["1"][1] - mr.WH_R, 4.2), "Water heater WH-1", INK, False))
     for r in regs:
         size = r["g"].replace("x", " x "); rm = m.ROOM_SAY.get(r["room"], r["room"].lower())
         if r["kind"] == "floor":
-            b_ = mr.floor_reg_box(r["p"]).bounds; flat_grille(sc, r["p"], 0.012, b_[2] - b_[0], b_[3] - b_[1])
+            b_ = mr.reg_box(r).bounds; flat_grille(sc, r["p"], 0.012, b_[2] - b_[0], b_[3] - b_[1])
             tags.append(((r["p"][0], r["p"][1], .05), f"{say(r, m)}\nfloor register {size}, {rm}", SUP, True))
         else:
             st = r["wallc"]; sw = (.33, .15) if r["room"] != "Kitchen" else ((mr.KSTACK[2] - mr.KSTACK[0]) / 2, (mr.KSTACK[3] - mr.KSTACK[1]) / 2)
             sc.box(st[0] - sw[0], st[1] - sw[1], 0.0, st[0] + sw[0], st[1] + sw[1], 7.5, SUPM, obj=sc.obj(key=True), mat=METAL)
             wall_grille(sc, r["p"], r["n"], 7.25, int(r["g"].split("x")[0]) / 12, 6 / 12)
             tags.append(((r["p"][0] + r["n"][0] * .06, r["p"][1] + r["n"][1] * .06, 7.25), f"{say(r, m)}\nregister {size} high on the wall,\nblowing into {rm}; fed by a\nstack up from the basement", SUP, True))
-    # the return over the closet's doors, boxed into the furnace's return box
+    # the return over the closet's doors, boxed into the air handler's return box
     rt = next(r for r in D["rets"] if r["fl"] == "1")
     wall_grille(sc, rt["p"], rt["n"], 7.22, rt["w"], 8 / 12, blades=3)
     sc.box(rt["p"][0], rt["at"] - rt["w"] / 2, 6.86, f[0], rt["at"] + rt["w"] / 2, 7.5, RETM, obj=sc.obj(key=True), mat=METAL)
     hd = wall_piece("1", rt["p"], rt["n"], 2.6)
     sc.box(rt["p"][0], mr.MDOOR[0], 6.83, rt["p"][0] + mr.T, mr.MDOOR[1], H, GLASS, alpha=.26)
-    tags.append(((rt["p"][0] - .05, rt["p"][1], 7.22), f"RETURN {rt['name']} · {rt['cfm']:.0f} CFM\ngrille {rt['size'].replace('x', ' x ')} over the closet doors,\nboxed into the return box on top of F-1", RET, True))
+    tags.append(((rt["p"][0] - .05, rt["p"][1], 7.22), f"RETURN {rt['name']} · {rt['cfm']:.0f} CFM\ngrille {rt['size'].replace('x', ' x ')} over the closet doors,\nboxed into the return box on top of AH-1", RET, True))
     for a, b in mr.R1B_BAYS: sc.box(a, mr.R1B_WALL[0] + .03, CUT, b, mr.R1B_WALL[1] - .03, 6.0, RETM, obj=sc.obj(key=True), mat=METAL)
-    a, b = mr.R1B_BAYS[1]; tags.append((((a + b) / 2, mr.R1B_WALL[1], 5.2), "AL-RET's two stacks come up inside the wall\nbehind F-1, into its return box (hidden here:\ndashed leader)", RET, False, True))
+    a, b = mr.R1B_BAYS[1]; tags.append((((a + b) / 2, mr.R1B_WALL[1], 5.2), "AL-RET's two stacks come up inside the wall\nbehind AH-1, into its return box (hidden here:\ndashed leader)", RET, False, True))
     for tg in tgs:
         nA = (float(np.sign(tg["a"][0] - tg["c"])), 0) if tg["axis"] == "v" else (0, float(np.sign(tg["a"][1] - tg["c"])))
         nB = (-nA[0], -nA[1])
@@ -334,12 +335,13 @@ def second_floor(bg, m, x0, y0, x1, y1):
     for tg in [t_ for t_ in D["tgs"] if t_["fl"] == "2"]:
         n = (float(np.sign(tg["a"][0] - tg["c"])), 0) if tg["axis"] == "v" else (0, float(np.sign(tg["a"][1] - tg["c"])))
         glass.append((wall_piece("2", tg["a"], n, 1.1), CUT, H))
-    r1 = next(r for r in regs if r["kind"] == "wall"); glass.append((wall_piece("2", r1["p"], r1["n"], 1.0), CUT, H))
+    r1 = next((r for r in regs if r["kind"] == "wall"), None)                       # (Apt B has no wall register now: soffit and ceiling ones)
+    if r1: glass.append((wall_piece("2", r1["p"], r1["n"], 1.0), CUT, H))
     ts = mr.TSTAT["T-2"]; glass.append((wall_piece("2", (ts[1], ts[2]), ts[3], .9), CUT, H))
     level(sc, "2", 0.0, glass=glass)
     furnace(sc, "2", 0.0); heater(sc, "2", 0.0)
-    tags.append(((f[0], f[1], Z["furn"][0] + 1.5), "FURNACE F-2 (upflow) on a 16 in. platform:\nair in at the bottom, UP into the attic", SUP, True))
-    tags.append(((f[0], f[1] + .2, Z["coil"][0] + 1.0), "Cooling coil CC-2, on top of the furnace", "#2b5c8f", False))
+    tags.append(((f[0], f[1], Z["furn"][0] + 1.5), "AIR HANDLER AH-2 (upflow) on a 16 in. platform:\nair in at the bottom, UP into the attic", SUP, True))
+    tags.append(((f[0], f[1] + .2, Z["furn"][0] + 1.0), "AH-2's coil and heat strips, inside its cabinet", "#2b5c8f", False))
     tags.append(((mr.WH["2"][0], mr.WH["2"][1] - mr.WH_R, 4.2), "Water heater WH-2", INK, False))
     # the ceiling joists over the south part, as glass: the attic's floor
     for jx in mr.joist_xs():
@@ -367,7 +369,7 @@ def second_floor(bg, m, x0, y0, x1, y1):
             ro = sc.obj(key=True); zb_ = zt0 + rad + mr.INS["supply"]
             sc.pipe([(q[0], q[1], zb_) for q in pth], rad + mr.INS["supply"], INSC, obj=ro, mat=PLAIN, seams=2.0, seam_col="#b9b29c")
             e = pth[-1]; sc.box(e[0] - .32, e[1] - .5, H, e[0] + .32, e[1] + .5, zb_, INSC, obj=sc.obj(key=True))
-            b_ = mr.floor_reg_box(r["p"]).bounds; flat_grille(sc, r["p"], H, (b_[2] - b_[0]) + .35, (b_[3] - b_[1]) + .25, up=False)
+            b_ = mr.reg_box(r).bounds; flat_grille(sc, r["p"], H, (b_[2] - b_[0]) + .35, (b_[3] - b_[1]) + .25, up=False)
             sc.line([(r["p"][0], r["p"][1], H - .05), (r["p"][0], r["p"][1], 6.3)], SUP, lw=.9, dash=(2.0, 1.6))
             tags.append(((e[0], e[1], zb_), f"{say(r, m)}\nceiling register {size}, {rm}:\nan insulated branch and boot", SUP, True))
         elif r["kind"] == "soffit":
@@ -379,7 +381,7 @@ def second_floor(bg, m, x0, y0, x1, y1):
             tags.append(((r["p"][0] + r["n"][0] * .06, r["p"][1] + r["n"][1] * .06, zs0 + .3), f"{say(r, m)}\nregister {size} high on the wall in {rm}:\na short stub off the soffit duct", SUP, True))
     rt = next(r for r in D["rets"] if r["unit"] == "2")
     wall_grille(sc, (c[0] - .0, rt["at"]), (-1, 0), Z["plat"][1] / 2, rt["w"], 14 / 12 - .15, blades=5)
-    tags.append(((c[0] - .06, rt["at"], Z["plat"][1] / 2), f"RETURN {rt['name']} · {rt['cfm']:.0f} CFM\nfilter grille {rt['size'].replace('x', ' x ')} in the face of\nthe platform F-2 stands on,\nunder the closet doors", RET, True))
+    tags.append(((c[0] - .06, rt["at"], Z["plat"][1] / 2), f"RETURN {rt['name']} · {rt['cfm']:.0f} CFM\nfilter grille {rt['size'].replace('x', ' x ')} in the face of\nthe platform AH-2 stands on,\nunder the closet doors", RET, True))
     for j in D["jumps"]:
         a, b = j["path"]; zj = zt0 - mr.INS["trunk"] + .05
         jo = sc.obj(key=True); sc.duct([(a[0], a[1], zj), (b[0], b[1], zj)], j["w"] / 12, j["h"] / 12, RETM, obj=jo, seams=None)
@@ -508,10 +510,10 @@ def bay(bg, m, x0, y0, x1, y1):
         ((lx[0] + .1, RY - .14, F2Z + mr.LS_WALL_Z - 1.5), "LS-2 out of Apt B's kitchen wall,\nthen down the wall", LS, True),
         ((lx[0] - .08, RY - .14, mr.LS_WALL_Z - .6), "LS-1 out of Apt A's kitchen wall,\ninto the open notch", LS, True),
         ((ds["x"][0] + .5, RY - .3, g(ds["x"][0], RY - .5) + 4.5), "Shutoffs D-1, D-2 on the recess wall,\nin sight of both units", INK, True),
-        ((u1["x0"] + .5, u1["y0"], u1["ground"] - ff + 2.3), "AC-1 (Apt A, 2 ton): top-discharge\nunit on a 3 in. pad, 12 in. off the wall", SUP, True),
+        ((u1["x0"] + .5, u1["y0"], u1["ground"] - ff + 2.3), "HP-1 (Apt A, 2 ton): top-discharge\nheat pump on a raised pad, 12 in. off the wall", SUP, True),
         (((u1["x0"] + u1["x1"]) / 2, (u1["y0"] + u1["y1"]) / 2, u1["top"] - ff + 3.6), "Fans blow straight up:\nopen sky over the notch", EXH, False),
-        ((u2["x0"] + 1.0, u2["y0"], u2["ground"] - ff + 2.3), "AC-2 (Apt B, 1.5 ton)", SUP, True),
-        ((u2["x1"] + .4, RY - .2, g(u2["x1"], RY - .5) + .4), "Both line sets along the recess wall's\nfoot, behind AC-2 to AC-1", LS, False),
+        ((u2["x0"] + 1.0, u2["y0"], u2["ground"] - ff + 2.3), "HP-2 (Apt B, 1.5 ton)", SUP, True),
+        ((u2["x1"] + .4, RY - .2, g(u2["x1"], RY - .5) + .4), "Both line sets along the recess wall's\nfoot, behind HP-2 to HP-1", LS, False),
         ((28.6, max(YN, -4.0), g(28.6, max(YN, -4.0)) + .1), "390's three units are in the\nopen pocket (390's M-201)", SUP, False),
         ((6.0, max(y3(6.0), YN), g(6.0, max(y3(6.0), YN) + .3) + .08), "390's south wall stands on this\ndashed line (390 is not drawn)", "#4f4a3c", False),
     ]
@@ -604,28 +606,23 @@ def closets(bg, m, x0, y0, x1, y1):
     sc.poly([(X0, ya, rf(ya)), (X0, yb, rf(yb)), (X0, yb, rf(yb) + mr.ROOF_T), (X0, ya, rf(ya) + mr.ROOF_T)], "#cdb38a", alpha=.75, obj=orf)
     G = dict(X0=X0, X1=X1, Y0=Y0, Y1=Y1, XD=XD, zp=zp, zt=zt, zpl=zpl)
     s = sc.fit(x0 + 1.75, y0 + .1, x1 - 1.75, y1 - .1); sc.render(); sc.draw()
-    fm = ((f[0]), (f[1] + f[3]) / 2); wh = mr.WH["1"]; V = mr.VENTS; top = lambda who: mr.kit_el(who) - mr.els()["ff1"]
+    fm = ((f[0]), (f[1] + f[3]) / 2); wh = mr.WH["1"]
     notes = [
-        ((V["F-2"]["kit"][0], V["F-2"]["kit"][1], top("F-2")), "L", "Two vent kits, 2 ft over the roof:\nF-1, F-2", PVC, True),
-        ((G["X0"], G["Y1"], rf(G["Y1"]) + .3), "L", "Roof (6/12 assumed): one boot\nper kit, with the reroof", INK, False),
+        ((G["X0"], G["Y1"], rf(G["Y1"]) + .3), "L", "Roof (6/12 assumed): no appliance\nvent through it (all-electric)", INK, False),
         ((G["X0"] - .9, mr.TRUNK["A"][0][1], G["zt"] + .33), "L", "Apt B's supply trunk 14 x 8 in.\nin the attic, to the rooms", SUP, True),
-        ((f[0], fm[1], F2Z + sum(Z2["coil"]) / 2), "L", "Cooling coil CC-2\non top of the furnace", INK, False),
-        ((f[0], fm[1], F2Z + sum(Z2["furn"]) / 2), "L", "FURNACE F-2 (upflow):\nair in at the bottom, out the top", SUP, True),
-        ((c[0], 18.9, F2Z + .7), "L", "Return B-RET: 24 x 14 in. filter grille\nin the 16 in. platform F-2 stands on", RET, True),
+        ((f[0], fm[1], F2Z + sum(Z2["furn"]) / 2), "L", "AIR HANDLER AH-2 (upflow):\nair in at the bottom, out the top", SUP, True),
+        ((c[0], 18.9, F2Z + .7), "L", "Return B-RET: 24 x 14 in. filter grille\nin the 16 in. platform AH-2 stands on", RET, True),
         ((G["X0"], G["Y1"], 8.5), "L", "1-HOUR FLOOR between the\napartments: every pipe through it\ngets a listed firestop (red collars)", RATED, True),
-        ((G["XD"], 18.3, 7.2), "L", "Return A1-RET: 30 x 8 in. grille\nover the doors, into the box on F-1", RET, True),
-        ((f[0], fm[1], sum(Z1["ret"]) / 2), "L", "Return box on top of F-1", RET, False),
-        ((f[0], fm[1], sum(Z1["furn"]) / 2), "L", "FURNACE F-1 (downflow):\nair in at the top, out the bottom", SUP, True),
-        ((f[0], fm[1], sum(Z1["coil"]) / 2), "L", "Cooling coil CC-1\nunder the furnace", INK, False),
+        ((G["XD"], 18.3, 7.2), "L", "Return A1-RET: 30 x 8 in. grille\nover the doors, into the box on AH-1", RET, True),
+        ((f[0], fm[1], sum(Z1["ret"]) / 2), "L", "Return box on top of AH-1", RET, False),
+        ((f[0], fm[1], sum(Z1["furn"]) / 2), "L", "AIR HANDLER AH-1 (downflow):\nair in at the top, out the bottom", SUP, True),
         ((G["X0"], G["Y1"] - .8, -.5), "L", "First floor (joists assumed\nnorth-south: look before cutting)", "#6b4f22", False),
         ((G["X0"], G["Y1"] - .8, F2Z + mr.C2 + .3), "L", "Apt B's ceiling; the attic is above", "#6b4f22", False),
         ((G["X0"] - .9, mr.TRUNK["B"][0][1], G["zp"] + .3), "L", "Plenum and Apt A's supply trunk 16 x 8 in.\non the basement ceiling, to the east", SUP, True),
-        ((V["F-1"]["kit"][0], V["F-1"]["kit"][1] - .2, rf(V["F-1"]["kit"][1]) + mr.ROOF_T + .12), "R", "Roof boot at each kit", INK, False),
-        ((ch[0], ch[1], F2Z + 7.0), "R", "NO CHASE: F-1's two pipes\nrise exposed through this\ncloset, straight up", INK, True),
-        ((mr.LS_X, G["Y0"] - .5, F2Z + mr.LS_WALL_Z), "R", "Line set LS-2 to the kitchen ceiling,\nthen outside to AC-2", LS, True),
+        ((ch[0], ch[1], F2Z + 7.0), "R", "NO CHASE: the 2 in. drain\nstack, exposed", INK, True),
+        ((mr.LS_X, G["Y0"] - .5, F2Z + mr.LS_WALL_Z), "R", "Line set LS-2 to the kitchen ceiling,\nthen outside to HP-2", LS, True),
         ((wh[0] - mr.WH_R, wh[1], F2Z + 3.0), "R", "WATER HEATER WH-2, electric\n50 gal, in a pan with a drain", INK, True),
-        ((20.72, 17.66, F2Z + 6.0), "R", "F-2's two pipes (3 in. PVC):\nexhaust and air intake", PVC, False),
-        ((mr.LS_X, G["Y0"] - .5, mr.LS_WALL_Z), "R", "Line set LS-1 to the kitchen ceiling,\nthen outside to AC-1", LS, True),
+        ((mr.LS_X, G["Y0"] - .5, mr.LS_WALL_Z), "R", "Line set LS-1 to the kitchen ceiling,\nthen outside to HP-1", LS, True),
         ((rk["p"][0], G["Y0"], 7.25), "R", "A1-KIT: kitchen register,\nfed by a 4 x 8 stack in the corner", SUP, True),
         ((wh[0] - mr.WH_R, wh[1], 3.0), "R", "WATER HEATER WH-1, electric\n55 gal, in a pan with a drain", INK, True),
         ((G["XD"] - .8, mr.MDOOR[0] + .1, 3.0), "R", "Bifold doors, 4'-5\" wide (open;\nshown as glass)", INK, False),
@@ -641,12 +638,12 @@ HOW = ("How to read it", ["A model of the level, seen from the", "north-east and
 def sheet_a_bsmt(pdf, m):
     s = m.SYS["1"]
     notes = [("This sheet", ["Apt A's lower level and every duct on", "its ceiling. The first floor is taken off."]), HOW,
-             ("How it works", ["Furnace F-1 stands in the first-floor", "closet and blows DOWN into a plenum.", "One trunk runs east under the joists.", "Round branches leave it: some end at",
+             ("How it works", ["Air handler AH-1 stands in the first-floor", "closet and blows DOWN into a plenum.", "One trunk runs east under the joists.", "Round branches leave it: some end at",
                                "a basement register, the rest turn up", "between two joists to a first-floor", "floor register, or into a stack inside", "a first-floor wall."]),
              ("Basement registers", ["Four, each with a lever. Close them to", "save heat when the basement is empty,", "but not more than two fully at once;", "installer to confirm at start-up."]),
              ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes: MB-101, MB-401, MB-402."])]
     fig, bg = m.sheet("MB-502", "3D: Apt A's basement ducts", "Front building · Apt A (basement)", notes, scale="3D view: not to scale · measure from MB-101")
-    m.head(bg, "Apt A: the basement and every duct on its ceiling", f"Furnace F-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size. The first floor is taken off.")
+    m.head(bg, "Apt A: the basement and every duct on its ceiling", f"Air handler AH-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size. The first floor is taken off.")
     basement(bg, m, .7, .72, 13.2, 9.9)
     m.sx.save(fig, "MB-502", pdf, dpi=r3d.DPI)
 
@@ -659,7 +656,7 @@ def sheet_a_first(pdf, m):
                                "grilles so it gets there with the", "doors shut."]),
              ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes: MB-102, MB-401, MB-402."])]
     fig, bg = m.sheet("MB-503", "3D: Apt A's first floor", "Front building · Apt A (first floor)", notes, scale="3D view: not to scale · measure from MB-102")
-    m.head(bg, "Apt A: the first floor's registers and returns", f"Furnace F-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
+    m.head(bg, "Apt A: the first floor's registers and returns", f"Air handler AH-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
     first_floor(bg, m, .7, .72, 13.2, 9.9)
     m.sx.save(fig, "MB-503", pdf, dpi=r3d.DPI)
 
@@ -667,10 +664,10 @@ def sheet_a_first(pdf, m):
 def sheet_b(pdf, m):
     s = m.SYS["2"]
     notes = [("This sheet", ["Apt B's second floor, the ducts in its", "attic and the soffit along its hall.", "The roof and the ceiling are taken off."]), HOW,
-             ("How it works", ["Furnace F-2 blows UP into a trunk that", "lies on the ceiling joists of the south", "half. Insulated branches run from it to", "boots over the bedrooms and bath 2.",
+             ("How it works", ["Air handler AH-2 blows UP into a trunk that", "lies on the ceiling joists of the south", "half. Insulated branches run from it to", "boots over the bedrooms and bath 2.",
                                "The north half has no attic: a duct in", "a soffit along the hall ceiling carries", "air north to the living room, kitchen", "and bath 1."]),
              ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes, the attic's insulation: MB-103,", "MB-401, MB-402."])]
     fig, bg = m.sheet("MB-504", "3D: Apt B's ducts", "Front building · Apt B (second floor)", notes, scale="3D view: not to scale · measure from MB-103")
-    m.head(bg, "Apt B: the second floor, its attic ducts and the hall soffit", f"Furnace F-2, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
+    m.head(bg, "Apt B: the second floor, its attic ducts and the hall soffit", f"Air handler AH-2, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
     second_floor(bg, m, .7, .72, 13.2, 9.9)
     m.sx.save(fig, "MB-504", pdf, dpi=r3d.DPI)

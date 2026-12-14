@@ -163,7 +163,7 @@ def notes_sheet(pdf):
               "MOLD AND MOISTURE: the report found growth and stains in the attic, framing, basement and interior. Fix the cause first (roof leak, gutters and grade, foundation seepage), then remove what is damaged.",
               "INSECTS: the report found wood-destroying insect damage in framing. A licensed pest inspection and treatment before the walls are closed.",
               "OLD WIRING: knob-and-tube may still be live. The electrician kills and tests each circuit at the panel; nobody cuts a wire until then.",
-              "GAS AND CHIMNEY: the furnace and water heater vent into this chimney today. The gas company caps the lines and the appliances leave before the chimney is touched."]:
+              "GAS AND CHIMNEY: the furnace and water heater vent into this chimney today. The gas company caps the lines and the appliances leave before the chimney is touched. After the gut the building is all-electric (owner, 14 Dec 2026): Mountaineer Gas removes the meters and caps the service."]:
         y = cx.para(bg, X[0], y, t, n, fs=FS, lh=.146, gap=.08, bullet="•")
     # ---- column 2: order of work
     y = 9.75; y = cx.h2(bg, X[1], y, "ORDER OF WORK (STOP AT THE ★)")

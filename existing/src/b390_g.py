@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build390 as b  # noqa: E402
 from common import INK, GREY, table  # noqa: E402
+import b390_eq as q_  # noqa: E402
 
 INDEX = [("G-001", "Cover: scope, basis of design, sheet index"),
          ("A-101", "Lower flat: floor plan"), ("A-102", "Middle flat: floor plan"), ("A-103", "Upper flat main floor: floor plan"), ("A-104", "Attic: floor plan"),
@@ -14,34 +15,34 @@ INDEX = [("G-001", "Cover: scope, basis of design, sheet index"),
          ("E-008", "Feeders, equipment connections, internet"),
          ("E-101", "Lower flat: lighting"), ("E-102", "Middle flat: lighting"), ("E-103", "Upper flat main floor: lighting"), ("E-104", "Attic: lighting"),
          ("E-111", "Lower flat: power"), ("E-112", "Middle flat: power"), ("E-113", "Upper flat main floor: power"), ("E-114", "Attic: power"),
-         ("E-201", "Condensers: circuits and shutoffs"), ("E-301", "Lower flat: lighting calculation points"), ("E-302", "Middle flat: lighting calculation points"),
+         ("E-201", "Heat pumps: circuits and shutoffs"), ("E-301", "Lower flat: lighting calculation points"), ("E-302", "Middle flat: lighting calculation points"),
          ("E-303", "Upper flat main floor: lighting calculation points"), ("E-304", "Attic: lighting calculation points"),
          ("M-001", "Mechanical notes, equipment and exhaust schedules"), ("M-002", "Heating and cooling loads"),
-         ("M-003", "Air distribution, outdoor units, venting"), ("M-201", "Condensers: west pocket"), ("M-202", "Line sets: routes and lengths"), ("M-501", "Mechanical details"), ("M-502", "Duct systems in 3D"), ("M-101", "Lower flat: HVAC"), ("M-102", "Middle flat: HVAC"), ("M-103", "Upper flat main floor: HVAC"), ("M-104", "Attic: HVAC"),
-         ("P-001", "Plumbing and gas notes, fixture schedule, risers"), ("P-101", "Lower flat: plumbing and gas"), ("P-102", "Middle flat: plumbing and gas"),
-         ("P-103", "Upper flat main floor: plumbing and gas"), ("P-104", "Attic: plumbing and gas")]
+         ("M-003", "Air distribution, outdoor units, venting"), ("M-201", "Heat pumps: west pocket"), ("M-202", "Line sets: routes and lengths"), ("M-501", "Mechanical details"), ("M-502", "Duct systems in 3D"), ("M-101", "Lower flat: HVAC"), ("M-102", "Middle flat: HVAC"), ("M-103", "Upper flat main floor: HVAC"), ("M-104", "Attic: HVAC"),
+         ("P-001", "Plumbing notes, fixture schedule, risers"), ("P-101", "Lower flat: plumbing"), ("P-102", "Middle flat: plumbing"),
+         ("P-103", "Upper flat main floor: plumbing"), ("P-104", "Attic: plumbing")]
 
 
 def cover(pdf):
     fig, bg, _ = b.bsheet("G-001", "390 Forest Ave: builder set, 8 bedrooms and 7 baths in three flats", 0, [
         ("Read this first", ["These are layout drawings to price and build", "from, made from a phone 3D scan. They are", "not stamped. Each licensed trade confirms", "sizes and code items for its own work."]),
         ("Flats", ["Lower flat    2 bed  2 bath   rooms 101-112", "Middle flat   2 bed  2 bath   rooms 201-213", "Upper flat    4 bed  3 bath   rooms 301-311", "              and attic rooms 401-407"]),
-        ("Colours on the plans", ["Grey   existing, stays", "Red    new walls and doors", "Dashed remove", "Amber  wall the scan missed: verify", "Blue   new plumbing fixtures", "Purple furnace and water heater"])],
+        ("Colours on the plans", ["Grey   existing, stays", "Red    new walls and doors", "Dashed remove", "Amber  wall the scan missed: verify", "Blue   new plumbing fixtures", "Purple air handler, water heater"])],
         sub="Rear building · all levels")
     bg.text(0.6, 10.2, "390 FOREST AVE, MORGANTOWN WV: BUILDER SET", fontsize=13, fontweight="bold", color=INK, va="center")
-    bg.text(0.6, 9.9, "Interior renovation of an existing three-flat house: 8 bedrooms, 7 baths. No exterior work except roof and wall patches where the chimney and vents pass.", fontsize=7, color=GREY, va="center")
+    bg.text(0.6, 9.9, "Interior renovation of an existing three-flat house: 8 bedrooms, 7 baths. No exterior work except roof and wall patches where the chimney and pipes pass.", fontsize=7, color=GREY, va="center")
     y = b.text_block(bg, 0.6, 9.45, "Scope of work: full gut, everything new", [
         "1  Strip all three flats to the studs and joists: plaster and board, dropped ceilings, flooring, doors, trim, cabinets, all wiring, piping, ducts,",
         "   furnaces, water heaters and fixtures. The outside walls, floor framing, stairs, windows and the grey walls on the plans keep their framing.",
         "2  Remove the chimney from the roof down to the lower flat (confirmed by the owner's photo). Patch roof, floors and ceilings.",
         "3  Lower flat: build bath 2 (room 106); move bedroom 1's wall 9 in.; new closet; mechanical closet 109.",
         "4  Middle flat: build bath 2 (room 206) in the south half of the hall and the chimney space; re-frame bedroom 2's door; new closet; mechanical closet 208.",
-        "5  Upper flat main floor: bedroom 3 with a new closet; bedroom 4 (the present furnace room) with a door and a new closet; mechanical closet 307.",
+        "5  Upper flat main floor: bedroom 3 with a new closet; bedroom 4 (where the old furnace stands) with a door and a new closet; mechanical closet 307.",
         "6  Attic: private bath A for bedroom 1 and private bath B for bedroom 2; move bedroom 2's door; two closets.",
-        "7  All new in every flat: electrical service, panel and wiring; gas furnace with cooling and ducts to every room; electric water heater; water, drain, vent",
-        "   and gas piping; 7 baths; 3 kitchens with cabinets and appliances in their present positions; insulation, board, doors, trim and finishes."], fs=6.4, lh=0.165)
+        "7  All new in every flat, all electric: electrical service, panel and wiring; heat pump and air handler with ducts to every room; electric water heater;",
+        "   water, drain and vent piping; 7 baths; 3 kitchens with cabinets and appliances in their present positions; insulation, board, doors, trim and finishes."], fs=6.4, lh=0.165)
     y = b.text_block(bg, 0.6, y - 0.05, "Basis of design: assumptions the builder must confirm", [
-        "A  Natural gas is on site. Each flat is taken to have its own gas and electric meter. Meter and service locations are not on the scan.",
+        "A  All electric: no gas service (Mountaineer Gas removes the meters and caps it). One electric meter per flat; service location not on the scan.",
         "B  What is there now, all to be removed (inspection report, 9 Oct 2026): three gas forced-air furnaces with ducts (1996, 1997, 2019), three 40 gal gas",
         "   water heaters (2017, 2022, 2022), 100 A panels on an overhead service, no central cooling. Furnace and heater positions today (owner's videos): lower",
         "   flat in the louvered closet by the kitchen (109), middle flat in the closet off bedroom 1 (208), upper flat standing in Room B (new bedroom 4).",
@@ -65,11 +66,11 @@ def cover(pdf):
     ye = table(bg, 8.9, 9.3, [0.7, 3.5], [["Sheet", "Title"]] + [[a, t] for a, t in INDEX], fs=5.4, rh=0.14)
     b.text_block(bg, 8.9, ye - 0.3, "Open items the trade checks raised", [
         "1  Lower flat bedrooms need an escape window or outside door (A-101).",
-        "2  Panels: 200 A, 40 spaces, 125 A mains for now; 30 x 36 in. clear",
+        "2  Panels: 200 A, 40 spaces, mains " + "/".join(str(q_.MAIN[k]) for k in "ABC") + " A (E-002); 30 x 36 in. clear",
         "   in front of all three (E-005 to E-007).",
         "3  Internet: confirm where the provider brings its line (E-004).",
         "4  Lower flat ceilings are too low for a soffit: ducts in joist space (M-101).",
-        "5  Exhaust caps on the east wall: verify grade and the stair. Condensers",
+        "5  Exhaust caps on the east wall: verify grade and the stair. Heat pumps",
         "   in the west pocket (M-201): find the lot line, ask the city first.",
         "6  Middle flat dryer vent: 30 of 35 ft eq., long-radius elbows (M-102).",
         "7  Middle bath 2 toilet drain crosses joists on its way to stack S1: fur",
@@ -114,7 +115,7 @@ def schedules(pdf):
          ["Middle", "Electric range", "30 in.", "on the outside wall: new hood ducted out"],
          ["Middle", "Base cabinets, sink, dishwasher", "L-shape: 4'-0\" base, 24 in. DW, 36 in. sink base in the corner", "sink is under the window on the outside wall"],
          ["Upper", "Refrigerator", "30 in. wide x 30 in. deep space (36 in. does not fit)", "beside the window"],
-         ["Upper", "Gas range", "30 in.", "on the outside wall: hood ducted out"],
+         ["Upper", "Electric range", "30 in.", "replaces the gas range (all electric); hood ducted out"],
          ["Upper", "Base cabinets, sink, dishwasher", "L-shape: 36 in. sink base, 24 in. DW, 6 ft of base", "kitchen is 7'-2\" wide: 5 ft clear in front"],
          ["All", "Washer and dryer", "27 in. wide each, side by side", "present positions; dryers electric"],
          ["All", "Wall cabinets", "12 in. deep, 30 in. high over the base runs", "18 in. above the counter; hood over range"]]

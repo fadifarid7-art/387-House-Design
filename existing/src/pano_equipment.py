@@ -88,7 +88,37 @@ def drains(B, lv, C, f, e, M, stubs):
                 B.rbox("metal", cxm - 0.045, cym - 0.045, a[2] - 0.07, cxm + 0.045, cym + 0.045, a[2] + 0.07, r=0.004)
 
 
+def air_handler(B, lv, C, f, e):
+    """390's wall-mount air handlers (AWST, electric backup strips built in; rows with ahu=True): a sealed galvanised return box on the floor
+    under the whole footprint, the cabinet on it at the front, its supply plenum up to the ceiling, the pull-out disconnect on its side, the
+    coil's condensate trap piped to the funnel drain. No flue, no gas."""
+    x0, y0, x1, y1 = f["box"]
+    M, w, d = orient(f["box"], e.get("front") or "y-")
+    zc = C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)
+    W, D, H, plat = min(e["W"], w), min(e["D"], d), e["H"], e.get("plat") or 0.0
+    ox = (w - W) / 2
+    B.push(M)
+    X0, X1, Y0, Y1 = ox, ox + W, 0.0, D                                  # the cabinet at the front of the box
+    stubs = []
+    if plat > 0:
+        B.rbox("galv", X0, 0.0, 0.0, X1, d, plat, r=0.008)                # return box under it; the return drop comes into it
+        B.rbox("steeld", X0 - 0.02, -0.02, plat - 0.1, X1 + 0.02, 0.02, plat - 0.02, r=0.004)      # filter slot
+    B.rbox("furncab", X0, Y0, plat, X1, Y1, plat + H, r=0.012)
+    B.rbox("furncab", X0 + 0.03, Y0 - 0.012, plat + 0.05, X1 - 0.03, Y0 + 0.01, plat + H * 0.55, r=0.006)     # blower / filter door
+    B.rbox("furncab", X0 + 0.03, Y0 - 0.012, plat + H * 0.58, X1 - 0.03, Y0 + 0.01, plat + H - 0.05, r=0.006)  # coil and heater door
+    B.rbox("white", X0 + W / 2 - 0.16, Y0 - 0.016, plat + H * 0.7, X0 + W / 2 + 0.16, Y0 - 0.01, plat + H * 0.85, r=0.004)   # rating label
+    B.rbox("blackgloss", X1 - 0.02, Y0 + D * 0.3, plat + H * 0.65, X1 + 0.03, Y0 + D * 0.3 + 0.25, plat + H * 0.85, r=0.006)  # pull-out disconnect
+    if zc - (plat + H) > 0.08:                                            # supply plenum on top
+        B.rbox("galv", X0 + 0.02, Y0 + 0.02, plat + H, X1 - 0.02, Y1 - 0.02, zc, r=0.006)
+    dx = X0 + 0.12; dz = plat + H * 0.6                                   # condensate: trap off the coil pan, piped on by drains()
+    B.tube("pvc", [(dx, Y0 + 0.02, dz), (dx, Y0 - 0.16, dz), (dx, Y0 - 0.16, dz - 0.25), (dx + 0.12, Y0 - 0.16, dz - 0.25), (dx + 0.12, Y0 - 0.16, dz - 0.05)], 0.05, 10)
+    stubs.append(("cd", (dx + 0.12, Y0 - 0.16, dz - 0.12), 1.3))
+    B.pop()
+    drains(B, lv, C, f, e, M, stubs)
+
+
 def furnace(B, lv, C, f, e):
+    if e.get("ahu"): return air_handler(B, lv, C, f, e)
     x0, y0, x1, y1 = f["box"]
     M, w, d = orient(f["box"], e.get("front") or "y-")
     zc = C.ceil_z((x0 + x1) / 2, (y0 + y1) / 2)
@@ -229,7 +259,7 @@ def water_heater(B, lv, C, f, e):
         B.tube("copper", [(p[0], p[1], top + 0.1), (p[0], p[1], zc)], PIPE["cu"], 10)
     zv = min(top + 0.95, zc - 0.5)
     valve(B, cw[0], cw[1], zv, "z", "redh")
-    if not e.get("leak_builtin"): B.rbox("black", cw[0] - 0.07, cw[1] - 0.07, zv - 0.45, cw[0] + 0.07, cw[1] + 0.07, zv - 0.25, r=0.01)   # the leak shutoff's motor valve (none where the heater has it built in)
+    if not e.get("leak_builtin") and e.get("leak_valve", True): B.rbox("black", cw[0] - 0.07, cw[1] - 0.07, zv - 0.45, cw[0] + 0.07, cw[1] + 0.07, zv - 0.25, r=0.01)   # the leak shutoff's motor valve (none where the heater has it built in)
     ez1 = zc - 0.12; ez0 = max(zv + 0.15, ez1 - 1.05)                                                                       # 2 gal expansion tank, beside the cold
     et = (c[0], c[1] + R * 0.6)                                                                                             # over the tank's back, clear of the vents
     B.tube("copper", [(cw[0], cw[1], ez0 + 0.2), (et[0], et[1], ez0 + 0.2)], PIPE["cu"] * 0.8, 10)

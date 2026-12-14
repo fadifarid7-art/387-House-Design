@@ -8,12 +8,14 @@ basement door), x = 30.94 faces west. Design conditions, U-values, solar factors
 houses are sized the same way, including the owner's -15 F / 105 F extremes check.
 
 Two systems (2 dwelling units, IRC):
-  '1' = Apt A: the first-floor flat + the basement (same unit), furnace F-1 (downflow) in the first floor's mech. closet over the basement
+  '1' = Apt A: the first-floor flat + the basement (same unit), air handler AH-1 (downflow) in the first floor's mech. closet over the basement
         (the old W/D + linen spot, M8); ONE zone (owner):
         thermostat T-1 on the first floor (the main floor has priority), the basement set by manual balancing dampers. The basement is
         only the scanned south half: the north half (drawn y < 14.46) is solid ground, not dug (owner), and the first floor's north half
         sits over it (a floor over earth or a sealed void).
-  '2' = Apt B: the second-floor flat, furnace F-2 (upflow) in its mech. closet directly above F-1's.
+  '2' = Apt B: the second-floor flat, air handler AH-2 (upflow) in its mech. closet directly above AH-1's.
+All-electric (owner, 14 Dec 2026: the tenants pay every utility, no gas at all): each system is a heat-pump split, an outdoor heat pump HP-n in the
+open notch and an indoor air handler AH-n with electric backup (auxiliary / emergency) heat strips sized to the design heat loss at 9 F.
 Layout draft 14 (owner, 3 Dec 2026): bath 1 in bedroom 1's north-east corner on both floors; the old bath 1 and the laundry room are part
 of one open living / dining / kitchen; a 24 in. washer and vented dryer under the kitchen's south counter."""
 import math
@@ -30,7 +32,8 @@ import b390_mq as M3  # noqa: E402   (390's design conditions and sizing rules: 
 import b441_draft as d  # noqa: E402
 
 DES = M3.DES; EXTREME = M3.EXTREME; CAP_105 = M3.CAP_105; MAX_CFM = M3.MAX_CFM
-U = dict(M3.U); CLTD = dict(M3.CLTD); SOLAR = M3.SOLAR; SHGC = M3.SHGC; F_SLAB = M3.F_SLAB
+U = dict(M3.U); U["roofn"] = 0.036            # the second floor's NORTH part (no attic, low roof): vented, baffles + R-30 batts in the furred bays (I-001 C2)
+CLTD = dict(M3.CLTD); SOLAR = M3.SOLAR; SHGC = M3.SHGC; F_SLAB = M3.F_SLAB
 ACH_H, ACH_C = M3.ACH_H, M3.ACH_C
 PEOPLE_S, PEOPLE_L, APPL_KIT, APPL_BED, LIGHT_W = M3.PEOPLE_S, M3.PEOPLE_L, M3.APPL_KIT, M3.APPL_BED, M3.LIGHT_W
 round_duct, register, sidewall, wall_return, jump, LINESET = M3.round_duct, M3.register, M3.sidewall, M3.wall_return, M3.jump, M3.LINESET
@@ -182,8 +185,10 @@ def room_load(fl, name, kind, shape, R, C):
                                 a * (U["window"] * C["dtc"] + SHGC * SOLAR[br])))
     for a, n in drs:
         rows.append(("Door", f"{a:.0f} sf", U["door"], a * U["door"] * C["dth"], a * U["door"] * C["cltd"]["door"]))
-    if fl == "2":
-        rows.append(("Ceiling (attic above)", f"{A:.0f} sf", U["ceil"], A * U["ceil"] * C["dth"], A * U["ceil"] * C["cltd"]["ceil"]))
+    if fl == "2":                                                            # south part: the attic floor, R-49; north part: the vented low roof, R-30 (I-001)
+        a_s = shape.intersection(box(-1, NORTH_Y, 32, 31)).area; a_n = A - a_s
+        if a_s > .5: rows.append(("Ceiling (attic above)", f"{a_s:.0f} sf", U["ceil"], a_s * U["ceil"] * C["dth"], a_s * U["ceil"] * C["cltd"]["ceil"]))
+        if a_n > .5: rows.append(("Ceiling (low roof above, R-30)", f"{a_n:.0f} sf", U["roofn"], a_n * U["roofn"] * C["dth"], a_n * U["roofn"] * C["cltd"]["roof"]))
     if below:
         per = sum(L for L, n, br in edges)
         if per > 0: rows.append(("Floor on earth (perimeter)", f"{per:.0f} ft", F_SLAB, per * F_SLAB * C["dth"], 0.0))
@@ -248,7 +253,7 @@ def system(k):
     tons_calc = next(t for t in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5) if t * 12000 >= Ct * 0.95)
     tons_min = max(1.5, tons_calc); tons = tons_min
     while CAP_105 * tons * 12000 < 0.9 * X["Ct"]: tons += 0.5
-    furn = next(fz for fz in (40000, 60000, 80000) if fz * .96 >= max(H, X["H"]))
+    kw = next(k_ for k_ in STRIP_KW if k_ * 3412 >= H)                        # backup heat: strips >= the design loss at 9 F (owner, 14 Dec 2026)
     cfm = int(round(min(400 * tons, MAX_CFM) / 25) * 25)
     by = {(x["fl"], x["name"]): x for x in rl}
     for (fs, ns), (fh, nh) in MERGE.items():
@@ -273,7 +278,7 @@ def system(k):
         x["cfm_size"] = max(x["cfm"], x["cfm_old"])
     bsmt = sum(x["cfm"] for x in served if x["fl"] == "B")
     return dict(k=k, rooms=rl, served=served, vol=D["vol"], inf_h=D["inf_h"], inf_c=D["inf_c"], vent=D["vent"], lat=D["lat"], H=H, Cs=D["Cs"], Ct=Ct,
-                tons=tons, tons_calc=tons_calc, tons_min=tons_min, furn=furn, cfm=cfm, shr=D["Cs"] / Ct, npeople=D["npeople"], ext=X, bsmt=bsmt)
+                tons=tons, tons_calc=tons_calc, tons_min=tons_min, kw=kw, ah=air_handler(k, tons, kw), cfm=cfm, shr=D["Cs"] / Ct, npeople=D["npeople"], ext=X, bsmt=bsmt)
 
 
 def room(k, fl, name):
@@ -307,18 +312,40 @@ def basement_vent():
     return dict(area=a, need=need, have=f["rates"][2] + f["rates"][3])
 
 
-# ---------------------------------------------------------------------------------------------- outdoor units (owner, 13 Dec 2026: ordinary TOP-DISCHARGE units in the open
-# notch behind the kitchens' north (recess) wall, west of the deck: the deck stops at 441's north wall line (site photo), so there is open sky over them.
-# Envelope: any 1.5-2 ton top-discharge unit up to 26 x 26 in. and 32 in. tall (e.g. Goodman GLXS4BA1810 / 2410 R-32, 26 x 26 x 27 in.; Rheem WSA14 R-454B, 23-5/8 in.).
-UNIT = dict(name="Top-discharge AC, up to 26 x 26 in. (e.g. Goodman GLXS4B)", ref="R-32 / R-454B", W=26.0, D=26.0, H=32.0,
-            models={1.5: "GLXS4BA1810", 2.0: "GLXS4BA2410"}, mca={1.5: (12.8, 15), 2.0: (16.8, 20)}, rear=12 / 12, gap=18 / 12, above=60 / 12,
-            front=24 / 12, eer2=11.7, tmax=115)
+# ---------------------------------------------------------------------------------------------- the heat pumps (owner, 14 Dec 2026: all-electric, no gas)
+# Outdoor: Goodman GLZS4B heat pump, R-32, single stage, TOP discharge, in the open notch behind the kitchens' north (recess) wall, west of the deck
+# (the deck stops at 441's north wall line, so there is open sky over them). Cabinet 29 x 29 x 32-1/2 in. for both sizes; MCA 11.2 A, max. fuse
+# / breaker 15 A at 240 V; factory charge for 15 ft of line set; liquid 3/8, suction 3/4 in.
+UNIT = dict(name="Heat pump, Goodman GLZS4B, R-32, single stage, top discharge", ref="R-32", W=29.0, D=29.0, H=32.5,
+            models={1.5: "GLZS4BA1810", 2.0: "GLZS4BA2410"}, mca={1.5: (11.2, 15), 2.0: (11.2, 15)}, rear=12 / 12, gap=18 / 12, above=60 / 12,
+            front=24 / 12, charge_ft=15, liquid="3/8", suction="3/4")
+STRIP_KW = (5, 8, 10)                        # backup heat sizes offered
+# Indoor: an air handler with electric backup heat in each mech. closet in place of the furnace + coil.
+#   AWST (wall-mount, upright only, upflow: supply out the top, return at the bottom front, heat strips and a pull-type disconnect built in)
+#   where the unit blows UP; AMST (multi-position) where it blows DOWN (Apt A: into the basement plenum), with a field heat kit (its own breaker disconnect).
+AWST = {(1.5, 5): ("AWST18SU1305", 28.3, 30), (2.0, 5): ("AWST24SU1305", 28.3, 30), (2.0, 8): ("AWST24SU1308", 41.3, 45), (2.0, 10): ("AWST24SU1310", 53.3, 60),
+        (1.5, 8): ("AWST18SU1308", 41.3, 45)}
+AMST_KIT = {5: ("HKTSD05X1", 4.8, 30.8, 35), 8: ("HKTSD08X1", 8.0, 47.0, 50), 10: ("HKTSD10X1", 9.6, 56.0, 60)}
+AH_FLOW = {"1": "down", "2": "up"}
+
+
+def air_handler(k, tons, kw):
+    """The air handler of system k: model, cabinet (W x D x H in.), heat, electrical (MCA, max. overcurrent at 240 V)."""
+    if AH_FLOW[k] == "up":
+        m_, mca, mop = AWST[(tons, kw)]
+        return dict(tag=f"AH-{k}", kind="AWST", model=m_, kit="built in", kw=kw, kw240=kw, mca=mca, mop=mop, W=20.25, D=16.125, H=36.0, flow="up",
+                    fla=2.6, disc="factory pull-type disconnect in the unit", cfm=(520, 845), filt="14 x 18 x 1 in. in its rack",
+                    why="upflow: the wall-mount AWST, heat strips and disconnect built in")
+    kit, kw2, mca, mop = AMST_KIT[kw]
+    return dict(tag=f"AH-{k}", kind="AMST", model="AMST24BU1300" if tons <= 2 else "AMST30BU1300", kit=kit, kw=kw, kw240=kw2, mca=mca, mop=mop, W=17.5625, D=21.0, H=45.0,
+                flow="down", fla=4.6, disc="the heat kit's breaker disconnect", cfm=(660, 1100), filt="16 x 20 x 1 in., in the return box on top",
+                downkit="DFKE-02", why="downflow: the AWST mounts upright only, so the multi-position AMST with its downflow kit DFKE-02 and a field heat kit")
 
 
 if __name__ == "__main__":
     for k in SYSTEMS:
         s = system(k)
-        print(f"{k}: heat {s['H']:,.0f}  cool S {s['Cs']:,.0f} L {s['lat']:,.0f} T {s['Ct']:,.0f} (SHR {s['shr']:.2f}) -> {s['tons']} ton, furnace {s['furn']:,} in, "
+        print(f"{k}: heat {s['H']:,.0f}  cool S {s['Cs']:,.0f} L {s['lat']:,.0f} T {s['Ct']:,.0f} (SHR {s['shr']:.2f}) -> {s['tons']} ton, {s['ah']['model']} {s['kw']} kW, "
               f"{s['cfm']} CFM, vent {s['vent']:.1f} CFM, vol {s['vol']:.0f}; extremes heat {s['ext']['H']:,.0f} cool {s['ext']['Ct']:,.0f}")
         for x in s["rooms"]:
             print(f"    {x['fl']} {x['name'][:24]:24s} A {x['A']:5.0f} H {x['H']:6.0f} C {x['C']:6.0f} wins {len(x['wins'])} "

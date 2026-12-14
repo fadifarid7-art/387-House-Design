@@ -1,6 +1,6 @@
 """441 Baird St mechanical: where every grille, duct, cap, vent and line set goes (M8: the stacked mech. closets).
 
-Each unit's furnace and water heater stand in a mech. closet in the old W/D + linen spot (x 20.23 to 23.19, y 14.78 to 19.78), the second
+Each unit's air handler (was the furnace; owner, 14 Dec 2026: all-electric heat pumps, no gas) and water heater stand in a mech. closet in the old W/D + linen spot (x 20.23 to 23.19, y 14.78 to 19.78), the second
 floor's directly over the first floor's, both over the basement; bifolds to the hall. Every route is laid out by hand from the tables below
 and checked against the geometry (real widths, heights, joists, the roof, door swings, fixtures); only the two first-floor bath fans' ducts
 are routed (b390_mr's Dijkstra on a 3 in. grid).
@@ -9,19 +9,19 @@ Frame (QC M3): the drawings' +x is TRUE WEST and +y is TRUE SOUTH; true north po
 faces north (the deck, 390), x = 0 faces east (the first-floor doors, the outside stair), y = 29.95 faces south (Baird St), x = 30.94 west.
 
 Layers ("spaces"), each checked for real duct widths (bands):
-  'B'  = below the basement's ceiling joists (unfinished, owner): only the scanned south half (y 14.46 to 29.95). F-1 (DOWNFLOW, in the
+  'B'  = below the basement's ceiling joists (unfinished, owner): only the scanned south half (y 14.46 to 29.95). AH-1 (DOWNFLOW, in the
          closet above) blows into a plenum on the basement bath's ceiling; the trunk and every unit-1 branch hang here (7'-0" in the living
          room and bedroom), with the basement fans and the basement dryer.
-  'Bj' = in the basement's ceiling joists (the first floor's floor): both line sets, the floor registers' boots, the stacks' feet, F-1's
+  'Bj' = in the basement's ceiling joists (the first floor's floor): the floor registers' boots, the stacks' feet, AH-1's
          supply opening.
-  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the risers' firestopped pipes (exposed, no chase). The two
+  '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the one firestopped 2 in. drain stack (exposed, no chase; Apt B's condensate and pan drain go down it). The two
          first-floor bath fans and their ducts hang UNDER it, in each bath's dropped ceiling (BATH_DROP): the joists cross the ducts' way.
   'R1' = in the first floor's rooms (DV-1 behind the W/D, out the recess wall).
-  'C1' = the first floor's mech. closet: F-1's PVC to the risers.    'C2' = the second floor's: F-2's PVC; Apt A's risers.
+  'C1', 'C2' = the first / second floor's mech. closets (no vent pipes: the air handlers are electric).
   'S2' = below Apt B's ceiling: the soffit (7'-2") along the hall and across its mouth, for the north rooms.
   'R1', 'R2' = in the first / second floor's rooms: the under-counter dryers' ducts (DV-1, DV-2) through the kitchen's corner cabinet.
-  'A'  = Apt B's attic over the south part only (the gable's eave is at y 14.46): F-2's trunk and branches, the jump duct, EF-2B, the
-         two concentric vent kits (the furnaces') on their way through the roof."""
+  'A'  = Apt B's attic over the south part only (the gable's eave is at y 14.46): AH-2's trunk and branches, the jump duct, EF-2B. No appliance
+         passes the roof (no furnace vents, no gas)."""
 import math
 import os
 import sys
@@ -60,40 +60,42 @@ def els():
 
 
 # ---------------------------------------------------------------------------------------------- the mech. closets (M8; plan positions from the layout)
-FURN = {"1": d.MFURN, "2": d.MFURN}               # 14 in. cabinets, 29-1/2 in. deep, fronts to the hall: F-1 DOWNFLOW (coil below), F-2 UPFLOW (coil on top)
+FURN = dict(d.MAH)                                # the air handlers (the name is the old furnace's), fronts to the hall: AH-1 AMST DOWNFLOW, AH-2 AWST UPFLOW
+AH = {k: mq.system(k)["ah"] for k in ("1", "2")}   # model, cabinet, heat kW, MCA / max. breaker (b441_mq)
 WH = {"1": d.MWH, "2": d.MWH}                     # electric tank heaters (owner: tenants pay their own power), standing in a 26 in. pan
 WH_R, PAN_R = 22.25 / 24, 13 / 12                 # one envelope for both closets: WH-1's 22-1/4 in. tank (WH-2's is 20-1/4 in.), a 26 in. pan
 EQ_FL = {"1": "1", "2": "2"}                      # the level each unit's equipment stands on
 CLOSET = d.MECH_BOX                               # the same box on both floors (the second floor's over the first floor's)
-CHASE = d.MCHASE                                  # the risers' corner between the furnace and the heater, at the back: OPEN, the pipes exposed (owner, 11 Dec 2026)
+CHASE = d.MCHASE                                  # the risers' corner between the air handler and the heater, at the back: OPEN, the pipes exposed (owner, 11 Dec 2026)
 CHASE_WALL = 0.0                                  # no framing or gypsum: the risers stand free, straight up and down (was 2x2 + 5/8 in. gypsum)
 CHASE_IN = (CHASE[0] + CHASE_WALL, CHASE[1] + CHASE_WALL, CHASE[2] - .02, CHASE[3] - CHASE_WALL)
 KSTACK = d.KSTACK                                 # first floor: the kitchen's 4 x 8 in. supply stack in the closet's north-east corner
 MDOOR = d.MDOOR                                   # the bifolds on the hall side (y from, to)
-SERVICE = [box(*b_) for b_ in d.MSVC]             # 30 x 30 in. in the hall in front of the furnace and of the heater, doors open (M1305.1)
-CLEAR = 3 / 12                                    # the makers' service clearance kept at the furnace's sides, back and front (M1305.1.1; verify the model)
-FURN_Z = {"1": dict(coil=(0.0, 1.9), furn=(1.9, 4.8), ret=(4.8, 7.5)),               # ft over each floor: F-1 downflow on its cased coil, return on top
-          "2": dict(plat=(0.0, 16 / 12), furn=(16 / 12, 16 / 12 + 2.9), coil=(16 / 12 + 2.9, 6.25), sup=(6.25, 8.0))}   # F-2 upflow on a 16 in. return platform
-# Apt A's supply: F-1 blows DOWN through a framed opening between two joists into a plenum on the basement bath's ceiling; the trunk leaves it east
+SERVICE = [box(*b_) for b_ in d.MSVC]             # 30 x 30 in. in the hall in front of the air handler and of the heater, doors open (M1305.1)
+CLEAR = 1 / 12                                    # kept at an air handler's sides and back (ASSUMED: electric air handlers list 0 in. to combustibles; verify the model)
+FURN_Z = {"1": dict(furn=(0.0, 45 / 12), ret=(45 / 12, 7.5)),                       # ft over each floor: AH-1 (AMST, coil inside) downflow on the floor, return box on top
+          "2": dict(plat=(0.0, 16 / 12), furn=(16 / 12, 16 / 12 + 3.0), sup=(16 / 12 + 3.0, 8.0))}   # AH-2 (AWST) on its 16 in. return platform, supply plenum on top
+# Apt A's supply: AH-1 blows DOWN through a framed opening between two joists into a plenum on the basement bath's ceiling; the trunk leaves it east
 # over the storage; every unit-1 branch comes off the trunk or the plenum (one zone, owner), each with a manual balancing damper.
 PLEN1 = (20.4, 18.2, 22.45, 19.7); PLEN1_D = 8    # the basement plenum, 8 in. deep (6'-11" under it, in the bath)
-F1_OPENING = (21.19, 18.42, 22.28, 19.47)         # the supply opening under CC-1: 13 x 12-1/2 in., between the joists at x 21.07 and 22.40 (assumed)
-# Apt B's supply: F-2 blows UP into a plenum in the attic; the trunk runs east on the ceiling joists along the hall's south side (the attic is too
+F1_OPENING = (21.19, 18.42, 22.28, 19.47)         # the supply opening under AH-1: 13 x 12-1/2 in., between the joists at x 21.07 and 22.40 (assumed)
+# Apt B's supply: AH-2 blows UP into a plenum in the attic; the trunk runs east on the ceiling joists along the hall's south side (the attic is too
 # low north of y 17.7) and drops into the small soffit (7'-2") that carries a 12 x 8 north for the rooms under the low roof.
-PLEN2 = (20.48, 18.36, 22.4, 20.0)                # the attic plenum over CC-2
+PLEN2 = (20.48, 18.36, 22.4, 20.0)                # the attic plenum over AH-2
 TRUNK = {"B": [(PLEN1[0], 18.95), (12.85, 18.95)], "A": [(PLEN2[0], 19.4), (12.9, 19.4)]}
 SOFFIT2 = d.SOFFIT2                               # the soffit's outline (a polygon), bottom 7'-2"
 SOFFIT2_BOT = 7 + 2 / 12
 SOFFIT_DUCT = [(13.46, 19.5), (13.46, 15.35), (18.9, 15.35)]   # the 12 x 8 in the soffit (3/4 in. east of centre: the water pipes pass B-2's post west of it), from the trunk's drop at the hall's south end, round to the hall's mouth
 SOFFIT_DUCT_SIZE = (12, 8)
 SOFFIT_DROP = (13.2, 18.85, 13.95, 19.5)          # the 9 x 8 drop from the attic trunk into the soffit duct, between two ceiling joists (assumed)
-R2_PLAT_Y = 17.4                                  # F-2's return platform: from here south to the closet's wall, and east to the doors (B-RET in its face)
-F2_OPENING = (21.19, 18.42, 22.28, 19.47)         # CC-2's supply up through the closet's ceiling: 13 x 12-1/2 in., between two ceiling joists (assumed)
+R2_PLAT_Y = 17.4                                  # AH-2's return platform: from here south to the closet's wall, and east to the doors (B-RET in its face)
+F2_OPENING = (21.19, 18.42, 22.28, 19.47)         # AH-2's supply up through the closet's ceiling: 13 x 12-1/2 in., between two ceiling joists (assumed)
+AH2_PLEN = (FURN["2"][0], 18.36, 22.34, FURN["2"][3])   # AH-2's supply plenum, from its top to the ceiling: offset west over the opening (the AWST is 16 in. deep)
 FAN_HALF = 4.5 / 12                               # half a fan housing (9 in.), set between two joists
 # Registers. kind: 'chase' = high on a wall, the stack in a chase beside it; 'wall' = high on a wall; 'floor' = floor register over the basement
 # (long side along the joists); 'ceil' = ceiling register under the attic; 'soffit' = in a face of the soffit; 'plenum' = in the basement plenum's face.
-REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm=65, stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
-              dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=11.07, side=-1, cfm=65, code="LIV2", stack_at=(11.07, 14.99)),   # two stacks in the chase at bedroom 1's door end, 6 in. ducts (headroom below)
+REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=9.74, side=-1, cfm="half", stack_at=(9.74, 14.99)),     # the living room's south wall, throwing north:
+              dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.62, at=11.07, side=-1, cfm="rest", code="LIV2", stack_at=(11.07, 14.99)),   # two stacks in the chase at bedroom 1's door end, 6 in. ducts (headroom below)
               dict(fl="1", room="Kitchen", kind="chase", axis="h", c=14.62, at=20.78, side=-1),             # the closet's kitchen wall; stack in the closet's corner
               # floor registers (owner, 3 Dec 2026): each beside a wall, its long side along that wall ('ax': x = east-west, y = north-south), never
               # out in the room and never where a bed goes
@@ -101,8 +103,8 @@ REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.
               dict(fl="1", room="Bath 1", kind="floor", p=(4.4, 19.3), ax="x"),                             # along the south wall, between the tub and the door
               dict(fl="1", room="Bedroom 2", kind="floor", p=(24.4, 29.12), ax="x"),                        # along the south wall, at the window's west end, clear of the bed
               dict(fl="1", room="Bath 2", kind="floor", p=(27.07, 19.3), ax="x"),                           # along the south wall, between the door and the tub
-              dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=22.6, side=-1, cfm=60),   # the living end, on the storage wall: a boot straight from the storage
-              dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=18.95, side=-1, cfm=55, code="KIT", over_door=True),   # the kitchen end: over the storage door, in the trunk's end
+              dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=22.6, side=-1, cfm="half"),   # the living end, on the storage wall: a boot straight from the storage
+              dict(fl="B", room="Living / kitchen", kind="wall", axis="v", c=12.565, at=18.95, side=-1, cfm="rest", code="KIT", over_door=True),   # the kitchen end: over the storage door, in the trunk's end
               dict(fl="B", room="Bedroom", kind="wall", axis="h", c=24.165, at=14.75, side=1),             # on the storage wall, throwing south
               dict(fl="B", room="Bath", kind="plenum", p=(21.35, PLEN1[1]), n=(0, -1))],                   # in the plenum's north face
         "2": [dict(fl="2", room="Living / dining", kind="soffit", p=(13.4, SOFFIT2[0][1]), n=(0, -1)),     # the soffit's north face, east end
@@ -141,14 +143,14 @@ BRANCH2 = {"B-LIV": ("S2", []), "B-KIT": ("S2", []),
            "B-BA1": ("A", [(12.9, 19.3), (4.4, 19.3)]),                              # off the trunk's east end, over bedroom 1's door end
            "B-BR2": ("A", [(21.74, PLEN2[3]), (21.74, 20.8), (23.07, 20.8)]),
            "B-BA2": ("A", [(PLEN2[2], 19.2), (26.97, 19.2)])}
-# Returns. A1-RET: a transom grille over the closet's doors, boxed to F-1's top return; AL-RET: a grille low in the basement bedroom's north wall, lined
-# stud bays up that wall and the first-floor wall behind F-1, into the same return box; B-RET: in the face of F-2's return platform, under the doors.
+# Returns. A1-RET: a transom grille over the closet's doors, boxed to AH-1's top return; AL-RET: a grille low in the basement bedroom's north wall, lined
+# stud bays up that wall and the first-floor wall behind AH-1, into the same return box; B-RET: in the face of AH-2's return platform, under the doors.
 RETS = [dict(name="A1-RET", unit="1", fl="1", room="Hall", axis="v", c=20.065, at=18.3, side=-1, high=True, kind="over", size="30x8", w=30 / 12, area=30 * 8 / 144,
-             into="over the closet doors; boxed above 6'-10\" to F-1's return box"),
+             into="over the closet doors; boxed above 6'-10\" to AH-1's return box"),
         dict(name="AL-RET", unit="1", fl="B", room="Bedroom", axis="h", c=19.945, at=21.0, side=1, high=False, kind="wall", size="14x20", w=14 / 12, area=1.94,
-             into="two 3-1/4 in. metal stacks up the wall behind F-1, into its return box"),
+             into="two 3-1/4 in. metal stacks up the wall behind AH-1, into its return box"),
         dict(name="B-RET", unit="2", fl="2", room="Hall", axis="v", c=20.065, at=18.5, side=-1, high=False, kind="platform", size="24x14", w=24 / 12, area=24 * 14 / 144,
-             into="the face of F-2's 16 in. return platform, under the closet's shortened door leaves")]
+             into="the face of AH-2's 16 in. return platform, under the closet's shortened door leaves")]
 R1B_BAYS = [(20.27, 20.94), (21.19, 22.27)]       # AL-RET's two stud bays (x), 3-1/4 in. deep, either side of the joist at x 21.07 (assumed)
 R1B_WALL = (19.8, 20.07)                         # in the wall on y 19.945 (basement and first floor, one over the other)
 R1B_AREA = sum(b_ - a_ for a_, b_ in R1B_BAYS) * 3.25 / 12
@@ -175,12 +177,12 @@ DRY_CAP = (30.94, 14.2)                                    # the west wall, wher
 DRYERS = [dict(tag="DV-1B", unit="1", fl="B", fp=(28.23, 15.0, 30.38, 17.3), space="B", rise=3.6, behind=True, src=(29.3, 15.1)),
           dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
           dict(tag="DV-2", unit="2", fl="2", fp=KDRY, space="2", layer="R2", rise=0.0, el90=1, src=DRY_SRC, cap_z=0.5, owner=True)]     # straight through the corner cabinet, out
-HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall at its west end, clear of AC-1 (13 Dec 2026)
+HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall at its west end, clear of HP-1 (13 Dec 2026)
          dict(tag="RH-1B", unit="1", fl="B", x=7.8, ducted=False),
          dict(tag="RH-2", unit="2", fl="2", x=25.85, cap_x=28.75, ducted=True, up=6.0)]   # in the wall cabinets, 6'-0" up
 # Exhausts laid out by hand, each to its NEAREST usable outside wall (owner, 3 Dec 2026: "same goes for the other vents"). EF-1B straight out
 # the west wall (under 3 ft from the county's lot line: FLAGGED like the dryers). Apt B's two fans through the attic and out the gable walls,
-# EF-2B's cap 10 ft from the appliance vent kits. The basement's stay: the west wall's ground is too high north of y 24 (a cap needs 1'-6"
+# (no appliance vent kits on the roof any more: all-electric). The basement's stay: the west wall's ground is too high north of y 24 (a cap needs 1'-6"
 # over it) and the east wall has the outside stair (no exhaust onto it), so the south wall is EF-1D's nearest. Nothing onto the deck. DV-1 and DV-2 (the under-counter dryers): through the kitchen's corner cabinet and out the west wall where a dryer
 # vents today (owner, 3 Dec 2026): under 3 ft from the county's lot line and from the kitchen windows, so both are FLAGGED, not refused.
 EXH_PATH = {"EF-1D": [(8.4, 17.45), (7.2, 17.45), (7.2, 29.95)],                  # south wall, west of the walk to the basement door
@@ -189,7 +191,7 @@ EXH_PATH = {"EF-1D": [(8.4, 17.45), (7.2, 17.45), (7.2, 29.95)],                
             "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in bath 2's dropped ceiling
             "DV-1": [DRY_SRC, DRY_CAP], "DV-2": [DRY_SRC, DRY_CAP]}
 EXH2 = {"EF-2A": ("A", [(3.07, 17.6), (0.0, 17.6)]),                                  # attic, 3 ft east, out the east gable wall
-        "EF-2B": ("A", [(29.6, 18.9), (29.6, 23.75), (30.94, 23.75)])}                # attic, out the west gable wall where the cap is 10 ft from the vent kits
+        "EF-2B": ("A", [(29.6, 18.9), (29.6, 23.75), (30.94, 23.75)])}                # attic, out the west gable wall
 ROOF_CAPS = ()
 ROOF_CAP_UP = 1.0                               # a roof cap's outlet over the roof (ft)
 ROOF_EDGE_MIN = 1.0                             # a roof cap or kit from the roof's edge (ft)
@@ -203,27 +205,12 @@ ELBOW_EQ = 1.75                                 # smooth long-radius 90 (IRC Tab
 # Walks, the stair and the deck (assumed from the photos and SK-204: verify): no exhaust onto them (IRC R303.5.2).
 STAIR = dict(x=(-3.5, 0.0), y=(14.0, 21.5))     # the outside stair along the east wall: the first-floor landing (north) down to its foot (south)
 WALKS = [box(-3.5, 21.5, 0.0, 33.5), box(0.4, 29.95, 3.3, 33.5)]     # from the street along the east wall to the stair's foot; to the basement door
-# Vent terminals (owner, M8): both furnaces straight up and out the SOUTH part's roof, each through its own concentric kit. The water heaters
-# are electric (owner): no vent, no gas.
-#   F-1 (first-floor closet): its pair across the closet above the furnace to the risers' corner at the back, straight up through the
-#     1-hr floor (a listed firestop system, IRC R302.4.1), exposed through the second floor's closet's back corner, the ceiling and the roof.
-#   F-2 (second-floor closet): its pair up under the ceiling, beside Apt A's risers, up through the roof.
-# pipes: kind -> plan path in the closet from the appliance to the riser (its last point); 'z0' = the connection's height and 'zrun' = the
-# horizontal run's height over that floor (ft); 'extra90' = elbows not seen in plan (up out of the appliance into the run, and up at the riser).
-F2_OUT = 16 / 12 + 2.5                            # F-2's vent leaves its north side 2'-6" over the platform; its intake 6 in. lower ('zk')
-VENTS = {"F-1": dict(unit="1", dia=3, kit=(21.75, 17.5), z0=4.3, zrun=4.3, extra90=2, firestop=True,
-                     pipes=dict(exhaust=[(20.55, 18.36), (20.55, 17.275), (21.75, 17.275)], intake=[(20.95, 18.36), (20.95, 17.725), (21.75, 17.725)])),
-         "F-2": dict(unit="2", dia=3, kit=(20.72, 17.83), z0=F2_OUT, zrun=F2_OUT, zk=dict(intake=F2_OUT - .5), extra90=2,
-                     pipes=dict(exhaust=[(20.72, 18.36), (20.72, 18.0)], intake=[(20.72, 18.36), (20.72, 17.66)]))}
+# No appliance vents (owner, 14 Dec 2026: all-electric heat pumps and electric water heaters; no gas, no furnace, nothing through the roof).
+VENTS = {}
+F2_OUT = 0.0
 
 
-def vent_z(who, kind):
-    """(connection height, run height) of one vent pipe over its floor: where it leaves the appliance and where it runs across the closet."""
-    v = VENTS[who]; zr = v.get("zk", {}).get(kind, v["zrun"])
-    return v.get("z0k", {}).get(kind, v["z0"] - (v["zrun"] - zr)), zr
-
-
-# The small connections at each furnace and heater: where each pipe lands on the appliance (plan) and how high (ft over that floor). The pipes
+# The small connections at each air handler and heater: where each pipe lands on the appliance (plan) and how high (ft over that floor). The pipes
 # themselves are the plumbing model's (b441_pr.py), which uses these points, so the closet sheets and the plumbing sheets cannot disagree.
 WH_COLD = (WH["1"][0] + .24, WH["1"][1] - .58); WH_HOT = (WH["1"][0] - .38, WH["1"][1] - .40)      # the nipples on the tank's top, about 8 in. apart
 WH_JBOX = (WH["1"][0] + .50, WH["1"][1] + .45)                                                    # the heater's junction box on its top (240 V, hard-wired from its own 30 A 2-pole breaker)
@@ -231,32 +218,24 @@ WH_RELIEF = (WH["1"][0], WH["1"][1] - WH_R - .045)                              
 WH_PAN_OUT = (22.3, WH["1"][1] + math.sqrt(PAN_R ** 2 - (22.3 - WH["1"][0]) ** 2))                # the pan's drain outlet, on its south-west rim
 WH_XTANK = dict(p=(22.4, 15.15), r=4 / 12, z=(5.95, 7.0))   # space kept for a 2 gal expansion tank over the cold pipe (needed only if the service has a check valve or PRV)
 CD_STACK = (22.11, 17.5)                                                                           # the 2 in. drain stack in the risers' corner, exposed (owner: oversized): condensate and the pans
-# Owner, 5 Dec 2026: a basement dehumidifier DH-1 (automatic, humidistat 50 %), ducted into F-1's supply trunk so the basement registers along it deliver its dry air.
+# Owner, 5 Dec 2026: a basement dehumidifier DH-1 (automatic, humidistat 50 %), ducted into AH-1's supply trunk so the basement registers along it deliver its dry air.
 # In the storage (the one exception to "no appliance": owner to confirm), against the wall nearest the plenum; its 6 in. discharge goes straight up into the
 # trunk's underside; its condensate drains by gravity (no pump, owner) to the floor drain FD-B beside it, tied into the building drain under the slab.
 DH = dict(tag="DH-1", box=(18.35, 17.2, 19.65, 19.6), out=(19.0, 18.9), out_d=6, pints=70, cfm=150, amps=6.5, va=780, plug=(19.9, 17.9),
           say="70-pint/day ducted dehumidifier, about 12 x 30 x 15 in. on a 4 in. stand and drain pan; condensate by gravity to the floor drain FD-B (no pump); humidistat 50 % (adjustable 40-60 %)")
 FD_B = (19.6, 16.4)                                      # FD-B: the floor drain beside DH-1 (its hose ends open over it); its trap arm turns south under the wall line at x 20.0
-F_GAS = (20.95, FURN["1"][1]); F_CD = (FURN["1"][0] - .08, FURN["1"][1] + .14)                      # gas at the furnace's north side; condensate at its front
-GAP_Y = (CHASE[3] + FURN["1"][1]) / 2                                                              # the 3 in. gap between the risers' corner and the furnace
-HOOK = dict(gas_z={"1": 3.4, "2": 3.0}, gas_f={"1": 2.9, "2": 16 / 12 + 1.3}, wh_top=5.0, cw_z=5.9, hw_z=6.1,          # wh_top: the tank's top in its pan (WH-2's 58-7/8 in.)
-            cd_coil={"1": .45, "2": 16 / 12 + 2.9 + .35}, cd_furn={"1": 2.3, "2": 16 / 12 + .7}, cd_run={"1": .45, "2": 16 / 12 + .7}, pan_z=.08)
-LINES2 = (22.0, 17.2, 22.21, 17.8)              # Apt B's small lines in the risers' corner, down to the basement: gas (up), condensate and the pan drain (down)
-VENT_EL90 = 5.0                                  # ft per 90 deg elbow, 2.5 per 45 (2 to 4 in. PVC, typical; the maker's figures govern)
-VENT_MAX = {("F", 2): 40, ("F", 3): 90}           # ft eq., each pipe: typical of current models (assumed: verify)
+F_CD = {"1": (22.16, FURN["1"][1]), "2": (21.67, FURN["2"][1])}                                  # each air handler's coil drain (3/4 in. FPT), on its north side near the back
+HOOK = dict(wh_top=5.0, cw_z=5.9, hw_z=6.1,                                                         # wh_top: the tank's top in its pan (WH-2's 58-7/8 in.)
+            cd_coil={"1": .5, "2": 16 / 12 + .25}, cd_run={"1": .5, "2": 16 / 12 + .25}, pan_z=.08)   # AH-1's drain pan is low (downflow); AH-2's at its bottom, on the platform
+LINES2 = (22.0, 17.39, 22.22, 17.61)            # the 2 in. drain stack's footprint in the risers' corner: Apt B's condensate and pan drain go down it to the basement
 OD = {2: 2.375, 3: 3.5, 4: 4.5}                  # PVC outside diameters, in.
-KIT_OD = {2: 4.5, 3: 5.0, 4: 6.6}                # concentric kits' outer pipe, in. (about)
-KIT_GAP = 1.0                                    # ft between two kits' centres (the makers' 12 in.; verify the models)
-KIT_UP = 2.0                                     # a kit's intake over the roof: 12 in. (G2427.8, the makers) + 12 in. of snow (assumed)
-KIT_EAVE_MIN = 2.0                               # ft up the slope from the eave line (the gutter, ice): assumed
-KIT_ATTIC_MIN = 1.0                              # ft between the ceiling and the roof's underside at a kit (its coupling and the roof boot)
 # The roofs (QC M3, M5): the gable is over the SOUTH part only (y 14.46 to 29.95), its eaves along the north and south sides, a round vent in the
 # east gable near the peak; pitch 6/12 assumed: verify. The north part has its own lower, low-slope roof 4 to 7 in. over its top plate (no attic).
 GABLE = dict(pitch=6 / 12, y0=mq.NORTH_Y, y1=29.95, ridge_y=(mq.NORTH_Y + 29.95) / 2, vent_dia=1.27, vent_over_head=1.8, north_rise=1.5)
 ROOF_T = 0.6                                     # rafters and deck, measured plumb (ft): the roof's top over its underside
 # Line sets (M8): each stays in its own unit. From the coil up the closet's front corner to the ceiling, along the ceiling over the return box
 # and the heater to the closet's north wall, then in a 3 x 3 in. cover on the kitchen ceiling to the recess wall (the last 2.6 ft over the
-# refrigerator's cabinet), out, down the wall in a cover (LS-2 past the deck's edge board) and along the walls' foot to the condensers (MB-202).
+# refrigerator's cabinet), out, down the wall in a cover (LS-2 past the deck's edge board) and along the walls' foot to the outdoor units (MB-202).
 # No line set crosses the 1-hr floor, the basement, the outside stair or the east lot line.
 LS_Z = 7.8                                       # the sets' centre over each floor (ft) in the closet and the cover: 2-1/2 in. under the ceiling
 LS_WALL_Z = 7.5                                  # through the closet's north wall and the outside wall: under the walls' double top plates
@@ -265,21 +244,23 @@ LS_X = d.LS_COVER_X                              # the cover's line on the kitch
 LS_CLOSET = [(20.345, 19.655), (20.345, 16.1), (21.0, 15.4), (LS_X, 15.4), (LS_X, 14.7)]   # in the closet, under its ceiling; its corner cut off so the water riser passes up beside the doors
 LS_ROOM = [(LS_X, 14.7), (LS_X, 5.09)]                                           # through the closet's north wall, across the kitchen ceiling, out
 LS_PATH = {k: LS_CLOSET + LS_ROOM[1:] for k in ("1", "2")}
-LS_COIL_Z = {"1": 1.0, "2": (FURN_Z["2"]["coil"][0] + FURN_Z["2"]["coil"][1]) / 2}   # the coils' stubs over each floor: CC-1 under F-1, CC-2 on F-2
-LS_OUT = None                                                                    # set below: outside, down the recess wall and along its foot, behind AC-2, to AC-1's control side
-LS_LIMIT = dict(length=80.0, lift=25.0, free=15.0)     # ASSUMED, kept low for a store split AC (e.g. Goodman GLXS4B: longer runs need its long line-set guide): verify the unit's manual
-# Owner, 13 Dec 2026: both condensers in the open notch behind the kitchens' north (recess) wall, top-discharge, side by side along the wall:
-# AC-2 12 in. from the notch's east wall (x 19.64), 18 in. between, AC-1 west of it, about a foot clear of 390's AC-A (M-201); 12 in. off the recess wall.
+LS_COIL_Z = {"1": 1.0, "2": 16 / 12 + 1.0}      # the coils' stubs over each floor (in the air handlers' cabinets: AH-1's low, downflow; AH-2's a foot over its platform)
+LS_OUT = None                                                                    # set below: outside, down the recess wall and along its foot, behind HP-2, to HP-1's control side
+LS_LIMIT = dict(length=80.0, lift=25.0, free=15.0)     # ASSUMED (Goodman GLZS4B: factory charge for 15 ft; longer runs need its long line-set guide): verify the unit's manual
+# Owner, 13 Dec 2026: both outdoor units in the open notch behind the kitchens' north (recess) wall, top-discharge, side by side along the wall;
+# owner, 14 Dec 2026: heat pumps, 29 x 29 in. cabinets. HP-2 12 in. from the notch's east wall (x 19.64), 18 in. between, HP-1 west of it (its corner about
+# 9 in. from 390's HP-A, diagonally: MB-201 flags it); 12 in. off the recess wall.
 COND_X = {"2": (19.64 + 1.0, 19.64 + 1.0 + mq.UNIT["W"] / 12)}
 COND_X["1"] = (COND_X["2"][1] + mq.UNIT["gap"], COND_X["2"][1] + mq.UNIT["gap"] + mq.UNIT["W"] / 12)
 COND_Y = (5.09 - mq.UNIT["rear"] - mq.UNIT["D"] / 12, 5.09 - mq.UNIT["rear"])     # control side (valves) west, assumed
 LS_OUT = [(LS_X, 5.09), (COND_X["1"][1] + .3, 5.09)]
-DISC = dict(x=(27.35, 28.15), ws=(26.6, 2.09, 29.1, 5.09))  # D-1, D-2 on the recess wall just west of AC-1, in sight of both, 30 x 36 in. in front (north)
+DISC = dict(x=(28.0, 28.8), ws=(27.1, 2.09, 29.6, 5.09))    # D-1, D-2 on the recess wall just west of HP-1 (moved west for the 29 in. cabinets, out of its 12 in. side space), in sight of both,
+                                                            # 30 x 36 in. in front (north): between HP-1's cabinet and RH-1's wall cap (MB-201 gives both gaps)
 CROSS = set()                                    # declared crossings below the basement's joists: none (M8)
 
 
 def lineset_lengths():
-    """Each set's length from coil to condenser, by part, and the lift (coil above the condenser's valves)."""
+    """Each set's length from coil to outdoor unit, by part, and the lift (coil above the outdoor unit's valves)."""
     E = els(); D_ = layout(); out = {}
     for x in D_["ls"]:
         k = x["unit"]; c0, c1 = COND_X[k]; xc = (c0 + c1) / 2; f0 = level_el(EQ_FL[k])
@@ -453,11 +434,6 @@ def roof_el(y):
     return els()["ff2"] + roof2(y) + ROOF_T
 
 
-def kit_el(who):
-    """EL of a concentric kit's intake: KIT_UP over the roof where it comes through."""
-    return roof_el(VENTS[who]["kit"][1]) + KIT_UP
-
-
 def openings3d():
     """Every window, outside door and the gable vent as (x, y, half width along the wall, bottom EL, top EL)."""
     out = []
@@ -473,8 +449,8 @@ def openings3d():
 
 
 def intakes3d():
-    """The concentric terminals on the roof: each takes its combustion air at the kit."""
-    return [(v["kit"][0], v["kit"][1], kit_el(who), who) for who, v in VENTS.items()]
+    """Combustion-air intakes on the roof: none (all-electric, owner 14 Dec 2026). Kept so the cap rules read the same."""
+    return []
 
 
 def dist_box3d(p, z, o):
@@ -507,7 +483,7 @@ def deck_shape():
 
 
 def cond_boxes():
-    """The two condensers with the air they need: 12 in. all round (the wall behind), 24 in. service on the open (north) side, the plume straight up."""
+    """The two outdoor units with the air they need: 12 in. all round (the wall behind), 24 in. service on the open (north) side, the plume straight up."""
     return [box(x0 - 1.0, COND_Y[0] - mq.UNIT["front"], x1 + 1.0, COND_Y[1] + 1.0) for x0, x1 in COND_X.values()]
 
 
@@ -530,10 +506,10 @@ def walk_el(pt):
 
 
 def onto_walk(p, z, side):
-    """Why a cap at p, EL z would discharge onto a walk, the stair, the deck or a condenser (R303.5.2), else None."""
+    """Why a cap at p, EL z would discharge onto a walk, the stair, the deck or a outdoor unit (R303.5.2), else None."""
     pl = plume(p, side)
     if z > els()["deck"] - 1.0 and pl.intersects(deck_shape()): return "discharges over the deck"
-    if z < els()["deck"] and any(pl.intersects(c_) for c_ in cond_boxes()): return "discharges at a condenser or its air"
+    if z < els()["deck"] and any(pl.intersects(c_) for c_ in cond_boxes()): return "discharges at a outdoor unit or its air"
     st = box(STAIR["x"][0], STAIR["y"][0], STAIR["x"][1], STAIR["y"][1])
     for w in [st] + WALKS:
         if pl.intersects(w):
@@ -601,7 +577,7 @@ def reg_box(r):
 # ---------------------------------------------------------------------------------------------- the layout
 @lru_cache(None)
 def layout():
-    out = dict(regs=[], rets=[], tgs=[], jumps=[], tstat=[], fans=[], dry=[], hood=[], vent=[], kits=[], ls=[], bd=[], problems=[], flags=[], grids={}, cross=[])
+    out = dict(regs=[], rets=[], tgs=[], jumps=[], tstat=[], fans=[], dry=[], hood=[], vent=[], kits=[], ls=[], bd=[], problems=[], flags=[], grids={}, cross=[])   # vent, kits: none now
     P = out["problems"]; E = els()
     gB, g1, g2 = Grid("B"), Grid("1"), Grid("2"); out["grids"] = {"B": gB, "1": g1, "2": g2}
     gs = {"B": gB, "1": g1, "2": g2}
@@ -616,7 +592,9 @@ def layout():
         for q in rows:
             fl, room, kind = q["fl"], q["room"], q["kind"]
             x = mq.room(k, fl, room); cfm, cs = x["cfm"], x["cfm_size"]
-            if "cfm" in q: cs = cs * q["cfm"] / cfm; cfm = q["cfm"]            # a room with two registers: its CFM shared between them
+            if "cfm" in q:                                                     # a room with two registers: its CFM shared between them ('half' to 5 CFM, the 'rest' to the other)
+                half = int(round(cfm / 2 / 5) * 5); want = half if q["cfm"] == "half" else cfm - half
+                cs = cs * want / cfm; cfm = want
             r = dict(tag="", code=q.get("code") or REG_CODE[room], over_door=q.get("over_door", False), unit=k, fl=fl, room=room, kind=kind, aim=AIM.get((fl, room)), cfm=cfm, cfm_size=cs, d=mq.round_duct(cs),
                      space=SPACE_OF[fl] if k == "1" else "2", axis=q.get("axis", "p"), c=q.get("c"), at=q.get("at"), side=q.get("side"))
             if kind in ("floor", "ceil"):
@@ -724,21 +702,6 @@ def layout():
         for x, y, zi, who in intakes3d():
             d3 = math.sqrt((h["cap"][0] - x) ** 2 + (h["cap"][1] - y) ** 2 + (h["el"] - zi) ** 2)
             h.setdefault("checks", []).append((who, d3, h["el"] - zi))
-    # ---- the furnaces' vents (the water heaters are electric): each through its own concentric kit on the south part's roof
-    for who, v in VENTS.items():
-        k = v["unit"]; fl = EQ_FL[k]; kt = v["kit"]; lay = "C" + fl
-        top = kit_el(who); rise = top - (level_el(fl) + min(vent_z(who, kd)[0] for kd in v["pipes"]))
-        eqs = {}
-        for kind, pth in v["pipes"].items():
-            L_ = plen(pth); n90 = max(0, len(pth) - 2) + v["extra90"]
-            eqs[kind] = L_ + (top - (level_el(fl) + vent_z(who, kind)[0])) + VENT_EL90 * n90
-            out["vent"].append(dict(unit=k, fl=fl, what=who.split("-")[0], who=who, kind=kind, dia=v["dia"], path=pth, parts=[(lay, pth)], term=kt, riser=pth[-1],
-                                    el=top, len=L_, n90=n90, eq=eqs[kind], space=lay))
-        mx = VENT_MAX[(who.split("-")[0], v["dia"])]
-        out["kits"].append(dict(who=who, unit=k, fl=fl, dia=v["dia"], term=kt, el=top, wall="roof", eq=max(eqs.values()), eq_parts=eqs, max=mx, rise=rise,
-                                space="A", firestop=bool(v.get("firestop")), n90=max(x["n90"] for x in out["vent"] if x["who"] == who),
-                                len=max(x["len"] for x in out["vent"] if x["who"] == who)))
-        if max(eqs.values()) > mx: P.append(f"{who}: vent {max(eqs.values()):.0f} ft eq., over the {mx} ft assumed for {v['dia']} in.")
     checks(out)
     return out
 
@@ -802,7 +765,7 @@ def bands(D=None):
     add("B", tag="plenum 1", kind="trunk", unit="1", w=0, depth=PLEN1_D, bot=J - PLEN1_D / 12, top=J, shape=box(*PLEN1), obj="trunk 1")
     add("B", tag="DH-1 discharge", kind="supply", unit="1", w=DH["out_d"] / 12, depth=DH["out_d"], bot=J - DH["out_d"] / 12, top=J, shape=Point(DH["out"]).buffer(DH["out_d"] / 24),
         path=[DH["out"]], obj="DH-1 discharge")                                    # the duct rising from the unit meets the trunk's underside here
-    add("Bj", tag="F-1 supply opening", kind="boot", unit="1", w=0, depth=0, bot=None, top=None, shape=box(*F1_OPENING))
+    add("Bj", tag="AH-1 supply opening", kind="boot", unit="1", w=0, depth=0, bot=None, top=None, shape=box(*F1_OPENING))
     for i, (a_, b_) in enumerate(R1B_BAYS):
         add("Bj", tag=f"AL-RET bay {i + 1}", kind="boot", unit="1", w=0, depth=0, bot=None, top=None, shape=box(a_, R1B_WALL[0], b_, R1B_WALL[1]), obj="AL-RET")
     ta = TRUNK["A"]; twa = TRUNK_W["A"]; zb = J2 + INS["trunk"]
@@ -822,26 +785,10 @@ def bands(D=None):
         else: bot = None
         add(lay, tag=x["tag"], kind="exhaust", unit=x["unit"], w=w, depth=w * 12, bot=bot, top=None if bot is None else bot + w,
             ins=INS["exhaust"] if lay == "A" else 0, shape=band(x["path"], w), path=x["path"], end=True)
-    # ---- the closets: PVC from each appliance to its riser; the risers; Apt B's small lines in the risers' corner
-    for v in D["vent"]:
-        w = OD[v["dia"]] / 12; lay = v["space"]; who = v["who"]; z = VENTS[who].get("zk", {}).get(v["kind"], VENTS[who]["zrun"])
-        add(lay, tag=f"{who} {v['kind']}", kind="pvc", unit=v["unit"], w=w, depth=w * 12, bot=z - w / 2, top=z + w / 2, shape=band(v["path"], w), path=v["path"],
-            appl=who, end=True)
-        rs = Point(v["riser"]).buffer(w / 2)
-        add(lay, tag=f"{who} {v['kind']} riser", kind="riser", unit=v["unit"], w=w, depth=0, bot=z, top=8.0, shape=rs, path=[v["riser"]], obj=f"{who} {v['kind']} riser", appl=who)
-        if v["unit"] == "1":                                                       # on through the 1-hr floor and up the second floor's closet's back corner, exposed
-            add("1", tag=f"{who} {v['kind']} (1-hr floor)", kind="riser", unit="1", w=w, depth=0, bot=None, top=None, shape=rs, path=[v["riser"]], appl=who,
-                firestop=bool(VENTS[who].get("firestop")))
-            add("C2", tag=f"{who} {v['kind']} riser (Apt A's, exposed in the back corner)", kind="riser", unit="1", w=w, depth=0, bot=0.0, top=8.0, shape=rs, path=[v["riser"]], appl=who,
-                obj=f"{who} {v['kind']} riser")
+    # ---- the closets: no vent pipes (all-electric); the 2 in. drain stack (Apt B's condensate and pan drain go down it) in the risers' corner
     for lay in ("C1", "1", "C2"):
-        add(lay, tag="Apt B's lines (gas, condensate, pan drain)", kind="line", unit="2", w=0, depth=0, bot=0.0 if lay != "1" else None, top=8.0 if lay != "1" else None,
+        add(lay, tag="the 2 in. drain stack (Apt B's condensate, pan drain)", kind="line", unit="2", w=0, depth=0, bot=0.0 if lay != "1" else None, top=8.0 if lay != "1" else None,
             shape=box(*LINES2), firestop=True)
-    for k_ in D["kits"]:
-        w = KIT_OD[k_["dia"]] / 12
-        add("A", tag=f"{k_['who']} kit", kind="kit", unit=k_["unit"], w=w, depth=w * 12, bot=None, top=None, shape=Point(k_["term"]).buffer(w / 2), path=[k_["term"]], appl=k_["who"])
-        add("C2", tag=f"{k_['who']} kit (its fitting under the ceiling)", kind="kit", unit=k_["unit"], w=w, depth=w * 12, bot=7.0, top=8.0, shape=Point(k_["term"]).buffer(w / 2),
-            path=[k_["term"]], appl=k_["who"])
     for x in D["ls"]:                                                           # in the closet under its ceiling; in the kitchen in a cover on the ceiling
         tg = f"LS-{x['unit']}"; zb, zt = LS_Z - LS_W / 2, LS_Z + LS_W / 2
         add(x["space"], tag=tg, kind="ls", unit=x["unit"], w=LS_W, depth=2, bot=zb, top=zt, shape=band(x["closet"], LS_W), path=x["closet"])
@@ -1035,7 +982,7 @@ def band_clashes(layers=None, D=None):
                     if not cl.buffer(-HANG).contains(it["shape"]): probs.append(f"C2: {it['tag']} is not inside the closet")
                 if it["kind"] in ("riser", "line") and joist_gap(it["shape"]) < HANG - 1e-6:
                     probs.append(f"{lay}: {it['tag']} meets a joist above at x {it['shape'].centroid.x:.2f} (joists assumed; 1/2 in. clear needed)")
-                if it["kind"] == "line" and not chin.contains(it["shape"]): probs.append(f"{lay}: Apt B's lines are not inside the risers' corner")
+                if it["kind"] == "line" and not chin.contains(it["shape"]): probs.append(f"{lay}: the drain stack is not inside the risers' corner")
         if lay == "1":                                                           # the 1-hr floor: what passes it in the closet
             chin = box(*CHASE_IN)
             for it in items:
@@ -1049,29 +996,12 @@ def band_clashes(layers=None, D=None):
 
 
 def kit_checks(D=None):
-    """The two concentric kits (the furnaces') on the south part's roof (G2427.8 and the makers' rules; M8)."""
-    P = []; K = [(who, v["kit"], v["dia"]) for who, v in VENTS.items()]
-    for i in range(len(K)):
-        for j in range(i + 1, len(K)):
-            dd = math.dist(K[i][1], K[j][1])
-            if dd < KIT_GAP - 1e-6: P.append(f"A: {K[i][0]} and {K[j][0]} kits {dd * 12:.1f} in. apart (12 in. min. between centres)")
-    for who, kt, dia in K:
-        x, y = kt; r_ = KIT_OD[dia] / 24
-        if y < GABLE["y0"] or not FOOT.contains(Point(kt)): P.append(f"A: {who}'s kit is not over the south part's roof"); continue
-        if y - GABLE["y0"] < KIT_EAVE_MIN - 1e-6: P.append(f"A: {who}'s kit is {y - GABLE['y0']:.1f} ft from the eave ({KIT_EAVE_MIN:.0f} ft min. up the slope)")
-        if roof2(y) - C2 < KIT_ATTIC_MIN - 1e-6: P.append(f"A: {who}'s kit has {12 * (roof2(y) - C2):.0f} in. between the ceiling and the roof (12 in. min.)")
-        if roof_edge_dist(kt) < ROOF_EDGE_MIN: P.append(f"A: {who}'s kit is at the roof's edge")
-        if kit_el(who) - roof_el(y) < 2.0 - 1e-6: P.append(f"A: {who}'s kit is {kit_el(who) - roof_el(y):.1f} ft over the roof (12 in. + 12 in. of snow)")
-        if joist_gap(Point(kt).buffer(r_)) < HANG - 1e-6: P.append(f"A: {who}'s kit meets a ceiling joist at x {x:.2f} (joists assumed; 1/2 in. clear needed)")
-        v = VENTS[who]; ends = [pp[-1] for pp in v["pipes"].values()]
-        if any(math.dist(e_, kt) > .5 for e_ in ends): P.append(f"A: {who}'s kit is not over its two risers (an offset in the attic: not drawn)")
-        gy, gz, gr = gable_vent()
-        if dist_box3d(kt, kit_el(who), (0.0, gy, gr, gz - gr, gz + gr)) < 3.0: P.append(f"A: {who}'s kit is within 3 ft of the gable vent")
-    return P
+    """The furnaces' roof kits: none now (all-electric, owner 14 Dec 2026), so nothing to check on the roof."""
+    return []
 
 
 def drop_checks(D=None):
-    """What passes Apt B's ceiling framing (M8; QC M5 'joists through stacks and drops'): the soffit's drop from the attic trunk, CC-2's supply
+    """What passes Apt B's ceiling framing (M8; QC M5 'joists through stacks and drops'): the soffit's drop from the attic trunk, AH-2's supply
     opening, the jump duct's grilles and the fan housings: each between two joists (assumed north-south, 16 in. o.c.), 1/2 in. clear."""
     D = D or layout(); P = []
     dr = box(*SOFFIT_DROP); sof = Polygon(SOFFIT2).buffer(-.1, join_style=2)
@@ -1081,9 +1011,11 @@ def drop_checks(D=None):
     if dr.difference(tr).area > 1e-4: P.append("A: the soffit's drop is not under the attic trunk")
     if dr.difference(band(SOFFIT_DUCT, SOFFIT_DUCT_SIZE[0] / 12).buffer(.06)).area > 1e-4: P.append("A: the soffit's drop is not over the soffit duct")
     op = box(*F2_OPENING)
-    if joist_gap(op) < HANG - 1e-6: P.append("A: CC-2's supply opening meets a ceiling joist (joists assumed; 1/2 in. clear needed)")
-    if not box(*FURN["2"]).contains(op): P.append("A: CC-2's supply opening is not over F-2")
-    if not box(*PLEN2).contains(op): P.append("A: CC-2's supply opening is not under the attic plenum")
+    if joist_gap(op) < HANG - 1e-6: P.append("A: AH-2's supply opening meets a ceiling joist (joists assumed; 1/2 in. clear needed)")
+    if not box(*AH2_PLEN).contains(op): P.append("A: AH-2's supply opening is not over its supply plenum")
+    if box(*AH2_PLEN).intersects(box(*CHASE)): P.append("A: AH-2's supply plenum enters the risers' corner")
+    if not box(*FURN["2"]).intersects(box(*AH2_PLEN)) or box(*AH2_PLEN).bounds[0] > FURN["2"][0] + 1e-6: P.append("A: AH-2's supply plenum does not start on the unit's top")
+    if not box(*PLEN2).contains(op): P.append("A: AH-2's supply opening is not under the attic plenum")
     for j in D["jumps"]:
         for e_ in (j["path"][0], j["path"][-1]):
             if joist_gap(box(e_[0] - .5, e_[1] - .33, e_[0] + .5, e_[1] + .33)) < HANG - 1e-6: P.append(f"A: the jump duct's grille at x {e_[0]:.2f} meets a ceiling joist (assumed)")
@@ -1095,31 +1027,34 @@ def drop_checks(D=None):
 
 
 def closet_checks():
-    """Each mech. closet against IRC M1305.1 and the makers' clearances (M8): the appliances inside it and clear of each other, the risers' corner and the
-    walls; the doors wide enough and in front of both; 30 x 30 in. of level working space in the hall in front of each, doors open."""
+    """Each mech. closet against IRC M1305.1 and the makers' clearances: the air handler and the heater inside it and clear of each other, the risers'
+    corner and the walls; the doors wide enough and in front of both; 30 x 30 in. of level working space in the hall in front of each, doors open.
+    The air handlers (owner, 14 Dec 2026) are electric: no combustion clearances; 1 in. kept at their sides and back (ASSUMED: verify the model)."""
     P = []; cx0, cy0, cx1, cy1 = CLOSET; cl = box(*CLOSET); ch = box(*CHASE); a0, a1 = MDOOR
-    hall = room_shape("1", "Hall").buffer(.02)
     if not cl.buffer(.02).contains(ch): P.append("closets: the risers' corner is not inside the closet")
     for k in ("1", "2"):
-        f = FURN[k]; fb = box(*f); wh = Point(WH[k]).buffer(WH_R); pan = Point(WH[k]).buffer(PAN_R); nm = f"closet {k}"
-        if not cl.contains(fb): P.append(f"{nm}: F-{k} is not inside the closet")
-        if f[0] - cx0 < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s front is {12 * (f[0] - cx0):.1f} in. from the doors (3 in. min.)")
-        if cx1 - f[2] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s back is {12 * (cx1 - f[2]):.1f} in. from the wall (3 in. min., M1305.1.1)")
-        if cy1 - f[3] < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * (cy1 - f[3]):.1f} in. from the wall (3 in. min., M1305.1.1)")
-        if fb.distance(ch) < CLEAR - 1e-6: P.append(f"{nm}: F-{k}'s side is {12 * fb.distance(ch):.1f} in. from the risers' corner (3 in. min., M1305.1.1)")
+        f = FURN[k]; fb = box(*f); wh = Point(WH[k]).buffer(WH_R); pan = Point(WH[k]).buffer(PAN_R); nm = f"closet {k}"; ah = AH[k]
+        if abs((f[3] - f[1]) * 12 - ah["W"]) > .1 or abs((f[2] - f[0]) * 12 - ah["D"]) > .1: P.append(f"{nm}: AH-{k}'s box is not its cabinet ({ah['W']:g} x {ah['D']:g} in.)")
+        if not cl.contains(fb): P.append(f"{nm}: AH-{k} is not inside the closet")
+        if f[0] - cx0 < 3 / 12 - 1e-6: P.append(f"{nm}: AH-{k}'s front is {12 * (f[0] - cx0):.1f} in. from the doors (3 in. min.)")
+        if cx1 - f[2] < CLEAR - 1e-6: P.append(f"{nm}: AH-{k}'s back is {12 * (cx1 - f[2]):.1f} in. from the wall")
+        if cy1 - f[3] < CLEAR - 1e-6: P.append(f"{nm}: AH-{k}'s side is {12 * (cy1 - f[3]):.1f} in. from the wall")
+        if fb.distance(ch) < CLEAR - 1e-6: P.append(f"{nm}: AH-{k}'s side is {12 * fb.distance(ch):.1f} in. from the risers' corner")
+        if fb.distance(Point(CD_STACK)) < CLEAR + OD[2] / 24 - 1e-6: P.append(f"{nm}: AH-{k} is against the condensate stack")
+        if k == "1" and not fb.contains(box(*F1_OPENING)): P.append(f"{nm}: AH-1 (downflow) is not over its supply opening in the floor")
         if not cl.buffer(1e-6).contains(pan): P.append(f"{nm}: WH-{k}'s {PAN_R * 24:.0f} in. pan does not fit in the closet")
-        for other, sh in (("the risers' corner", ch), (f"F-{k}", fb)):
+        for other, sh in (("the risers' corner", ch), (f"AH-{k}", fb)):
             if pan.intersection(sh).area > 1e-4: P.append(f"{nm}: WH-{k}'s pan overlaps {other}")
         if k == "1":
             ks = box(*KSTACK)
             if not cl.buffer(.03).contains(ks): P.append(f"{nm}: the kitchen's stack is not inside the closet")
-            for other, sh in ((f"WH-{k}'s pan", pan), ("the risers' corner", ch), (f"F-{k}", fb)):
+            for other, sh in ((f"WH-{k}'s pan", pan), ("the risers' corner", ch), (f"AH-{k}", fb)):
                 if ks.intersection(sh).area > 1e-4: P.append(f"{nm}: the kitchen's stack overlaps {other}")
             if KSTACK[3] > a0 - 1e-6: P.append(f"{nm}: the kitchen's stack stands in the doorway")
         if a1 - a0 < max(2.0, 2 * WH_R + 2 / 12) - 1e-6: P.append(f"{nm}: the doors are {12 * (a1 - a0):.0f} in. wide (24 in. min. and the heater's {WH_R * 24:.2f} in. + 2, M1305.1)")
         if not (a0 <= WH[k][1] <= a1): P.append(f"{nm}: the doors are not in front of WH-{k}")
-        if not (a0 - 1e-6 <= f[1] and f[3] <= a1 + 1e-6): P.append(f"{nm}: the doors do not uncover F-{k}'s full front")
-        for sv, (what, lo, hi) in zip(SERVICE, ((f"F-{k}", f[1], f[3]), (f"WH-{k}", WH[k][1] - .1, WH[k][1] + .1))):
+        if not (a0 - 1e-6 <= f[1] and f[3] <= a1 + 1e-6): P.append(f"{nm}: the doors do not uncover AH-{k}'s full front")
+        for sv, (what, lo, hi) in zip(SERVICE, ((f"AH-{k}", f[1], f[3]), (f"WH-{k}", WH[k][1] - .1, WH[k][1] + .1))):
             x0, y0, x1, y1 = sv.bounds
             if x1 - x0 < 2.5 - 1e-6 or y1 - y0 < 2.5 - 1e-6: P.append(f"{nm}: {what}'s working space is under 30 x 30 in. (M1305.1)")
             if not (y0 - 1e-6 <= lo and hi <= y1 + 1e-6): P.append(f"{nm}: {what}'s working space is not in front of it")
@@ -1206,10 +1141,10 @@ def checks(out):
         if tot != s["cfm"]: P.append(f"unit {k}: the registers' CFM sum to {tot}, the blower gives {s['cfm']}")
     off_plen = sum(r["cfm"] for r in out["regs"] if r["unit"] == "1" and (not r.get("path") or abs(r["path"][0][0] - PLEN1[2]) < .01))
     v = {"trunk 1": (s1["cfm"] - off_plen) / (TRUNK_W["B"] * TRUNK_DEPTH["B"] / 12),
-         "F-1's supply opening": s1["cfm"] / box(*F1_OPENING).area,
+         "AH-1's supply opening": s1["cfm"] / box(*F1_OPENING).area,
          "trunk 2": sum(r["cfm"] for r in out["regs"] if r["unit"] == "2" and r["tag"] not in ("B-BR2", "B-BA2")) / (TRUNK_W["A"] * TRUNK_DEPTH["A"] / 12),
          "soffit drop": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT")) / box(*SOFFIT_DROP).area,
-         "CC-2's supply opening": mq.system("2")["cfm"] / box(*F2_OPENING).area,
+         "AH-2's supply opening": mq.system("2")["cfm"] / box(*F2_OPENING).area,
          "soffit duct": sum(r["cfm"] for r in out["regs"] if r["tag"] in ("B-LIV", "B-KIT")) / (SOFFIT_DUCT_SIZE[0] * SOFFIT_DUCT_SIZE[1] / 144),
          "A1-KIT's stack": next(r["cfm"] for r in out["regs"] if r["tag"] == "A1-KIT") / box(*KSTACK).area}
     out["fpm"] = v
@@ -1249,7 +1184,7 @@ def checks(out):
             if ld < LOT_MIN: F.append(f"{x['tag']} cap {ld:.1f} ft from the county lot line (3 ft min.): survey before cutting")
         x["lot"] = ld; x["above"] = (ROOF_CAP_UP if x.get("side") == "R" else z - grade_at(x["cap"]))
         x["open"] = min(dist_box3d(x["cap"], z, o) for o in openings3d())
-        x["intake"] = min(math.dist((x["cap"][0], x["cap"][1], z), (i[0], i[1], i[2])) for i in intakes3d())
+        x["intake"] = min((math.dist((x["cap"][0], x["cap"][1], z), (i[0], i[1], i[2])) for i in intakes3d()), default=None)
     cl = [(x["tag"], (x["cap"][0], x["cap"][1], x["el"])) for x in allcaps + [h for h in out["hood"] if h["ducted"]]]
     for i in range(len(cl)):                                                    # every cap, hoods too: 1'-6" apart (QC M4)
         for j in range(i + 1, len(cl)):
@@ -1266,7 +1201,7 @@ def checks(out):
     dv1 = next((x for x in out["dry"] if x["tag"] == "DV-1"), None)
     if dv1:
         dv1["cond"] = min(Point(dv1["cap"]).distance(box(x0, COND_Y[0], x1, COND_Y[1])) for x0, x1 in COND_X.values())
-        if dv1["cond"] < 3.0: P.append(f"DV-1 cap: {dv1['cond']:.1f} ft from a condenser (3 ft min.: lint)")
+        if dv1["cond"] < 3.0: P.append(f"DV-1 cap: {dv1['cond']:.1f} ft from a outdoor unit (3 ft min.: lint)")
 
 
 def point_reg_checks(out):
@@ -1330,7 +1265,7 @@ if __name__ == "__main__":
     print("  return fpm", {k: round(v) for k, v in D["ret_fpm"].items()}, "fpm", {k: round(v) for k, v in D["fpm"].items()})
     for j in D["jumps"]: print("  jump", j["room"], j["size"], round(j["fpm"]), "fpm")
     for x in D["fans"] + D["dry"]: print(f"  {x['tag']:6s} {x.get('side', '')} len {x.get('len', 0):.1f} eq {x.get('eq', '')} {[(round(a, 2), round(b_, 2)) for a, b_ in x['path']]}"
-                                         f" EL {x['el']:.1f} lot {x['lot']:.2f} above {x['above']:.1f} open {x['open']:.2f} intake {x['intake']:.2f}")
+                                         f" EL {x['el']:.1f} lot {x['lot']:.2f} above {x['above']:.1f} open {x['open']:.2f} intake {x['intake']}")
     for h in D["hood"]: print("  ", h["tag"], h.get("cap"), [(w, round(d3, 1), round(dz, 1)) for w, d3, dz in h.get("checks", [])], h.get("lot"), h.get("above"))
     for v in D["kits"]: print(f"   {v['who']} {v['dia']} in. kit {v['term']} EL {v['el']:.2f} over roof {v['above']:.1f} eave {v['eave']:.1f} attic {v['attic']:.2f} lot {v['lot']:.2f} "
                               f"open {v['open']:.2f} nearest cap {v['cap']:.1f} nearest kit {v['near']:.2f} rise {v['rise']:.1f} eq {v['eq']:.1f} (max {v['max']}) {v['eq_parts']}")

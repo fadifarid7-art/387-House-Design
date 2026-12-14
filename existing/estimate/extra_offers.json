@@ -18,37 +18,17 @@
  "M06": [
   {
    "store": "Got Ductless (online)",
-   "product": "Goodman GLXS4BA1810 1.5 ton top-discharge AC condenser, R-32, 26 x 26 x 27 in.",
-   "price_per_unit": 1797.0,
-   "url": "https://gotductless.com/products/goodman-glxs4ba1810-1-5-ton-air-conditioner-condenser-r32"
-  },
-  {
-   "store": "SupplyHouse (online)",
-   "product": "Goodman GLXS4BA1810 1.5 ton 14.3 SEER2 R-32 AC",
-   "price_per_unit": 1797.0,
-   "url": "https://www.supplyhouse.com/Goodman-GLXS4BA1810-1-5-Ton-14-3-SEER2-Energy-Efficient-Standard-Split-System-R-32-Air-Conditioner"
+   "product": "Goodman GLZS4BA1810 1.5 ton heat pump, R-32",
+   "price_per_unit": 2327.0,
+   "url": "https://gotductless.com/products/goodman-glzs4ba1810-1-5-ton-heat-pump-condenser-r32"
   }
  ],
  "M07": [
   {
-   "store": "WebstaurantStore (online)",
-   "product": "Goodman GLXS4BA2410 2 ton top-discharge AC condenser, R-32, 26 x 26 x 27 in.",
-   "price_per_unit": 1889.0,
-   "url": "https://www.webstaurantstore.com/goodman-2-ton-single-stage-psc-split-system-air-conditioner-cooling-only-glxs4ba2410-14-3-seer2-22-600-btu-208-240v/71BXS4BA2410.html"
-  },
-  {
    "store": "Got Ductless (online)",
-   "product": "Goodman GLXS4BA2410 2 ton AC condenser, R-32",
-   "price_per_unit": null,
-   "livefill": true,
-   "url": "https://gotductless.com/products/goodman-glxs4ba2410-2-ton-air-conditioner-condenser-r32"
-  },
-  {
-   "store": "Lowe's",
-   "product": "Goodman GLXS4B 2-ton 14.3 SEER2 central air conditioner (check price in store)",
-   "price_per_unit": null,
-   "livefill": true,
-   "url": "https://www.lowes.com/pd/Goodman-Residential-Air-Handler/5015728405"
+   "product": "Goodman GLZS4BA2410 2 ton heat pump, R-32",
+   "price_per_unit": 2406.0,
+   "url": "https://gotductless.com/products/goodman-glzs4ba2410-2-ton-heat-pump-condenser-r32"
   }
  ],
  "M24": [
@@ -214,6 +194,38 @@
    "product": "Amorho LED bathroom mirror, black frame, 32 x 28 in., front + back lit, anti-fog, UL listed",
    "price_per_unit": 149.99,
    "url": "https://www.amazon.com/s?k=Amorho+LED+bathroom+mirror+black+frame+32x28"
+  }
+ ],
+ "M01": [
+  {
+   "store": "Got Ductless (online)",
+   "product": "Goodman AWST18SU1305 1.5 ton wall-mount air handler, 5 kW heat, R-32",
+   "price_per_unit": 973.0,
+   "url": "https://gotductless.com/products/goodman-awst18su1305-1-5-ton-air-handler-r32"
+  }
+ ],
+ "M03": [
+  {
+   "store": "Got Ductless (online)",
+   "product": "Goodman AWST24SU1308 2 ton wall-mount air handler, 8 kW heat, R-32",
+   "price_per_unit": 1028.0,
+   "url": "https://gotductless.com/products/goodman-awst24su1308-2-ton-air-handler-r32"
+  }
+ ],
+ "E31": [
+  {
+   "store": "Home Depot",
+   "product": "Square D Homeline 20 A 1-pole combination AFCI HOM120CAFIC",
+   "price_per_unit": 59.71,
+   "url": "https://www.homedepot.com/s/HOM120CAFIC"
+  }
+ ],
+ "I10": [
+  {
+   "store": "Home Depot",
+   "product": "Provent 14 in. x 4 ft. Rafter Vent",
+   "price_per_unit": 5.98,
+   "url": "https://www.homedepot.com/p/100533902"
   }
  ]
 }
