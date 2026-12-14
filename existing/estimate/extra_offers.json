@@ -227,5 +227,29 @@
    "price_per_unit": 5.98,
    "url": "https://www.homedepot.com/p/100533902"
   }
+ ],
+ "F01": [
+  {
+   "store": "Floor & Decor",
+   "product": "NuCore Cedar Point 22 mil 7 x 48 in. waterproof rigid core LVP, cork pad (listed $2.49-2.79/sf; higher figure used)",
+   "price_per_unit": 2.79,
+   "url": "https://www.flooranddecor.com/nucore-flooring/cedar-point-waterproof-rigid-core-luxury-vinyl-plank---cork-pad-101076313.html"
+  }
+ ],
+ "E04": [
+  {
+   "store": "Home Depot",
+   "product": "Square D Homeline 15 A dual function CAFCI/GFCI breaker HOM115DFC (live 14 Dec 2026)",
+   "price_per_unit": 66.8,
+   "url": "https://www.homedepot.com/s/HOM115DFC"
+  }
+ ],
+ "E05": [
+  {
+   "store": "Home Depot",
+   "product": "Square D Homeline 20 A dual function CAFCI/GFCI breaker HOM120DFC (live 14 Dec 2026)",
+   "price_per_unit": 66.8,
+   "url": "https://www.homedepot.com/s/HOM120DFC"
+  }
  ]
 }

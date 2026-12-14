@@ -28,7 +28,7 @@ for g in ("mech", "plumb", "elec", "ida", "fin", "costco"):
 EXTRA = json.load(open(os.path.join(HERE, "extra_offers.json")))
 for k, v in EXTRA.items():
     P.setdefault(k, {"offers": [], "notes": ""})["offers"] += [dict(o, found=True, usable=True) for o in v]
-LOCALKEY = ("ferguson", "koval", "local", "84 lumber", "preferred surfaces", "air service", "state electric", "mayer", "ced ", "hughart", "sherwin", "daikin dealer")
+LOCALKEY = ("ferguson", "koval", "local", "84 lumber", "preferred surfaces", "air service", "state electric", "mayer", "ced ", "hughart", "sherwin", "daikin dealer", "floor & decor")
 def kind(s):
     t = (s or "").lower()
     if "/" in t and ("home depot" in t or "lowe" in t): return None
@@ -41,7 +41,8 @@ def ppu(o):
         v = o.get(k)
         if isinstance(v, (int, float)) and v > 0: return float(v)
     return None
-SKIP = {"P01": lambda o: "electric" not in ((o.get("product") or "") + " " + (o.get("model") or "")).lower(),
+SKIP = {"F01": lambda o: "cedar point" not in (o.get("product") or "").lower(),
+        "P01": lambda o: "electric" not in ((o.get("product") or "") + " " + (o.get("model") or "")).lower(),
         "P06": lambda o: "trim only" in (o.get("pack") or "").lower(),
         "I01": lambda o: "a side" in (o.get("pack") or "").lower() or "estimate" in (o.get("store") or "").lower(),
         "E14": lambda o: kind(o.get("store")) == "Menards",

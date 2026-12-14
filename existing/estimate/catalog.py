@@ -116,7 +116,7 @@ C = [
 ("D05","Drywall & framing","2x4 x 8 ft stud (new partitions)","2 in. x 4 in. x 8 ft stud","each","",False),
 ("D06","Drywall & framing","1/2 in. plywood 4x8 (tile underlayment / blocking), not pressure-treated","1/2 in. plywood sheathing 4x8","sheet","",False),
 # ---------------- FINISHES
-("F01","Finishes","LVP rigid-core, 6 mm+, attached pad (FL-1)","waterproof rigid core luxury vinyl plank 6mm attached pad","sq ft","DESIGN: rigid core, waterproof, attached pad, floated.",False),
+("F01","Finishes","LVP rigid-core 6.5 mm, 22 mil wear layer, attached cork pad (FL-1)","NuCore Cedar Point waterproof rigid core LVP, cork pad, 7 x 48 in. (Floor & Decor)","sq ft","Owner's pick (14 Dec 2026): better-quality LVP, NuCore Cedar Point.",False),
 ("F02","Finishes","Porcelain tile floor/wall 12x24 (FL-2, tub walls, backsplash)","porcelain tile 12 x 24 grey/white","sq ft","",False),
 ("F03","Finishes","Uncoupling membrane (Ditra) + thinset + grout (per sq ft)","Schluter Ditra membrane 54 sq ft roll","sq ft","",False),
 ("F04","Finishes","Dimple subfloor panel (441 basement)","DRIcore / dimple membrane subfloor","sq ft","",False),
