@@ -151,7 +151,8 @@ def method(k):
 # ---------------------------------------------------------------------------------------------- mains, feeders, service
 LOAD = {k: method(k)[1] for k in UNITS}
 METHOD = {k: method(k)[0] for k in UNITS}
-MAIN = {k: next_rating(LOAD[k] / V / MARGIN, (100, 125, 150, 175, 200, 225)) for k in UNITS}
+OWNER_MIN = {"B": 150}                                        # owner (14 Dec 2026): Apt B at least 150 A, for margin and later additions (covers its standard-method load too)
+MAIN = {k: max(OWNER_MIN.get(k, 0), next_rating(LOAD[k] / V / MARGIN, (100, 125, 150, 175, 200, 225))) for k in UNITS}
 SVC85 = service_85()
 SVC_VA = service_standard()[1] if not SVC85["legal"] else min(service_standard()[1], SVC85["va"]); SVC_A = SVC_VA / V
 SVC_METHOD = "NEC 220 Part III (standard)" if SVC_VA == service_standard()[1] else "NEC 220.85 / 220.84 (optional)"

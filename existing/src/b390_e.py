@@ -1747,7 +1747,7 @@ def service_sheet(pdf):
              f"Service conductors: 3\u00a0x\u00a0{cu_s} Cu THWN-2 ({cu_a} A) or 3\u00a0x\u00a0{al_s} Al XHHW-2 ({al_a} A), neutral full size, in {q.conduit(cu_s)} (Cu) or {q.conduit(al_s, True)} (Al) Sch 80 PVC. "
              f"Load {sa:,.0f} A by NEC {smeth}, the lower legal method (E-002); ampacity from Table 310.16 at 75 C.",
              "Straps within 3 ft of the head, every fitting and the stack, then at most 5 ft apart (Table 352.30). The old cable was found loose.",
-             f"Meter stack, ringless, 3 positions, 400 A bus, a meter-main breaker under each meter ({q.MAIN['A']} / {q.MAIN['B']} / {q.MAIN['C']} A): the 3 service disconnects (230.71), marked LOWER, MIDDLE, UPPER FLAT (230.70(B), 110.22(A)). "
+             f"Meter stack, ringless, 3 positions, 400 A bus, each position rated for a 150 A or larger meter-main (check the model), a meter-main breaker under each meter ({q.MAIN['A']} / {q.MAIN['B']} / {q.MAIN['C']} A): the 3 service disconnects (230.71), marked LOWER, MIDDLE, UPPER FLAT (230.70(B), 110.22(A)). "
              "Neutral bonded here (main bonding jumper, 250.28). Meter height per Mon Power (about 4 to 6 ft to the meter center). Rated 22 kA; mark the available "
              "fault current on it (110.24, E-008).",
              "Working space kept clear in front: 36 in. deep, 30 in. or the stack's width, 6.5 ft high (110.26).",

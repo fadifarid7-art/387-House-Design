@@ -96,6 +96,10 @@ C = [
 ("E32","Electrical","Breaker 45 A 2-pole (390 AH-C) (Homeline)","Square D HOM245CP","each","DESIGN: Homeline.",False),
 ("E33","Electrical","Breaker 50 A 2-pole (441 AH-1) (Homeline)","Square D HOM250CP","each","DESIGN: Homeline.",False),
 ("E34","Electrical","NM-B 6/2 with ground (2 ton air handlers), 50 ft","Southwire 6/2 NM-B by the foot / 50 ft","50 ft","",False),
+("E35","Electrical","Meter stack, 3 positions, ringless, 400 A bus, each position for a 150 A meter-main, with 3 x 150 A meter-main breakers (390)","3-gang meter stack 400 A with 150 A main breakers (Eaton / Siemens / Square D, utility-approved)","each","DESIGN: utility (Mon Power) approved; positions must take 150 A meter-mains; 22 kA (E-008).",True),
+("E36","Electrical","Meter socket, 2 meters, with service disconnects MB-A1 175 A, MB-A2 100 A, MB-B 150 A (441)","2-position meter socket + main breakers / disconnects (utility-approved)","set","DESIGN: utility (Mon Power) approved; 22 kA (EB-008).",True),
+("E37","Electrical","Service entrance: conductors (aluminum), conduit / weatherhead, ground rods, bonding (allowance)","500 / 350 kcmil Al XHHW-2 service conductors + 2 in. PVC + ground rods","set","",False),
+("E38","Electrical","Feeders, meters to panels: aluminum SER / XHHW-2 (2/0 - 4/0 Al)","2/0 - 4/0 Al SER cable","ft","DESIGN: sizes on E-004 / EB-004 (150-175 A).",False),
 # ---------------- INSULATION / AIR SEALING
 ("I01","Insulation","(not used: spray foam; standard batts instead)","-","board ft","",False),
 ("I02","Insulation","(not used: dense-pack cellulose)","-","bag","",False),

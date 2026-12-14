@@ -247,7 +247,9 @@ def fault_study():
 
 
 MARGIN = 0.90                         # each flat's main and feeder: the calculated load (the lower legal method) is 90 % of it or less
-MAIN = {k: next_rating(flat_load(k)[0] / V / MARGIN) for k in FLATS}
+OWNER_MIN = 150                       # owner (14 Dec 2026): every flat at least 150 A, for margin and later additions (covers the standard-method loads too);
+                                      # the meter stack must take a 150 A meter-main in each position (230.90(A) Exc. 3: their sum may exceed the service; the calculated load does not)
+MAIN = {k: max(OWNER_MIN, next_rating(flat_load(k)[0] / V / MARGIN)) for k in FLATS}
 STACK_BUS = 400                       # the 3-position meter stack's bus rating, A
 
 
@@ -810,7 +812,7 @@ def _flat_block(bg, x, y, k):
          ["TOTAL, 220.82", "VA / 240 V", "", f"{ot:,.0f} = {ot / V:,.0f} A"]]
     y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=4.6, rh=.132) - .02
     use, how = flat_load(k)
-    bg.text(x, y - .07, f"Panel {k}: standard {tot / V:,.0f} A, 220.82 {ot / V:,.0f} A. The lower ({how}) sizes it: {MAIN[k]} A feeder and main ({use / V / MAIN[k] * 100:.0f} % loaded); panel 200 A, 40 spaces.",
+    bg.text(x, y - .07, f"Panel {k}: standard {tot / V:,.0f} A, 220.82 {ot / V:,.0f} A. The lower ({how}) sets the minimum; owner: {MAIN[k]} A feeder and main ({use / V / MAIN[k] * 100:.0f} % loaded; covers standard too); panel 200 A, 40 spaces.",
             fontsize=4.9, color=INK, va="center", fontweight="bold"); return y - .25
 
 
@@ -843,7 +845,7 @@ def load_sheet(pdf):
     yy = table(bg, x, yy, [3.25, 0.7], r3, fs=4.6, rh=0.13) - 0.1
     for t, bold in ((f"Service: standard {stot / V:,.0f} A, 220.84 {dem / V:,.0f} A. The lower ({how}) sizes it: {sa:,.0f} A.", True),
                     (f"Meter stack bus {STACK_BUS} A: " + (f"{sa:,.0f} A is within it." if sa <= STACK_BUS else f"{sa:,.0f} A is MORE than the bus: a larger stack (cost item)."), True),
-                    (f"Meter-mains {' + '.join(str(MAIN[k]) for k in FLATS)} = {sum(MAIN.values())} A " + ("(within the bus)." if sum(MAIN.values()) <= STACK_BUS else "(more than the bus)."), False),
+                    (f"Meter-mains {' + '.join(str(MAIN[k]) for k in FLATS)} = {sum(MAIN.values())} A " + ("(within the bus)." if sum(MAIN.values()) <= STACK_BUS else "(more than the bus: allowed, 230.90(A) Exc. 3; buy a stack whose positions take 150 A meter-mains)."), False),
                     ("No house loads: everything is on the flats' panels.", False)):
         bg.text(x, yy, t, fontsize=5.0, color=INK, va="center", fontweight="bold" if bold else "normal"); yy -= 0.14
     yy -= 0.08
