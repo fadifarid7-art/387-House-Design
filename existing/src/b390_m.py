@@ -410,7 +410,7 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "so when only the attic calls, what its ducts cannot take returns through BYPASS damper BP-C (barometric, set to open at the attic-only pressure, "
        "supply plenum to the return in closet 307); the panel's leaving-air sensor stops the compressor before the coil freezes (cooling) or the supply air gets too hot (heating). Dampers MD-1 to MD-3: "
        "24 V, the type the panel's maker lists, at the plenum in the closet ceiling, reachable for service and checked at each yearly service.",
-       "Heat pumps: three top-discharge units on level pads in the open pocket west of the deck (M-201), HP-A, HP-B, HP-C, each the AHRI-matched pair "
+       "Heat pumps: three top-discharge units, each on an 18 in. snow stand on its level pad (long cold snaps: snow and defrost ice stay off the coil), in the open pocket west of the deck (M-201), HP-A, HP-B, HP-C, each the AHRI-matched pair "
        "of its air handler. Line sets: insulated copper from each air handler, down the chase, across the lower flat's "
        "ceiling to one sealed sleeve in 390's south wall, then in a UV-rated cover to the units; sizes and lengths on M-202. Firestop at every floor.",
        "Thermostats: heat pump type (auxiliary and emergency heat), programmable, one per flat (two upstairs, on the zone panel), 5 ft up on an inside wall, 2 ft "

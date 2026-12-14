@@ -28,6 +28,7 @@ Q = {
 "M24": (1, 0, "441 basement DH-1 only"),
 "M25": (3, 3, "allowance per apartment system"),
 "M26": (0, 0, "not used"),
+"M27": (2, 3, "one per heat pump"),
 "P01": (1, 2, "50 gal electric: 441 WH-2; 390 WH-A, WH-B"),
 "P01L": (1, 1, "55 gal electric: 441 WH-1 (Apt A); 390 WH-C (Apt C)"),
 "P02": (1, 2, "pan only (owner: no separate leak valve): 441 WH-2; 390 WH-A, WH-B"),

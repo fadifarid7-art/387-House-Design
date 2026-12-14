@@ -493,7 +493,7 @@ def loads_sheet(pdf):
             return _sh(b_)
         rows = [["Item", "How", "Conn. VA", "Demand VA"]] + [[a, how(a, b_), f"{c:,}", "" if d_ is None else f"{d_:,}"] for a, b_, c, d_ in rows_]
         rows.append(["Total, optional method", f"{tot:,} VA / 240 = {tot / q.V:.1f} A; / 0.90 = {tot / q.V / q.MARGIN:.1f} A", "", f"{tot:,}"])
-        rows.append([f"Main and feeder: {q.MAIN[k]} A (owner minimum; covers standard too)", "FB from MB-B: Apt B's whole load", "", ""] if q.OPT_OK[k] else
+        rows.append([f"Main and feeder: {q.MAIN[k]} A on Part III (owner: full heat for days)", "FB from MB-B: Apt B's whole load", "", ""] if q.OPT_OK[k] else
                     ["220.82(A) not met: two sets of conductors", "MB-A1 to P-1 and MB-A2 to SP-B", "", ""])
         y = rtable(bg, x, y, W2, rows, fs=4.4, rh=.14, title=ttl) - .14
     A_ = q.standard("A")[1]

@@ -31,6 +31,7 @@ C = [
 ("M24","Mechanical","Dehumidifier, ducted, 70 pints/day, hangs in joist bay (DH-1)","Santa Fe Compact70 4044110 / AprilAire E070","each","DESIGN: ducted, hung in a 14-1/2 in. joist bay (12-1/2 in. wide max), 8 in. collars. AprilAire E070 is the approved alternative.",True),
 ("M25","Mechanical","Duct mastic, foil tape, hangers, screws (allowance)","duct mastic 1 gal + foil tape","allowance","",False),
 ("M26","Mechanical","(not used: condensate neutralizer; no furnaces)","-","each","",False),
+("M27","Mechanical","Heat pump snow stand, 18 in. (on the pad)","18 in. outdoor unit riser stand / snow stand (DiversiTech, Quick-Sling or equal) for a 29 x 29 in. unit","each","DESIGN: keeps snow and defrost ice off the coil in long cold snaps (owner, 14 Dec 2026).",False),
 # ---------------- PLUMBING
 ("P01","Plumbing","Electric water heater 50 gal tall, 4,500 W, 240 V (2-bath units)","Rheem Performance 50 gal tall electric XE50T06ST45U1","each","DESIGN: electric (owner, 14 Dec 2026: tenants pay utilities): no vent, no gas. 22 in. diameter max to fit the closet; 30 A 2-pole circuit.",True),
 ("P01L","Plumbing","Electric water heater 55 gal tall, 4,500 W, built-in leak shutoff (3-bath units)","Rheem Gladiator 55 gal tall electric XE55T12CS45U0","each","DESIGN: 441 Apt A and 390 Apt C (3 baths): about 74 gal in the first hour; 22-1/4 in. diameter, 26 in. pan; 30 A 2-pole circuit.",True),

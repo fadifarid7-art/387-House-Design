@@ -177,21 +177,28 @@ def service_standard():
 
 
 # ---------------------------------------------------------------------------------------------- the result used for sizing: the lower legal one
+FULL_LOAD = True   # owner (14 Dec 2026): cold snaps run every heat pump and backup heater flat out for days (two weeks last year), so the
+                   # feeders, mains and service are sized on the standard method (Part III, heat at 100 %), never the optional ones.
+
+
 def flat_load(k):
-    """(VA, method) for one flat's feeder and main: the lower of the standard method (Part III) and the optional method 220.82."""
+    """(VA, method) for one flat's feeder and main: the standard method (Part III), owner's choice (FULL_LOAD); the optional 220.82
+    is still worked out and shown for reference."""
     st, op = standard(k)[1], optional(k)[4]
+    if FULL_LOAD: return (st, "Part III")
     return (op, "220.82") if op < st else (st, "Part III")
 
 
 def service_load():
     """(VA, method) for the building service: the lower of Part III for the whole building and the multifamily optional method 220.84."""
     st, op = service_standard()[1], service()[3]
+    if FULL_LOAD: return (st, "Part III")
     return (op, "220.84") if op < st else (st, "Part III")
 
 
 # ---------------------------------------------------------------------------------------------- conductor sizing tables (copper / aluminum, 75 C column of Table 310.16)
 T31016 = [("8", 50, None), ("6", 65, 50), ("4", 85, 65), ("3", 100, 75), ("2", 115, 90), ("1", 130, 100), ("1/0", 150, 120), ("2/0", 175, 135), ("3/0", 200, 155),
-          ("4/0", 230, 180), ("250 kcmil", 255, 205), ("300 kcmil", 285, 230), ("350 kcmil", 310, 250), ("400 kcmil", 335, 270), ("500 kcmil", 380, 310), ("600 kcmil", 420, 340)]
+          ("4/0", 230, 180), ("250 kcmil", 255, 205), ("300 kcmil", 285, 230), ("350 kcmil", 310, 250), ("400 kcmil", 335, 270), ("500 kcmil", 380, 310), ("600 kcmil", 420, 340), ("750 kcmil", 475, 385)]
 T31012 = {100: ("4", "2"), 110: ("3", "1"), 125: ("2", "1/0"), 150: ("1", "2/0"), 175: ("1/0", "3/0"), 200: ("2/0", "4/0"), 225: ("3/0", "250 kcmil")}
 
 
@@ -207,7 +214,7 @@ def next_rating(a, ratings=(100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 40
 
 
 CONDUCTOR_AREA = {"1": .1562, "1/0": .1855, "2/0": .2223, "3/0": .2679, "4/0": .3237, "250 kcmil": .3970, "300 kcmil": .4608, "350 kcmil": .5242,
-                  "400 kcmil": .5863, "500 kcmil": .7073, "600 kcmil": .8676}                                    # THWN-2 / XHHW-2, sq in (Chapter 9 Table 5)
+                  "400 kcmil": .5863, "500 kcmil": .7073, "600 kcmil": .8676, "750 kcmil": 1.0496}                                    # THWN-2 / XHHW-2, sq in (Chapter 9 Table 5)
 SCH80_40 = [("1-1/4 in.", .495), ("1-1/2 in.", .684), ("2 in.", 1.150), ("2-1/2 in.", 1.647), ("3 in.", 2.577), ("3-1/2 in.", 3.475), ("4 in.", 4.503)]   # 40 % fill
 
 
@@ -218,9 +225,9 @@ def conduit(size, al=False, n=3):
 
 
 # ---------------------------------------------------------------------------------------------- available fault current (point-to-point, NEC 110.9, 110.10, 110.24)
-R_CU = {"2": .19, "1": .15, "1/0": .12, "2/0": .10, "3/0": .077, "4/0": .062, "250 kcmil": .052, "300 kcmil": .044, "350 kcmil": .038, "400 kcmil": .033, "500 kcmil": .027, "600 kcmil": .023}
-R_AL = {"2": .31, "1": .25, "1/0": .20, "2/0": .16, "3/0": .13, "4/0": .10, "250 kcmil": .085, "300 kcmil": .071, "350 kcmil": .061, "400 kcmil": .054, "500 kcmil": .043, "600 kcmil": .036}
-X_PVC = {"2": .045, "1": .046, "1/0": .044, "2/0": .043, "3/0": .042, "4/0": .041, "250 kcmil": .041, "300 kcmil": .041, "350 kcmil": .040, "400 kcmil": .040, "500 kcmil": .039, "600 kcmil": .039}   # ohms / 1,000 ft, Ch. 9 Table 9
+R_CU = {"2": .19, "1": .15, "1/0": .12, "2/0": .10, "3/0": .077, "4/0": .062, "250 kcmil": .052, "300 kcmil": .044, "350 kcmil": .038, "400 kcmil": .033, "500 kcmil": .027, "600 kcmil": .023, "750 kcmil": .019}
+R_AL = {"2": .31, "1": .25, "1/0": .20, "2/0": .16, "3/0": .13, "4/0": .10, "250 kcmil": .085, "300 kcmil": .071, "350 kcmil": .061, "400 kcmil": .054, "500 kcmil": .043, "600 kcmil": .036, "750 kcmil": .029}
+X_PVC = {"2": .045, "1": .046, "1/0": .044, "2/0": .043, "3/0": .042, "4/0": .041, "250 kcmil": .041, "300 kcmil": .041, "350 kcmil": .040, "400 kcmil": .040, "500 kcmil": .039, "600 kcmil": .039, "750 kcmil": .038}   # ohms / 1,000 ft, Ch. 9 Table 9
 SOURCE = dict(kva=100, z=1.5, tol=.9, xr=2.0, drop=("4/0", 40), sec=25)       # assumed utility transformer and drop until Mon Power gives its figure
 RATINGS = (10000, 22000, 42000, 65000)
 
@@ -812,7 +819,7 @@ def _flat_block(bg, x, y, k):
          ["TOTAL, 220.82", "VA / 240 V", "", f"{ot:,.0f} = {ot / V:,.0f} A"]]
     y = table(bg, x, y, [1.6, 4.25, .62, .95], T, fs=4.6, rh=.132) - .02
     use, how = flat_load(k)
-    bg.text(x, y - .07, f"Panel {k}: standard {tot / V:,.0f} A, 220.82 {ot / V:,.0f} A. The lower ({how}) sets the minimum; owner: {MAIN[k]} A feeder and main ({use / V / MAIN[k] * 100:.0f} % loaded; covers standard too); panel 200 A, 40 spaces.",
+    bg.text(x, y - .07, f"Panel {k}: standard {tot / V:,.0f} A, 220.82 {ot / V:,.0f} A. Sized on {how} (owner: full heat for days): {MAIN[k]} A feeder and main ({use / V / MAIN[k] * 100:.0f} % loaded; covers standard too); panel 200 A, 40 spaces.",
             fontsize=4.9, color=INK, va="center", fontweight="bold"); return y - .25
 
 
@@ -843,9 +850,9 @@ def load_sheet(pdf):
         r3.append([f"{k}: 3 VA/sf, small-appl. + laundry, range, dryer, fridge, fixed, heat {hc:,}", f"{conn[k]:,}"])
     r3 += [["Total connected", f"{ctot:,}"], ["Table 220.84: 3 units at 45 %", f"{dem:,} = {dem / V:,.0f} A"]]
     yy = table(bg, x, yy, [3.25, 0.7], r3, fs=4.6, rh=0.13) - 0.1
-    for t, bold in ((f"Service: standard {stot / V:,.0f} A, 220.84 {dem / V:,.0f} A. The lower ({how}) sizes it: {sa:,.0f} A.", True),
+    for t, bold in ((f"Service: standard {stot / V:,.0f} A, 220.84 {dem / V:,.0f} A (reference). Sized on {how} (owner: full heat for days): {sa:,.0f} A.", True),
                     (f"Meter stack bus {STACK_BUS} A: " + (f"{sa:,.0f} A is within it." if sa <= STACK_BUS else f"{sa:,.0f} A is MORE than the bus: a larger stack (cost item)."), True),
-                    (f"Meter-mains {' + '.join(str(MAIN[k]) for k in FLATS)} = {sum(MAIN.values())} A " + ("(within the bus)." if sum(MAIN.values()) <= STACK_BUS else "(more than the bus: allowed, 230.90(A) Exc. 3; buy a stack whose positions take 150 A meter-mains)."), False),
+                    (f"Meter-mains {' + '.join(str(MAIN[k]) for k in FLATS)} = {sum(MAIN.values())} A " + ("(within the bus)." if sum(MAIN.values()) <= STACK_BUS else "(over the bus: OK, 230.90(A) Exc. 3; 200 A positions)."), False),
                     ("No house loads: everything is on the flats' panels.", False)):
         bg.text(x, yy, t, fontsize=5.0, color=INK, va="center", fontweight="bold" if bold else "normal"); yy -= 0.14
     yy -= 0.08

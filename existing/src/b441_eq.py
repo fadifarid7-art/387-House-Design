@@ -142,6 +142,7 @@ OPT_WHY = {"A": "not allowed: Apt A's load is on two sets of conductors (MB-A1 t
 def method(k):
     """The legal load that sizes k's main and feeder: ('NEC 220.82' or 'NEC 220 Part III', VA)."""
     st = standard(k)[1]
+    if e390.FULL_LOAD: return "NEC 220 Part III (standard)", st       # owner (14 Dec 2026): full heat for days in a cold snap: standard method only (as 390)
     if k in OPT_OK and OPT_OK[k]:
         op = optional(k)[1]
         if op < st: return "NEC 220.82 (optional)", op

@@ -847,7 +847,7 @@ def gen():
         "start-up anyway). Apt B's soffit duct is inside the envelope; its attic runs (the plenum, the trunk, B-BR1, B-BA1, B-BR2, B-BA2, the jump duct, EF-2A, EF-2B) are "
         "outside it: R-8 insulation, sealed, and a total leakage test at rough-in or final (N1103.3.3).",
         f"Outdoor units: two heat pumps, {U['W']:g} x {U['D']:g} x {U['H']:g} in., top discharge, in the open notch behind the kitchens' north (recess) wall, open sky over them, beside 390's three units (MB-201); "
-        "12 in. behind, 18 in. between, 24 in. in front (IRC M1305.1); raised pads (defrost water drains away). Shutoffs D-1, D-2 on the recess wall just west of HP-1, in sight of both. Line sets: "
+        "12 in. behind, 18 in. between, 24 in. in front (IRC M1305.1); each on an 18 in. snow stand on its pad (owner: long cold snaps; snow and defrost ice stay clear of the coil). Shutoffs D-1, D-2 on the recess wall just west of HP-1, in sight of both. Line sets: "
         "each stays in its own apartment. From the coil up to the closet's ceiling, in a 3 x 3 in. cover on the kitchen ceiling to the recess wall, out, down the wall "
         "in a UV-rated cover into the notch and along its foot to its heat pump: "
         f"about {LL['1']['total']:.0f} ft (LS-1) and {LL['2']['total']:.0f} ft (LS-2), LS-2 with {LL['2']['lift']:.0f} ft of lift, inside the "
