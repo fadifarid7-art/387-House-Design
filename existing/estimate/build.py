@@ -41,7 +41,8 @@ def ppu(o):
         v = o.get(k)
         if isinstance(v, (int, float)) and v > 0: return float(v)
     return None
-SKIP = {"P06": lambda o: "trim only" in (o.get("pack") or "").lower(),
+SKIP = {"P01": lambda o: "electric" not in ((o.get("product") or "") + " " + (o.get("model") or "")).lower(),
+        "P06": lambda o: "trim only" in (o.get("pack") or "").lower(),
         "I01": lambda o: "a side" in (o.get("pack") or "").lower() or "estimate" in (o.get("store") or "").lower(),
         "E14": lambda o: kind(o.get("store")) == "Menards",
         "M24": lambda o: kind(o.get("store")) == "Costco"}                    # Costco's is a portable unit, not ducted
@@ -63,6 +64,9 @@ ALLOW = {
  "E27": (37, "Combined: 60 A non-fused disconnect (Menards $12.98) + whip (~$24). Amazon kit with whip is $50.47."),
  "E28": (75, "Allowance per apartment: wire connectors (~$31 per 40 at Home Depot), staples, straps."),
  "I06": (120, "Allowance per apartment: fire-block foam (~$11 per can), acoustic sealant, fire caulk."),
+ "E29": (15, "Square D Homeline 30 A 2-pole (HOM230CP), store shelf price about $13-16 (estimate)."),
+ "E30": (95, "10/2 NM-B 50 ft roll, about $85-100 at the stores (estimate)."),
+ "P02P": (35, "26 in. drain pan with fitting, about $30-40 (estimate)."),
  "P02": (228, "Combined: leak shutoff valve (Home Depot $202.85) + 24 in. pan (~$25, not priced)."),
 }
 # spec level (owner, 12 Dec 2026: be less strict; only what has to fit or pass code is fixed)
@@ -76,7 +80,8 @@ FIT = {
  "M13": "Vent pipe as the furnace / heater manual says (3 in. solid-core PVC here).",
  "M15": "The furnace maker's listed kit.",
  "M24": "Ducted and hung in a 14-1/2 in. joist bay (12-1/2 in. wide max.): Santa Fe Compact70 or AprilAire E070.",
- "P01": "50 gal, POWER DIRECT VENT (sealed, 2 pipes), 22 in. max. diameter for the closet. 40-45k is fine (owner). Any brand.",
+ "P01": "Electric, 50 gal, 4,500 W, 240 V, 22 in. max. diameter for the closet. Any brand.",
+ "P01L": "Electric, 55 gal or larger first-hour delivery (about 74 gal), 22-1/4 in. max. diameter, 26 in. pan. A built-in leak shutoff saves the separate valve. Any brand.",
  "P04": "Elongated, 29-3/4 in. deep or less (24 in. must stay clear in front).",
  "P05": "60 x 30 alcove: the baths are sized to it.",
  "P07": "24 in. wide.", "P08": "30 in. wide.", "P09": "33-36 in. wide.",

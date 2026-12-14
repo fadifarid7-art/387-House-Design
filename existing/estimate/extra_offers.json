@@ -9,16 +9,10 @@
  ],
  "P01": [
   {
-   "store": "Lowe's",
-   "product": "A.O. Smith Signature 500 50-Gal Tall 45,000 Btu Power Direct Vent NG G6-PDT5045NV",
-   "price_per_unit": 1499.0,
-   "url": "https://www.lowes.com/pd/A-O-Smith-Signature-Premier-50-Gallon-Tall-6-Year-Limited-Natural-Gas-Water-Heater/1000213625"
-  },
-  {
    "store": "Home Depot",
-   "product": "Richmond 50 gal. Tall 40,000 Btu Natural Gas Power Direct Vent 6G50PDV40",
-   "price_per_unit": 855.79,
-   "url": "https://www.homedepot.com/p/Richmond-50-gal-Tall-6-Year-40-000-BTU-Natural-Gas-Powered-Direct-Vent-Water-Heater-6G50PDV40/205593727"
+   "product": "Rheem Performance 50 gal. Tall 4500-Watt Electric Water Heater XE50T06ST45U1",
+   "price_per_unit": 599.0,
+   "url": "https://www.homedepot.com/p/Rheem-Performance-50-Gal-Tall-4500-Watt-Double-Element-Electric-Water-Heater-with-6-Year-Warranty-XE50T06ST45U1/326590448"
   }
  ],
  "M06": [
@@ -124,6 +118,14 @@
    "url": "https://www.homedepot.com/p/TOTO-Entrada-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-Cotton-White-Seat-Not-Included-cst244ef-01/205613679",
    "price_per_unit": null,
    "livefill": true
+  }
+ ],
+ "P01L": [
+  {
+   "store": "Home Depot",
+   "product": "Rheem Gladiator 55 Gal. Tall 4500-Watt Smart Electric Water Heater with Leak Detection and Auto Shutoff XE55T12CS45U0",
+   "price_per_unit": 889.0,
+   "url": "https://www.homedepot.com/p/Rheem-Gladiator-55-Gal-Tall-12-Year-4500-Watt-Double-Element-Smart-Electric-Water-Heater-w-Leak-Detection-and-Auto-Shutoff-XE55T12CS45U0/309627175"
   }
  ]
 }
