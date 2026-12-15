@@ -337,5 +337,13 @@
    "price_per_unit": 1653.57,
    "url": "https://www.homedepot.com/p/313716249"
   }
+ ],
+ "P06": [
+  {
+   "store": "Home Depot",
+   "product": "MOEN Adler Single Handle 4-Spray Tub and Shower Faucet 1.8 GPM in Chrome (Valve Included) 82603",
+   "price_per_unit": 99.0,
+   "url": "https://www.homedepot.com/p/300213962"
+  }
  ]
 }

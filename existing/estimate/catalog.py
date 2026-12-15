@@ -40,7 +40,7 @@ C = [
 ("P03","Plumbing","Expansion tank, 2 gal","thermal expansion tank 2 gallon","each","",False),
 ("P04","Plumbing","Toilet, elongated two-piece (29-3/4 in. deep max)","Kohler Highline K-3999 or American Standard Cadet elongated","each","DESIGN: elongated, 29-3/4 in. deep or less (24 in. clear in front kept).",False),
 ("P05","Plumbing","Bathtub 60 x 30 alcove, steel or acrylic","American Standard Princeton 60 x 30 alcove tub","each","DESIGN: 60 x 30 alcove (rooms are sized to it).",False),
-("P06","Plumbing","Tub/shower valve + trim, pressure balance","Moen / Delta tub shower valve and trim kit pressure balance","set","",False),
+("P06","Plumbing","Tub/shower faucet kit, ALL IN ONE BOX: pressure-balance valve (mixer), lever handle, shower head, tub spout with diverter","Moen Adler 82603 single-handle tub and shower faucet, chrome (valve included)","set","Owner (15 Dec 2026): one kit with the valve, handle, head and spout; no separately bought shower head. Pressure balance / anti-scald (IRC P2708.4).",True),
 ("P07","Plumbing","Vanity 24 in. with top","24 in. bathroom vanity with top white/grey","each","DESIGN: width as drawn (24 in.).",False),
 ("P08","Plumbing","Vanity 30 in. with top","30 in. bathroom vanity with top","each","DESIGN: width as drawn (30 in.).",False),
 ("P09","Plumbing","Vanity 36 in. with top","36 in. bathroom vanity with top","each","DESIGN: width as drawn (33-36 in.).",False),
@@ -149,6 +149,7 @@ C = [
 ("F21","Finishes","Window film, heat control, light tint (inside face; 441 S/E/W windows, 390 Apt C E/S windows)","Gila Heat Control Light window film LEG361, 36 in. x 15 ft. roll (45 sf)","roll","DESIGN (owner, 14 Dec 2026): keeps the single-speed heat pumps at 75 F on the hottest day of the last 30 years (101 F, 2012). Rejects up to 57% of solar heat, lightest tint. Inside face only; check Gila's glass chart for the window type.",False),
 ("F22","Finishes","Window film application kit (squeegee, knife, spray)","Gila window film application kit","kit","",False),
 ("F23","Finishes","Tub wall surround kit, 3-piece, direct-to-stud, for 60 x 30 alcove tubs (no tile)","Sterling STORE+ 60 x 30 in., 59-1/4 in. tall, 3-piece direct-to-stud tub wall, white","set","Owner (15 Dec 2026): no bath tile, kit walls are faster to install. Must fit the 60 x 30 tub's tile flange; top at about 74 in. above the floor (72 in. min., IRC R307.2).",True),
+("F24","Finishes","LVP flush stair nose to match FL-1, 94 in. (one piece does two treads)","NuCore Cedar Point matching flush stair nose 94 in. (Floor & Decor)","each","Owner (15 Dec 2026): the stairs get the same LVP: plank on treads, risers and landings, this nose on every tread edge and landing edge.",False),
 # ---------------- APPLIANCES (local pickup only)
 ("A01","Appliances","Refrigerator 30 in. top freezer (29-3/4 in. wide)","Whirlpool WRT318FZDM 18 cu ft top freezer","each","DESIGN: 30 in. opening (29-3/4 in. max width).",True),
 ("A02","Appliances","Range 30 in. electric","GE JB645RKSS 30 in electric range","each","DESIGN: ELECTRIC (50 A circuit; no gas at the ranges).",True),
