@@ -24,13 +24,14 @@ import b441_m as m  # noqa: E402
 from b441_cx import AMB, BLUE, BRN, GRN, RED, LVL, SUB  # noqa: E402
 from common import GREY, INK  # noqa: E402
 
-ISSUE = "FINISHES DRAFT · 5 DEC 2026"
+ISSUE = "FINISHES DRAFT 2 · 15 DEC 2026"
 NUM = {"B": "F-101", "1": "F-102", "2": "F-103"}
 SAY = {"B": "BASEMENT", "1": "FIRST FLOOR", "2": "SECOND FLOOR"}
 SHELL_KEY = {"B": "B", "1": "1", "2": "2"}
 H_BASE_ROOM = 7.6                                             # the basement ceiling: 7'-7" (M sets)
 H_ROOM = 8.0                                                   # ASSUMED wall height for quantities (the M sets use 8'-0" up, 7'-7" in the basement)
-LVP, TILE, SLAB = "#e6cfa6", "#c9d3dc", "#dedcd6"
+LVP, SLAB = "#e6cfa6", "#dedcd6"
+FLOOR_RULE = ("Continuous floor, no transitions; follow the maker's max run / expansion gap rules, undercut door casings, quarter round or base covers the gap.")
 
 
 def setup():
@@ -39,13 +40,16 @@ def setup():
 
 # ---------------------------------------------------------------------------------------------------------------- what goes where
 CODES = [
-    ("FL-1", "Floor", "Waterproof rigid-core vinyl plank (LVP), 6 mm or thicker with attached pad, floated; all living areas, bedrooms, halls, closets, kitchens. In the basement it floats over a dimple-mat subfloor panel (D-101). Sample A."),
-    ("FL-2", "Floor", "Porcelain tile on a waterproof uncoupling membrane: baths, the mechanical closets and the basement W/D closet. 1/2 in. plywood underlayment over the old subfloor, glued and screwed, for the stiffness tile needs (the engineer confirms the joists). Sample B."),
-    ("FL-3", "Floor", "Slab sealed with epoxy, no covering: the basement storage room (floor drain, dehumidifier; D-101 moisture notes)."),
-    ("WL-1", "Walls", "1/2 in. drywall, smooth (level 4) finish, one coat primer and two of washable eggshell latex. Sample C."),
-    ("WL-2", "Walls", "Moisture-resistant board (paperless fiberglass-faced in the basement), same paint in satin. Baths above the tile, the mechanical closets, the W/D closet, every basement wall."),
-    ("WL-3", "Walls", "Tub and shower walls: 1/2 in. cement board, waterproof membrane, tile to the ceiling; same tile as the floor or its wall version. Sample B."),
-    ("BS-1", "Kitchen", "Backsplash: tile from the counter to the underside of the upper cabinets, and behind the range to the ceiling. Sample B."),
+    ("FL-1", "Floor", "ONE FLOOR EVERYWHERE (owner, 15 Dec 2026): waterproof rigid-core vinyl plank (LVP), NuCore Cedar Point, attached pad, floated, in every room of both flats and the "
+                      "basement: living areas, bedrooms, halls, closets, kitchens, BATHS, the laundry and the mechanical closets. No tile, no membrane, no underlayment plywood. " + FLOOR_RULE +
+                      " In the basement it floats over a dimple-mat subfloor panel (D-101). Toilets set on the finished LVP (closet flange height to suit); the LVP stops at the tub's apron with the maker's gap, sealed. Sample A."),
+    ("FL-3", "Floor", "Slab sealed with epoxy, no covering: the basement storage room only (floor drain, dehumidifier; D-101 moisture notes). OPEN: the owner to confirm, or FL-1 here too."),
+    ("WL-1", "Walls", "1/2 in. drywall, smooth (level 4) finish, one coat primer and two of washable eggshell latex. Kitchens: NO backsplash tile; the walls behind the counters and the range are this "
+                      "drywall in washable satin (a 4 in. factory backsplash on the counter is fine). Sample C."),
+    ("WL-2", "Walls", "Moisture-resistant board (paperless fiberglass-faced in the basement), same paint in satin. Baths (every wall but the tub's three), the mechanical closets, the W/D closet, every basement wall."),
+    ("WL-3", "Walls", "Tub walls: a 3-piece DIRECT-TO-STUD tub wall surround kit (e.g. Sterling STORE+ 60 x 30 in., 59-1/4 in. tall, composite, white) over the 60 x 30 in. alcove tub "
+                      "(American Standard Princeton, tile flange). No tile and no cement board: studs and blocking as the kit's instructions say. Its top is 73-1/4 in. over the floor "
+                      "(the Princeton's rim 14 in. + 59-1/4 in.), over the 72 in. IRC R307.2 asks. Sample B."),
     ("CL-1", "Ceiling", "1/2 in. drywall on the joists (the M and E sets draw 5/8 in. Type X under Apt B; fire separation is not being changed (owner), so Type X is optional until those sets are reconciled), flat white. The old ceiling heights stay."),
     ("CL-2", "Ceiling", "Moisture-resistant board, mold-resistant flat paint: the first- and second-floor baths and the mechanical closets. The baths' dropped ceilings are on the M sheets."),
     ("CL-3", "Ceiling", "Basement: OPEN, no drywall (owner, 6 Dec 2026; the joists are exposed, seen on site 11 Dec 2026). The first floor's joists, the subfloor's underside and the ducts, pipes and cables hung under and between them stay in view: cleaned and sprayed one flat white after the rough-in inspections; lights and alarms are surface fixtures on 2x blocking. IRC R302.13 exception 4: no gypsum membrane under 2x10 (or deeper) sawn joists: measure them, and confirm with the city."),
@@ -53,11 +57,11 @@ CODES = [
     ("DR-1", "Doors", "Interior doors: solid-core (1-3/8 in.) on the bedrooms and baths for sound (owner, D-102), primed flat or shaker panel, lever hardware; bifolds at the wardrobes and closets as the layout draws them. The entrance doors and windows stay. Samples F, G."),
 ]
 RULES = [
-    "ORDER: rough-ins and inspections, insulation (I sheets) and its inspection, THEN drywall; floors last. Paint after the drywall is sanded; tile before the base; LVP after paint, trim after LVP, so nothing is scuffed.",
+    "ORDER: rough-ins and inspections, insulation (I sheets) and its inspection, the tubs set and their wall kits fastened to the studs, THEN drywall; floors last. Paint after the drywall is sanded; LVP after paint, trim after LVP, so nothing is scuffed.",
     "BLOCKING: solid wood in every wall behind a grab bar, wall cabinet, shelf, TV, handrail and closet pole, put in before the drywall closes. The electrician and plumber locate the boxes; the carpenter locates the blocking and writes it on the wall.",
-    "TUB AND SHOWER WALLS: cement board only, membrane over it, no paper-faced board behind tile, no poly behind the membrane; the wall membrane laps OVER the tub's flange, so water sheds into the tub.",
+    "TUB WALLS: the surround kit (WL-3) goes straight onto the studs and laps OVER the tub's flange, so water sheds into the tub; no cement board, no tile anywhere in the baths; the drywall meets the kit's edge as its instructions say. The shower head comes with the tub / shower valve trim kit.",
     "MOISTURE: nothing goes over a wet floor or wall. The slab is moisture-tested before the basement floor goes down (D-101); the LVP is a floating floor so it can come up if water ever gets in.",
-    "SUBFLOOR: where the gut finds a patched, sagging or squeaking subfloor, fix it first (S-001); plywood underlayment under the tile floors only.",
+    "ONE FLOOR: FL-1 runs through every room, baths, laundry and mech. closets included. " + FLOOR_RULE + " Subfloor: where the gut finds a patched, sagging or squeaking one, fix it first (S-001) and flatten it to the LVP maker's tolerance; no underlayment plywood.",
     "PAINT: lead-safe work practices apply to every old surface left (RRP); new drywall and trim only need primer and paint. Low-VOC paint in every room.",
     "NOTHING IN THIS SET MOVES A WALL, DOOR OR WINDOW: the finishes follow the approved layout (D-101 to D-103). The kitchens' cabinets and counters follow the layout's fixtures; the plumbing and electrical sets give the rough-in positions.",
 ]
@@ -66,12 +70,12 @@ RULES = [
 def room_fin(fl, name):
     """Finish codes of one room of the layout: (floor, base, walls, ceiling, notes)."""
     n = name.replace("\n", " ").lower()
-    if "bath" in n: return ("FL-2", "tile base", "WL-2 + WL-3 at the tub", "CL-3" if fl == "B" else "CL-2", "tile to the ceiling at the tub or shower; vanity wall WL-2; solid-core door (DR-1)")
-    if "mech" in n: return ("FL-2", "tile base", "WL-2", "CL-2", "air handler and water heater closet: tile around the pan; the pan's drain line goes to the stack (P sets)")
-    if n == "": return ("FL-2", "tile base", "WL-2", "CL-3" if fl == "B" else "CL-2", "washer and dryer closet: bifold doors (layout); the drain pan and the dryer vent are on the P and M sets")
+    if "bath" in n: return ("FL-1", "TR-1", "WL-2 + WL-3 at the tub", "CL-3" if fl == "B" else "CL-2", "tub wall kit WL-3 (no tile); the other walls WL-2; LVP to the tub apron, toilet on the LVP; solid-core door (DR-1)")
+    if "mech" in n: return ("FL-1", "TR-1", "WL-2", "CL-2", "air handler and water heater closet: the pan sits on the LVP; the pan's drain line goes to the stack (P sets)")
+    if n == "": return ("FL-1", "TR-1", "WL-2", "CL-3" if fl == "B" else "CL-2", "ONE 24 in. ventless washer / dryer combo, 120 V (no dryer vent): bifold doors (layout); the washer box is on the P set")
     if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-3", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
-    if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1 + BS-1", "CL-1", "cabinets and counters on the layout's fixtures; backsplash BS-1; the 24 in. washer and dryer sit under the south counter")
-    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2 + BS-1", "CL-3" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel")
+    if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1", "CL-1", "cabinets and counters on the layout's fixtures; no backsplash tile: WL-1 in satin behind the counters; the 24 in. washer and dryer sit under the south counter")
+    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2", "CL-3" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel; no backsplash tile (satin paint)")
     if "closet" in n or "wardrobe" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "shelf and rod on blocking; bifold doors (layout)")
     if "hall" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "")
     if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-3", "solid-core door (DR-1)" + ("; wardrobe bifolds as the layout draws them" if fl != "B" else ""))
@@ -92,20 +96,20 @@ def rooms_of(fl):
 
 
 def fin_floor(code):
-    return {"FL-1": LVP, "FL-2": TILE, "FL-3": SLAB}[code]
+    return {"FL-1": LVP, "FL-3": SLAB}[code]
 
 
 def qty():
-    """Areas from the shell and the layout: the whole inside is plank unless a room says tile or slab (the L-shaped rooms are bigger than their boxes)."""
+    """Areas from the shell and the layout: the whole inside is plank unless a room says slab (the L-shaped rooms are bigger than their boxes)."""
     out = {}
     for fl in ("B", "1", "2"):
         rs = rooms_of(fl); inner = Polygon(d.SHELL[SHELL_KEY[fl]]).buffer(-d.T, join_style=2)
         walls = unary_union(list(cg.layout_walls(fl))).intersection(inner)
         net = inner.area - walls.area
-        fa = {"FL-2": 0.0, "FL-3": 0.0}
+        fa = {"FL-3": 0.0}
         for r in rs:
             if r["fin"][0] in fa: fa[r["fin"][0]] += r["area"]
-        fa["FL-1"] = net - fa["FL-2"] - fa["FL-3"]
+        fa["FL-1"] = net - fa["FL-3"]
         parts = cg.layout_walls(fl)[len(d.SHELL[SHELL_KEY[fl]]):]                      # the partitions only: the shell's own sides come first
         wall_len = inner.length + 2 * sum(max(b.bounds[2] - b.bounds[0], b.bounds[3] - b.bounds[1]) for b in parts)   # exterior walls: ONE finished face; partitions: both
         wins = d.basement()["windows"] if fl == "B" else d.flat(fl)["windows"]
@@ -174,7 +178,7 @@ def plan_sheet(pdf, fl):
     for r in rs:
         x0, y0, x1, y1 = r["box"]; code = r["fin"][0]
         if code == "FL-1": continue
-        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fin_floor(code), ec="#8d99a6" if code == "FL-2" else "#aaa", lw=0, hatch={"FL-2": "++", "FL-3": ".."}[code], zorder=1.2))
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fin_floor(code), ec="#aaa", lw=0, hatch="..", zorder=1.2))
     for bx in cg.layout_walls(fl):
         b_ = bx.bounds; ax.add_patch(Rectangle(b_[:2], b_[2] - b_[0], b_[3] - b_[1], fc="#7a8088", ec="none", zorder=4))
     for _k, axis, w, a0, a1 in (d.basement()["windows"] if fl == "B" else d.flat(fl)["windows"]):
@@ -185,22 +189,22 @@ def plan_sheet(pdf, fl):
     for r in rs: label(ax, r, tb)
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
-    y = cx.legend(bg, x, 9.95, [(dict(fc=LVP, ec="#c9b48f", hatch="--", lw=.4), "FL-1 plank (LVP)"), (dict(fc=TILE, ec="#8d99a6", hatch="++", lw=.4), "FL-2 tile"),
-                                (dict(fc=SLAB, ec="#aaa", hatch="..", lw=.4), "FL-3 sealed slab"), (dict(fc="none", ec=BLUE, hatch="xx", lw=.6), "Tub or shower: tile walls (WL-3)"),
+    y = cx.legend(bg, x, 9.95, [(dict(fc=LVP, ec="#c9b48f", hatch="--", lw=.4), "FL-1 plank (LVP), one floor"),
+                                (dict(fc=SLAB, ec="#aaa", hatch="..", lw=.4), "FL-3 sealed slab"), (dict(fc="none", ec=BLUE, hatch="xx", lw=.6), "Tub: wall surround kit (WL-3)"),
                                 (dict(fc="#7a8088", ec="#7a8088"), "Wall (layout)"), (dict(fc="#cfe3f7", ec=BLUE), "Window (stays)")])
     y -= .08
     q = qty()[fl]; fa = q["floor"]
-    rows = [("Floor FL-1 (plank)", f"{fa.get('FL-1', 0):.0f} sf"), ("Floor FL-2 (tile)", f"{fa.get('FL-2', 0):.0f} sf"), ("Floor FL-3 (slab, epoxy)", f"{fa.get('FL-3', 0):.0f} sf"),
+    rows = [("Floor FL-1 (plank)", f"{fa.get('FL-1', 0):.0f} sf"), ("Floor FL-3 (slab, epoxy)", f"{fa.get('FL-3', 0):.0f} sf"),
             ("Ceilings, drywall" if fl != "B" else "Ceiling, open joists sprayed (CL-3)", f"{q['ceil']:.0f} sf"), ("Walls: inside face of exterior walls, both faces of partitions (8 ft; basement 7 ft 7 in.; before door openings)", f"{q['wall']:.0f} sf")]
     y = cx.h2(bg, x, y, "ROUGH QUANTITIES (± 10 %)", fs=6.0)
     y = cx.table(bg, x, y, ["Item", "Quantity"], rows, [2.65, .9], [42, 12], fs=4.8)
     y -= .1
     y = cx.h2(bg, x, y, "ON THIS LEVEL", fs=6.0)
-    for t in {"B": ["Floor last: LVP floats over the dimple-mat panel; the storage slab is sealed, not covered.",
+    for t in {"B": ["Floor last: one LVP floor floats over the dimple-mat panel, bath and W/D closet included, no transitions; the storage slab is sealed, not covered (open: F-001).",
                     "Walls: moisture-resistant, paperless board over the W3 wall (I-101): no paper face on a basement wall.",
                     "Ceiling: open joists (CL-3, owner): the ducts, pipes and cables hang under and between them, all sprayed flat white with the joists."],
-              "1": ["Kitchen: backsplash BS-1, counters and cabinets as the layout. LVP runs through the open living / kitchen / hall with no threshold.",
-                    "Baths: tile floor and tub wall; the dropped ceiling is on the M sheets.",
+              "1": ["Kitchen: no backsplash tile, washable satin paint behind the counters; counters and cabinets as the layout. One LVP floor runs through every room, baths included, with no transitions.",
+                    "Baths: LVP floor, a direct-to-stud surround kit on the tub walls (WL-3), no tile; the dropped ceiling is on the M sheets.",
                     "The closed-in recess (west wall): drywall, trim and floor like the room beside it."],
               "2": ["Same finishes as the first floor; same rules.",
                     "Apt B's soffit along the hall and the bath 1 lowered ceiling (M sheets) are finished like a ceiling: drywall, flat paint.",
@@ -216,7 +220,7 @@ def notes_sheet(pdf):
              ("Scope", ["Interior gut: every finish is new. Layout walls,", "doors and fixtures are as D-101 to D-103; this set", "only says what covers them."])]
     fig, bg = cx.sheet(number, "Finishes: codes, rules, quantities", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
     cx.head(bg, "Interior finishes: codes, rules for every trade, rough quantities",
-            "Twelve codes cover every room of both flats and the basement; the colour, tone and style are the owner's pick from F-201.")
+            f"{ {9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve'}[len(CODES)] } codes cover every room of both flats and the basement; the colour, tone and style are the owner's pick from F-201.")
     X = [.7, 6.3, 9.8]; FS = 5.6
     y = 9.75; y = cx.h2(bg, X[0], y, "FINISH CODES")
     for code, kind, t in CODES:
@@ -228,16 +232,16 @@ def notes_sheet(pdf):
     qq = qty(); rows = []
     for fl in ("B", "1", "2"):
         q = qq[fl]; fa = q["floor"]
-        rows.append((LVL[fl], f"{fa.get('FL-1', 0):.0f}", f"{fa.get('FL-2', 0) + fa.get('FL-3', 0):.0f}", f"{q['ceil']:.0f}", f"{q['wall']:.0f}"))
+        rows.append((LVL[fl], f"{fa.get('FL-1', 0):.0f}", f"{fa.get('FL-3', 0):.0f}", f"{q['ceil']:.0f}", f"{q['wall']:.0f}"))
     tot = ["Total"] + [f"{sum(float(r[i]) for r in rows):.0f}" for i in range(1, 5)]
     rows.append(tuple(tot))
-    y = cx.table(bg, X[2], y, ["Level", "Plank sf", "Tile + slab sf", "Ceiling sf", "Wall sf"], rows, [.8, .6, .75, .6, .55], [11, 8, 9, 8, 8], fs=4.8)
+    y = cx.table(bg, X[2], y, ["Level", "Plank sf", "Slab sf", "Ceiling sf", "Wall sf"], rows, [.8, .6, .75, .6, .55], [11, 8, 9, 8, 8], fs=4.8)
     y -= .08
-    y = cx.para(bg, X[2], y, "From the shells, the layout's walls and 8 ft walls, ± 10 %. Order 10 % extra plank and tile for cuts and the day something breaks. Cabinets, counters, doors and hardware are counted on the layout sheets.", 42, fs=5.0, lh=.118)
+    y = cx.para(bg, X[2], y, "From the shells, the layout's walls and 8 ft walls, ± 10 %. Order 10 % extra plank for cuts and the day something breaks. Cabinets, counters, doors and hardware are counted on the layout sheets.", 42, fs=5.0, lh=.118)
     y -= .08; y = cx.h2(bg, X[2], y, "OPEN")
     for t in ["The owner picks the samples (F-201): nothing is ordered before.",
               "Whether the ceilings stay 5/8 in. Type X where the M, P, E and layout sets draw a 1-hr floor: fire separation is not being changed (owner), so those sets and this one need one decision.",
-              "Tile floors need a stiff subfloor: the engineer confirms the joists (S-001) before the tile is ordered."]:
+              "Basement storage: drawn as sealed slab (FL-3; floor drain FD-B, DH-1). 'One floor everywhere' may mean LVP there too: the owner to confirm (a floating floor over a floor drain needs a cut-out and its grate)."]:
         y = cx.para(bg, X[2], y, t, 42, fs=5.0, lh=.118, bullet="•", gap=.05)
     cx.save(fig, number, pdf)
 
@@ -278,25 +282,14 @@ def floors(bg, x, y, i, tone, name, W=1.25, H=.95):
     _dot(bg, x + .12, y + H - .12, i); _cap(bg, x, y, name)
 
 
-def tiles(bg, x, y, i, kind, name, W=1.25, H=.95):
-    bg.add_patch(Rectangle((x, y), W, H, fc="#f3f3f1", ec=INK, lw=.5))
-    if kind == "subway":
-        for r in range(6):
-            off = .12 if r % 2 else 0
-            for c in range(-1, 6):
-                x0 = x + c * .25 + off
-                if x0 < x - .001 or x0 + .25 > x + W + .001: continue
-                bg.add_patch(Rectangle((x0, y + r * H / 6), .25, H / 6, fc="#ffffff", ec="#b8bcc2", lw=.3))
-    elif kind == "hex":
-        rr = .11
-        for r in range(8):
-            for c in range(7):
-                cxm = x + .08 + c * rr * 1.75 + (rr * .87 if r % 2 else 0); cym = y + .08 + r * rr * 1.5
-                if cxm + rr > x + W or cym + rr > y + H: continue
-                bg.add_patch(MPoly([(cxm + rr * math.cos(math.radians(60 * k + 30)), cym + rr * math.sin(math.radians(60 * k + 30))) for k in range(6)], closed=True, fc="#d6dbe0", ec="#aab0b7", lw=.3))
-    else:
-        for r in range(2):
-            for c in range(2): bg.add_patch(Rectangle((x + c * W / 2, y + r * H / 2), W / 2, H / 2, fc="#b9bdc0" if (r + c) % 2 else "#c4c8cb", ec="#8e9296", lw=.4))
+def tubkit(bg, x, y, i, name, W=1.25, H=.95):
+    """A 3-piece tub wall surround kit seen from the front: back panel between two end panels, molded shelves, over the tub."""
+    bg.add_patch(Rectangle((x, y), W, H, fc="#e9e6df", ec=INK, lw=.5))
+    bg.add_patch(Rectangle((x + .08, y + .06), W - .16, .2, fc="#ffffff", ec="#9aa0a6", lw=.4))                     # the tub's apron
+    for x0, w in ((x + .08, .18), (x + .26, W - .52), (x + W - .26, .18)):                                           # end, back, end
+        bg.add_patch(Rectangle((x0, y + .26), w, H - .34, fc="#fbfbfa", ec="#9aa0a6", lw=.4))
+    for yy in (.5, .66): bg.add_patch(Rectangle((x + W - .25, y + yy), .16, .05, fc="#eceeef", ec="#9aa0a6", lw=.3))    # molded shelves
+    bg.plot([x + .55, x + .55], [y + .62, y + .78], color="#8d939b", lw=.6); bg.add_patch(Circle((x + .55, y + .6), .035, fc="#b9bcc0", ec="#8d939b", lw=.3))   # valve trim, head
     _dot(bg, x + .12, y + H - .12, i); _cap(bg, x, y, name)
 
 
@@ -353,17 +346,17 @@ def samples_sheet(pdf):
     notes = [("Read with", ["F-001 (codes), F-002 (rooms)."]),
              ("How to use", ["Each picture has a letter and a number. Tell me", "the ones you like: A2, B1, C3 ... The picture is only", "an idea: a screen or print never shows a true", "colour or grain; order real samples before buying."])]
     fig, bg = cx.sheet(number, "Finish samples: pick by letter and number", "Front building · all levels", notes, scale="Not to scale · on 11 x 17")
-    cx.head(bg, "Samples: simple numbered pictures to choose from", "Floors, tile, paint, cabinets, counters, doors and hardware. Nothing is chosen yet: say the letter and number you want for each.")
+    cx.head(bg, "Samples: simple numbered pictures to choose from", "The floor is chosen (A). Tub wall kit, paint, cabinets, counters, doors and hardware: say the letter and number you want for each. No tile anywhere.")
     X0 = .8
     def group(x, y, title, sub): bg.text(x, y, title, fontsize=6.6, fontweight="bold", color=INK, va="center"); bg.text(x, y - .17, sub, fontsize=4.8, color=GREY, va="center")
-    # row 1: floors and tile
-    yy = 9.35; group(X0, yy + .25, "A  PLANK FLOOR (FL-1)", "Waterproof vinyl plank: four tones")
-    for k, (tone, nm) in enumerate([(("#d8b98a", "#cfae7c"), "Light oak"), (("#c19a63", "#b88f58"), "Natural"), (("#9a8a7a", "#8f7f6f"), "Gray-brown"), (("#5e4632", "#553e2c"), "Dark walnut")]):
-        floors(bg, X0 + k * 1.45, yy - 1.3, f"A{k + 1}", tone, nm)
-    group(7.0, yy + .25, "B  TILE (FL-2, WL-3, BS-1)", "Bath floor and walls, kitchen backsplash")
-    for k, (kind, nm) in enumerate([("subway", "White subway"), ("hex", "Gray hex"), ("large", "Large gray")]): tiles(bg, 7.0 + k * 1.45, yy - 1.3, f"B{k + 1}", kind, nm)
+    # row 1: the floor (chosen) and the tub wall kit
+    yy = 9.35; group(X0, yy + .25, "A  PLANK FLOOR (FL-1): CHOSEN", "NuCore Cedar Point, rigid-core, waterproof: every room, baths included (owner, 15 Dec 2026)")
+    floors(bg, X0, yy - 1.3, "A1", ("#c8a676", "#bf9c6b"), "Cedar Point (tone approximate)")
+    bg.text(X0 + 1.45, yy - .55, "One floor everywhere, no transitions\nbetween rooms: no tile, no thresholds.\nTone approximate: order the real sample.", fontsize=4.8, color=GREY, va="center", linespacing=1.4)
+    group(7.0, yy + .25, "B  TUB WALL KIT (WL-3)", "3-piece direct-to-stud surround over the 60 x 30 in. tub, white (e.g. Sterling STORE+)")
+    tubkit(bg, 7.0, yy - 1.3, "B1", "White, molded shelves")
     # row 2: paint
-    yy = 6.7; group(X0, yy + .25, "C  WALL PAINT (WL-1, WL-2)", "Washable eggshell; the ceilings are flat white")
+    yy = 6.7; group(X0, yy + .25, "C  WALL PAINT (WL-1, WL-2)", "Washable eggshell; satin in the baths and behind the kitchen counters; ceilings flat white")
     for k, (col, nm) in enumerate([("#f2efe8", "Warm white"), ("#d9d3c7", "Greige"), ("#c9d3c2", "Soft sage"), ("#c8d4de", "Pale blue"), ("#d8c7b8", "Sand"), ("#a7b0b7", "Slate gray")]):
         paint(bg, X0 + k * 1.2, yy - .95, f"C{k + 1}", col, nm)
     group(8.3, yy + .25, "G  DOOR AND CABINET HARDWARE", "Levers, knobs and pulls in one finish")
@@ -378,9 +371,9 @@ def samples_sheet(pdf):
     # picks
     bg.add_patch(Rectangle((X0, .75), 12.0, 1.55, fill=False, ec="#c9ced4", lw=.6))
     bg.text(X0 + .12, 2.12, "OWNER'S PICKS (fill in)", fontsize=6.4, fontweight="bold", color=INK, va="center")
-    for k, t in enumerate(["A  plank floor: ____", "B  tile (bath floor, tub wall, backsplash): ____", "C  paint (walls): ____", "D  cabinets: ____", "E  counters: ____", "F  interior doors: ____", "G  hardware: ____"]):
+    for k, t in enumerate(["A  plank floor: Cedar Point (chosen)", "B  tub wall kit (white): ____", "C  paint (walls): ____", "D  cabinets: ____", "E  counters: ____", "F  interior doors: ____", "G  hardware: ____"]):
         bg.text(X0 + .12 + (k % 4) * 3.0, 1.7 - (k // 4) * .4, t, fontsize=5.4, color=INK, va="center")
-    bg.text(X0 + .12, .95, "Cabinets and counters take the layout's sizes; the plank, tile and paint need no other choice to start. Tell me the picks and the F-002 schedule and F-001 are updated to them.", fontsize=4.8, color=GREY, va="center")
+    bg.text(X0 + .12, .95, "Cabinets and counters take the layout's sizes; the floor is chosen and the paint needs no other choice to start. Tell me the picks and the F-002 schedule and F-001 are updated to them.", fontsize=4.8, color=GREY, va="center")
     cx.save(fig, number, pdf)
 
 

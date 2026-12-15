@@ -446,7 +446,7 @@ def combined(pdf, lvl):
 
 
 # ---------------------------------------------------------------------------------------------- PB-001
-FX = [("Toilet, 1.28 gpf tank", 3, 2, "1/2", "-", "3", "2", 3, 2.2), ("Lavatory", 3, 2, "1/2", "1/2", "1-1/2 (2 in. drain)", "1-1/2", 1, .7), ("Tub / shower, pressure-balanced valve", 3, 2, "1/2", "1/2", "1-1/2", "1-1/2", 2, 1.4),
+FX = [("Toilet, 1.28 gpf tank", 3, 2, "1/2", "-", "3", "2", 3, 2.2), ("Lavatory", 3, 2, "1/2", "1/2", "1-1/2 (2 in. drain)", "1-1/2", 1, .7), ("Tub / shower: P-B valve, trim kit with head", 3, 2, "1/2", "1/2", "1-1/2", "1-1/2", 2, 1.4),
       ("Kitchen sink", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4), ("Dishwasher (through the sink)", 1, 1, "-", "1/2", "-", "-", 0, 1.4), ("Washer box, 2 in. standpipe", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4),
       ("Hose bibb, frost-proof", 1, 0, "1/2", "-", "-", "-", 0, 2.5),
       ("Floor drain FD-B, DH-1's condensate (air gap)", 1, 0, "-", "-", "2", "1-1/2", 2, 0)]
@@ -499,6 +499,11 @@ def notes_sheet(pdf):
          "Condensate (the two air handlers' coils; no neutralizer, no furnace) and the two heaters' pan drains, OVERSIZED ON PURPOSE (owner: never a clog): 1 in. PVC branches with a cleanout tee at each trap, to ONE 2 in. PVC stack "
          "exposed in the closets' back corner (a capped cleanout tee at its top), a 2 in. line through the basement's joists with a cleanout at each turn, ending open (air gap) over its OWN receptor CR: a 2 in. standpipe with a trap "
          "and a vent, beside the basement washer box. Nothing else drains into it. PLUMBER TO CONFIRM the shared stack.",
+         "Fixtures and finishes (owner, 15 Dec 2026): each tub is a 60 x 30 in. alcove tub with a tile flange (American Standard Princeton or equal) under a 3-piece DIRECT-TO-STUD tub wall surround kit "
+         "(e.g. Sterling STORE+ 60 x 30 in., 59-1/4 in. tall, composite): no tile and no cement board; studs and blocking as the kit's instructions ask; confirm the kit is made for that tub's flange (or use "
+         "the kit maker's matching tub). The kit's top is 73-1/4 in. over the floor (the Princeton's rim 14 in. + 59-1/4 in.), so the shower's walls clear the 72 in. of IRC R307.2. The shower head comes "
+         "with the tub / shower valve's trim kit (valve body to suit that trim). One floating LVP floor in every room, baths included: each toilet sits ON the finished LVP, its closet flange at a height to suit "
+         "it. The basement W/D closet's washer box and standpipe serve ONE 24 in. ventless washer / dryer combo (120 V): no dryer vent there.",
          "Testing: water 100 psi (or 50 psi air where the PEX maker allows), drains and vents 10 ft of water or 5 psi air: each 15 min with the inspector, before anything is covered."]
     y = 9.72
     for i, t in enumerate(G):

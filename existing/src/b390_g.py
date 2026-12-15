@@ -59,7 +59,11 @@ def cover(pdf):
         "Dimensions are clear, finish face to finish face, in feet and inches. New partitions: 2x4 at 16 in. o.c.; 2x6 where a tub valve, toilet or a stack is in the wall.",
         "With the walls open: insulate outside walls and the attic slopes, air-seal, and fire-block balloon-framed stud bays at each floor.",
         "Between flats: 5/8 in. type X board on ceilings and on walls shared with the stair, sound batts in the floor, firestop every pipe, duct and cable hole.",
-        "Board: 1/2 in. on walls, 5/8 in. type X on ceilings and mechanical closets; cement board at tubs, moisture-resistant board in the rest of each bath.",
+        "Board: 1/2 in. on walls, 5/8 in. type X on ceilings and mechanical closets; moisture-resistant board in each bath.",
+        "Tubs: a 3-piece direct-to-stud wall kit (e.g. Sterling STORE+, 59-1/4 in.: top 73-1/4 in. on a 14 in. tub, over R307.2's 72 in.), no cement board.",
+        "Finishes (owner, 15 Dec 2026): NO TILE. One rigid-core LVP (NuCore Cedar Point) in every room, baths, laundries, kitchens and",
+        "mech. closets included. Continuous floor, no transitions; follow the maker's max run / expansion gap rules, undercut door casings,",
+        "quarter round or base covers the gap. Toilets set on the finished LVP. Kitchens: no backsplash tile, washable satin paint.",
         "Closets: one shelf and rod. Doors 6'-8\" high as scheduled. Have the cut and separating attic rafters (inspection report) repaired while the attic is open.",
         "Furniture (queen beds 5'-0\" x 6'-8\", desks, couches) is drawn to show that it fits; it is not part of the work."], fs=6.4, lh=0.165)
     bg.text(8.9, 9.45, "SHEET INDEX", fontsize=6.6, fontweight="bold", color=INK, va="center")

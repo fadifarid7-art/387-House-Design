@@ -590,8 +590,8 @@ def notes_sheet(pdf):
     def row(tag, name, desc, k):
         ks = k if isinstance(k, tuple) else (k,); n = [sum(len(fxs(fl, k_)) for fl in lv for k_ in ks) for _, lv in FLATS]; return [tag, name, desc] + n + [sum(n)]
     rows = [["Tag", "Fixture", "Description and rough-in (all new)", "Lower", "Middle", "Upper", "Total"],
-            row("T", "Bathtub", "60 x 30 in. alcove tub, pressure-balance valve; 1-1/2 in. trap, 2 in. drain; access panel, or glued waste + overflow where none", "tub"),
-            row("WC", "Toilet", "1.28 gal per flush, elongated (attic: round-front), 12 in. rough-in; 3 in. drain; 1/2 in. cold", "wc"),
+            row("T", "Bathtub", "60 x 30 tub, tile flange; 3-piece direct-to-stud wall kit, no tile; P-B valve, trim kit w/ head; 1-1/2 in. trap; panel or glued waste", "tub"),
+            row("WC", "Toilet", "1.28 gpf, elongated (attic: round-front), 12 in. rough-in, set on the finished LVP (flange to suit); 3 in. drain; 1/2 in. cold", "wc"),
             row("L", "Lavatory", "Vanity (21 to 36 in.: A sheets), lavatory and faucet; 1-1/4 in. trap, 1-1/2 in. drain; 1/2 in. hot + cold", "van"),
             row("KS", "Kitchen sink", "Sink and faucet; 1-1/2 in. P-trap, 2 in. drain; vent or air admittance valve; 1/2 in. hot + cold", "sinkbase"),
             row("DW", "Dishwasher hookup", "Hot off the sink stop; drain hose to the sink tailpiece above the trap, with a high loop", "dw"),

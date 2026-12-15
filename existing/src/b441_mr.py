@@ -11,7 +11,7 @@ faces north (the deck, 390), x = 0 faces east (the first-floor doors, the outsid
 Layers ("spaces"), each checked for real duct widths (bands):
   'B'  = below the basement's ceiling joists (unfinished, owner): only the scanned south half (y 14.46 to 29.95). AH-1 (DOWNFLOW, in the
          closet above) blows into a plenum on the basement bath's ceiling; the trunk and every unit-1 branch hang here (7'-0" in the living
-         room and bedroom), with the basement fans and the basement dryer.
+         room and bedroom), with the basement fans (no basement dryer duct: the basement's washer / dryer is a ventless combo).
   'Bj' = in the basement's ceiling joists (the first floor's floor): the floor registers' boots, the stacks' feet, AH-1's
          supply opening.
   '1'  = the first-floor ceiling = the 1-hr floor between the units (IRC R302.3): in the closet, the one firestopped 2 in. drain stack (exposed, no chase; Apt B's condensate and pan drain go down it). The two
@@ -174,8 +174,8 @@ DRY_OUT_Z = 0.5                                            # a 24 in. under-coun
 DRY_SRC = (KDRY[2] - .25, 14.2)                            # the dryer's outlet, at its back (both floors)
 DRY_RISE_X = (DRY_SRC[0], DRY_SRC[0] + .5)                 # DV-1 turns up right behind the dryer, in the first 6 in. of the corner cabinet
 DRY_CAP = (30.94, 14.2)                                    # the west wall, where a dryer vents today (owner, 3 Dec 2026)
-DRYERS = [dict(tag="DV-1B", unit="1", fl="B", fp=(28.23, 15.0, 30.38, 17.3), space="B", rise=3.6, behind=True, src=(29.3, 15.1)),
-          dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
+# the basement W/D closet: ONE 24 in. ventless washer / dryer combo, 120 V (owner, 15 Dec 2026): no DV-1B, no duct, no cap
+DRYERS = [dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
           dict(tag="DV-2", unit="2", fl="2", fp=KDRY, space="2", layer="R2", rise=0.0, el90=1, src=DRY_SRC, cap_z=0.5, owner=True)]     # straight through the corner cabinet, out
 HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall at its west end, clear of HP-1 (13 Dec 2026)
          dict(tag="RH-1B", unit="1", fl="B", x=7.8, ducted=False),
@@ -187,7 +187,6 @@ HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up
 # vents today (owner, 3 Dec 2026): under 3 ft from the county's lot line and from the kitchen windows, so both are FLAGGED, not refused.
 EXH_PATH = {"EF-1D": [(8.4, 17.45), (7.2, 17.45), (7.2, 29.95)],                  # south wall, west of the walk to the basement door
             "EF-1C": [(24.4, 17.28), (29.4, 17.28), (29.4, 26.125), (30.94, 26.125)],  # west wall, low
-            "DV-1B": [(29.3, 15.1), (30.2, 15.1), (30.2, 24.625), (30.94, 24.625)],    # west wall, low
             "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in bath 2's dropped ceiling
             "DV-1": [DRY_SRC, DRY_CAP], "DV-2": [DRY_SRC, DRY_CAP]}
 EXH2 = {"EF-2A": ("A", [(3.07, 17.6), (0.0, 17.6)]),                                  # attic, 3 ft east, out the east gable wall

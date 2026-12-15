@@ -458,8 +458,7 @@ def circuits():
     ckt(pn, "FR", "Refrigerator", 20, 1, "DF", "Fixed appliances", va=720)
     ckt(pn, "HD", "Range hood RH-1B (recirculating)", 15, 1, "DF", "Fixed appliances", va=150)
     ckt(pn, "RNG", "Electric range, 50 A receptacle", 50, 2, "GFCI", "Range", va=12000)
-    ckt(pn, "WSH", "Washer", 20, 1, "DF", "Kitchen and laundry", va=1500)
-    ckt(pn, "DRY", "Electric dryer, 30 A receptacle", 30, 2, "GFCI", "Dryer", va=5500)
+    ckt(pn, "WSH", "Washer / dryer combo, 24 in. ventless, 120 V 10 A", 20, 1, "DF", "Kitchen and laundry", va=1500)   # owner, 15 Dec 2026: ONE all-in-one, no 240 V dryer circuit
 
 
 SPB_MAIN = 100
@@ -563,8 +562,7 @@ def basement_devices(fl):
     dev(fl, "R", (11.0, 14.78), (0, 1), C(fl, "FR"), tag="REF")
     dev(fl, "R", (7.8, 14.78), (0, 1), C(fl, "RNG"), tag="50A")
     dev(fl, "J", (8.7, 15.8), (0, 0), C(fl, "HD"), tag="HOOD")
-    dev(fl, "R", (28.8, 14.78), (0, 1), C(fl, "WSH"), tag="W")
-    dev(fl, "R", (29.9, 14.78), (0, 1), C(fl, "DRY"), tag="30A")
+    dev(fl, "R", (29.33, 14.78), (0, 1), C(fl, "WSH"), tag="W")                              # the ventless washer / dryer combo, behind it (no dryer receptacle)
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
     dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
     dev(fl, "R", mr.DH["plug"], (-1, 0), ("P-1", "DH"), tag="DH")                                 # DH-1's receptacle, on the storage's west wall behind the unit (dedicated, GFCI, P-1)

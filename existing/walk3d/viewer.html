@@ -49,7 +49,7 @@ canvas{display:block;width:100%;height:100%}
 </div>
 <div id="info"><div class="card" role="dialog" aria-label="About this model"><h2>About this walkthrough</h2>
 <p>This is the layout <b>as proposed after the gut</b>: the walls, doors, bathrooms and kitchens from the drawings, with new finishes. It is a visual aid, not a construction drawing.</p>
-<ul><li><span class="sw" style="background:#c8924a"></span>Honey oak plank floors throughout (bathrooms and mechanical closets are tile).</li>
+<ul><li><span class="sw" style="background:#c8924a"></span>One oak-look vinyl plank (LVP) floor in every room, bathrooms, laundries and mechanical closets included; no tile anywhere.</li>
 <li><span class="sw" style="background:#f6f4ef"></span>White walls, ceilings and trim.</li>
 <li><span class="sw" style="background:#7f858c"></span>Grey cabinets with <span class="sw" style="background:#fafaf8"></span>white counters.</li></ul>
 <p><b>Drawn from the plans:</b> wall positions, door and window openings, fixtures, counters, appliances, beds.</p>
@@ -261,8 +261,8 @@ function buildLevel(lv,ctx){
       var r=roomOf(b),rc=r?[(r.rect[0]+r.rect[2])/2,(r.rect[1]+r.rect[3])/2]:[cx,cy];
       if(Math.abs(x1-x0)<Math.abs(y1-y0)){var side=Math.abs(x0-rc[0])<Math.abs(x1-rc[0])?x0:x1;var cl=(y1-y0)*.34;L.box("curtain",side-.03,y1-cl,1.6,side+.03,y1-.08,6.4);L.box("chrome",side-.04,y0,6.45,side+.04,y1,6.52)}
       else{var sy=Math.abs(y0-rc[1])<Math.abs(y1-rc[1])?y0:y1;var cl2=(x1-x0)*.34;L.box("curtain",x1-cl2,sy-.03,1.6,x1-.08,sy+.03,6.4);L.box("chrome",x0,sy-.04,6.45,x1,sy+.04,6.52)}
-      // tiled surround on the three walls above the tub
-      L.box("tile",x0,y0-.02,1.55,x1,y0+.0,6.4);}
+      // the white direct-to-stud tub wall kit (59-1/4 in.) on the wall above the tub: no tile
+      L.box("white",x0,y0-.02,1.55,x1,y0+.0,1.55+59.25/12);}
     else if(t==="wc"){var ow=orient(b,f.face||"y+"),ww=ow.w,wd2=ow.d;lbox(L,"white",ow,[ww/2-.62,wd2-.62,.9,ww/2+.62,wd2,2.55]);lbox(L,"steel",ow,[ww/2-.14,wd2-.7,2.4,ww/2+.14,wd2-.62,2.5]);
       var bp=ow.pt(ww/2,wd2-1.35);L.cyl("white",bp[0],bp[1],0,1.3,.62,.78,18);L.cyl("white",bp[0],bp[1],1.3,1.42,.68,.84,18);lbox(L,"white",ow,[ww/2-.3,wd2-1.0,0,ww/2+.3,wd2-.4,.95])}
     else if(t==="van"){L.box("cab",x0,y0,0.3,x1,y1,2.82);L.box("cabd",x0+.03,y0+.03,0,x1-.03,y1-.03,.3);L.box("counter",x0-.03,y0-.03,2.82,x1+.03,y1+.03,2.98);
@@ -330,15 +330,15 @@ function counter(L,lv,f){var b=f.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],bk=f.back,h
   L.box("cab",x0,y0,.3,x1,y1,2.88);L.box("cabd",x0+.04,y0+.04,0,x1-.04,y1-.04,.3);L.box("counter",x0-.02,y0-.02,2.88,x1+.02,y1+.02,3.04);
   cabFront(L,f,.3,2.88);
   if(!bk)return;
-  // tile backsplash and upper cabinets on the wall behind, skipping any window and the range hood
+  // upper cabinets on the wall behind (no backsplash tile: the painted wall shows), skipping any window and the range hood
   var alongX=(bk==="y-"||bk==="y+"),a0=alongX?x0:y0,a1=alongX?x1:y1,wl=bk==="y-"?y0:bk==="y+"?y1:bk==="x-"?x0:x1;
   var wins=windowsAt(lv,alongX?"h":"v",wl+(bk==="y-"||bk==="x-"?-.17:.17),a0,a1);
   var spans=[[a0,a1]];wins.forEach(function(w){var n=[];spans.forEach(function(s){if(w.a1+.15<=s[0]||w.a0-.15>=s[1])n.push(s);else{if(w.a0-.15>s[0])n.push([s[0],w.a0-.15]);if(w.a1+.15<s[1])n.push([w.a1+.15,s[1]])}});spans=n});
   var sg=bk==="y-"||bk==="x-"?-1:1,d0=sg<0?-.02:.02;
   spans.forEach(function(s){if(s[1]-s[0]<.6)return;
-    if(alongX){var yy=bk==="y-"?y0:y1;L.box("subway",s[0],yy+(sg<0?-.06:0),3.04,s[1],yy+(sg<0?0:.06),4.4);L.box("cab",s[0],yy+(sg<0?-1.0:0),4.5,s[1],yy+(sg<0?0:1.0),h-1.0);
+    if(alongX){var yy=bk==="y-"?y0:y1;L.box("cab",s[0],yy+(sg<0?-1.0:0),4.5,s[1],yy+(sg<0?0:1.0),h-1.0);
       var n=Math.max(1,Math.round((s[1]-s[0])/1.5));for(var i=1;i<n;i++){var u=s[0]+(s[1]-s[0])*i/n;L.box("cabd",u-.012,yy+(sg<0?-1.02:1.0),4.55,u+.012,yy+(sg<0?-1.0:1.02),h-1.05)}}
-    else{var xx=bk==="x-"?x0:x1;L.box("subway",xx+(sg<0?-.06:0),s[0],3.04,xx+(sg<0?0:.06),s[1],4.4);L.box("cab",xx+(sg<0?-1.0:0),s[0],4.5,xx+(sg<0?0:1.0),s[1],h-1.0);
+    else{var xx=bk==="x-"?x0:x1;L.box("cab",xx+(sg<0?-1.0:0),s[0],4.5,xx+(sg<0?0:1.0),s[1],h-1.0);
       var m=Math.max(1,Math.round((s[1]-s[0])/1.5));for(var j=1;j<m;j++){var v=s[0]+(s[1]-s[0])*j/m;L.box("cabd",xx+(sg<0?-1.02:1.0),v-.012,4.55,xx+(sg<0?-1.0:1.02),v+.012,h-1.05)}}})}
 function bed(L,f){var b=f.box,x0=b[0],y0=b[1],x1=b[2],y1=b[3],hd=f.head;
   // local frame: head at the back (local y = depth), front = foot

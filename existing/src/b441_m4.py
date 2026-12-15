@@ -17,7 +17,7 @@ import b441_draft as d
 import b441_mq as mq
 import b441_mr as mr
 import r3d
-from r3d import BOARDS, CONCRETE, EARTH, GRASS, METAL, PLAIN, SIDING, TILE, R3
+from r3d import BOARDS, CONCRETE, EARTH, GRASS, METAL, PLAIN, SIDING, R3
 
 AZ, EL = -117, 40
 CUT = 4.0                                            # the walls are cut this far above each floor
@@ -63,12 +63,9 @@ def level(sc, fl, z, glass=(), slab=1.0, fixtures=True, names=True):
     L = mq.layout(fl); shell = Polygon(d.SHELL[fl]); fo = sc.obj()
     bsm = fl == "B"
     for r in rects_of(shell): sc.box(r[0], r[1], z - slab, r[2], r[3], z, "#b9b6ae" if bsm else WOODE, obj=fo, fam=("slab", fl), top="#cfcdc7" if bsm else "#dcc7a2", top_mat=CONCRETE if bsm else BOARDS)
-    tiles = {}
-    for name, r, *_ in L["rooms"]:
+    for name, r, *_ in L["rooms"]:                    # one plank floor everywhere, baths included (owner, 15 Dec 2026: no tile)
         nm = name.split("(")[0].replace("\n", " ").strip()
-        if nm.startswith(("Bath", "Laundry")) and not bsm:
-            to = sc.obj(); sc.box(r[0] - .16, r[1] - .16, z, r[2] + .16, r[3] + .16, z + .012, "#e6e8e5", obj=to, mat=TILE, sides=("top",)); tiles[nm] = to
-        if names and nm and not nm.startswith("Mech.") and (r[2] - r[0]) * (r[3] - r[1]) >= 14: sc.names.append((tuple(r), z + .02, nm.upper(), tiles.get(nm, fo)))
+        if names and nm and not nm.startswith("Mech.") and (r[2] - r[0]) * (r[3] - r[1]) >= 14: sc.names.append((tuple(r), z + .02, nm.upper(), fo))
     gl = unary_union([g for g, _a, _b in glass]) if glass else None
     W = mr.wall_shape(fl)
     for a, b, c, e in rects_of(W.difference(gl) if gl is not None else W): sc.box(a, b, z, c, e, z + CUT, WALLC, fam=("wall", fl), top=CUTC)
@@ -112,7 +109,7 @@ def fixture(sc, f, z):
     elif k == "ref":
         x0, y0, x1, y1 = f[1:5]; sc.box(x0, y0, z, x1, y1, z + 5.7, "#dfe2e6")
     elif k == "wd":
-        x0, y0, x1, y1 = f[1:5]; sc.box(x0, y0, z, x1, y1, z + 6.2, "#f4f4f2")
+        x0, y0, x1, y1 = f[1:5]; sc.box(x0, y0, z, x1, y1, z + 33.5 / 12, "#f4f4f2")          # the basement's 24 in. ventless washer / dryer combo, 33.5 in. high
     elif k == "shelf":
         x0, y0, x1, y1 = f[1:5]
         for zz in (1.4, 2.8, 4.2): sc.box(x0, y0, z + zz, x1, y1, z + zz + .08, "#e3d3b3")

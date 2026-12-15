@@ -285,7 +285,7 @@ def plan_sheet(pdf, fl, light):
         for x in ed.DEV[fl]:
             if x["k"] == "FL" and x["tag"]: P.label(x["p"], x["tag"], FD, r0=.6, fs=3.0, rmax=2.5, bold=False, lead=.9)
             if x["k"] == "FAN": P.label(x["p"], "EF-1D, continuous", FD, r0=.6, fs=3.0, bold=False, lead=.9)
-    legend_block(bg, LEG_L if light else LEG_P, over=OVER)
+    legend_block(bg, LEG_L if light else LEG_P, over=OVER if fl != "B" else dict(OVER, Q="240 V receptacle: range 50 A (no dryer here:\nthe W/D is a 120 V ventless combo)"))
     save(fig, number, pdf)
 
 
@@ -367,7 +367,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Design intent for the owner's review: the licensed electrician confirms the sizes, pulls the permit and arranges the service with the utility.",
        "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, panel SP-B in the basement: separate panels on the one meter, each with its own service disconnect at the meter, so nothing on P-1 can switch the basement off; owner); Apt B = second floor "
        "(panel P-2). Each has its own meter outside on the south wall beside the basement door, where the meters are today (owner). Apt A's meter feeds two service disconnects side by side, MB-A1 (P-1) and MB-A2 (SP-B); Apt B's has MB-B. The utility confirms the new socket.",
-       "ALL-ELECTRIC (owner, 14 Dec 2026): heat pumps with electric backup heat, electric water heaters, ranges and dryers; no gas service. Loads (EB-002): NEC 220 Part III (standard) for every panel, unit and the service, "
+       "ALL-ELECTRIC (owner, 14 Dec 2026): heat pumps with electric backup heat, electric water heaters, ranges and dryers; no gas service. Laundry: a 24 in. washer and a vented 30 A, 240 V dryer under each first- and second-floor kitchen counter; the basement's W/D closet has ONE 24 in. ventless washer / dryer combo (120 V, 10 A; owner, 15 Dec 2026) on SP-B's 20 A laundry circuit, so SP-B has no dryer circuit. Loads (EB-002): NEC 220 Part III (standard) for every panel, unit and the service, "
        "and the optional methods: 220.82 for Apt B (its whole load on one feeder, FB), 220.85 / 220.84 for the service. 220.82 is NOT allowed for Apt A (its load is on two sets of conductors, P-1 and SP-B), "
        "and 220.84 asks the same of every unit; the lower LEGAL result sizes each: " + ", ".join(f"{_M[k]} {q.METHOD[k].split(' (')[0]}" for k in ("P-1", "SP-B", "B")) + f", the service {q.SVC_METHOD.split(' (')[0]}. "
        "Each main is sized so the calculated load is 90 % of it or less, as at 390.",
@@ -681,7 +681,7 @@ def revit_panel(bg, pn, x0, ytop):
             fac = "10 kVA at 100 %, rest at 40 %" if sub else ("into the 220.82(B) total" if dem is None else "HP + 65 % of strips (220.82(C))")
         else:
             fac = {True: "3 kVA at 100 %, rest at 35 %"}.get(sub) or ("into the Table 220.42 subtotal" if dem is None else "75 % (220.53)" if nm.startswith("Fixed") else
-                   "100 %, 5 kVA min. (220.54)" if nm.startswith("Clothes") else "Table 220.55 Column C" if nm.startswith("Range") else "larger of heat / cool (220.60)")
+                   ("none: ventless combo on laundry" if not load else "100 %, 5 kVA min. (220.54)") if nm.startswith("Clothes") else "Table 220.55 Column C" if nm.startswith("Range") else "larger of heat / cool (220.60)")
         for i, t_ in enumerate([lab_, f"{load:,.0f} VA", fac, f"{dem:,.0f} VA" if dem is not None else ""]): cell(x0 + sum(cw[:i]), yc, cw[i], rh, t_, bold=sub, ha="left" if i == 0 else "center")
         yc -= rh
     tc = sum(VA[key] for key in slots); xp = x0 + sum(cw) + .35; wp = tw - (xp - x0)

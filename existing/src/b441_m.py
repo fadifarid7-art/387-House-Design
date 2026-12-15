@@ -665,7 +665,7 @@ def plan_sheet(pdf, fl):
         col_ = kn[3] if len(kn) > 3 else SUP
         if P.keynote(i + 1, kn[1], kn[2], col=col_) is None and P.keynote(i + 1, kn[1], kn[2], col=col_, reach=16) is None:
             P.keynote(i + 1, kn[1], kn[2], col=col_, reach=16, strict=False)
-    keys = {"B": {"trunk", "ownbr", "thru", "bay", "reg", "freg", "stack", "ret", "tg", "bd", "exh", "dry", "panel", "ground"},
+    keys = {"B": {"trunk", "ownbr", "thru", "bay", "reg", "freg", "stack", "ret", "tg", "bd", "exh", "panel", "ground"},
             "1": {"reg", "freg", "stack", "ret", "tg", "exh", "dry", "crd", "chase", "ls", "keep", "T", "panel"},
             "2": {"trunk", "br", "reg", "creg", "ret", "tg", "jump", "exh", "dry", "chase", "ls", "keep", "T", "panel"}}[fl]
     y = legend(bg, 9.85, 9.85, keys) - .08
@@ -699,9 +699,9 @@ def keynotes(fl, L):
                 ("Down the closets' open back corner (firestopped at the 1-hr floor): ONE 2 in. drain stack (oversized, owner) for the two air handlers' coil condensate and the "
                  "two heaters' pan drains, to its own trapped receptor by the washer box, ending open over it (air gap, PB-201). No gas, no neutralizer. "
                  "Keep the float switches (M1411.3.1.1).", box(*mr.LINES2), None, BLUE),
-                ("Caps, each on its nearest usable wall (owner): EF-1D on the south wall (the east wall has the stair); EF-1C, DV-1B in the west wall's south 6 ft "
+                ("Caps, each on its nearest usable wall (owner): EF-1D on the south wall (the east wall has the stair); EF-1C in the west wall's south 6 ft "
                  "(north of it the ground is too high: a cap needs 1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
-                 "No appliance vent anywhere (all-electric). No line set in the basement: each runs on its own floor's "
+                 "No dryer vent here: the W/D closet's washer / dryer is ONE 24 in. ventless combo (120 V, owner; HBWD270 or equal). No appliance vent anywhere (all-electric). No line set in the basement: each runs on its own floor's "
                  "ceiling (MB-102, MB-103).", Point(30.94, 25.4), None, EXH),
                 ("Joists: exposed, north-south (owner, 11 Dec 2026), not yet measured. ASSUMED 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Measure them in the basement before ordering.", None, (4.0, 20.0), AMB),
@@ -785,7 +785,7 @@ def gen():
         "One HEAT-PUMP split per apartment: an outdoor heat pump (Goodman GLZS4B, R-32, single stage, top discharge, in the open notch behind the kitchens) and an indoor air "
         "handler with ELECTRIC BACKUP HEAT (auxiliary and emergency heat strips) in place of the furnace and coil. ROOM SWAP (owner): each apartment's air handler and water heater stand in a mech. closet where the W/D and linen were, one closet "
         "over the other and both over the basement, doors to the hall, the kitchen side closed. LAYOUT DRAFT 14 (owner): bath 1 in bedroom 1's north-east corner; no laundry room: a 24 in. washer "
-        "and vented dryer under each kitchen's south counter. The pantry is gone; the basement storage is one full room with only the dehumidifier DH-1 in it. AH-1 is DOWNFLOW into a plenum on "
+        "and vented dryer under each kitchen's south counter. The basement's W/D closet: one 24 in. ventless washer / dryer combo, no vent. The pantry is gone; the basement storage is one full room with only the dehumidifier DH-1 in it. AH-1 is DOWNFLOW into a plenum on "
         "the basement ceiling; AH-2 is UPFLOW on a return platform, into the attic. Apt A is ONE zone (owner): thermostat T-1 on the first floor, "
         "the branches set by manual balancing dampers. ELECTRIC water heaters (owner), 240 V. Electric ranges and dryers. Mountaineer Gas removes the meters and caps the service (PB-001).",
         f"Heat pumps: below the balance point the thermostat adds the AUXILIARY HEAT strips to the compressor (Apt A {A1['kw']} kW, Apt B {A2['kw']} kW: each at least the design "
@@ -828,15 +828,15 @@ def gen():
         "Outside caps (IRC M1504.3): 3 ft from lot lines, windows, doors and the gable vent (no appliance air intakes: all-electric); wall "
         "caps 1'-6\" or more above grade; none onto a walk, the stair, the deck or an outdoor unit (R303.5.2). EACH FAN GOES OUT ITS NEAREST USABLE WALL (owner). "
         "First-floor baths: straight out the east wall (EF-1A, 10 ft over the stair) and the west wall (EF-1B: 2.9 ft from the county lot line, FLAGGED: survey and the "
-        "city's OK before cutting). Apt B's baths: through the attic and out the gable walls, EF-2A east, EF-2B west. The basement's three "
+        "city's OK before cutting). Apt B's baths: through the attic and out the gable walls, EF-2A east, EF-2B west. The basement's two fans "
         "stay where they were: the west wall's ground is too high for a cap except in its south 6 ft, and the east wall has the outside stair, so the south wall is "
         "EF-1D's nearest. RH-1 and RH-2 go out the wall behind each range. The west and south walls are 3 to 4 ft from the county lot lines: survey before cutting. "
         "DV-1 and DV-2: see Dryers.",
-        "Dryers (electric, all vented): 4 in. rigid smooth metal duct, no screws through it, 8 ft max. transition, to a dryer cap with a damper; 35 ft equivalent max. "
+        "Dryers (electric): the two apartments' 24 in. dryers are vented: 4 in. rigid smooth metal duct, no screws through it, 8 ft max. transition, to a dryer cap with a damper; 35 ft equivalent max. "
         "with smooth long-radius elbows, 1'-9\" each (IRC Table M1502.4.5.1), every rise counted from the dryer's outlet. DV-1 and DV-2 (under the "
         "kitchens' south counters): through the corner cabinet and out the WEST wall where a dryer vents today (owner); DV-1 rises 1'-3\" right behind the dryer, to "
         f"clear the ground; the sink's drain and water share that cabinet by height (PB-502, 503). FLAGGED: the caps are {dv1['lot']:.1f} ft from the county lot line (3 ft, M1504.3) and {dv1['open']:.1f} / {dv2['open']:.1f} ft from the kitchen windows "
-        "(3 ft if they open, M1502.3): survey and the city's OK before cutting. DV-1B (basement): to the west wall. Range hoods "
+        "(3 ft if they open, M1502.3): survey and the city's OK before cutting. The basement's washer / dryer is ONE 24 in. ventless combo (120 V; owner, 15 Dec 2026): no duct, no cap. Range hoods "
         "300 CFM max.: RH-1, RH-2 ducted 6 in. out the recess's north wall; RH-1B recirculating (EF-1D is that kitchen's exhaust).",
         "No appliance venting (all-electric): no vent or intake pipes, no appliance roof kits or boots; the only roof penetrations are the two plumbing vents. Condensate (no "
         "neutralizer) and the heaters' pan drains (1 in., P2801.6.2) go down the closets' 2 in. drain stack to its own trapped receptor in the basement (air gap, PB-201); a float "

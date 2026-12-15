@@ -29,7 +29,7 @@ DOOR_H = 6.67           # 6'-8" door head
 SILL, HEAD = 2.6, 6.5   # window sill and head (ASSUMED: the scan gives widths only)
 CELL = .25              # walking grid (ft)
 RAD = .7                # how close to anything the walker may come (ft)
-TILE_ROOMS = ("Bath", "Mech")
+WET_ROOMS = ("Bath", "Mech")     # wet rooms (no rugs, no walking-node there); their floor is the same plank as everywhere (owner, 15 Dec 2026: one LVP floor, no tile)
 
 
 def rnd(v, n=3):
@@ -87,7 +87,7 @@ def level(fl, h, label, entrance):
     for name, rect, kind, extra in L["rooms"]:
         nm = name.replace("\n", " ").strip() or "Laundry closet"
         nm = nm.split(" (")[0]
-        rooms.append(dict(name=nm, rect=[rnd(v) for v in rect], floor="tile" if nm.startswith(TILE_ROOMS) else "oak", small=kind == "small"))
+        rooms.append(dict(name=nm, rect=[rnd(v) for v in rect], floor="oak", wet=nm.startswith(WET_ROOMS), small=kind == "small"))
     fx = []
     for f in L["fx"]:
         t = f[0]

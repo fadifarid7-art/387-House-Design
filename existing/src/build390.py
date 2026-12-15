@@ -748,9 +748,10 @@ def attic_section(ax, X0=2.6, Y0=23.5):
     for yy in np.arange(5.75, 5.0, -0.12):                                                                                        # eave insulation behind the old knee wall
         line([(yy, 0.15), (yy - 0.1, sl(yy) - 0.15)], color="#c9b98e", lw=0.35, zorder=3.5)
 
-    # ---- tub, cut across its width, with tile on the far end wall
-    poly([(14.0, 1.5), (11.5, 1.5), (11.5, 6.5), (14.0, 6.5)], fc="#f4f6f8", ec="#9aa3ad", lw=0.3, zorder=4.2)                  # tile surround
-    for zz in np.arange(2.0, 6.45, 0.5): line([(14.0, zz), (11.5, zz)], color="#d5dbe1", lw=0.25, zorder=4.3)
+    # ---- tub, cut across its width, with the direct-to-stud tub wall kit's back panel on the far wall (owner, 15 Dec 2026: no tile, no cement board)
+    KIT_TOP = 1.5 + 59.25 / 12                                                                                                    # a 59-1/4 in. kit on the rim
+    poly([(14.0, 1.5), (11.5, 1.5), (11.5, KIT_TOP), (14.0, KIT_TOP)], fc="#fbfbfa", ec="#9aa3ad", lw=0.4, zorder=4.2)          # surround kit (one piece, white)
+    for zz in (4.3, 4.9): poly([(13.95, zz), (13.55, zz), (13.55, zz + 0.07), (13.95, zz + 0.07)], fc="#eceeef", ec="#9aa3ad", lw=0.25, zorder=4.3)   # molded shelves
     poly([(14.0, 0), (11.5, 0), (11.5, 1.5), (14.0, 1.5)], fc="white", ec=FXN, lw=0.8, zorder=5)                               # tub shell
     poly(_spline([(11.72, 1.5), (11.8, 0.9), (11.95, 0.35), (12.3, 0.22), (13.2, 0.22), (13.55, 0.4), (13.78, 1.0), (13.82, 1.5)], 6),
          fc="#eef4fb", ec=FXN, lw=0.5, zorder=5.1)                                                                                # basin, sloped back
@@ -790,7 +791,7 @@ def attic_section(ax, X0=2.6, Y0=23.5):
 
     # ---- dimensions and notes
     height(11.43, 7.75, "7'-9\"", 7.0); height(5.25, sl(5.63), "5'-7\"", 2.6)
-    note(12.75, 0.75, "60 in. tub"); note(12.75, 4.0, "tile"); note(11.9, 6.75, "rod", fs=3.2)
+    note(12.75, 0.75, "60 in. tub"); note(12.75, 3.4, "tub wall kit,\ndirect to stud,\n59-1/4 in. tall", fs=3.2); note(11.9, 6.75, "rod", fs=3.2)
     note(10.1, 1.25, "30 in.\nvanity", box=True); note(10.1, 4.9, "mirror", box=True)
     note(7.95, 2.05, "toilet,\nseat 16 in."); note(7.15, 3.1, "6'-5\" over\nthe tank", fs=3.2)
     note(12.75, 7.25, "flat ceiling 7'-9\"\nover tub, vanity, door", fs=3.4)
@@ -973,8 +974,8 @@ def arch_sheet(pdf, number, fl):
                          [("This level", [f"{beds} bedrooms, {baths} baths." if fl != 5 else "2 bedrooms, 1 bath here; 2 bedrooms and", "Red = build. Dashed = remove." if fl != 5 else "2 baths in the attic. Red = build.",
                                           "Full gut: all finishes, wiring, pipes, ducts,", "fixtures, cabinets and doors are new.", "Grey walls keep their framing only.", "Furniture is for scale only."]),
                           ("General", ["Dimensions are clear, finish face to finish", "face. Hold the sizes marked; verify the", "rest on site before framing.",
-                                       "New walls 2x4 at 16 in. o.c.; 2x6 where a", "tub valve, toilet or the stack is in the wall.", "Bath walls: cement board at tubs, moisture-",
-                                       "resistant board elsewhere.", "Headers over every new opening; any wall", "that may be bearing is flagged: shore and", "size the header before cutting.",
+                                       "New walls 2x4 at 16 in. o.c.; 2x6 where a", "tub valve, toilet or the stack is in the wall.", "Tub walls: a direct-to-stud kit, no tile;",
+                                       "moisture-resistant board elsewhere.", "One LVP floor in every room; no tile.", "Headers over every new opening; any wall", "that may be bearing is flagged: shore and", "size the header before cutting.",
                                        "Door sizes are in the list below."]),
                           ("New doors (all 6'-8\" high)", [f"{d[0]}   {d[7].replace(' x 6' + chr(39) + '-8' + chr(34), '')}   {d[8]}"[:46] for d in sorted(L["doors"] + [(b[0], 0, 0, 0, 0, 0, 0, b[6], b[7]) for b in L["bifolds"]]) if d[7]])], ALEG)
     draw_base(ax, fl, "arch")

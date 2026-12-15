@@ -385,7 +385,7 @@ def build_fixtures(B, lv, C):
     B.tag = "alarms"
     for rm in lv["rooms"]:
         if getattr(C, "devs", False): break                  # smoke detectors come from the electrical set (pano_devices)
-        if rm.get("small") or rm["floor"] == "tile": continue
+        if rm.get("small") or rm.get("wet") or rm["floor"] == "tile": continue
         r = rm["rect"]; cx, cy = r[0] + (r[2] - r[0]) * 0.5, r[1] + (r[3] - r[1]) * 0.36
         z = C.ceil_z(cx, cy)
         if z < h - 0.05 or C.is_wall(cx, cy, 0.4) or any(math.hypot(cx - c[0], cy - c[1]) < 0.8 for c in lv["cans"]): continue
@@ -458,7 +458,7 @@ def kitchen_run(B, lv, C, f):
             mh = min(mh, top - 0.02)
             B.push(T(a + 0.01, -max(0.0, md - (d - 0.02)), 0.0)); laundry_machine(B, bb - a - 0.02, md, mh); B.pop()
             CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load machine (data fixture 'uw')" % ((bb - a) * 12)))
-    # wall behind: tile to the underside of the uppers, upper cabinets, hood; windows interrupt both
+    # wall behind: painted (no backsplash tile), upper cabinets, hood; windows interrupt both
     back = OPP[fr]
     wall_line = {"y-": b[1], "y+": b[3], "x-": b[0], "x+": b[2]}[back]
     if not _has_wall(C, b, back):
@@ -508,8 +508,7 @@ def kitchen_run(B, lv, C, f):
     # tile right up to the window casings; where a low window sill dips below the counter a stone upstand and a tiled
     # sill block close the gap so the faucet stands in front of solid work
     tsp = cut_spans(cut_spans([(e0, w + e1)], blocked(M, w, d + 0.17, nowall) + blocked(M, w, d - 0.5, solid), keep=0.3), [(wa - 0.27, wb + 0.27) for (wa, wb, _, _) in wins], keep=0.1)
-    for (a, bb) in tsp:
-        B.rbox("subway", a, d - 0.03, zt, bb, d, ubot + 0.02, r=0.003)
+    # no backsplash tile (owner, 15 Dec 2026): the painted wall shows between the counter and the uppers (tsp kept for the sill upstand below)
     for (wa, wb, wz0, wD) in wins:
         if wz0 < zt + 0.3:
             B.rbox("counter", wa - 0.27, d - 0.05, zt, wb + 0.27, d, zt + 0.36, r=0.008)
@@ -731,10 +730,10 @@ def tub(B, lv, C, f):
     def wall_at(lx, ly):
         p = Mw @ np.array([lx, ly, 0, 1.0]); return C.is_wall(p[0], p[1], 0.08) or not C.inside(p[0], p[1])
     e0, e1, bw = wall_at(-0.15, d / 2), wall_at(w + 0.15, d / 2), wall_at(w / 2, d + 0.15)
-    zt = min(zc, 7.0) if zc < 7.4 else zc
-    if bw: B.rbox("showertile", 0, d - 0.035, rim - 0.02, w, d, zt, r=0.003)
-    if e0: B.rbox("showertile", 0, -0.0, rim - 0.02, 0.035, d - 0.03, zt, r=0.003)
-    if e1: B.rbox("showertile", w - 0.035, 0.0, rim - 0.02, w, d - 0.03, zt, r=0.003)
+    zt = min(rim - 0.02 + 59.25 / 12, zc - 0.05)                             # a 3-piece direct-to-stud tub wall kit, 59-1/4 in. tall, white (owner, 15 Dec 2026: no tile)
+    if bw: B.rbox("white", 0, d - 0.035, rim - 0.02, w, d, zt, r=0.003)
+    if e0: B.rbox("white", 0, -0.0, rim - 0.02, 0.035, d - 0.03, zt, r=0.003)
+    if e1: B.rbox("white", w - 0.035, 0.0, rim - 0.02, w, d - 0.03, zt, r=0.003)
     end = 0 if e0 else (1 if e1 else None)
     vs = f.get("valve")                                                       # tub_access: the end whose far side can be opened to reach the mixer
     if vs:

@@ -35,7 +35,7 @@ PEX_OD = {"1-1/4": 1.375, "1": 1.125, "3/4": 0.875, "1/2": 0.625}               
 STEEL_OD = {"1-1/4": 1.66, "1": 1.32, "3/4": 1.05, "1/2": 0.84, "2": 2.375, "3": 3.5, "1-1/2": 1.9, "4": 4.5}
 
 # Tour moves of the trade routes (approved basement layout), each a #60 coordination item
-DROP_441B = {"DV-1B", "DH-1 discharge", "trunk 1", "plenum 1"}            # ventless W/D now; DH-1 draws its own duct; trunk / plenum: pano_exposed
+DROP_441B = {"DH-1 discharge", "trunk 1", "plenum 1"}                     # (DV-1B is gone from the M set: ventless W/D combo); DH-1 draws its own duct; trunk / plenum: pano_exposed
 ROUTE_441B = {
     "A1-BA1": [(13.2, 18.28), (13.2, 16.75), (9.5, 16.75), (9.5, 16.1), (4.4, 16.1), (4.4, 19.3)],     # off the kitchen lights' row (y 16.78, x 8.85
                                                                                                      # and west): over the wall cabinets' fronts there

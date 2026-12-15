@@ -218,8 +218,10 @@ def basement():
     bifolds = [("h", 19.945, 28.2, 30.5)]                        # W/D closet, from the bedroom
     fx = [("counter", 0.6, 14.78, 9.6, 16.78), ("sink", 4.0, 14.78, 6.2, 16.78), ("range", 6.6, 14.78, 9.0, 16.78), ("ref", 9.6, 14.78, 12.3, 17.4),
           ("tub", 25.23, 14.78, 27.73, 19.78), ("wc", 23.98, 14.78, "y+"), ("van", 20.23, 14.78, 22.73, 16.53, [21.48]),
-          ("panel", 4.95, 29.5, 6.25, 29.5, "SP-B", (4.35, 26.6, 6.85, 29.62)), ("wd", 28.23, 15.0, 30.38, 17.3),   # SP-B on the south wall just inside the entrance, behind the meters (owner, 5 Dec)
+          ("panel", 4.95, 29.5, 6.25, 29.5, "SP-B", (4.35, 26.6, 6.85, 29.62)), ("wd", 28.36, 15.113, 30.31, 17.213),   # SP-B on the south wall just inside the entrance, behind the meters (owner, 5 Dec)
           ("bed", 25.61, 22.95, 30.61, 29.62, "x")]                                  # in the south-west corner, head to the south wall (owner)
+    # "wd": ONE 24 in. ventless washer / dryer combo (owner, 15 Dec 2026; e.g. Hamilton Beach HBWD270: 23.4 W x 25.2 D x 33.5 H in.), 120 V 10 A, centred in the
+    # 30-5/8 in. wide closet, its back 4 in. off the north wall for the hookups: 29.2 in. of the closet's 60 in. depth, 31 in. clear to the bifolds. No dryer vent.
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx,
                 windows=[w for w in openings_of("B") if w[0] == "win"],   # no new window (owner, 5 Dec: the city OK'd a basement with none)
                 egress=[], openings=[], dims=dims, odims=odims)
@@ -368,9 +370,10 @@ def fixture(ax, f):
         if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
-        lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D", "furn": "AH", "bed": "queen", "island": "island", "dw": "DW"}[k]
+        lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D\ncombo", "furn": "AH", "bed": "queen", "island": "island", "dw": "DW"}[k]
         ec = {"furn": MECH, "bed": "#b9a77f"}.get(k, FXE); fc = {"furn": "#f3e9f7", "bed": "#fbf5ea"}.get(k, "white")
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=.5, zorder=5.8 if k in ("counter", "bed") else 6))
+        if k == "wd" and SHOW_NOTES: ax.text(31.35, (y0 + y1) / 2, "W/D closet: ONE 24 in. ventless\nwasher / dryer combo, 120 V 10 A\n(owner; Hamilton Beach HBWD270 or\nequal: 23.4 W x 25.2 D x 33.5 H in.):\n29.2 in. deep with its hookups in\nthe 30-5/8 x 60 in. closet: fits,\n31 in. clear to the bifolds.\nNo dryer vent.", fontsize=3.6, color=FXE, ha="left", va="center", zorder=6.2, linespacing=1.15)
         if lab: ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab, fontsize=3.6, color=ec, ha="center", va="center", zorder=6.2,
                         rotation=90 if (y1 - y0) > 1.6 * (x1 - x0) and k != "furn" else 0)
         if k == "range":

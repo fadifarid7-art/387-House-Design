@@ -544,7 +544,7 @@ def build_windows(B, lv, C):
         c = pg.centroid
         for rm in lv["rooms"]:
             r = rm["rect"]
-            if r[0] <= c.x <= r[2] and r[1] <= c.y <= r[3] and (rm["floor"] == "tile" or rm["name"].startswith(("Kitchen", "Stair", "Hall", "Closet", "Passage"))): return False
+            if r[0] <= c.x <= r[2] and r[1] <= c.y <= r[3] and (rm.get("wet") or rm["floor"] == "tile" or rm["name"].startswith(("Kitchen", "Stair", "Hall", "Closet", "Passage"))): return False
         return True
     for wi, o in enumerate(lv["windows"]):
         B.tag = "win%d" % wi

@@ -46,7 +46,8 @@ def ac(apt):
                 cool=hp + fan, heat=hp + fan + strips, opt=hp + fan + rhu(.65 * strips))
 
 
-UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=2, ranges=2,
+# dryers: the first floor's vented 5.5 kW dryer only; the basement's washer / dryer is ONE 120 V ventless combo (owner, 15 Dec 2026) on its 1,500 VA laundry circuit
+UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=1, ranges=2,
                    fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Hood RH-1B", APPL["hoodr"][1]), ("Water heater WH-1", APPL["wh"][1]),
                           ("Bath fans x 3", 3 * APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirrors x 3", 3 * APPL["mirror"][1]),
                           ("Dehumidifier DH-1", APPL["dh"][1])]),
@@ -56,10 +57,10 @@ UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, lau
          "P-1": dict(name="Panel P-1 (Apt A's first floor)", panel="P-1", sa=2, laundry=1, dryers=1, ranges=1,
                      fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Water heater WH-1", APPL["wh"][1]), ("Bath fans x 2", 2 * APPL["fan"][1]),
                             ("Mirrors x 2", 2 * APPL["mirror"][1]), ("Dehumidifier DH-1", APPL["dh"][1])]),
-         "SP-B": dict(name="Basement panel SP-B (Apt A, its own service disconnect MB-A2)", panel="SP-B", sa=2, laundry=1, dryers=1, ranges=1,
+         "SP-B": dict(name="Basement panel SP-B (Apt A, its own service disconnect MB-A2)", panel="SP-B", sa=2, laundry=1, dryers=0, ranges=1,
                       fixed=[("Hood RH-1B", APPL["hoodr"][1]), ("Bath fan EF-1C", APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirror", APPL["mirror"][1])])}
 RANGE_C = {1: 8000, 2: 11000, 3: 14000, 4: 17000}           # Table 220.55 Column C, ranges of 12 kW or less
-DRYER_DF = {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: .85}          # Table 220.54
+DRYER_DF = {0: 0.0, 1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: .85}          # Table 220.54
 
 
 def standard(k):
@@ -74,7 +75,8 @@ def standard(k):
     fx = u["fixed"]; sfx = sum(v for _n, v in fx); dfx = rhu(0.75 * sfx) if len(fx) >= 4 else sfx
     rows.append(("Fixed appliances, 220.53 (4 or more: 75 %)", ", ".join(f"{n} {v:,}" for n, v in fx), sfx, dfx))
     nd = u["dryers"]; dry = rhu(nd * max(5000, APPL["dryer"][1]) * DRYER_DF[nd])
-    rows.append(("Clothes dryers, 220.54 (Table 220.54: 100 %)" if nd > 1 else "Clothes dryer, 220.54", f"{nd} x {APPL['dryer'][1]:,} VA (at least 5,000)", nd * APPL["dryer"][1], dry))
+    if nd: rows.append(("Clothes dryers, 220.54 (Table 220.54: 100 %)" if nd > 1 else "Clothes dryer, 220.54", f"{nd} x {APPL['dryer'][1]:,} VA (at least 5,000)", nd * APPL["dryer"][1], dry))
+    else: rows.append(("Clothes dryer, 220.54: none", "ventless 120 V washer / dryer combo on the laundry circuit (counted above)", 0, 0))
     nr = u["ranges"]; rng = RANGE_C[nr]
     rows.append(("Ranges, Table 220.55 Column C" if nr > 1 else "Range, Table 220.55 Column C", f"{nr} range{'s' if nr > 1 else ''}, 12 kW or less: {rng // 1000} kW", nr * APPL["range"][1], rng))
     hv = 0

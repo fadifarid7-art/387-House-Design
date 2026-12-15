@@ -286,10 +286,10 @@ def rooms_of(fl):
         if fl == 4 and r["no"] in ("208", "209"): big = False
         if fl == 5 and r["no"] in ("307", "308", "313"): big = False
         rects = sorted(r["rects"], key=lambda q: -(q[2] - q[0]) * (q[3] - q[1]))
-        tile = any(s in nm for s in ("Bath", "Mech", "Laundry"))
+        wet = any(s in nm for s in ("Bath", "Mech", "Laundry"))         # one plank (LVP) floor everywhere (owner, 15 Dec 2026: no tile); wet rooms flagged for the furnishing
         for i, q in enumerate(rects):
             if (q[2] - q[0]) * (q[3] - q[1]) < 1.5: continue
-            out.append(dict(name=nm if i == 0 else f"{nm} ({i + 1})", rect=Rl(q), floor="tile" if tile else "oak", small=(not big) or i > 0))
+            out.append(dict(name=nm if i == 0 else f"{nm} ({i + 1})", rect=Rl(q), floor="oak", wet=wet, small=(not big) or i > 0))
     if fl == 4: out += [dict(name="Stair hall", rect=Rl((19.86, 21.06, 31.06, 27.38)), floor="oak", small=False)]
     if fl in (5, 6): out = [o for o in out if o["name"] != "Stair"]
     if fl == 6: out += [dict(name="Stair hall", rect=Rl((17.05, 14.5, 20.4, 18.8)), floor="oak", small=False)]
