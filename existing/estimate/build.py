@@ -41,7 +41,10 @@ def ppu(o):
         v = o.get(k)
         if isinstance(v, (int, float)) and v > 0: return float(v)
     return None
-SKIP = {"F01": lambda o: "cedar point" not in (o.get("product") or "").lower(),
+SKIP = {"F02": lambda o: True, "F03": lambda o: True, "D03": lambda o: True,
+        "E12": lambda o: "250 ft" not in (o.get("product") or ""), "E30": lambda o: "250 ft" not in (o.get("product") or ""),
+        "E34": lambda o: "125 ft" not in (o.get("product") or ""),
+        "F01": lambda o: "cedar point" not in (o.get("product") or "").lower(),
         "P01": lambda o: "electric" not in ((o.get("product") or "") + " " + (o.get("model") or "")).lower(),
         "P06": lambda o: "trim only" in (o.get("pack") or "").lower(),
         "I01": lambda o: "a side" in (o.get("pack") or "").lower() or "estimate" in (o.get("store") or "").lower(),
@@ -62,7 +65,6 @@ ALLOW = {
  "M27": (95, "18 in. snow stand for a 29 x 29 in. heat pump, about $70-120 (estimate)."),
  "E38": (5.0, "Aluminum SER 2/0 to 4/0, about $4-6.50 per ft (estimate)."),
  "E32": (22, "Homeline 45 A 2-pole, about $20-25 (estimate)."), "E33": (25, "Homeline 60 A 2-pole, about $22-28 (estimate)."),
- "E34": (160, "6/2 NM-B, 50 ft, about $3-3.50/ft (estimate)."),
  "I07": (0.80, "R-15 batts about $0.75-0.85 per sq ft at the stores (estimate)."), "I08": (1.05, "R-21 batts about $1 per sq ft (estimate)."),
  "I09": (1.45, "R-30C high-density batts about $1.35-1.55 per sq ft (estimate)."),
  "I11": (200, "Soffit vent strips + shingle-over ridge vent / high vents for the vented slopes (estimate)."),
@@ -83,7 +85,6 @@ ALLOW = {
  "E28": (75, "Allowance per apartment: wire connectors (~$31 per 40 at Home Depot), staples, straps."),
  "I06": (120, "Allowance per apartment: fire-block foam (~$11 per can), acoustic sealant, fire caulk."),
  "E29": (15, "Square D Homeline 30 A 2-pole (HOM230CP), store shelf price about $13-16 (estimate)."),
- "E30": (95, "10/2 NM-B 50 ft roll, about $85-100 at the stores (estimate)."),
  "P02P": (35, "26 in. drain pan with fitting, about $30-40 (estimate)."),
  "D01": (20, "4 x 12 x 1/2 in. lightweight board on the Lowe's Pro quote, about $19-22 a sheet (estimate: confirm on the quote)."),
  "F05": (85, "Lowe's Pro tier contractor paint, about $80-90 per 5 gal (estimate: confirm on the quote)."),

@@ -275,5 +275,67 @@
    "price_per_unit": 15.98,
    "url": "https://www.homedepot.com/p/315336154"
   }
+ ],
+ "E12": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 250 ft. 10/3 Solid Romex SIMpull CU NM-B W/G Wire",
+   "price_per_unit": 400.0,
+   "url": "https://www.homedepot.com/p/329918569"
+  }
+ ],
+ "E13R": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 125 ft. 6/3 Stranded Romex SIMpull CU NM-B W/G Wire",
+   "price_per_unit": 535.0,
+   "url": "https://www.homedepot.com/p/202316279"
+  }
+ ],
+ "E30": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 250 ft. 10/2 Solid Romex SIMpull CU NM-B W/G Wire",
+   "price_per_unit": 314.0,
+   "url": "https://www.homedepot.com/p/202316274"
+  }
+ ],
+ "E30B": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 100 ft. 10/2 Solid Romex SIMpull CU NM-B W/G Wire",
+   "price_per_unit": 244.0,
+   "url": "https://www.homedepot.com/p/202316241"
+  }
+ ],
+ "E34": [
+  {
+   "store": "Home Depot",
+   "product": "Southwire 125 ft. 6/2 Stranded Romex SIMpull CU NM-B W/G Wire",
+   "price_per_unit": 374.0,
+   "url": "https://www.homedepot.com/p/202316592"
+  }
+ ],
+ "F23": [
+  {
+   "store": "Home Depot",
+   "product": "Sterling STORE+ 30 in. W x 59.25 in. H Three Piece Direct-to-Stud Tub Alcove Wall Surround in White (60 in. wide)",
+   "price_per_unit": 349.0,
+   "url": "https://www.homedepot.com/p/302029096"
+  }
+ ],
+ "A10": [
+  {
+   "store": "Home Depot",
+   "product": "Hamilton Beach 2.7 cu ft All-in-One Front Loading Washer and Dryer Combo HBWD270 (ventless, 120 V)",
+   "price_per_unit": 925.97,
+   "url": "https://www.homedepot.com/p/312113737"
+  },
+  {
+   "store": "Home Depot",
+   "product": "Summit 24 in. 2.7 cu ft Platinum Electric All-in-One Washer Dryer Combo SPWD2203P (ventless, 115 V)",
+   "price_per_unit": 1653.57,
+   "url": "https://www.homedepot.com/p/313716249"
+  }
  ]
 }
