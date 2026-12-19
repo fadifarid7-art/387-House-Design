@@ -25,7 +25,7 @@ import b441_m as m  # noqa: E402
 from b441_cx import AMB, BLUE, BRN, GRN, RED, LVL, SUB  # noqa: E402
 from common import GREY, INK  # noqa: E402
 
-ISSUE = "STRUCTURE DRAFT · 5 DEC 2026"
+ISSUE = "STRUCTURE DRAFT · REV 19 DEC 2026"
 NUM = {"B": "S-101", "1": "S-102", "2": "S-103"}
 NEWF, KEEP = "#cfe0f3", "#6f7680"
 

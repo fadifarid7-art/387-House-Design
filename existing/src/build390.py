@@ -682,7 +682,7 @@ def bsheet(number, title, fl, notes, legend=None, sub=None, view=None):
     """One level at 1/4 in. = 1 ft. Returns fig, bg (inch coordinates), ax (feet). A strip 2.6 in. wide is free at x 10.55 to 13.15 in. for legends and schedules."""
     sx.KIND[:] = ["BUILDER SET", "8 BEDROOMS · 7 BATHS · 3 FLATS"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · north as shown"]
-    sx.ISSUE2[:] = [f"ISSUE 1 · 27 NOV 2026 · {REV_A[number]}" if number in REV_A else "BUILDER SET · ISSUE 1 · 27 NOV 2026"]
+    sx.ISSUE2[:] = ["BUILDER SET · REV 2 · 19 DEC 2026"]                    # one revision date for the whole set (all owner decisions to 19 Dec 2026)
     sx.WARN[:] = ["PRELIMINARY · VERIFY ON SITE", "Layout from a phone scan. Not stamped. Structure, loads and\nfinal sizes to be confirmed by licensed trades before work."]
     fig, bg = sheet(number, title, "390 Forest Ave", sub or f"Rear building · {LV[fl]['name'].lower()}" if fl else (sub or "Rear building"), notes)
     if not fl:

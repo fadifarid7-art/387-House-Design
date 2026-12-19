@@ -27,7 +27,7 @@ import b441_samples as smp  # noqa: E402
 import sheetx as sx  # noqa: E402
 
 FPI = 8 / 3                                                # 3/8 in. = 1 ft
-ISSUE = "PLUMBING DRAFT 1 · 5 DEC 2026"
+ISSUE = "PLUMBING DRAFT · REV 19 DEC 2026"
 lk.OD.update({("CW", "1"): .094, ("HW", "1"): .094, ("SAN", "4"): .375, ("V", "3"): .292, ("G", "1"): .11, ("CD", "3/4"): .0875, ("CD", "1"): .11, ("CD", "2"): .198, ("CW", "1-1/4"): .115})
 lk.CC["CD"] = ("#dccbf2", "#6a3fa0")
 NAME = {"CW": "Cold water", "HW": "Hot water", "SAN": "Drain", "V": "Vent", "G": "Gas", "CD": "Condensate"}

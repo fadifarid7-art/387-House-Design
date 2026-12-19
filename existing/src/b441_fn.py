@@ -24,7 +24,7 @@ import b441_m as m  # noqa: E402
 from b441_cx import AMB, BLUE, BRN, GRN, RED, LVL, SUB  # noqa: E402
 from common import GREY, INK  # noqa: E402
 
-ISSUE = "FINISHES DRAFT 2 · 15 DEC 2026"
+ISSUE = "FINISHES DRAFT · REV 19 DEC 2026"
 NUM = {"B": "F-101", "1": "F-102", "2": "F-103"}
 SAY = {"B": "BASEMENT", "1": "FIRST FLOOR", "2": "SECOND FLOOR"}
 SHELL_KEY = {"B": "B", "1": "1", "2": "2"}

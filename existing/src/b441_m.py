@@ -37,7 +37,7 @@ WALLG, FXG, AMB, OK_ = "#b7bcc3", "#9aa1a9", "#b8860b", "#2e7d32"
 HALO = [withStroke(linewidth=1.4, foreground="white")]
 SYS = {k: mq.system(k) for k in mq.SYSTEMS}
 D = mr.layout()
-ISSUE = "MECHANICAL DRAFT · 5 DEC 2026"
+ISSUE = "MECHANICAL DRAFT · REV 19 DEC 2026"
 UNITNAME = {"1": "Apt A (first floor + basement)", "2": "Apt B (second floor)"}
 APT = {"1": "Apt A", "2": "Apt B"}
 

@@ -38,7 +38,7 @@ from b390_eq import rtable  # noqa: E402
 from common import INK, GREY  # noqa: E402
 
 FD = e3.FD
-ISSUE = "ELECTRICAL DRAFT · 5 DEC 2026"
+ISSUE = "ELECTRICAL DRAFT · REV 19 DEC 2026"
 BAD = [0]
 LVNAME = {"B": "Basement (Apt A)", "1": "First floor (Apt A)", "2": "Second floor (Apt B)"}
 SUB = {"B": "Front building · basement (Apt A, panel SP-B)", "1": "Front building · first-floor flat (Apt A, panel P-1)", "2": "Front building · second-floor flat (Apt B, panel P-2)"}

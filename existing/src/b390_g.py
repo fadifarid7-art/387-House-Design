@@ -64,6 +64,7 @@ def cover(pdf):
         "Finishes (owner, 15 Dec 2026): NO TILE. One rigid-core LVP (NuCore Cedar Point) in every room, baths, laundries, kitchens and",
         "mech. closets included. Continuous floor, no transitions; follow the maker's max run / expansion gap rules, undercut door casings,",
         "quarter round or base covers the gap. Toilets set on the finished LVP. Kitchens: no backsplash tile, washable satin paint.",
+        "Stairs (owner): the same LVP on treads, risers and landings, with a matching flush stair nose on every tread and landing edge.",
         "Closets: one shelf and rod. Doors 6'-8\" high as scheduled. Have the cut and separating attic rafters (inspection report) repaired while the attic is open.",
         "Furniture (queen beds 5'-0\" x 6'-8\", desks, couches) is drawn to show that it fits; it is not part of the work."], fs=6.4, lh=0.165)
     bg.text(8.9, 9.45, "SHEET INDEX", fontsize=6.6, fontweight="bold", color=INK, va="center")

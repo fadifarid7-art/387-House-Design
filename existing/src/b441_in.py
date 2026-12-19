@@ -28,7 +28,7 @@ import b441_m as m  # noqa: E402
 from b441_cx import AMB, BLUE, BRN, GRN, RED, LVL, SUB  # noqa: E402
 from common import GREY, INK  # noqa: E402
 
-ISSUE = "INSULATION DRAFT · 5 DEC 2026"
+ISSUE = "INSULATION DRAFT · REV 19 DEC 2026"
 NUM = {"B": "I-101", "1": "I-102", "2": "I-103"}
 SAY = {"B": "BASEMENT", "1": "FIRST FLOOR", "2": "SECOND FLOOR"}
 SHELL_KEY = {"B": "B", "1": "1", "2": "2"}                    # the first floor WITH the west recess closed in

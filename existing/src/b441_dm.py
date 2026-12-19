@@ -23,7 +23,7 @@ import b441_m as m  # noqa: E402
 from b441_cx import AMB, BLUE, RED, LVL, SUB  # noqa: E402
 from common import GREY, INK  # noqa: E402
 
-ISSUE = "DEMOLITION DRAFT · 5 DEC 2026"
+ISSUE = "DEMOLITION DRAFT · REV 19 DEC 2026"
 KEEP, REMF = "#6f7680", "#fde9e6"
 SHELL_KEY = {"B": "B", "1": "1_today", "2": "2"}
 NUM = {"B": "DM-101", "1": "DM-102", "2": "DM-103"}

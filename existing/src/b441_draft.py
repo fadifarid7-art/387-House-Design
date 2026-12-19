@@ -521,7 +521,7 @@ def main():
     global SHOW_NOTES
     SHOW_NOTES = True
     sx.KIND[:] = ["LAYOUT · OWNER-APPROVED", "FULL GUT · 2 UNITS"]
-    sx.ISSUE2[:] = ["LAYOUT · 5 DEC 2026 · DRAFT 14 + BEAMS"]
+    sx.ISSUE2[:] = ["LAYOUT · REV 19 DEC 2026 · DRAFT 14 + BEAMS"]
     sx.LEGEND[:] = ["Scale 1/4 in. = 1 ft on 11 x 17 · grey = today's walls · north down"]
     sx.WARN[:] = ["DRAFT · NOT FOR CONSTRUCTION", "Layout from a phone scan.\nSizes approximate; beams preliminary."]
     out = os.path.join(HERE, "drawings", "441-Baird_Layout-Draft.pdf")
