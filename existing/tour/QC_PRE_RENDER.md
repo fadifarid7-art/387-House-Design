@@ -48,6 +48,10 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
   - the heater's gas branch now turns 0.62 ft south of its valve (`b441_mr.WH_GAS_JOG`, was 0.39): the old jog clipped the tank by about an inch;
   - every turn of these pipes is a rounded elbow (`pano_furnish._elbows`); the web viewer draws them too;
   - previewed from 441_1_07 and 441_2_07 (scratch only).
+- **#60 DONE (basement trade round, 19 Dec 2026):** the construction model (b441_draft.basement) now IS the approved basement, so every set and the tour
+  draw it from one source; export3d_441's basement_approved() / B_LIGHTS_* and services_441's ROUTE_441B / WATER_Y / CD_441B are gone (the M and P models carry
+  those routes now: water lanes y 15.49 to 15.89 north of DH-1's bay, A1-KIT at x 18.75, A1-LIV / A1-BA1 jogs, the 2 in. condensate hung to a new receptor CR
+  in the storage's north-west corner). DH-1 and FD-B: b441_mr.DH / FD_B (hung, x 17.25-18.25; FD-B (17.75, 15.3)). The items below are history.
 - **Tour moves of the trade routes (coordination items for #60, the basement trade round):**
   - **A1-BA1:** the east-west leg moves from y 16.74 to y 16.1 west of x 9.5 (it sat on the kitchen light row, over the wall cabinets' fronts), and stays at y 16.75 east of it.
   - **A1-LIV:** its last leg jogs to x 10.15 and back, so it no longer runs inside A1-BA1 (they shared y 16.1 for 3 ft).

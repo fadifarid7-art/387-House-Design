@@ -73,7 +73,7 @@ def base(ax, lvl, joists=False):
         for x in pr.JX: ax.plot([x, x], [max(y0, YL[lvl][0]), min(y1, YL[lvl][1])], color="#c9b99a", lw=.35, ls=(0, (5, 3)), zorder=3.2)
     for c_ in ((pr.PC1, pr.PC2) if lvl != "B" else ()):
         ax.text((c_[0] + c_[2]) / 2 + (1.9 if c_ is pr.PC1 else -1.2), c_[1] - .17, "pipe chase", fontsize=3.4, color="#7b828c", ha="center", va="center", zorder=7)
-    names = {"B": (((5.1, 17.1), "KS"), ((22.45, 17.05), "LAV"), ((23.98, 17.05), "WC"), ((26.48, 18.6), "TUB"), ((30.3, 17.7), "W/D"), ((7.9, 17.1), "range")),
+    names = {"B": (((3.9, 17.1), "KS"), ((24.35, 17.05), "LAV"), ((26.85, 17.55), "WC"), ((29.36, 18.6), "TUB"), ((1.4, 17.1), "W/D"), ((8.65, 17.1), "range"), ((17.75, 16.9), "DH-1")),
              "1": (((1.58, 18.2), "TUB"), ((4.25, 17.55), "WC"), ((6.97, 16.3), "LAV"), ((24.52, 16.3), "LAV"), ((26.85, 17.55), "WC"), ((29.36, 18.2), "TUB"), ((29.3, 10.5), "KS"),
                    ((29.6, 9.15), "DW"), ((25.38, 13.3), "W"), ((27.48, 13.3), "D"), ((21.71, 16.3), "WH-1"), ((21.3, 18.95), "AH-1"))}
     names["2"] = tuple((p, s.replace("-1", "-2")) for p, s in names["1"])
@@ -238,15 +238,16 @@ def water(pdf, lvl):
     if lvl == "B":
         bx = (pr.BV[0][0] + pr.BV[1][0]) / 2
         items = [(pr.WS, (25.3, 21.6), "WS: the water service comes in, ASSUMED here (find the\nmeter and the line). At the wall: a service valve, a gauge,\na PRV if over 80 psi. The MAIN VALVE is upstairs,\nin the first floor's mech. closet (owner).", "CW"),
-                 ((27.0, pr.YB), (24.3, 18.75), "Service, 1-1/4 in. PEX: through the joists\n(1-5/8 in. holes at mid-depth) to the riser\nunder mech. closet 1", "CW"),
+                 ((27.0, pr.YM), (24.3, 18.75), "Service, 1-1/4 in. PEX: through the joists\n(1-5/8 in. holes, 2-7/8 in. up) to the riser\nunder mech. closet 1", "CW"),
                  (pr.RS, (17.3, 21.75), "UP into mech. closet 1, just inside its doors: the service\nriser, 1-1/4 in. On it, 4 ft over the first floor: the\nMAIN VALVE OF THE HOUSE. Apt A's cold and hot\ncome back DOWN 2 ft to the west (PB-102)", "CW"),
                  ((bx, pr.YB + .1), (15.9, 18.95), "BASEMENT DISCONNECT: two 3/4 in. ball\nvalves (cold, hot) on the storage room's\nceiling, tagged. Closed: every basement\nfixture and HB-1 is off; the first floor stays on", "HW"),
-                 ((12.0, pr.YA), (9.9, 19.4), "Four 3/4 in. lines through the joists (1-1/8 in. holes at\nmid-depth, 3-5/8 in. apart). Two go ON to bath 1 upstairs:\nnot behind the disconnect. Two are the basement's own cold\nand hot, with 1/2 in. drops in the furred north wall to the\nlavatory, toilet, tub valve, washer box and kitchen sink", "CW"),
+                 ((12.0, pr.YA), (9.9, 19.4), "Four 3/4 in. lines through the joists, all north of DH-1's bay\n(1-1/8 in. holes: cold 2-7/8 in. up, hot 6-1/4 in. up). Two go ON to\nbath 1 upstairs: not behind the disconnect. Two are the basement's\nown cold and hot, with 1/2 in. drops in the furred north wall to the\nlavatory, toilet, tub valve, washer box and kitchen sink", "CW"),
                  ((5.5, 15.2), (3.4, 21.3), "Up to bath 1's chase: 3/4 in. CW + HW.\nDown in the wall furring:\n1/2 in. CW + HW to the kitchen sink", "CW"),
-                 ((5.9, 24.0), (9.3, 24.6), "HB-1: 1/2 in. between two joists to a\nfrost-proof hose bibb with a vacuum\nbreaker on the south wall (owner: wanted?)", "CW")]
+                 ((5.9, 24.0), (9.3, 24.6), "HB-1: 1/2 in. between two joists to a\nfrost-proof hose bibb with a vacuum\nbreaker on the south wall (owner: wanted?)", "CW"),
+                 ((1.4, 15.05), (1.6, 19.6), "WB: the washer / dryer combo's\nRECESSED washer box behind it,\nits centre +2'-4\" (valves reached by\nsliding the machine out); 1/2 in. HW\ndown, CW sideways in the furring", "HW")]
         side = [("This sheet", ["Water on the basement's ceiling: the", "service to the riser under mech.", "closet 1, Apt A's cold and hot along", "the north wall, the BASEMENT",
                                 "DISCONNECT and the drops to the", "basement's own fixtures."]),
-                ("How it runs", ["PEX through holes in the joists,", "never hung under them: the ducts own", "the space below (MB-101). Holes at", "mid-depth, 2 in. from the joist's edges,",
+                ("How it runs", ["PEX through holes in the joists,", "never hung under them: the ducts own", "the space below (MB-101). Holes: cold", "2-7/8 in. up, hot 6-1/4 in.; 2 in. of wood",
                                  "not in the end 6 in. Hot pipes: 1/2 in.", "wall insulation, R-3."]),
                 ("Assumed: verify", ["Where the service comes in, its size", "and pressure. The joists (north-south,", "16 in. o.c., 2x10). Every hole size",
                                     "against the real joists (structural)."])]
@@ -293,19 +294,19 @@ def drains(pdf, lvl):
         items = [((14.0, 17.6), (13.5, 21.0), "Building drain, 3 in., under the slab at 1/4 in. per ft,\nfrom S-1 west along the north rooms. PROPOSED route:\ncamera the existing drain first and reuse it if sound.", "SAN"),
                  ((28.4, 24.0), (23.2, 26.2), "4 in. from here to the outside.\nWhere it leaves and how deep the\nsewer is: NOT KNOWN (ASSUMED south,\ntoward Baird St). If the sewer is too\nhigh: a sewage ejector for this level.", "SAN"),
                  ((24.8, 16.5), (20.5, 22.6), "Basement bath, wet-vented (IPC 912):\nthe lavatory's 2 in. drain vents the toilet\nand the tub on one 3 in. branch;\nnothing else joins this branch", "SAN"),
-                 (pr.S1, (3.2, 19.9), "S-1, 3 in.: bath 1 of both floors.\nCleanout at its foot. The basement\nkitchen sink joins it in the furring.", "SAN"),
-                 (pr.WD, (27.6, 21.5)[::1], "S-2 (3 in.) and S-3 (2 in.) meet on the\nceiling over the tub and drop together\nin the bath / W-D wall; cleanout", "SAN"),
+                 (pr.S1, (3.2, 19.9), "S-1, 3 in.: bath 1 of both floors.\nCleanout at its foot. The basement\nkitchen sink joins it in the furring,\nthe washer box under the slab.", "SAN"),
+                 (pr.WD, (17.5, 26.8), "S-2 (3 in.) and S-3 (2 in.) meet on the\nbath's ceiling and drop together in the\nstorage / bath wall, then straight into\nthe building drain (4 in. from there);\ncleanout at its foot. CR drains into it", "SAN"),
                  ((29.3, 15.6), (30.3, 13.2)[::1], "", None)]
-        items = items[:-1] + [((29.3, 16.0), (29.45, 20.45), "Washer: 2 in. standpipe\nand trap in the furring", "SAN"),
-                              ((25.0, 17.15), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the closets' back corner\n(exposed), through the joists (2-1/2 in. holes at mid-depth), 1/8 in. per ft or\nmore; a cleanout at each turn (circles)", "CD"),
-                              ((19.6, 16.4), (16.3, 15.7), "FD-B: DH-1's floor drain, 2 in., under the slab into the\nbuilding drain (no pump). Its hose ends open over the\ngrate, 1 in. or more above it (air gap). A trap-seal device\n(the trap dries when DH-1 is off). Vented up the storage's west wall (PB-301).\nIf the sewer is too high, FD-B drains to the ejector's sealed basin instead", "SAN"),
-                              (pr.CR, (30.1, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the furring.\nThe line ends open over it (air\ngap); nothing else drains into it", "CD")]
+        items = items[:-1] + [((1.4, 16.2), (2.6, 23.0), "Washer box (the combo's): 2 in.\nstandpipe (top about 30 in.) and its\ntrap 6 in. over the floor (IPC 802.4.3),\nin the RECESSED box behind it;\nunder the slab into S-1's line", "SAN"),
+                              ((22.3, 17.5), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the closets' back corner\n(exposed), hung under the storage's joists 1/8 in. per ft or more,\na cleanout at each turn (circles), down to CR", "CD"),
+                              (mr.FD_B, (7.6, 25.6), "FD-B: DH-1's floor drain, 2 in., between the north shelves:\nits arm to the north wall (vent), then under the slab into the\nbuilding drain (no pump). DH-1's condensate line ends open\n1 in. or more over the grate (air gap). A trap-seal device\n(the trap dries when DH-1 is off). Vented up the north wall (PB-301).\nIf the sewer is too high, FD-B drains to the ejector's sealed basin instead", "SAN"),
+                              (pr.CR, (29.6, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the storage's\nnorth-west corner, exposed. The line\nends open over it (air gap)", "CD")]
         side = [("This sheet", ["The drains under the basement slab", "(dashed), the basement's own fixtures,", "and where the stacks from the two", "floors above land."]),
                 ("Not known", ["The existing building drain: where", "it is, its size, its state, where it", "leaves and the sewer's depth. Camera", "it before pricing. A backwater valve",
                                "if the street's manhole is higher than", "this floor (IPC 715)."]),
                 ("Slab", ["Saw-cut only the trenches drawn;", "bed the pipe in sand; a sleeve under", "each wall footing (structural)."])]
-        how = ("How the drains work", ["Three stacks bring the two floors down: S-1 behind bath 1's toilets, S-2 behind bath 2's, S-3 for the", "two tubs of bath 2 and the two kitchen sinks. S-2 and S-3 join on the basement ceiling (over the tub,",
-                                       "below the joists) and drop in the wall between the bath and the W/D. All drains 1/4 in. per ft.", "Load: Apt A 28 (with FD-B) + Apt B 16 = 44 drainage fixture units: 3 in. carries S-1's 14 and FD-B's 2; the last run is 4 in.",
+        how = ("How the drains work", ["Three stacks bring the two floors down: S-1 behind bath 1's toilets, S-2 behind bath 2's, S-3 for the", "two tubs of bath 2 and the two kitchen sinks. S-2 and S-3 join on the basement bath's ceiling (below the",
+                                       "joists), drop in the storage / bath wall and join the building drain. All drains 1/4 in. per ft.", "Load: Apt A 28 (with FD-B) + Apt B 16 = 44 drainage fixture units: 3 in. carries S-1's 16 and FD-B's 2; from S-2+3's foot it is 4 in.",
                                        "Condensate and the heaters' pan drains: one 2 in. line (oversized) to its own trapped receptor CR, ending open (air gap).", "Test: 10 ft head of water or 5 psi air, 15 min, before the slab is patched."])
         extra = [("Cleanout, flush with the floor", "3 / 4 in.", "4"), ("Washer box with standpipe", "2 in.", "1"), ("Receptor CR: standpipe and trap", "2 in.", "1"), ("Cleanout tee, condensate line", "2 in.", "2")]
     else:
@@ -337,13 +338,13 @@ def vents(pdf, lvl):
     n = {"B": "PB-301", "1": "PB-302", "2": "PB-303"}[lvl]; i = "B12".index(lvl)
     leg = [("V", "2", "Vent, PVC"), ("V", "2", "Vent above this floor (dashed)", True), ("up", "V", "2", "Vent going up")] + ([("vtr", "Vent through the roof, 3 in.")] if lvl == "2" else [])
     if lvl == "B":
-        items = [((22.6, 15.1), (19.0, 19.0), "Lavatory's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase.\nIt is the dry vent of the wet-vented bath (PB-201).", "V"),
-                 ((28.4, 15.1), (26.4, 22.0), "Washer's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase. The\ncondensate receptor CR's vent joins it here", "V"),
+        items = [((24.2, 15.1), (26.4, 22.0), "Lavatory's vent, 1-1/2 in.: in the wall furring,\n3'-6\" up, then up into bath 2's chase.\nIt is the dry vent of the wet-vented bath (PB-201).\nCR's and FD-B's vents join it in the furring", "V"),
+                 ((2.5, 15.35), (1.6, 20.2), "Washer box's vent, 1-1/2 in.: in the furring\nbehind the counter, 3'-6\" up, round S-1,\nup with the kitchen sink's into bath 1's chase", "V"),
                  ((4.87, pr.YV), (5.5, 19.4), "Kitchen sink's vent, 1-1/2 in.:\nup in the furring into bath 1's chase", "V"),
-                 ((20.0, 15.8), (16.3, 15.7), "FD-B's vent (DH-1's floor drain), 1-1/2 in.: up the storage's\nwest wall from its trap arm, 42 in. up, then along the north\nfurring into the lavatory's vent (the wet-vented bath's dry\nvent: the plumber confirms IPC 912 allows it, else its own vent)", "V")]
+                 ((19.5, 15.1), (13.6, 17.6), "FD-B's vent (DH-1's floor drain), 1-1/2 in.: up the north\nwall from its trap arm, 42 in. up, then along the north\nfurring into the lavatory's vent (the wet-vented bath's dry\nvent: the plumber confirms IPC 912 allows it, else its own vent)", "V")]
         side = [("This sheet", ["The basement's vents. Each rises into", "a first-floor chase and joins that", "floor's vent header 3'-6\" above the", "first floor (PB-302)."]),
                 ("Rule", ["A vent stays a dry pipe until it is", "6 in. above the highest fixture it", "serves; it slopes back to its drain."])]
-        how = ("How the basement is vented", ["The bath is one wet-vented group (IPC 912): the lavatory's vent serves the toilet and the tub.", "The kitchen sink and the washer have their own vents; the condensate receptor's vent joins the washer's. All three rise into the first floor's chases."])
+        how = ("How the basement is vented", ["The bath is one wet-vented group (IPC 912): the lavatory's vent serves the toilet and the tub.", "The kitchen sink and the washer box share a vent into bath 1's chase; FD-B's and the condensate receptor's join the lavatory's."])
         extra = []
     else:
         ap = "A" if lvl == "1" else "B"
@@ -378,7 +379,7 @@ ZONES = {"B": ("slab", "bw", "bj", "bu"), "1": ("w1", "j2"), "2": ("w2", "at")}
 DASH = {"B": ("slab",), "1": ("j2",), "2": ("at",)}
 
 
-DTAG_AT = {"A1-BR2": (21.3, 20.5)}
+DTAG_AT = {"A1-BR2": (16.0, 21.85), "AL-RET box": (21.5, 20.6)}
 
 
 def combined(pdf, lvl):
@@ -387,7 +388,7 @@ def combined(pdf, lvl):
              "2": "Second floor and attic: all pipes and ducts together"}[lvl]
     chk = pr.checks(); mine = [c for c in chk if c[0] in ("CLASH", "FLAG", "PROBLEM")]
     side = [("This sheet", ["Coordination. Every pipe of the", "plumbing sheets and every duct of the", "mechanical sheets that share this", "space, drawn together to scale."]),
-            ("Who goes where", {"B": ["Under the joists: ducts (MB-101) and", "the one drain offset over the tub.", "Through the joists: water and", "condensate. Between two joists: toilet", "arms, duct boots. In the wall",
+            ("Who goes where", {"B": ["Under the joists: ducts (MB-101), the", "stacks' offset over the bath and the", "condensate line. Through the joists:", "water. Between two joists: toilet", "arms, duct boots, DH-1. In the wall",
                                       "furring: the vents. Under the slab:", "drains only."],
                                 "1": ["In the chases: stacks, vents, water.", "In the 1-hr floor's joists: Apt B's", "toilet and tub arms. Under it, in the", "baths' dropped ceilings: the two bath", "fans' ducts (MB-102). In the closet:", "water and the condensate stack."],
                                 "2": ["In the soffit: the 12 x 8 duct and the", "two water pipes to bath 1. In the", "attic: ducts (MB-103), plumbing vents,", "the bath fans (out the gable walls).", "Through the roof: only the two",
@@ -421,9 +422,9 @@ def combined(pdf, lvl):
                 ax.add_patch(Circle(k_["p"], .3, fc="white", ec=lk.CC["V"][1], lw=1.1, zorder=11.5))
                 for sg in (1, -1): ax.plot([k_["p"][0] - .21, k_["p"][0] + .21], [k_["p"][1] - .21 * sg, k_["p"][1] + .21 * sg], color=lk.CC["V"][1], lw=.9, zorder=11.6)
     elif lvl == "B":
-        notes_on(ax, [((27.4, 15.25), (24.0, 20.9), "The one pipe under the joists: S-2's offset to the\nbath / W-D wall, over the tub. Clear of the plenum\n(5 ft east) and of bath fan EF-1C's duct.", "SAN"),
-                      ((9.0, pr.YA), (3.4, 21.5), "Water (cold, hot), through the joists at mid-depth:\nthe ducts hang below, so they never meet", "CW"),
-                      ((22.8, 17.15), (18.0, 22.6), "Condensate and pan drains, 2 in.,\nthrough the joists to their own\nreceptor CR (ends open: air gap)", "CD")])
+        notes_on(ax, [((25.5, 15.5), (25.0, 21.6), "Under the joists: S-2 and S-3's offset across the\nbath's ceiling to the storage / bath wall. Clear of\nbath fan EF-1C's duct and the bath's branches.", "SAN"),
+                      ((9.0, pr.YA), (3.4, 21.5), "Water (cold, hot), through the joists, north of DH-1's\nbay: the ducts hang below, so they never meet", "CW"),
+                      ((22.3, 17.5), (18.0, 22.6), "Condensate and pan drains, 2 in.,\nhung under the storage's joists to\ntheir own receptor CR (air gap)", "CD")])
     else:
         notes_on(ax, [((4.25, 15.8), (7.4, 12.3), "In the 1-hr floor above: Apt B's toilet and tub arms\n(dashed), each between or through its joists. The bath\nfans' ducts run UNDER the joists, in dropped ceilings", "SAN"),
                       ((26.0, 15.0), (21.6, 11.2), "Bath 2's chase: S-2, S-3, vents,\nwater. All of Apt B's stacks\npass here in firestop collars.", "SAN"),
@@ -497,13 +498,14 @@ def notes_sheet(pdf):
          "and pan drain). Every pipe in a listed firestop system for that pipe and that floor (R302.4.1): PVC in intumescent collars. Apt B's toilet and tub arms lie inside the floor's joists, above its ceiling "
          "membrane. The one complete list of what passes the floor, with each pipe's protection, is the table on MB-003 (made from the same pipe model as these sheets).",
          "Condensate (the two air handlers' coils; no neutralizer, no furnace) and the two heaters' pan drains, OVERSIZED ON PURPOSE (owner: never a clog): 1 in. PVC branches with a cleanout tee at each trap, to ONE 2 in. PVC stack "
-         "exposed in the closets' back corner (a capped cleanout tee at its top), a 2 in. line through the basement's joists with a cleanout at each turn, ending open (air gap) over its OWN receptor CR: a 2 in. standpipe with a trap "
-         "and a vent, beside the basement washer box. Nothing else drains into it. PLUMBER TO CONFIRM the shared stack.",
+         "exposed in the closets' back corner (a capped cleanout tee at its top), a 2 in. line hung under the basement storage's joists with a cleanout at each turn, ending open (air gap) over its OWN receptor CR: a 2 in. standpipe "
+         "with a trap and a vent, in the storage's north-west corner. Nothing else drains into it. PLUMBER TO CONFIRM the shared stack.",
          "Fixtures and finishes (owner, 15 Dec 2026): each tub is a 60 x 30 in. alcove tub with a tile flange (American Standard Princeton or equal) under a 3-piece DIRECT-TO-STUD tub wall surround kit "
          "(e.g. Sterling STORE+ 60 x 30 in., 59-1/4 in. tall, composite): no tile and no cement board; studs and blocking as the kit's instructions ask; confirm the kit is made for that tub's flange (or use "
          "the kit maker's matching tub). The kit's top is 73-1/4 in. over the floor (the Princeton's rim 14 in. + 59-1/4 in.), so the shower's walls clear the 72 in. of IRC R307.2. The shower head comes "
          "with the tub / shower valve's trim kit (valve body to suit that trim). One floating LVP floor in every room, baths included: each toilet sits ON the finished LVP, its closet flange at a height to suit "
-         "it. The basement W/D closet's washer box and standpipe serve ONE 24 in. ventless washer / dryer combo (120 V): no dryer vent there.",
+         "it. The basement's washer box, RECESSED in the wall behind the kitchen counter's east end (hoses and the 2 in. standpipe inside the wall), serves ONE 24 in. ventless washer / dryer combo "
+         "(120 V; Hamilton Beach HBWD270 or equal, 25.2 in. deep): it stands about 1 in. off the wall, 26-1/4 in. in all, about 1-1/4 in. proud of the 25 in. top. No dryer vent.",
          "Testing: water 100 psi (or 50 psi air where the PEX maker allows), drains and vents 10 ft of water or 5 psi air: each 15 min with the inspector, before anything is covered."]
     y = 9.72
     for i, t in enumerate(G):
@@ -513,8 +515,8 @@ def notes_sheet(pdf):
     rows = [["Fixture", "Apt A", "Apt B", "Cold", "Hot", "Trap arm in.", "Vent in.", "DFU each", "WSFU each"]] + [[f[0], f[1], f[2] or "-", f[3], f[4], f[5], f[6], f[7] or "-", f[8]] for f in FX]
     rows.append(["Water heater, electric, 55 / 50 gal", 1, 1, "3/4", "3/4", "pan drain 1", "-", "-", "-"])
     yb = lk.tbl(bg, C, .7, y - .02, "Fixture schedule", [2.3, .45, .45, .4, .4, 1.2, .55, .6, .65], rows, fs=4.6, rh=.16)
-    rows = [["Stack / pipe", "Serves", "Size", "DFU", "Limit"], ["S-1", "bath 1, both floors + the basement kitchen sink", "3 in.", "14", "48 (stack)"], ["S-2", "bath 2's toilets, lavatories, the two washers", "3 in.", "12", "48"],
-            ["S-3", "bath 2's tubs, the two kitchen sinks", "2 in.", "8", "10"], ["Building drain", "everything (3 in. to x = 28.4 ft: S-1 + FD-B)", "3 in., then 4 in.", "16 / 44", "42 / 216"]]
+    rows = [["Stack / pipe", "Serves", "Size", "DFU", "Limit"], ["S-1", "bath 1, both floors + the basement kitchen sink, washer box", "3 in.", "16", "48 (stack)"], ["S-2", "bath 2's toilets, lavatories, the two washers", "3 in.", "12", "48"],
+            ["S-3", "bath 2's tubs, the two kitchen sinks", "2 in.", "8", "10"], ["Building drain", "everything (3 in. to S-2+3's foot at x = 22.9 ft: S-1 + FD-B)", "3 in., then 4 in.", "18 / 44", "42 / 216"]]
     lk.tbl(bg, C, 7.95, y - .02, "Drain sizes (IPC Tables 710.1(1), 710.1(2))", [.9, 2.4, .9, .35, .6], rows, fs=4.6, rh=.16)
     if yb < .7: print(f"   PB-001 runs off the sheet (y {yb:.2f})")
     save(fig, "PB-001", pdf)

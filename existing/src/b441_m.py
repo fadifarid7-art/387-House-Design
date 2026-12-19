@@ -462,8 +462,8 @@ def plan_notes(fl):
                 ("Registers (owner)", ["Each beside a wall, long side along it,", "never where a bed goes. The bedrooms'", "ducts turn UP INTO A JOIST BAY (dashed)",
                                        "and run south in it to a register under", "the south window: nothing new hangs", "across the living room or bedroom."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
-                           "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage and",
-                           "bath only (6'-11\"). The solid", "ground stay clear. Storage: only DH-1."]),
+                           "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage only",
+                           "(6'-11\"). The solid ground stays clear.", "Storage: only DH-1, hung in the joists."]),
                 ("Verify", ["The joists: north-south (owner); 16 in.", "o.c. ASSUMED: measure them.", "7'-7\" to the joists; grade at the west-",
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":
@@ -502,10 +502,9 @@ def plan_sheet(pdf, fl):
         op = box(*mr.F1_OPENING); patch(ax, op, fc="none", ec=SUP, lw=.7, zorder=8.9)
         ax.plot([op.bounds[0], op.bounds[2]], [op.bounds[1], op.bounds[3]], color=SUP, lw=.4, zorder=8.9); ax.plot([op.bounds[0], op.bounds[2]], [op.bounds[3], op.bounds[1]], color=SUP, lw=.4, zorder=8.9)
         l_ = mr.LINES2; ax.add_patch(Rectangle(l_[:2], l_[2] - l_[0], l_[3] - l_[1], fc="#3f7fbf", ec="#3f7fbf", lw=.3, zorder=9.13)); block.append(box(*l_).buffer(.05))
-        dh = box(*mr.DH["box"]); patch(ax, dh, fc="#e8f1fa", ec="#3f7fbf", lw=.7, zorder=8.8); block.append(dh.buffer(.04))            # DH-1 on the floor, its discharge up into the trunk
-        dc = Point(mr.DH["out"]).buffer(mr.DH["out_d"] / 24); patch(ax, dc, fc="white", ec=SUP, lw=.6, zorder=8.95)
-        ax.plot([mr.DH["out"][0] - .17, mr.DH["out"][0] + .17], [mr.DH["out"][1], mr.DH["out"][1]], color=SUP, lw=.4, zorder=8.96)
-        ax.plot([mr.DH["out"][0], mr.DH["out"][0]], [mr.DH["out"][1] - .17, mr.DH["out"][1] + .17], color=SUP, lw=.4, zorder=8.96)
+        dh = box(*mr.DH["box"]); patch(ax, dh, fc="#e8f1fa", ec="#3f7fbf", lw=.7, ls=(0, (3, 1.5)), zorder=8.8); block.append(dh.buffer(.04))   # DH-1 hung in its joist bay (dashed: overhead)
+        dc = next(x for x in mr.bands()["B"] if x["tag"] == "DH-1 discharge")["shape"]; patch(ax, dc, fc=SUPF, ec=SUP, lw=.55, zorder=8.95)  # its 8 x 6 reducer into the trunk
+        rb = box(*mr.R1B_BOX); patch(ax, rb, fc="#f3eaf8", ec=RET, lw=.55, zorder=8.6); block.append(rb.buffer(.04))                # AL-RET's lined return box
     else:
         block += chase_marks(ax, fl)
     if fl in ("B", "2"):
@@ -605,7 +604,7 @@ def plan_sheet(pdf, fl):
         a_ = ((sg[0][0] + sg[1][0]) / 2, (sg[0][1] + sg[1][1]) / 2)
         P.label(a_, f"{r['d']}\" Ø", SUP, r0=.35, fs=3.4, lead=1.0)
     for rt in L["rets"]:
-        how = {"over": "over the doors", "platform": "low, under the doors", "wall": "low"}[rt["kind"]]
+        how = {"over": "over the doors", "platform": "low, under the doors", "wall": "high" if rt.get("high") else "low"}[rt["kind"]]
         P.label((rt["p"][0] + rt["n"][0] * 1.0, rt["p"][1] + rt["n"][1] * 1.0), f"Return {rt['name']}: {rt['size'].replace('x', ' x ')} {how}\n{rt['cfm']:.0f} CFM", RET, r0=.5, lead=2.0,
                 region=mr.room_shape(fl, rt["room"]).buffer(.15), fallback=True)
     for tg in L["tgs"]:
@@ -640,8 +639,8 @@ def plan_sheet(pdf, fl):
     if fl == "B":
         P.label(((mr.PLEN1[0] + mr.PLEN1[2]) / 2, mr.PLEN1[3]), "plenum under air handler AH-1\n(its supply opening: X)", SUP, r0=.7, fs=3.4, lead=1.2)
         P.label((cx_, mr.CLOSET[1]), "mech. closets above (dashed)", SUP, r0=.6, fs=3.3, bold=False, lead=.3)
-        P.label((mr.R1B_BAYS[1][1], mr.R1B_WALL[1]), "AL-RET up in the wall", RET, r0=.6, fs=3.3, bold=False, lead=1.0)
-        P.label((mr.DH["box"][0], (mr.DH["box"][1] + mr.DH["box"][3]) / 2), "DH-1 dehumidifier\nup into the trunk", "#3f7fbf", r0=.6, fs=3.4, lead=1.2)
+        P.label(((mr.R1B_BOX[0] + mr.R1B_BOX[2]) / 2, mr.R1B_BOX[3]), "AL-RET's return box 14 x 8,\nup into the wall above", RET, r0=.6, fs=3.3, bold=False, lead=1.0)
+        P.label((mr.DH["box"][0], (mr.DH["box"][1] + mr.DH["box"][3]) / 2), "DH-1 dehumidifier, hung\nin its joist bay, into the trunk", "#3f7fbf", r0=.6, fs=3.4, lead=1.2)
     if fl == "1":
         t0 = mr.TRUNK["B"]
         P.label(((t0[0][0] + t0[1][0]) / 2, t0[0][1]), "trunk below (MB-101)", SUP, r0=.8, fs=3.4, bold=False, lead=1.6)
@@ -680,34 +679,35 @@ def keynotes(fl, L):
     if fl == "B":
         ed = next(f for f in D["fans"] if f["tag"] == "EF-1D")
         return [(f"AH-1 stands in the first-floor closet above (MB-102) and blows DOWN through a 13 x 12-1/2 in. opening between two joists "
-                 f"({D['fpm']['AH-1' + chr(39) + 's supply opening']:.0f} fpm) into a plenum 8 in. deep on the bath's ceiling; the {mr.TRUNK_SIZE['1']} trunk "
+                 f"({D['fpm']['AH-1' + chr(39) + 's supply opening']:.0f} fpm) into a plenum 8 in. deep on the storage's ceiling; the {mr.TRUNK_SIZE['1']} trunk "
                  f"runs east over the storage ({D['fpm']['trunk 1']:.0f} fpm). Line the plenum and the trunk's first 6 ft. If the joists are not where assumed: "
                  "shift the opening or head it off (structural).", box(*mr.PLEN1), None),
                 ("First floor from below (owner): round branches on this ceiling to the four FLOOR registers of the bedrooms and baths (a boot up between two joists; the bedrooms' last stretch up IN a joist bay, dashed, to the south wall) and to three "
-                 "stacks (A1-LIV, A1-LIV2, A1-KIT) standing just inside the basement's north edge. Basement: AL-LIV and AL-BR through the storage's walls, AL-KIT over the storage door from the trunk's end, AL-BA on the plenum's "
-                 f"face; each of the four has a LEVER (close no more than two fully at once). A manual balancing damper (BD) on every branch: the basement's {s1['bsmt']} CFM and the main floor's are set by them (one zone, T-1 "
+                 "stacks (A1-LIV, A1-LIV2, A1-KIT) standing just inside the basement's north edge. Basement: AL-LIV and AL-BR through the storage's walls, AL-KIT over the storage door from the trunk's end, AL-BA off the plenum "
+                 f"to the bath's south wall; each of the four has a LEVER (close no more than two fully at once). A manual balancing damper (BD) on every branch: the basement's {s1['bsmt']} CFM and the main floor's are set by them (one zone, T-1 "
                  "upstairs).", None, (6.5, 24.5)),
                 ("Living room and bedroom: nothing deeper than 7 in. below the joists (7'-0\", R305.1). The trunk, the plenum and the 8 in. branches run "
-                 "over the storage and the bath only (6'-11\"). Ducts 8 in. apart (centres), every run 1/2 in. clear; no crossings. The storage stays one "
-                 "full room, DH-1 (the dehumidifier) the only appliance in it (owner, 5 Dec).", Point(16.5, 18.95), None),
-                (f"AL-RET (bedroom, {s1['bsmt']} CFM, 10 ft or more from the range): a 14 x 20 filter grille LOW in the bedroom's north wall into a lined "
-                 f"cavity; two 3-1/4 in. sheet-metal stacks (8 and 13 in. wide, {D['ret_fpm']['R1B_bays']:.0f} fpm) rise either side of the joist at x 21.1 "
-                 "(assumed) in this wall and the first-floor wall behind AH-1, into AH-1's return box. No return duct on this ceiling.",
-                 box(mr.R1B_BAYS[0][0], mr.R1B_WALL[0], mr.R1B_BAYS[1][1], mr.R1B_WALL[1]), None, RET),
+                 "over the storage only (6'-11\"); the bath gets 5 in. branches (6'-8\" min.). Ducts 8 in. apart (centres), every run 1/2 in. clear; no crossings. The storage stays one "
+                 "full room (10'-0\" x 9'-2\"), DH-1 (the dehumidifier, hung in the joists) the only appliance in it (owner).", Point(16.5, 18.95), None),
+                (f"AL-RET (bedroom, {s1['bsmt']} CFM, {D['ret_fpm']['ALRET']:.0f} fpm, 10 ft or more from the range): a 14 x 14 filter grille HIGH on the bedroom side of the "
+                 "storage's wall into a lined 14 x 8 return box under the storage ceiling; from it two 3-1/4 in. sheet-metal stacks (8 and 13 in. wide, "
+                 f"{D['ret_fpm']['R1B_bays']:.0f} fpm) rise either side of the joist at x 21.1 (assumed) in the first-floor wall behind AH-1, into AH-1's return box.",
+                 box(*mr.R1B_BOX), None, RET),
                 (f"No basement windows (owner): EF-1D runs all the time, 100 CFM boost as the kitchen exhaust (R303.1 ex.); 6 in. duct (7'-1\") to the SOUTH wall, "
                  f"{ed['open']:.1f} ft from the door, off the walk (R303.5.2).", Point(*ed["p"]), None, EXH),
                 ("Down the closets' open back corner (firestopped at the 1-hr floor): ONE 2 in. drain stack (oversized, owner) for the two air handlers' coil condensate and the "
-                 "two heaters' pan drains, to its own trapped receptor by the washer box, ending open over it (air gap, PB-201). No gas, no neutralizer. "
+                 "two heaters' pan drains, hung across the storage ceiling to its own trapped receptor CR in the storage's north-west corner, ending open over it (air gap, PB-201). No gas, no neutralizer. "
                  "Keep the float switches (M1411.3.1.1).", box(*mr.LINES2), None, BLUE),
                 ("Caps, each on its nearest usable wall (owner): EF-1D on the south wall (the east wall has the stair); EF-1C in the west wall's south 6 ft "
                  "(north of it the ground is too high: a cap needs 1'-6\" over grade); 3 to 4 ft from the lot lines: survey. "
-                 "No dryer vent here: the W/D closet's washer / dryer is ONE 24 in. ventless combo (120 V, owner; HBWD270 or equal). No appliance vent anywhere (all-electric). No line set in the basement: each runs on its own floor's "
+                 "EF-1C (the bath's fan / light) runs west over the bath and south in the bedroom's ceiling to it. No dryer vent here: the washer / dryer under the kitchen counter is ONE 24 in. "
+                 "ventless combo (120 V, owner; HBWD270 or equal). No appliance vent anywhere (all-electric). No line set in the basement: each runs on its own floor's "
                  "ceiling (MB-102, MB-103).", Point(30.94, 25.4), None, EXH),
                 ("Joists: exposed, north-south (owner, 11 Dec 2026), not yet measured. ASSUMED 16 in. o.c.; every boot, stack and the supply opening is set "
                  "between two assumed joists. Measure them in the basement before ordering.", None, (4.0, 20.0), AMB),
-                (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day, ducted; the storage's one appliance, owner to OK): its own humidistat holds 50 %. Air in from the storage "
-                 "(louvered door, 1 in. door undercuts); dry air up a 6 in. duct with a back-draft damper into the trunk, so the registers along it deliver it (the bath's, on the plenum upstream, does not; the room air mixes); "
-                 "it calls AH-1's blower on low (EB-111). Drains by gravity to the floor drain FD-B (PB-201): no pump. On P-1, not SP-B: it keeps running when the basement is off.",
+                (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day): HUNG in one joist bay (owner, 6 Dec), 12 x 12 x 21 in., 3 in. below the joists; humidistat 50 %. Air in at its "
+                 "north end (louvered door); out its south end through an 8 x 6 in. reducer and back-draft damper into the trunk, so the registers along it deliver it; "
+                 "it calls AH-1's blower on low (EB-111). Condensate down the north wall to an air gap over FD-B (PB-201), no pump. Its receptacle on the joist, P-1 (on when the basement is off).",
                  box(*mr.DH["box"]), None, "#3f7fbf")]
     if fl == "1":
         e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); e1b = next(f for f in D["fans"] if f["tag"] == "EF-1B"); dv = next(x for x in D["dry"] if x["tag"] == "DV-1")
@@ -785,7 +785,7 @@ def gen():
         "One HEAT-PUMP split per apartment: an outdoor heat pump (Goodman GLZS4B, R-32, single stage, top discharge, in the open notch behind the kitchens) and an indoor air "
         "handler with ELECTRIC BACKUP HEAT (auxiliary and emergency heat strips) in place of the furnace and coil. ROOM SWAP (owner): each apartment's air handler and water heater stand in a mech. closet where the W/D and linen were, one closet "
         "over the other and both over the basement, doors to the hall, the kitchen side closed. LAYOUT DRAFT 14 (owner): bath 1 in bedroom 1's north-east corner; no laundry room: a 24 in. washer "
-        "and vented dryer under each kitchen's south counter. The basement's W/D closet: one 24 in. ventless washer / dryer combo, no vent. The pantry is gone; the basement storage is one full room with only the dehumidifier DH-1 in it. AH-1 is DOWNFLOW into a plenum on "
+        "and vented dryer under each kitchen's south counter. The basement (approved layout): its washer / dryer is one 24 in. ventless combo under the kitchen counter, no vent; the bath took in the old laundry closet; the storage is one 10'-0\" x 9'-2\" room with only the dehumidifier DH-1, hung in the joists. AH-1 is DOWNFLOW into a plenum on "
         "the basement ceiling; AH-2 is UPFLOW on a return platform, into the attic. Apt A is ONE zone (owner): thermostat T-1 on the first floor, "
         "the branches set by manual balancing dampers. ELECTRIC water heaters (owner), 240 V. Electric ranges and dryers. Mountaineer Gas removes the meters and caps the service (PB-001).",
         f"Heat pumps: below the balance point the thermostat adds the AUXILIARY HEAT strips to the compressor (Apt A {A1['kw']} kW, Apt B {A2['kw']} kW: each at least the design "
@@ -878,7 +878,7 @@ def exhaust_rows():
         rows.append([f["tag"], f"{APT[k][-1]}: {mq.LEVEL_NAME[f['fl']]} {f['room'].lower()}", typ, flow, duct, where(f), "timer + humidity" if not f.get("big") else "timer (cooking)"])
     for x in sorted(D["dry"], key=lambda x: x["tag"]):
         run = f"4 in. rigid, {x['len']:.0f} ft + {abs(x['rise']):.0f} ft up, {x['eq']:.0f} ft eq."
-        rows.append([x["tag"], f"{APT[x['unit']][-1]}: {mq.LEVEL_NAME[x['fl']]} " + ("W/D closet" if x["fl"] == "B" else "kitchen counter"), "Dryer exhaust (electric dryer)", "per dryer", run, where(x), "-"])
+        rows.append([x["tag"], f"{APT[x['unit']][-1]}: {mq.LEVEL_NAME[x['fl']]} " + "kitchen counter", "Dryer exhaust (electric dryer)", "per dryer", run, where(x), "-"])
     for h in D["hood"]:
         rows.append([h["tag"], f"{APT[h['unit']][-1]}: {mq.LEVEL_NAME[h['fl']]} kitchen", "Range hood, 300 CFM max.", "300 max" if h["ducted"] else "-",
                      "6 in. metal, along the cabinets and out" if h["ducted"] else "recirculating, charcoal filter", where(h) if h["ducted"] else "- (EF-1D exhausts)", "on the hood"])
@@ -918,7 +918,7 @@ def notes_sheet(pdf):
             rows += [["T-1", UNITNAME[k], "Heat-pump thermostat (heat pump + auxiliary heat, e.g. Honeywell T6 Pro), first-floor hall: one zone for all of Apt A", "", "", "thermostat cable", "MB-102"],
                      ["BD", "", "Manual balancing dampers with locking quadrants on every basement-ceiling branch (all A1- and AL- branches); AL-KIT and AL-BA at their registers", "",
                       f"basement {s1['bsmt']} CFM", "", "basement ceiling"],
-                     [mr.DH["tag"], UNITNAME[k], "Dehumidifier, ducted, 12 x 30 x 15 in., humidistat 50 %; 6 in. discharge, back-draft damper, into AH-1's trunk; calls its fan on low",
+                     [mr.DH["tag"], UNITNAME[k], "Dehumidifier, ducted, hung in a joist bay, 12 x 12 x 21 in., humidistat 50 %; 6 in. into AH-1's trunk, back-draft damper; calls its fan on low",
                       f"{mr.DH['pints']} pints/day", f"about {mr.DH['cfm']} CFM", f"120 V, {mr.DH['amps']} A, 20 A DF circuit on P-1, not SP-B (leave on)", "basement storage, MB-101"]]
         else:
             rows += [["T-2", UNITNAME[k], "Heat-pump thermostat (heat pump + auxiliary heat, e.g. Honeywell T6 Pro), second-floor hall", "", "", "thermostat cable", "MB-103"]]

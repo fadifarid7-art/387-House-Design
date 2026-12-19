@@ -167,7 +167,7 @@ s += [Paragraph("5. Key design data", H2), table(P([
 s += [Paragraph("6. Known open items (we want your direction on these)", H2), table(P([
     ["#", "Building", "Item"],
     ["1", "441", "Basement bedroom has no emergency escape opening (the owner preferred none). The code requires one for a basement sleeping room: needs a decision."],
-    ["2", "441", "An updated basement layout has been approved but the trade sheets still show the earlier basement layout; they will be revised."],
+    ["2", "441", "No basement wall stands under Apt A's first-floor mechanical closet any more: the engineer checks the joists under the water heater (about 650 lb full) and post P6 of contingency beam B-4 (S-001, S-101)."],
     ["3", "441", "The basement has its own small kitchen within Apt A: please confirm zoning treats it as part of Apt A, not a third unit."],
     ["4", "441", "Beams B-1 to B-3, their posts and footings: engineer to size (soil bearing assumed 1,500 psf)."],
     ["5", "441", "Two dryer vent caps are 2.7 ft from the county lot line (3 ft required) and near kitchen windows: survey, relocate, or use ventless dryers."],

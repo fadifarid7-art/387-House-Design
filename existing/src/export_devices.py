@@ -18,10 +18,8 @@ sys.path.insert(0, HERE)
 def r3(v): return [round(float(v[0]), 3), round(float(v[1]), 3)]
 
 
-# Tour QC: switches on the latch side of their doors (the E sets still show the old spots; trade sheets follow in the next 441 round)
-SW_441 = {("1", (12.4, 16.45)): [12.4, 19.55], ("2", (12.4, 16.45)): [12.4, 19.55],      # Bedroom 1: the door is now hinged on its north jamb
-          ("B", (12.73, 17.65)): [12.73, 21.12],                                         # Storage: hinged at y 18.0, latch at 20.8
-          ("B", (24.9, 19.78)): [25.85, 19.78]}                                           # basement bath: was inside the door opening (dropped)
+# Tour QC: switches on the latch side of their doors (the E sets still show the old spots on the flats; the basement's are the E set's own)
+SW_441 = {("1", (12.4, 16.45)): [12.4, 19.55], ("2", (12.4, 16.45)): [12.4, 19.55]}      # Bedroom 1: the door is now hinged on its north jamb
 
 
 def export_441():
@@ -34,6 +32,7 @@ def export_441():
         ds = []
         for x in ed.DEV[fl]:
             k = x["k"]
+            if x.get("tag") == "DH": continue                                    # DH-1's receptacle: on the joist beside the hung unit, drawn with it (not a wall device)
             if k in ("R", "G", "S", "T", "SD", "DATA", "NET", "DB"):
                 d = dict(k=k, p=r3(x["p"]), n=r3(x["n"]), room=x.get("room", ""))
                 if k == "S": d["gang"] = int(x.get("gang", 1))
@@ -50,7 +49,7 @@ def export_441():
         for r in L["rets"]:
             if r["fl"] != fl: continue
             a, b = [int(v) / 12 for v in str(r.get("size", "24x12")).split("x")]
-            ds.append(dict(k="RETH" if r["kind"] == "over" else "RETL", p=r3(r["p"]), n=r3(r["n"]), w=a, hgt=b, room=r["room"]))
+            ds.append(dict(k="RETH" if r["kind"] == "over" or r.get("high") else "RETL", p=r3(r["p"]), n=r3(r["n"]), w=a, hgt=b, room=r["room"]))
         out.append(ds)
     return out
 

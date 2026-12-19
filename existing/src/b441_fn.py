@@ -46,7 +46,7 @@ CODES = [
     ("FL-3", "Floor", "Slab sealed with epoxy, no covering: the basement storage room only (floor drain, dehumidifier; D-101 moisture notes). OPEN: the owner to confirm, or FL-1 here too."),
     ("WL-1", "Walls", "1/2 in. drywall, smooth (level 4) finish, one coat primer and two of washable eggshell latex. Kitchens: NO backsplash tile; the walls behind the counters and the range are this "
                       "drywall in washable satin (a 4 in. factory backsplash on the counter is fine). Sample C."),
-    ("WL-2", "Walls", "Moisture-resistant board (paperless fiberglass-faced in the basement), same paint in satin. Baths (every wall but the tub's three), the mechanical closets, the W/D closet, every basement wall."),
+    ("WL-2", "Walls", "Moisture-resistant board (paperless fiberglass-faced in the basement), same paint in satin. Baths (every wall but the tub's three), the mechanical closets, every basement wall."),
     ("WL-3", "Walls", "Tub walls: a 3-piece DIRECT-TO-STUD tub wall surround kit (e.g. Sterling STORE+ 60 x 30 in., 59-1/4 in. tall, composite, white) over the 60 x 30 in. alcove tub "
                       "(American Standard Princeton, tile flange). No tile and no cement board: studs and blocking as the kit's instructions say. Its top is 73-1/4 in. over the floor "
                       "(the Princeton's rim 14 in. + 59-1/4 in.), over the 72 in. IRC R307.2 asks. Sample B."),
@@ -72,10 +72,9 @@ def room_fin(fl, name):
     n = name.replace("\n", " ").lower()
     if "bath" in n: return ("FL-1", "TR-1", "WL-2 + WL-3 at the tub", "CL-3" if fl == "B" else "CL-2", "tub wall kit WL-3 (no tile); the other walls WL-2; LVP to the tub apron, toilet on the LVP; solid-core door (DR-1)")
     if "mech" in n: return ("FL-1", "TR-1", "WL-2", "CL-2", "air handler and water heater closet: the pan sits on the LVP; the pan's drain line goes to the stack (P sets)")
-    if n == "": return ("FL-1", "TR-1", "WL-2", "CL-3" if fl == "B" else "CL-2", "ONE 24 in. ventless washer / dryer combo, 120 V (no dryer vent): bifold doors (layout); the washer box is on the P set")
     if "storage" in n: return ("FL-3", "none (painted slab edge)", "WL-2", "CL-1" if fl != "B" else "CL-3", "dehumidifier room: a floor drain, a louvered door (louvres stay)")
     if "kitchen" in n and fl != "B": return ("FL-1", "TR-1", "WL-1", "CL-1", "cabinets and counters on the layout's fixtures; no backsplash tile: WL-1 in satin behind the counters; the 24 in. washer and dryer sit under the south counter")
-    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2", "CL-3" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel; no backsplash tile (satin paint)")
+    if "living / kitchen" in n: return ("FL-1", "TR-1", "WL-2", "CL-3" if fl == "B" else "CL-1", "basement living with its kitchen: floating LVP over the dimple panel; no backsplash tile (satin paint); the laundry is here: ONE 24 in. ventless washer / dryer combo under the counter's east end, its washer box recessed in the wall (P set)")
     if "closet" in n or "wardrobe" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "shelf and rod on blocking; bifold doors (layout)")
     if "hall" in n: return ("FL-1", "TR-1", "WL-1", "CL-1", "")
     if "bed" in n: return ("FL-1", "TR-1", "WL-1" if fl != "B" else "WL-2", "CL-1" if fl != "B" else "CL-3", "solid-core door (DR-1)" + ("; wardrobe bifolds as the layout draws them" if fl != "B" else ""))
@@ -91,7 +90,8 @@ def rooms_of(fl):
         if " sf" in sz:
             try: stated = float(sz.split(" sf")[0].split()[-1].replace("·", ""))
             except ValueError: stated = None
-        out.append(dict(name=name.replace("\n", " ") if name else "W/D closet", raw=name, box=(x0, y0, x1, y1), area=(x1 - x0) * (y1 - y0), sf=stated, fin=room_fin(fl, name)))
+        area = sum((q[2] - q[0]) * (q[3] - q[1]) for q in d.room_rects(r))                 # an L-shaped room (the basement bedroom): both legs
+        out.append(dict(name=name.replace("\n", " "), raw=name, box=(x0, y0, x1, y1), area=area, sf=stated, fin=room_fin(fl, name)))
     return out
 
 
@@ -200,7 +200,7 @@ def plan_sheet(pdf, fl):
     y = cx.table(bg, x, y, ["Item", "Quantity"], rows, [2.65, .9], [42, 12], fs=4.8)
     y -= .1
     y = cx.h2(bg, x, y, "ON THIS LEVEL", fs=6.0)
-    for t in {"B": ["Floor last: one LVP floor floats over the dimple-mat panel, bath and W/D closet included, no transitions; the storage slab is sealed, not covered (open: F-001).",
+    for t in {"B": ["Floor last: one LVP floor floats over the dimple-mat panel, bath and kitchen included, no transitions; the storage slab is sealed, not covered (open: F-001).",
                     "Walls: moisture-resistant, paperless board over the W3 wall (I-101): no paper face on a basement wall.",
                     "Ceiling: open joists (CL-3, owner): the ducts, pipes and cables hang under and between them, all sprayed flat white with the joists."],
               "1": ["Kitchen: no backsplash tile, washable satin paint behind the counters; counters and cabinets as the layout. One LVP floor runs through every room, baths included, with no transitions.",

@@ -193,38 +193,46 @@ def flat(fl):
 
 
 def basement():
+    """The basement the owner approved ("yes this is perfect", tour/ref/basement_plan_sketch.py, the same coordinates): storage one 10'-0" x 9'-2"
+    room (its west wall moves to x 22.767-23.1), the bath shifted west to x 23.1-30.607 taking in the old W/D closet (tub at the west wall), the
+    bedroom an L round the bath, the kitchen run re-laid in standard widths with ONE 24 in. ventless washer / dryer under its east end. No dinette.
+    Frame: +x is true WEST, +y true SOUTH (north down the sheet)."""
     walls = [V(12.565, 14.78, 29.62),                            # living / the rest
-             H(19.945, 19.9, 30.61),                             # bath, W/D / bedroom: the row is 5'-0" deep (owner: 60 in. bath)
-             V(20.065, 14.78, 24.33),                            # storage / bath, bedroom
-             V(27.9, 14.78, 19.78),                              # bath / W-D closet (no nook: owner; the bath and W/D shift east)
-             H(24.165, 12.73, 20.23)]                            # storage / bedroom
-    bed = round(17.88 * 5.29 + 10.38 * 4.22)
-
+             (22.767, 14.793, 23.1, 24.332),                     # storage / bath, bedroom: the storage's west wall (moved 2'-10" west of the old x 20.065)
+             (12.73, 23.998, 23.1, 24.332),                      # storage / bedroom (y 24.165)
+             (23.1, 19.778, 30.61, 20.112)]                             # bath / bedroom: the row is 5'-0" deep (owner: 60 in. bath); the old W/D closet wall (x 27.9) is gone
+    bed = round(17.88 * 5.288 + 7.51 * 4.22)                     # the L: 12.73-30.61 x 24.332-29.62 and 23.1-30.61 x 20.112-24.332 (about 126 sf, was 138)
     rooms = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None, {}),
-             ("Storage (door from the living room)", (12.73, 14.78, 19.9, 24.0), "small",
-              dict(at=(16.95, 17.2), size=f"{ftin(7.17)} x {ftin(9.22)} · {round(7.17 * 9.22)} sf, one room (owner)")),   # old hall, hall closet, chimney, nook
-             ("Bath", (20.23, 14.78, 27.73, 19.78), None, dict(at=(20.8, 18.5))),             # 7'-6": lav and WC at full clearance (owner)
-             ("Bedroom", (12.73, 20.11, 30.61, 29.62), None, dict(at=(23.6, 26.5), size=f"{bed} sf")),
-             ("", (28.06, 14.78, 30.61, 19.78), "small", dict(at=(29.33, 18.55)))]           # W/D closet: the fixture names it
+             ("Storage (door from the living room)", (12.73, 14.78, 22.767, 24.0), "small",
+              dict(at=(18.6, 20.9), size=f"{ftin(10.037)} x {ftin(9.205)} · {round(10.037 * 9.205)} sf, one room (owner)")),   # old hall, hall closet, chimney, nook, the old bath's east end
+             ("Bath", (23.1, 14.78, 30.61, 19.78), None, dict(at=(26.85, 18.45))),            # 7'-6" x 5'-0": vanity east, toilet, tub at the west wall (owner)
+             ("Bedroom", (12.73, 24.332, 30.61, 29.62), None, dict(at=(19.0, 26.9), size=f"{bed} sf", more=[(23.1, 20.112, 30.61, 24.332)]))]
     dims = [(0.33, 21.5, 12.4, 21.5, .5), (3.8, 14.78, 3.8, 29.62, .6),        # living / kitchen
-            (20.23, 17.3, 27.73, 17.3, .25), (24.9, 14.78, 24.9, 19.78, .3),   # bath: 7'-6" x 5'-0", the tub fits wall to wall
-            (12.73, 23.6, 19.9, 23.6, .62),                                     # storage
-            (20.23, 20.6, 30.61, 20.6, .3), (25.0, 20.11, 25.0, 29.62, .5)]    # bedroom
+            (23.1, 17.3, 30.61, 17.3, .25), (25.83, 14.78, 25.83, 19.78, .72),  # bath: 7'-6" x 5'-0", the tub fits wall to wall
+            (12.73, 23.6, 22.767, 23.6, .62), (21.9, 14.793, 21.9, 23.998, .45),   # storage: 10'-0" x 9'-2"
+            (23.1, 21.0, 30.61, 21.0, .3), (24.3, 20.112, 24.3, 29.62, .5), (12.73, 25.0, 30.61, 25.0, .3)]    # bedroom (L)
     odims = [(-1.0, 14.46, -1.0, 29.95, .5, 0)]
     doors = [("h", 29.785, 0.4, 3.3, "lo", -1),                 # the apartment's entrance (existing, south wall, at grade)
              ("v", 12.565, 25.3, 27.7, "lo", 1),                # bedroom, straight from the living room
-             ("v", 12.565, 18.0, 20.8, "hi", -1),               # storage, from the living room (owner); opens out, hinged clear of the fridge
-             ("h", 19.945, 22.15, 24.55, "lo", -1)]             # bath from the bedroom
-    bifolds = [("h", 19.945, 28.2, 30.5)]                        # W/D closet, from the bedroom
-    fx = [("counter", 0.6, 14.78, 9.6, 16.78), ("sink", 4.0, 14.78, 6.2, 16.78), ("range", 6.6, 14.78, 9.0, 16.78), ("ref", 9.6, 14.78, 12.3, 17.4),
-          ("tub", 25.23, 14.78, 27.73, 19.78), ("wc", 23.98, 14.78, "y+"), ("van", 20.23, 14.78, 22.73, 16.53, [21.48]),
-          ("panel", 4.95, 29.5, 6.25, 29.5, "SP-B", (4.35, 26.6, 6.85, 29.62)), ("wd", 28.36, 15.113, 30.31, 17.213),   # SP-B on the south wall just inside the entrance, behind the meters (owner, 5 Dec)
+             ("v", 12.565, 18.0, 20.8, "lo", 1),                # storage, from the living room (owner): hinged at its north jamb, opening into the storage
+             ("h", 19.945, 23.2, 25.6, "lo", -1)]               # bath from the bedroom: hinged on its east jamb, open flat on the bath's east wall
+    bifolds = []                                                 # (the W/D closet and its bifolds are gone)
+    fx = [("counter", 0.4, 14.793, 9.898, 16.78), ("uw", 0.4, 14.793, 2.398, 16.78, "W/D"), ("sink", 2.798, 14.793, 4.998, 16.78),
+          ("range", 7.398, 14.793, 9.898, 16.78), ("ref", 9.898, 14.793, 12.398, 17.4, "topfreezer"),
+          ("tub", 28.107, 14.793, 30.607, 19.778), ("wc", 26.85, 14.793, "y+"), ("van", 23.1, 14.793, 25.6, 16.53, [24.35]),
+          ("panel", 4.95, 29.5, 6.25, 29.5, "SP-B", (4.35, 26.6, 6.85, 29.62)),   # SP-B on the south wall just inside the entrance, behind the meters (owner, 5 Dec)
           ("bed", 25.61, 22.95, 30.61, 29.62, "x")]                                  # in the south-west corner, head to the south wall (owner)
-    # "wd": ONE 24 in. ventless washer / dryer combo (owner, 15 Dec 2026; e.g. Hamilton Beach HBWD270: 23.4 W x 25.2 D x 33.5 H in.), 120 V 10 A, centred in the
-    # 30-5/8 in. wide closet, its back 4 in. off the north wall for the hookups: 29.2 in. of the closet's 60 in. depth, 31 in. clear to the bifolds. No dryer vent.
+    # "uw" W/D: ONE 24 in. ventless washer / dryer combo (owner, 15 Dec 2026; e.g. Hamilton Beach HBWD270: 23.4 W x 25.2 D x 33.5 H in.), 120 V 10 A on the 20 A
+    # laundry circuit, under the kitchen counter's east end (x 0.4-2.398): hoses and drain in a RECESSED washer box in the wall behind it, so it stands about
+    # 1 in. off the finished wall and 26-1/4 in. deep in all: about 1-1/4 in. proud of the 25 in. top's edge (the top is not deepened). No dryer vent.
     return dict(walls=walls, rooms=rooms, doors=doors, bifolds=bifolds, pair=[], fx=fx,
                 windows=[w for w in openings_of("B") if w[0] == "win"],   # no new window (owner, 5 Dec: the city OK'd a basement with none)
                 egress=[], openings=[], dims=dims, odims=odims)
+
+
+def room_rects(r):
+    """All the rectangles of a layout room (name, rect, kind, label): its rect plus any 'more' in its label dict (the basement bedroom's L)."""
+    return [r[1]] + list((r[3] or {}).get("more", []))
 
 
 def openings_of(fl):
@@ -368,12 +376,18 @@ def fixture(ax, f):
         x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f3f6fb", ec=FXE, lw=.6, ls=(0, (2.5, 1.5)), zorder=6.05))
         ax.text((x0 + x1) / 2, (y0 + y1) / 2, f[5], fontsize=5.0, color=FXE, fontweight="bold", ha="center", va="center", zorder=6.2)
         if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
+        if f[5] == "W/D" and SHOW_NOTES:                        # the basement's all-in-one under the kitchen counter (owner, 15 Dec 2026)
+            ax.plot([x0 + .3, x0 + .3], [y0 + .3, 13.75], color=FXE, lw=.35, zorder=6.2)
+            ax.text(x0 - .1, 12.35, "W/D: ONE 24 in. ventless washer / dryer combo under the counter (owner; Hamilton Beach\n"
+                    "HBWD270 or equal, 23.4 W x 25.2 D x 33.5 H in.), 120 V 10 A on the 20 A laundry circuit. Hoses and\n"
+                    "drain in a RECESSED washer box in the wall behind it, so it stands about 1 in. off the wall: 26-1/4 in.\n"
+                    "deep in all, about 1-1/4 in. proud of the 25 in. top (the top is not deepened). No dryer vent.",
+                    fontsize=3.6, color=FXE, ha="left", va="center", zorder=7, linespacing=1.15, bbox=dict(fc="white", ec="none", pad=0.8))
     elif k in ("counter", "sink", "range", "ref", "wd", "furn", "bed", "island", "dw"):
         x0, y0, x1, y1 = f[1:5]
         lab = {"counter": "", "sink": "sink", "range": "range", "ref": "REF", "wd": "W/D\ncombo", "furn": "AH", "bed": "queen", "island": "island", "dw": "DW"}[k]
         ec = {"furn": MECH, "bed": "#b9a77f"}.get(k, FXE); fc = {"furn": "#f3e9f7", "bed": "#fbf5ea"}.get(k, "white")
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=.5, zorder=5.8 if k in ("counter", "bed") else 6))
-        if k == "wd" and SHOW_NOTES: ax.text(31.35, (y0 + y1) / 2, "W/D closet: ONE 24 in. ventless\nwasher / dryer combo, 120 V 10 A\n(owner; Hamilton Beach HBWD270 or\nequal: 23.4 W x 25.2 D x 33.5 H in.):\n29.2 in. deep with its hookups in\nthe 30-5/8 x 60 in. closet: fits,\n31 in. clear to the bifolds.\nNo dryer vent.", fontsize=3.6, color=FXE, ha="left", va="center", zorder=6.2, linespacing=1.15)
         if lab: ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab, fontsize=3.6, color=ec, ha="center", va="center", zorder=6.2,
                         rotation=90 if (y1 - y0) > 1.6 * (x1 - x0) and k != "furn" else 0)
         if k == "range":
@@ -401,11 +415,10 @@ NOTES = {
     "B": [HEAD,
           ("This level", ["Part of the first-floor flat (2 units):", "the city accepts it with its own outside",
                           "door (south wall, at grade), no inside stair", "and no window (owner, 2 and 5 Dec 2026): get", "that in writing, the bedroom's escape too.",
-                          "1 bedroom, 1 bath (7'-6\" x 5'-0\", the tub", "wall to wall), living and kitchen: the",
-                          "scanned south half (about 450 sf).",
-                          "Storage: one room, its door from the living", "room (louvered); only DH-1, the dehumidifier.",
-                          "Apt A's air handler and heater stand in the", "first floor's mech. closet over the bath;",
-                          "its ducts run on this open ceiling.",
+                          "1 bedroom (an L round the bath), 1 bath (7'-6\" x", "5'-0\", the tub wall to wall), living and kitchen.",
+                          "Storage: one room, 10'-0\" x 9'-2\" (92 sf), door", "from the living room; DH-1 hung in the joists.",
+                          "Washer / dryer: one 24 in. ventless combo under", "the kitchen counter's east end (no W/D closet).",
+                          "Apt A's air handler and heater: the first floor's", "mech. closet over the storage; ducts on this ceiling.",
                           "SP-B: south wall by the entrance, behind the", "meters; 30 x 36 in. clear. Water main valve: upstairs; the",
                           "basement's disconnect: storage ceiling.", "Smoke / CO alarms linked. Chimney removed."]),
           ("Verify", ["Ceiling 7 ft min. (IRC R305): the scan", "says 7'-7\" to the joists; tape it. Joists:",

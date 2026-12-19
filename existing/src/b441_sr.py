@@ -163,6 +163,7 @@ def plan_sheet(pdf, fl):
     beams_on(ax, fl); dm.tags(ax, bearing); new_tags(ax, mdl, fl); joist_arrows(ax, fl)
     if fl == "B":
         ax.text(24.2, 26.0, "No beam in the basement: nothing here today, so the walls above\nprobably never bore here (B-4 is a contingency:\nS-001 and S-201)", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
+        ax.text(17.7, 17.3, "Storage, one room (no wall under the first\nfloor's mech. closet overhead): the engineer\nchecks the joists under WH-1 (55 gal, about\n650 lb full) and AH-1; doubles them if needed", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
         ax.text(7.0, 13.2, "brick foundation wall, y 14.5: P1 and P2 land here", fontsize=3.8, color=BRN, ha="center", va="center", zorder=8, bbox=dict(fc="white", ec="none", pad=.4, alpha=.9))
     m.north_arrow(ax, 31.6, 27.0 if fl == "B" else 26.0); m.scale_bar(bg, 1.3, .62)
     x = 9.75
@@ -226,7 +227,7 @@ def notes_sheet(pdf):
     for t in ["Is each east-west stretch tagged on S-101..103 bearing? (B-3, and the old closet walls at y 18.6: do the joists above lap or splice over them? Do the 15 ft joist spans south of the middle line hold on their own?)",
               "Beam sizes (S-201 is a rough hand check that passes, with the roof assumption below), post sizes and bearing, footing sizes and depth.",
               "Where the posts stand on brick (P1, P2): the bearing plate or a concrete pad; the brick's condition.",
-              "CONTINGENCY, not drawn and not priced: B-4 in the basement ceiling at y 19.9 with posts P5, P6, only if the open framing shows the old walls at y 18.6 carried the joists (crushed sill, sag, doubled joists, a lap over the wall).",
+              "CONTINGENCY, not drawn and not priced: B-4 in the basement ceiling at y 19.9 with posts P5, P6, only if the open framing shows the old walls at y 18.6 carried the joists (crushed sill, sag, doubled joists, a lap over the wall). In the approved basement P6 (x 20.1) would stand free in the storage room, beside AL-RET's return box (MB-101).",
               "Repairs the open framing needs: sistering, replacement, re-leveling, the rafters."]:
         y = cx.para(bg, X[1], y, t, n - 6, fs=FS, lh=.146, gap=.07, bullet="•")
     y = 9.75; y = cx.h2(bg, X[2], y, "RULES FOR EVERY TRADE (IRC R502)")

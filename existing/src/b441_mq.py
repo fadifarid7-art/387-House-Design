@@ -86,12 +86,12 @@ FAN_CONT = 5                                 # continuous fan rates rounded up t
 def rooms(fl):
     """[(name, kind, shape)] of one level for the loads: the layout's rooms, with the open areas given to the room they open into."""
     if fl == "B":
-        R = [("Living / kitchen", "living", box(0.33, 14.78, 12.4, 29.62)),
-             ("Bedroom", "bed", unary_union([box(12.73, 24.33, 20.23, 29.62), box(20.23, 20.11, 30.61, 29.62)])),
-             ("Bath", "bath", box(20.23, 14.78, 27.73, 19.78)),
-             ("W/D closet", "closet", box(28.06, 14.78, 30.61, 19.78)),
-             ("Storage", "storage", box(12.73, 14.78, 19.9, 24.0))]                 # one room, full size (owner, M8)
-        return R
+        L = d.basement(); out = []                                              # the approved basement (b441_draft): the bedroom is an L round the bath
+        for r in L["rooms"]:
+            nm = r[0].split(" (")[0]
+            kind = {"Living / kitchen": "living", "Bedroom": "bed", "Bath": "bath", "Storage": "storage"}[nm]
+            out.append((nm, kind, unary_union([box(*q) for q in d.room_rects(r)])))
+        return out
     liv = unary_union([box(*r_) for r_ in d.LIVING])                             # one open room: the old bath 1, the entry and the laundry are part of it
     R = [("Living / dining", "living", liv),
          ("Kitchen", "kitchen", unary_union([box(15.34, 8.0, 30.61, 14.46), box(19.65, 5.42, 30.61, 8.0)])),

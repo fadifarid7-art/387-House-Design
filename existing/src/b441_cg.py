@@ -275,7 +275,7 @@ def supported_below(fl, s):
     """For a NEW stretch: does a wall of the level below stand under it (so its load goes straight down)? (ok, words)"""
     if fl == "B": return (True, "on the slab")
     below = BELOW[fl]
-    lw = unary_union(layout_walls(below)).buffer(.3)
+    lw = unary_union(layout_walls(below)).buffer(.2)                 # a wall's centre line within 2-1/2 in. of the face below: stacked (a 3 in. offset is not)
     beams = [d.beam_shape(b, .3) for b in d.BEAMS if b["lvl"] == fl or b["lvl"] == below]
     ln = LineString([s["a"], s["b"]])
     over = ln.intersection(lw).length + ln.intersection(unary_union(beams)).length if beams else ln.intersection(lw).length

@@ -54,15 +54,11 @@ def level(fl, h, label, entrance):
     shell = Polygon(d.SHELL[fl])
     interior = shell.buffer(-T, join_style=2)                        # the clear floor: inside the shell walls
     wl = cg.layout_walls(fl)
-    if fl == "B": L, wl = basement_approved(L, wl)
     walls = unary_union(wl)
     door_ops = []
     for dr in L["doors"]:
         axis, w, a0, a1 = dr[0], dr[1], dr[2], dr[3]
         door_ops.append(dict(axis=axis, w=rnd(w), a0=rnd(a0), a1=rnd(a1), hinge=dr[4], swing=dr[5], kind="entry" if (w < .3 or w > 29.7) else "door"))
-    for o in door_ops:                                              # the storage door: the drawings swing it OUT into the kitchen, beside the fridge; the model swings it INTO the storage room (owner to confirm)
-        if fl == "B" and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 18.0) < .01:
-            o["swing"], o["hinge"] = 1, "lo"
     for o in door_ops:                                              # owner's tour review: Bedroom 1's hall door hinged on the north jamb, so the open leaf folds into the
         if fl in ("1", "2") and o["axis"] == "v" and abs(o["w"] - 12.565) < .01 and abs(o["a0"] - 16.8) < .01:   # passage's dead corner instead of standing across the way into the room
             o["hinge"] = "lo"
@@ -88,6 +84,8 @@ def level(fl, h, label, entrance):
         nm = name.replace("\n", " ").strip() or "Laundry closet"
         nm = nm.split(" (")[0]
         rooms.append(dict(name=nm, rect=[rnd(v) for v in rect], floor="oak", wet=nm.startswith(WET_ROOMS), small=kind == "small"))
+        for r2 in (extra or {}).get("more", []):                    # an L-shaped room's other leg (the basement bedroom): walked through, not named twice
+            rooms.append(dict(name=nm, rect=[rnd(v) for v in r2], floor="oak", wet=nm.startswith(WET_ROOMS), small=True))
     fx = []
     for f in L["fx"]:
         t = f[0]
@@ -145,7 +143,8 @@ def closet_pipes(fl, h):
 def kitchen_std(fl, fx):
     """Owner's review (kitchens): standard cabinet widths, fillers 3 in. or less, a standard 30 in. top-freezer refrigerator, an over-the-range
     microwave (drawn by the renderer over every range), the washer/dryer pair under one continuous top. 'cabs' lists every base cabinet along
-    the run (x for a run on a north/south wall, y for one on an east/west wall); appliance slots are not listed. Tour only (task #60: trade sets).
+    the run (x for a run on a north/south wall, y for one on an east/west wall); appliance slots are not listed. Tour only: the cabinet split; the
+    basement's appliances are b441_draft.basement()'s (the approved layout).
     First/second floor: a lazy Susan does not fit at either corner while the washer/dryer stay in the south run (the east wall needs the
     24 in. dishwasher and a 30 in. sink base between the corners, 54-1/2 in. of the 60-1/2 in. there; a 36 in. lazy Susan takes 12 in. more),
     so the north-east corner is a blind corner base (12 in. door, 3 in. filler) and the south-east corner is closed; if the washer/dryer leave
@@ -167,39 +166,6 @@ def kitchen_std(fl, fx):
     return keep + new
 
 
-def basement_approved(L, wl):
-    """The basement layout the owner approved for the tour ("yes this is perfect"): tour/ref/basement_plan_sketch.py, the same coordinates.
-    Tour only: the construction model (b441_draft / b441_cg) and the trade sets still draw the old basement until task #60 adjusts them.
-    Storage becomes one 10'-0" x 9'-2" rectangle (its east wall moves to x 22.767-23.1), the bath shifts east to x 23.1-30.607 and absorbs
-    the old washer/dryer closet, the kitchen run is re-laid in standard widths with a 24 in. ventless washer/dryer at its wall end."""
-    old = [(19.898, 14.78, 20.232, 24.33), (27.733, 14.78, 28.067, 19.78), (19.9, 19.778, 30.61, 20.112), (12.73, 23.998, 20.23, 24.332)]
-    keep = [g for g in wl if not any(all(abs(u - v) < .01 for u, v in zip(g.bounds, o)) for o in old)]
-    assert len(keep) == len(wl) - len(old), "basement walls changed in b441_cg: re-check the approved-layout override"
-    keep += [box(22.767, 14.793, 23.1, 24.332), box(12.73, 23.998, 23.1, 24.332), box(23.1, 19.778, 30.61, 20.112)]
-    L = dict(L)
-    L["rooms"] = [("Living / kitchen", (0.33, 14.78, 12.4, 29.62), None, {}),
-                  ("Storage", (12.73, 14.78, 22.767, 24.0), "small", {}),
-                  ("Bath", (23.1, 14.78, 30.61, 19.78), None, {}),
-                  ("Bedroom", (12.73, 24.332, 30.61, 29.62), None, {}),
-                  ("Bedroom (2)", (23.1, 20.112, 30.61, 24.332), "small", {})]
-    L["doors"] = [("h", 29.785, 0.4, 3.3, "lo", -1), ("v", 12.565, 25.3, 27.7, "lo", 1), ("v", 12.565, 18.0, 20.8, "lo", 1),
-                  ("h", 19.945, 23.2, 25.6, "lo", -1)]           # bath door: hinged on its west jamb, open flat on the bath's west wall
-    L["bifolds"] = []
-    L["fx"] = [("counter", 0.4, 14.793, 9.898, 16.78), ("uw", 0.4, 14.793, 2.398, 16.78, "W"), ("sink", 2.798, 14.793, 4.998, 16.78),
-               ("range", 7.398, 14.793, 9.898, 16.78), ("ref", 9.898, 14.793, 12.398, 17.4, "topfreezer"),
-               ("tub", 28.107, 14.793, 30.607, 19.778), ("wc", 26.85, 14.793, "y+"), ("van", 23.1, 14.793, 25.6, 16.53, [24.35])]
-    L["fx"] += [f for f in d.basement()["fx"] if f[0] in ("panel", "bed")]
-    return L, keep
-
-
-# The basement in b441_ed is still the old plan (W/D closet east of the bath, bedroom from y 20.1): until the trade sets are adjusted to the approved basement
-# (task #60, tour/RESUME.md), the tour drops the W/D closet's R4 (now over the bath's tub) and the two old bedroom lights that fall in the enlarged storage,
-# and spreads the storage's four lights evenly over its new outline (12.73-22.77 x 14.78-24.0).
-B_LIGHTS_DROP = [(29.3, 18.54), (15.71, 22.49), (21.67, 22.49)]
-# Exposed ceiling (owner, 11 Dec 2026): the storage lights 0.2 ft further in from the walls, clear of AL-BR and AL-LIV hung below the joists (x 14.0 to 15.0)
-B_LIGHTS_MOVE = {(14.52, 17.09): (15.45, 17.08), (18.11, 17.09): (20.05, 17.08), (14.52, 21.7): (15.45, 21.7), (18.11, 21.7): (20.05, 21.7)}
-
-
 def lights(fl, interior):
     """The recessed downlights of the electrical set (b441_ed: lumen-method layout, E-1xx lighting plans), as drawn: [x, y, kind]
     with kind R6 (6 in.), R4 (4 in.) or FL (bath fan / light combo: its light here, its grille drawn as the FAN device by
@@ -210,8 +176,6 @@ def lights(fl, interior):
     for x in ed.DEV[fl]:
         if x["k"] not in ("R6", "R4", "FL"): continue
         p = (float(x["p"][0]), float(x["p"][1]))
-        if fl == "B" and any(abs(p[0] - q[0]) < .05 and abs(p[1] - q[1]) < .05 for q in B_LIGHTS_DROP): continue
-        if fl == "B" and (round(p[0], 2), round(p[1], 2)) in B_LIGHTS_MOVE: p = B_LIGHTS_MOVE[(round(p[0], 2), round(p[1], 2))]
         if not interior.contains(Point(p)): FINDINGS.append(f"441 {fl} LIGHT: {x['k']} at {[rnd(v, 2) for v in p]} is outside the interior"); continue
         out.append([rnd(p[0], 2), rnd(p[1], 2), x["k"]])
     return out

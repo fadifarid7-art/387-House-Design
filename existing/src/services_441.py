@@ -12,8 +12,8 @@ trade models (b441_mr / b441_pr / b441_ed): this module turns them into plain po
           along a joist's side (stapled, 4 in. up) and across the joists through bored holes (NEC 334.15(C), 300.4(A)(1)); into each wall at its
           top plate; up into a 2x blocking at each light that is out in a bay.
 
-The trade sets still draw the old basement (task #60). Where an old route now clashes with the approved layout the tour moves it (ROUTE_441B,
-listed in tour/QC_PRE_RENDER.md as coordination items for #60). clashes() reports what is still in the way; the exporter prints it.
+The trade sets draw the approved basement (task #60 done): the routes are the M and P models' own. clashes() reports what is in the way; the
+exporter prints it.
 """
 import math
 
@@ -34,33 +34,14 @@ HOLE_EDGE, HOLE_GAP = 2.0 / 12, 2.0 / 12    # R502.8.1
 PEX_OD = {"1-1/4": 1.375, "1": 1.125, "3/4": 0.875, "1/2": 0.625}                     # the P set's water is PEX-A
 STEEL_OD = {"1-1/4": 1.66, "1": 1.32, "3/4": 1.05, "1/2": 0.84, "2": 2.375, "3": 3.5, "1-1/2": 1.9, "4": 4.5}
 
-# Tour moves of the trade routes (approved basement layout), each a #60 coordination item
-DROP_441B = {"DH-1 discharge", "trunk 1", "plenum 1"}                     # (DV-1B is gone from the M set: ventless W/D combo); DH-1 draws its own duct; trunk / plenum: pano_exposed
-ROUTE_441B = {
-    "A1-BA1": [(13.2, 18.28), (13.2, 16.75), (9.5, 16.75), (9.5, 16.1), (4.4, 16.1), (4.4, 19.3)],     # off the kitchen lights' row (y 16.78, x 8.85
-                                                                                                     # and west): over the wall cabinets' fronts there
-    "A1-LIV": [(14.0, 18.283), (14.0, 16.07), (10.15, 16.07), (10.15, 15.45), (9.74, 15.45), (9.74, 15.15)],   # beside A1-BA1, never in it
-    "A1-KIT": [(18.75, 18.28), (18.75, 15.15), (20.61, 15.15)],            # east of DH-1 and its discharge (x 17.25 to 18.25)
-}
-
-# Pipe moves (each a #60 coordination item): the water mains cross the joists in two lanes between the register boots on the north wall
-# (y 15.15) and DH-1's bay (y 16.08 on), hot over cold;
-# the 2 in. condensate hangs under the joists, sloped 1/8 in. per ft.
-WATER_Y = {"CW": {15.85: 15.55, 16.15: 15.85, 15.32: 15.85}, "HW": {16.75: 15.55, 16.45: 15.85}}
-WATER_Y_125 = {16.15: 16.2}                 # the 1-1/4 in. main (east of x 20.45): its own lane
-CD_441B = [(22.11, 17.5), (22.11, 16.85), (29.85, 16.85), (29.85, 15.25)]          # hung: under EF-1C's run (y 17.28), north of it
+DROP_441B = {"DH-1 discharge", "trunk 1", "plenum 1"}                     # DH-1 draws its own duct (pano_equipment); trunk / plenum: pano_exposed
+# (the tour's own route moves for the approved basement are gone: b441_mr / b441_pr now carry the approved basement, task #60)
 
 
 def tour_pipe(p):
     """A P-model pipe as the tour draws it: (2D path, 'bored' | 'hung', od ft)."""
     sz = str(p["size"]); pts = [tuple(q) for q in p["pts"]]
-    if p["sy"] in ("CW", "HW"):
-        m = WATER_Y_125 if sz == "1-1/4" else WATER_Y[p["sy"]]
-        pts = [(x, next((v for k, v in m.items() if abs(y - k) < 0.011), y)) for x, y in pts]
-        od = PEX_OD.get(sz, 0.875) / 12
-    else:
-        od = STEEL_OD.get(sz, 0.84) / 12
-    if p["sy"] == "CD": return CD_441B, "hung", od
+    od = (PEX_OD.get(sz, 0.875) if p["sy"] in ("CW", "HW") else STEEL_OD.get(sz, 0.84)) / 12
     out = [pts[0]]
     for q in pts[1:]:
         if math.dist(q, out[-1]) < 1e-6: continue
@@ -111,10 +92,11 @@ def build(lv, devices):
     bay = {}
     for it in L["Bj"]:
         if it["kind"] == "bayrun": bay[it["obj"]] = [tuple(p) for p in it["path"]]
+    stacks = {it["tag"]: it["shape"] for it in L["Bj"] if it["kind"] == "boot" and it["tag"].endswith(" stack")}   # the chase registers' stacks (A1-LIV, A1-LIV2, A1-KIT)
     for it in L["B"]:
         if it["tag"] in DROP_441B or it["kind"] not in ("supply", "exhaust"): continue
         d = it["w"]; r = d / 2; zc = h - GAP - r
-        path = ROUTE_441B.get(it["tag"], [tuple(p) for p in it["path"]])
+        path = [tuple(p) for p in it["path"]]
         pts = [(x, y, zc) for x, y in path]
         tag = it["tag"]; ends_up = False
         if it["kind"] == "exhaust":                                    # out of the fan's housing in the bay above its grille
@@ -124,6 +106,10 @@ def build(lv, devices):
             pts += [(bp[0][0], bp[0][1], zb)] + [(x, y, zb) for x, y in bp[1:]] + [(bp[-1][0], bp[-1][1], top + 0.05)]
             xs = [p[0] for p in bp]; ys = [p[1] for p in bp]
             obst.append((min(xs) - r - 0.03, min(ys) - r - 0.03, h, max(xs) + r + 0.03, max(ys) + r + 0.03, top))
+        elif it["kind"] == "supply" and tag + " stack" in stacks:     # a first-floor wall register's stack: the round duct ends at a rectangular boot in the bay
+            bx = stacks[tag + " stack"].bounds; ends_up = True
+            svc.setdefault("boxes", []).append(dict(tag=tag + " boot", box=[bx[0], bx[1], h - GAP - d, bx[2], bx[3], top + 0.05]))
+            obst.append((bx[0] - 0.03, bx[1] - 0.03, h - d, bx[2] + 0.03, bx[3] + 0.03, top))
         elif it["kind"] == "supply" and tag.startswith("A1-"):         # a first-floor register: up through the subfloor (boot or stack)
             pts.append((path[-1][0], path[-1][1], top + 0.05)); ends_up = True
             obst.append((path[-1][0] - r - 0.03, path[-1][1] - r - 0.03, h, path[-1][0] + r + 0.03, path[-1][1] + r + 0.03, top))
@@ -134,6 +120,12 @@ def build(lv, devices):
     # the plenum and the trunk's take-offs rise through the bay (pano_exposed draws them): keep the cables off
     px0, py0, px1, py1 = mr.PLEN1
     obst.append((px0 - 0.05, py0 - 0.05, h, px1 + 0.05, py1 + 0.05, top))
+    rx0, ry0, rx1, ry1 = mr.R1B_BOX                                   # AL-RET's lined return box under the storage ceiling, up into the first floor's wall bays
+    svc["boxes"] = svc.get("boxes", []) + [dict(tag="AL-RET box", box=[rx0, ry0, h - 8 / 12, rx1, ry1, h - GAP])]
+    obst.append((rx0 - 0.05, ry0 - 0.05, h - 8 / 12, rx1 + 0.05, ry1 + 0.05, h + 0.01))
+    for a_, b_ in mr.R1B_BAYS:                                         # its two lined bays up through the joists into the first floor's wall
+        svc["boxes"].append(dict(tag="AL-RET bay", box=[a_, mr.R1B_WALL[0], h - GAP, b_, mr.R1B_WALL[1], top + 0.05]))
+        obst.append((a_ - 0.05, mr.R1B_WALL[0] - 0.05, h, b_ + 0.05, mr.R1B_WALL[1] + 0.05, top))
 
     # ---- pipes
     for p in pr.PIPES:
@@ -186,8 +178,7 @@ def build(lv, devices):
             if k == "G": key = f"CT-{x:.1f}"
             if rm == "Living / kitchen" and abs(y - 14.78) < 0.05 and k == "R": key = f"K-{x:.1f}"   # range, refrigerator: their own
             wire = "6" if (key.startswith("K-") and abs(x - 7.8) < 0.3) else "12"
-            if rm == "Storage" and abs(x - 19.9) < 0.1: continue
-            if rm == "W/D closet": continue                            # the old W/D closet's two receptacles (E set's old basement): behind the tub now      # DH-1's plug is on P-1 (first floor): it comes down from above, not from SP-B
+            if d.get("tag") == "DH": continue                          # DH-1's plug is on P-1 (first floor): it comes down from above, not from SP-B
             grp(key, wire, [("wall", x - nx * 0.2, y - ny * 0.2, x + nx * 0.3, y + ny * 0.3)])
     panel = next((f for f in lv["fx"] if f["t"] == "panel"), None)
     pnl = ((panel["box"][0] + panel["box"][2]) / 2, panel["box"][1] + 0.2) if panel else (5.6, 29.7)
@@ -215,7 +206,7 @@ def build(lv, devices):
         cands = []
         for xs in (side_x(a[0]), side_x(b[0])):
             cands.append(head + [(xs, a[1], z), (xs, b[1], z)] + tail)
-        for yc in (b[1], a[1], 29.3, 28.95, 19.95, 14.95, 24.6):      # 28.95: past the bay runs' boots, 4 in. off the 29.3 lane's holes; 19.95: over the bath's wall
+        for yc in (b[1], a[1], 29.3, 28.95, 19.95, 14.95, 24.6, 20.5):   # 28.95: past the bay runs' boots, 4 in. off the 29.3 lane's holes; 19.95: over the bath's wall; 20.5: south of AL-RET's bays
             xa, xb = side_x(a[0]), side_x(b[0])
             cands.append(head + [(xa, a[1], z), (xa, yc, z), (xb, yc, z), (xb, b[1], z)] + tail)
         for c in cands:

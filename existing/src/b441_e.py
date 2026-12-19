@@ -186,7 +186,7 @@ def tree(ax, fl, key, devs, keep):
 
 def legs(ax, fl):
     """Switch legs: from each switch to the nearest light of each group it controls."""
-    word = {"B": {"living": "Living / kitchen", "kitchen": "Living / kitchen", "bedroom": "Bedroom", "bath": "Bath", "storage": "Storage", "W/D": "W/D closet"},
+    word = {"B": {"living": "Living / kitchen", "kitchen": "Living / kitchen", "bedroom": "Bedroom", "bath": "Bath", "storage": "Storage"},
             "1": {"living": "Living / dining", "dining": "Living / dining", "kitchen": "Kitchen", "hall": "Hall", "bedroom 1": "Bedroom 1", "bath 1": "Bath 1",
                   "bedroom 2": "Bedroom 2", "bath 2": "Bath 2", "mech": "Mech. closet"}}
     word["2"] = word["1"]; shapes = []
@@ -257,7 +257,7 @@ def power_notes(fl):
                             "GFCI / DF at the breaker (EB-005..7)."])]
     if fl == "B": out.append(("Service", ["Two meters where they are today: the", "south wall beside the basement door", "(owner). Apt A has two service", "disconnects, MB-A1 and MB-A2. The", "utility confirms the new socket."]))
     if fl == "B": out.append(("Feeders", ["FA, FS, FB from the meters on the basement", "ceiling; FB up the old chimney's place;", "FS to SP-B: its own feeder, not via P-1."]))
-    if fl == "B": out.append(("Dehumidifier", [f"DH-1's receptacle, {q.tag(('P-1', 'DH'))}: a dedicated", "20 A DF (AFCI + GFCI) circuit on P-1, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "It calls AH-1's blower on low (a control", "wire to AH-1, MB-101)."]))
+    if fl == "B": out.append(("Dehumidifier", [f"DH-1's receptacle, {q.tag(('P-1', 'DH'))}: a dedicated", "20 A DF (AFCI + GFCI) circuit on P-1, so", "switching the basement off leaves it", "running. Label the breaker LEAVE ON.", "Its receptacle: on the joist beside", "the hung unit, about 7 ft up.", "It calls AH-1's blower on low (a control", "wire to AH-1, MB-101)."]))
     if fl != "B": out.append(("Outdoors", ["GFCI receptacles in in-use covers:", "Apt A front and back at grade, Apt B", "on its deck (210.52(E)); the back one", "serves the heat pumps (210.63)."]))
     return out
 
@@ -367,7 +367,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Design intent for the owner's review: the licensed electrician confirms the sizes, pulls the permit and arranges the service with the utility.",
        "Two dwelling units: Apt A = first floor + basement (panel P-1 on the first floor, panel SP-B in the basement: separate panels on the one meter, each with its own service disconnect at the meter, so nothing on P-1 can switch the basement off; owner); Apt B = second floor "
        "(panel P-2). Each has its own meter outside on the south wall beside the basement door, where the meters are today (owner). Apt A's meter feeds two service disconnects side by side, MB-A1 (P-1) and MB-A2 (SP-B); Apt B's has MB-B. The utility confirms the new socket.",
-       "ALL-ELECTRIC (owner, 14 Dec 2026): heat pumps with electric backup heat, electric water heaters, ranges and dryers; no gas service. Laundry: a 24 in. washer and a vented 30 A, 240 V dryer under each first- and second-floor kitchen counter; the basement's W/D closet has ONE 24 in. ventless washer / dryer combo (120 V, 10 A; owner, 15 Dec 2026) on SP-B's 20 A laundry circuit, so SP-B has no dryer circuit. Loads (EB-002): NEC 220 Part III (standard) for every panel, unit and the service, "
+       "ALL-ELECTRIC (owner, 14 Dec 2026): heat pumps with electric backup heat, electric water heaters, ranges and dryers; no gas service. Laundry: a 24 in. washer and a vented 30 A, 240 V dryer under each first- and second-floor kitchen counter; the basement has ONE 24 in. ventless washer / dryer combo (120 V, 10 A; owner, 15 Dec 2026) under the kitchen counter's east end, on SP-B's 20 A laundry circuit (its receptacle in the recessed washer box's electrical bay), so SP-B has no dryer circuit. Loads (EB-002): NEC 220 Part III (standard) for every panel, unit and the service, "
        "and the optional methods: 220.82 for Apt B (its whole load on one feeder, FB), 220.85 / 220.84 for the service. 220.82 is NOT allowed for Apt A (its load is on two sets of conductors, P-1 and SP-B), "
        "and 220.84 asks the same of every unit; the lower LEGAL result sizes each: " + ", ".join(f"{_M[k]} {q.METHOD[k].split(' (')[0]}" for k in ("P-1", "SP-B", "B")) + f", the service {q.SVC_METHOD.split(' (')[0]}. "
        "Each main is sized so the calculated load is 90 % of it or less, as at 390.",
@@ -440,8 +440,8 @@ def rec_checks():
     out = []
     for fl in ed.LEVELS:
         for r in ed.ROOMS[fl]:
-            if r["kind"] in ("living", "livkit", "bed", "hall", "storage"): out += ed.check_210_52(fl, r, [x for x in ed.DEV[fl] if x["k"] == "R"])
-    return out or ["Receptacles: every wall space of every living room, bedroom, hall and the storage within 6 ft of one (210.52(A))."]
+            if r["kind"] in ("living", "livkit", "bed", "hall"): out += ed.check_210_52(fl, r, [x for x in ed.DEV[fl] if x["k"] == "R"])
+    return out or ["Receptacles: every wall space of every living room, bedroom and hall within 6 ft of one (210.52(A)); the storage is not a habitable room."]
 
 
 def all_lights_ok():

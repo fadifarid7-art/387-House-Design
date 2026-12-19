@@ -50,6 +50,8 @@ def build(B, lv, C):
     B.rbox("galv", TRUNK_X[0], TRUNK_Y - TRUNK_W / 2, h - TRUNK_H, TRUNK_X[1] + .05, TRUNK_Y + TRUNK_W / 2, h - 0.02, r=0.012)
     for xx in np.arange(TRUNK_X[0] + 0.6, TRUNK_X[1], 1.25):                                    # standing seams / hanger straps
         B.rbox("metal", xx, TRUNK_Y - TRUNK_W / 2 - .01, h - TRUNK_H - .005, xx + .04, TRUNK_Y + TRUNK_W / 2 + .01, h - 0.0, r=0.002)
+    for bx in (lv.get("svc") or {}).get("boxes", []):                                         # AL-RET's lined return box under the storage ceiling (b441_mr.R1B_BOX)
+        a0, b0, z0, a1, b1, z1 = bx["box"]; B.rbox("galv", a0, b0, z0, a1, b1, z1, r=0.012)
     if lv.get("svc"):                                                                           # baked at export (services_441): the Mac's renderer
         services(B, lv, lv["svc"]); return                                                      # cannot import the trade models (no matplotlib there)
     # the basement's lines, from the pipe model (older data without 'svc')

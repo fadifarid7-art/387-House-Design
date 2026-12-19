@@ -32,8 +32,8 @@ ROWS = [
     dict(tag="WH-2", bid="441", lv="2", kind="wh", fuel="electric", leak_valve=False, sched="Electric water heater 50 gal tall, 4,500 W, 240 V, 20-1/4 in. dia., 26 in. pan, no separate leak shutoff valve (owner, 14 Dec 2026) (e.g. Rheem Performance XE50T06ST45U1 or equal)",
          W=26, D=26, H=58.875, tank=20.25, stand=0, top=58.875, xtank=True, src="b441_mr.WH_R / PAN_R / WH_XTANK; Rheem Performance XE50T06ST45U1: 20-1/4 in. dia., 58-7/8 in. high, 4,500 W, 240 V (Home Depot); standing in its 26 in. pan, no stand, no vent", verify=False),
     dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 70 pints/day (e.g. Santa Fe Compact70, 12 W x 12 H x 21 L in., 8 in. collars, hanging kit 4036695), HUNG in a joist bay (owner, 6 Dec 2026), 8 in. discharge collar reduced to 6 in. into AH-1's trunk, exposed 3/4 in. condensate line down the wall to FD-B",
-         W=12, D=21, H=12, stand=0, hung=True, collar=8, src="Santa Fe Compact70 data sheet: 12 x 12 x 21 in., 55 lb, 8 in. collars (https://www.domyown.com/msds/SF-Compact70-Data-Sheet.pdf); place: MB-001 / b441_mr.DH moved with the approved basement (tour/RESUME.md)", verify=False),
-    dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Floor drain beside DH-1 (trapped, under the slab)", W=6, D=6, H=0, src="b441_mr.FD_B (moved with DH-1)", verify=False),
+         W=12, D=21, H=12, stand=0, hung=True, collar=8, src="Santa Fe Compact70 data sheet: 12 x 12 x 21 in., 55 lb, 8 in. collars (https://www.domyown.com/msds/SF-Compact70-Data-Sheet.pdf); place: b441_mr.DH (MB-001, MB-101)", verify=False),
+    dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Floor drain beside DH-1 (trapped, under the slab)", W=6, D=6, H=0, src="b441_mr.FD_B (PB-201)", verify=False),
     dict(tag="P-1", bid="441", lv="1", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40,
          src="b441_eq.PANELS / b441_e (40 spaces); box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-2", bid="441", lv="2", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="as P-1", verify=False),
@@ -60,10 +60,7 @@ ROWS = [
     dict(tag="P-C", bid="390", lv="5", kind="panel", sched="200 A, 40-space panel, 150 A main (b390_eq.MAIN), flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
 ]
 
-# 441's basement DH-1 and FD-B, moved with the approved basement's east wall (tour/RESUME.md: DH-1 ~[21.2,17.2,22.5,19.6], FD-B ~(22.47,16.4));
-# the M and P sets still show the old spots (b441_mr.DH box (18.35, 17.2, 19.65, 19.6), FD_B (19.6, 16.4)): task #60.
-DH_TOUR = (17.25, 16.08, 18.25, 17.83)     # Santa Fe Compact70: 21 in. long, 5 in. clear of the trunk for its 8 x 6 in. reducer      # hung in the joist bay centred on x 17.75 (joists north-south at 16 in.), its south end 1 in. off the trunk's north face
-FD_TOUR = (17.75, 15.3)         # in the gap between the north shelves, under the condensate line that drops the north wall
+# 441's basement DH-1 (hung in its joist bay) and FD-B: the M and P sets' own spots (b441_mr.DH, b441_mr.FD_B), read at attach time.
 
 
 def rows(bid, lv): return [r for r in ROWS if r["bid"] == bid and r["lv"] == str(lv)]
@@ -105,8 +102,10 @@ def attach(bid, lv, fx, walls, interior):
     kinds = {"furn": "furnace", "wh": "wh", "wd": "wdstack", "panel": "panel"}
     out = list(fx)
     if bid == "441" and str(lv) == "B":
-        out.append(dict(t="dh", box=list(DH_TOUR), back=None, tag="DH-1", hung=True))
-        out.append(dict(t="fd", box=[FD_TOUR[0] - .25, FD_TOUR[1] - .25, FD_TOUR[0] + .25, FD_TOUR[1] + .25], back=None, tag="FD-B"))
+        import b441_mr as mr
+        fd = mr.FD_B
+        out.append(dict(t="dh", box=list(mr.DH["box"]), back=None, tag="DH-1", hung=True))
+        out.append(dict(t="fd", box=[fd[0] - .25, fd[1] - .25, fd[0] + .25, fd[1] + .25], back=None, tag="FD-B"))
         kinds.update(dh="dh", fd="fd")
     for f in out:
         k = kinds.get(f["t"])

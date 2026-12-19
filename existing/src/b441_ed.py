@@ -34,9 +34,10 @@ BATH_CEIL = {"1": 8.0 - mr.BATH_DROP / 12 if hasattr(mr, "BATH_DROP") and mr.BAT
 
 def _rooms(fl):
     L = mq.layout(fl); out = []
-    for nm, r, kind, _lab in L["rooms"]:
+    for rr in L["rooms"]:
+        nm, r, kind, _lab = rr
         name = nm.replace("\n", " ")
-        rects = [r]
+        rects = list(d.room_rects(rr))
         if name == "Bedroom 1": rects.append(d.BR1_LEG)                                       # its door end beside bath 1
         if name == "Bedroom 2": rects.append((27.38, 20.11, 30.61, 23.2))                    # the corner beside its closet
         if name.startswith("Living / dining"): rects.append((15.34, 0.33, 19.31, 5.42))      # the open part east of the fridge wall
@@ -379,7 +380,7 @@ def light_room(fl, r):
     zone = S.bounds
     if nm == "Bedroom 1": zone = (0.33, 20.12, 12.4, 29.62)
     if nm == "Bedroom 2": zone = (15.02, 20.11, 27.38, 29.62)
-    if nm == "Bedroom" and fl == "B": zone = (12.73, 20.11, 30.61, 29.62)
+    if nm == "Bedroom" and fl == "B": zone = r["rects"][0]                                  # the L's long part; its leg by the bath gets its own light below if dark
     if nm == "Hall" and fl == "2": zone = (14.07, 16.0, 19.9, 19.78)                         # the open part beside the soffit
     if k == "mech": zone = (20.23, 14.78, 20.23 + .01, 19.78)
     if k == "mech":                                                                        # one light in front of the appliances, by the doors
@@ -389,6 +390,11 @@ def light_room(fl, r):
         x0, y0, x1, y1 = S.bounds; wd = fx_union(fl, ("wd",)); c = (wd.centroid.x if not wd.is_empty else (x0 + x1) / 2, (wd.bounds[3] + y1) / 2 if not wd.is_empty else (y0 + y1) / 2)
         L_ = [(c[0], c[1], FIXT["R4"][1])]; pts, v = pbp(fl, r, S, L_); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=L_, note="closet light")
         return [(c[0], c[1], "R4", "")]
+    if k == "storage" and fl == "B":                                                       # the approved storage (10'-0" x 9'-2"): four cans set by hand clear of what
+        lm = FIXT["R6"][1]                                                                 # hangs under its open ceiling: DH-1, the trunk, AL-RET's box and the branches
+        Lx = [(15.45, 17.08, lm), (20.05, 17.08, lm), (15.45, 22.75, lm), (20.05, 22.75, lm)]
+        pts, v = pbp(fl, r, S, Lx); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=Lx, note="set clear of the hung ducts and DH-1")
+        return [(x, y, "R6", "") for x, y, _l in Lx]
     if k == "storage":
         lm = FIXT["R4"][1] if k == "laundry" else FIXT["R6"][1]
         Lx, pts, v = grid_search(fl, r, zone, lm=lm, two_rows=False)
@@ -448,7 +454,7 @@ def circuits():
         ckt(pn, "EXT", "Outdoor receptacles: front and back (at grade)" if one else "Outdoor receptacle: the deck", 20, 1, "GFCI", "Receptacles")
         if one: ckt(pn, "DH", "Dehumidifier DH-1: LEAVE ON", 20, 1, "DF", "Fixed appliances", va=mr.DH["va"])   # on P-1, not SP-B: shutting the basement off keeps it running (owner, 5 Dec)
     pn = "SP-B"
-    ckt(pn, "LT", "Lighting: living / kitchen, storage, W/D, entrance; EF-1D, chime", 15, 1, "AFCI")
+    ckt(pn, "LT", "Lighting: living / kitchen, storage, entrance; EF-1D, chime", 15, 1, "AFCI")
     ckt(pn, "LT1", "Bedroom + bath: lights, fan / light, mirror", 15, 1, "DF")
     ckt(pn, "BR", "Receptacles: bedroom", 15, 1, "DF", "Receptacles")
     ckt(pn, "LIV", "Receptacles: living / kitchen, storage", 15, 1, "DF", "Receptacles")
@@ -558,23 +564,23 @@ def basement_devices(fl):
     place_general(fl, room(fl, "Living / kitchen"), C(fl, "LIV"))
     place_general(fl, room(fl, "Bedroom"), C(fl, "BR"))
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
-    dev(fl, "R", (20.4, 16.53 if False else 14.78), (0, 1), C(fl, "BA"), tag="GFCI")
-    dev(fl, "R", (11.0, 14.78), (0, 1), C(fl, "FR"), tag="REF")
-    dev(fl, "R", (7.8, 14.78), (0, 1), C(fl, "RNG"), tag="50A")
-    dev(fl, "J", (8.7, 15.8), (0, 0), C(fl, "HD"), tag="HOOD")
-    dev(fl, "R", (29.33, 14.78), (0, 1), C(fl, "WSH"), tag="W")                              # the ventless washer / dryer combo, behind it (no dryer receptacle)
+    dev(fl, "R", (25.82, 14.793), (0, 1), C(fl, "BA"), tag="GFCI")                           # bath: between the vanity and the toilet
+    dev(fl, "R", (12.73, 23.45), (1, 0), C(fl, "LIV"))                                        # storage: one on its east wall, south of the door (not a habitable room: 210.52(A) does not ask more)
+    dev(fl, "R", (11.0, 14.793), (0, 1), C(fl, "FR"), tag="REF")
+    dev(fl, "R", (8.65, 14.793), (0, 1), C(fl, "RNG"), tag="50A")
+    dev(fl, "J", (9.45, 15.5), (0, 0), C(fl, "HD"), tag="HOOD")                              # over the range, in the hood's (microwave's) cabinet space
+    dev(fl, "R", (2.1, 14.793), (0, 1), C(fl, "WSH"), tag="W")                                # the ventless washer / dryer combo: in the recessed washer box's receptacle bay (no dryer receptacle)
     dev(fl, "DB", (12.4, 21.6), (-1, 0), C(fl, "LT"), tag="CH")
     dev(fl, "BTN", (3.65, 30.05), (0, 1), C(fl, "LT"))
-    dev(fl, "R", mr.DH["plug"], (-1, 0), ("P-1", "DH"), tag="DH")                                 # DH-1's receptacle, on the storage's west wall behind the unit (dedicated, GFCI, P-1)
+    dev(fl, "R", mr.DH["plug"], (-1, 0), ("P-1", "DH"), tag="DH")                                 # DH-1's receptacle, in a box on the joist beside the hung unit, 7 ft up (dedicated, DF, P-1)
     dev(fl, "WP", (12.1, 30.05), (0, 1), ("P-1", "EXT"), tag="WP")                            # Apt A's front receptacle: at grade, west of the meters
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
 
 SWITCHES_B = [((3.6, 29.62), (0, -1), ["living", "kitchen", "EX"], "LT", ""),                    # at the entrance, latch side
               ((12.73, 28.05), (1, 0), ["bedroom"], "LT1", ""),                                # inside the bedroom, latch side
-              ((24.9, 19.78), (0, -1), ["bath"], "LT1", ""),                                   # inside the bath, latch side
-              ((12.73, 17.65), (1, 0), ["storage"], "LT", ""),                                 # inside the storage, latch side
-              ((27.9, 20.11), (0, 1), ["W/D"], "LT", "")]
+              ((25.85, 19.778), (0, -1), ["bath"], "LT1", ""),                                 # inside the bath, latch side (the door hinges on its east jamb)
+              ((12.73, 21.12), (1, 0), ["storage"], "LT", "")]                                 # inside the storage, latch side (the door hinges at y 18.0)
 
 
 # ---------------------------------------------------------------------------------------------- service and feeders on the plans

@@ -170,6 +170,7 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
     DH-1 dehumidifier moved with the east wall to ~[21.2,17.2,22.5,19.6], FD-B at ~(22.47,16.4).
   * Bedroom (an L) is ~126 sf (was 138): bed [25.61,22.95,30.61,29.62] head south, nightstand [23.9,28.1,25.4,29.55], dresser [14.0,28.2,18.2,29.55], rug [22.5,22.3,29.0,29.0]; keep 2.5 ft west of the bed.
   * Doors: storage and bedroom doors on the x 12.565 wall are drawn open; the main entrance (x 0.4-3.3, south wall) stays closed.
+  DONE 19 Dec 2026 (task #60): b441_draft.basement() is this layout and every 441 set draws it; the tour reads it directly (see QC_PRE_RENDER.md).
   LATER (the user said it comes after the tour): the trade sheets must be adjusted for this layout: layout D-101 and the 441 plumbing (bath + W/D drains, FD-B, DH-1 and its
   duct, the first-floor F-1/WH-1 closet at x 20.2-23.2 now above Storage), electrical (W/D circuit in the kitchen, microwave circuit replacing the hood circuit, switch for the
   bath door on the west side, storage lights), mechanical (no dryer vent, bath exhaust path, hood duct removed) and construction (moved walls, structure). Ask before editing those sets.
