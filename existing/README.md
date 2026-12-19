@@ -1,11 +1,13 @@
 # Existing houses: scan clean-up (390 Forest Ave and 441 Baird St)
 
+**Current drawings (rev 19 Dec 2026):** 441 Baird St: the eight `drawings/441-Baird_*_Draft.pdf` / `Layout-Draft` sets; 390 Forest Ave: `drawings/390-Forest_Builder-Set.pdf` (plus the same sheets as stand-alone `Electrical_Rev3`, `Mechanical_Rev3`, `Plumbing_Rev1`) and `Lot-Lines`. Older revisions, proposals, samples and studies are in `drawings/superseded/`. For an architect: `review/Review-Package.zip` (`python3 review/make_review_package.py`).
+
 Before / after sheets for the two existing buildings on county parcel 31-13-0029-0083, made from
 Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 
-- `drawings/390-Forest_441-Baird_Scan-Fixes.pdf`: 11 sheets. EX-001 is the fix log; red tags (F) are
+- `drawings/superseded/390-Forest_441-Baird_Scan-Fixes.pdf`: 11 sheets. EX-001 is the fix log; red tags (F) are
   fixes made, amber tags (U) are items that still need a look on site.
-- `drawings/390-Forest_8-Bed-7-Bath_Proposed.pdf`: 6 sheets (PR-001, PR-101 to PR-105). Each level of 390 Forest as
+- `drawings/superseded/390-Forest_8-Bed-7-Bath_Proposed.pdf`: 6 sheets (PR-001, PR-101 to PR-105). Each level of 390 Forest as
   checked against the 3D scan (walls, stairs, chimney, doors, windows) beside the proposed layout: 8 bedrooms and 7 baths (issue 3: tubs in every bath, king beds, closets, mechanical rooms drawn): the lower and
   middle flats gain a second bath; the upper flat gains a fourth bedroom and a private bath for each attic bedroom. Layout only; structure and
   plumbing design come later.
@@ -13,8 +15,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   scope (G-001), floor plans (A-101 to A-104), schedules (A-601), electrical (E), HVAC (M), plumbing and gas (P). Built by
   `src/make_build390.py` from the plan model in `src/build390.py` and the trade modules `src/b390_*.py`. It supersedes the
   earlier before/after and proposed sets.
-- `drawings/390-Forest_A-101_Lower-flat_Rev8.pdf`, `drawings/390-Forest_A-102_Middle-flat_Rev9.pdf`,
-  `drawings/390-Forest_A-103_Upper-flat_Rev7.pdf`, `drawings/390-Forest_A-104_Attic_Rev7.pdf`: the four floor plans as they stand in the
+- `drawings/superseded/390-Forest_A-101_Lower-flat_Rev8.pdf`, `drawings/superseded/390-Forest_A-102_Middle-flat_Rev9.pdf`,
+  `drawings/superseded/390-Forest_A-103_Upper-flat_Rev7.pdf`, `drawings/superseded/390-Forest_A-104_Attic_Rev7.pdf`: the four floor plans as they stand in the
   floor-by-floor review (newer than the A-101 to A-104 inside the builder set; the trade sheets are redrawn once the four floor plans are
   agreed). Every floor-plan sheet is checked when it is built (`clarity()` in `src/build390.py`): no label may sit on
   another label, a fixture, furniture, a door swing, a wall, the dashed outline of a removed wall or a dimension line, and nothing may run
@@ -116,8 +118,8 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
   three sets together from the chase to one sleeve near 390's south-west corner, about 36 ft), the wall elevation at the sleeve, and each set's
   length (about 71 to 75 ft) and size. The earlier under-deck bay studies (worst case of 32 side-discharge condensers from 16 makers in
   `src/b390_cond.py`, the bay, the deck with a wood slat panel, both entrances) are kept as SK-201 to SK-205 for 441's two units:
-  `python3 src/b390_m.py studies` writes `drawings/390-Forest_Condenser-Studies.pdf`, and `python3 src/b390_m.py deck` the deck pages alone
-  to `drawings/390-Forest_Deck-Over-Condenser-Bay.pdf`. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
+  `python3 src/b390_m.py studies` writes `drawings/superseded/390-Forest_Condenser-Studies.pdf`, and `python3 src/b390_m.py deck` the deck pages alone
+  to `drawings/superseded/390-Forest_Deck-Over-Condenser-Bay.pdf`. M-501 construction details in plain words (numbered parts, "what you see in the room", how to read a detail),
   M-502 3D views of each flat's ducts, M-101 to M-104 plans with every duct drawn to scale and sized.
   Result: variable-speed air conditioners, 1.5 ton lower and middle, 2 ton upper; 40,000 Btu/h two-stage furnaces; 14 x 8 in. trunks; the attic
   is fed from the upper flat's main-floor trunk in the attic floor; every dryer is vented (middle flat: 30 ft equivalent to the west wall with
@@ -188,10 +190,10 @@ Polycam phone scans dated 5 Oct 2026. Nothing new is designed here yet.
 - `drawings/options/Plumbing-Option-1.png` to `-4.png` and `Plumbing-Design-Options.pdf` (`src/b441_options.py`): four design
   styles for the plumbing drawings on a made-up bathroom (not this house), one picture each, to pick by number: 1 Revit, 2 AutoCAD,
   3 fabrication model, 4 colour with plain words.
-- `drawings/441-Baird_Drawing-Looks.pdf` (`src/b441_looks.py`): the same pipes drawn in three software looks, to pick the look of 441's
+- `drawings/superseded/441-Baird_Drawing-Looks.pdf` (`src/b441_looks.py`): the same pipes drawn in three software looks, to pick the look of 441's
   plumbing and gas set: A Revit, B AutoCAD, C a contractor's fabrication model. L-0 puts them side by side; W-A to W-C water, D-A to
   D-C drains and vents, G-A to G-C gas. Look only, not a design.
-- `drawings/441-Baird_Trade-Samples.pdf` (`src/b441_samples.py`): five SAMPLE sheets to pick a drawing style for 441's plumbing
+- `drawings/superseded/441-Baird_Trade-Samples.pdf` (`src/b441_samples.py`): five SAMPLE sheets to pick a drawing style for 441's plumbing
   and gas set (X-1 water, X-2 drains and vents, X-3 gas, X-4 riser diagram, X-5 all on one plan). Style only: first-pass routing on
   today's first floor, not a design.
 - `drawings/441-Baird_Electrical_Draft.pdf` (`src/b441_ed.py` devices, lighting and circuits; `src/b441_eq.py` loads, service,
