@@ -169,11 +169,10 @@ s += [Paragraph("6. Known open items (we want your direction on these)", H2), ta
     ["1", "441", "No basement wall stands under Apt A's first-floor mechanical closet any more: the engineer checks the joists under the water heater (about 650 lb full) and post P6 of contingency beam B-4 (S-001, S-101)."],
     ["2", "441", "The basement has its own small kitchen within Apt A: please confirm zoning treats it as part of Apt A, not a third unit."],
     ["3", "441", "Beams B-1 to B-3, their posts and footings: engineer to size (soil bearing assumed 1,500 psf)."],
-    ["4", "390", "Existing stairs: guard height at the open well (36 in. minimum) and handrails to be checked."],
-    ["5", "Both", "Outdoor heat pumps near the lot line (390's pocket west of the deck; 441's notch): confirm the city's setback rule for equipment."],
-    ["6", "Both", "New meter equipment needs Mon Power's approval before purchase."]]), [0.3 * inch, 0.7 * inch, 6.0 * inch]),
+    ["4", "Both", "Outdoor heat pumps near the lot line (390's pocket west of the deck; 441's notch): confirm the city's setback rule for equipment."],
+    ["5", "Both", "New meter equipment needs Mon Power's approval before purchase."]]), [0.3 * inch, 0.7 * inch, 6.0 * inch]),
       Paragraph("<b>Settled with the code official (owner, Dec 2026):</b> the 441 basement bedroom needs no emergency escape opening; the 390 lower-flat "
-                "bedroom window is acceptable as is; the 390 Apt B water heater's front clearance is acceptable as drawn. "
+                "bedroom window is acceptable as is; the 390 Apt B water heater's front clearance is acceptable as drawn. The 390 stairs stay at their existing rise and run (new finishes, handrails and 36 in. guards at the open well). "
                 "441's two apartment dryers are now ventless heat-pump units, so the dryer vent caps that sat close to the lot line are gone.", B)]
 
 s += [PageBreak(), Paragraph("7. What is in this package", H2)]
