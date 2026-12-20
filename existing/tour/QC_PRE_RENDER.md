@@ -85,7 +85,7 @@ Still open:
 - 390 attic stair is the existing steep stair (flagged as existing in the audit).
 - 441 Apt A Bath 1 tub panel faces the living room by the entry: the P set puts that valve on the chase end.
 - 390 mechanical rooms: the copper T&P relief line runs 8 in. above the floor to the funnel drain and drops into it with an air gap (code: it ends within 6 in. of the receptor). From above, at preview resolution, it read as lying on the floor.
-- Gas comes down from the ceiling to each furnace and heater (drip leg, shutoff). At F-A it runs down the narrow gap beside the stacked W/D, so its source is hard to see.
+- (Obsolete since 14 Dec 2026: all-electric, so no gas piping or furnaces are drawn; the closets hold air handlers and electric water heaters.)
 - 390 Apt B mechanical closet: the open left leaf reaches about 4 in. into Panel B's 30 in. working-space width; closed, the panel is clear.
 - Neighbouring roofs outside some 390 windows render nearly black; site context only.
 - 390 attic stair flight has no light of its own (none on the E set).
