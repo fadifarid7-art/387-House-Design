@@ -1,5 +1,7 @@
 # Render handoff — final tour render (124 panoramas)
 
+**Updated 20 Dec 2026.** This zip renders the current design: the approved 441 basement (one storage room, bath moved east, L-shaped bedroom, 24 in. ventless washer/dryer under the kitchen counter), all-electric equipment, one LVP floor everywhere (no tile), white direct-to-stud tub walls, painted walls behind the counters (no backsplash tile), and the owner's black-frame LED mirrors over every vanity (no separate vanity light). The render data (`existing/walk3d/`, `existing/tour/tour.json`) was regenerated from the drawing model on 20 Dec 2026, and two test panoramas (441 basement kitchen and bath) were checked. Every older image is out of date: render the full set.
+
 Paste the block below the line into the Claude Code chat that runs **on the Mac** (M1 Pro, Metal), opened in the folder where you unzipped
 `387-House-Design-render.zip`. `existing/SETUP_MAC.md` in the zip has the full environment setup; this file is the run sheet. `existing/tour/QC_PRE_RENDER.md` lists what the pre-render QC fixed and what is left for the owner (nothing in it needs action on the Mac).
 

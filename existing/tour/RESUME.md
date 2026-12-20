@@ -1,5 +1,8 @@
 # Panorama tour: how to resume
 
+20 Dec 2026: render data regenerated from the drawing model (approved 441 basement, all-electric, LVP everywhere, tub kits, no backsplash);
+vanity globe lights replaced by the owner's LED mirrors (pano_furnish), point lights hidden from mirror reflections (blender_scene). All images stale: render the full set (RENDER_HANDOFF.md).
+
 Render the remaining viewpoints (skips finished JPEGs, safe to rerun):
 
     cd existing/src && /home/user/venv_bpy/bin/python render_panos.py

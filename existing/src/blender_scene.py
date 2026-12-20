@@ -958,6 +958,7 @@ def build_level(bid, li, opts=None):
     for (lx, ly, lz, wt, rad) in B.lamps:
         la = bpy.data.lights.new("lamp", "POINT"); la.energy = wt * opts.get("lamp_gain", 3.0); la.shadow_soft_size = rad * F; la.color = (1.0, 0.82, 0.62)
         ob = bpy.data.objects.new("lamp", la); ob.location = (lx * F, ly * F, lz * F); scene.collection.objects.link(ob)
+        ob.visible_glossy = False                   # a point light shows as a bright ball in mirrors; the lit shade / mirror border is what should be seen
     pano_mats.make_world(scene, sun_elev=opts.get("sun_elev", 38.0), sun_az=opts.get("sun_az", 125.0 if str(bid) == "441" else 235.0),
                          sky_strength=opts.get("sky", 1.3), sun_strength=opts.get("sun", 60.0))
     if wins and not opts.get("no_portals"): add_portals(scene, wins)

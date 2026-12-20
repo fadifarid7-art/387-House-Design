@@ -667,18 +667,17 @@ def vanity(B, lv, C, f):
         basin(B, sx, (0.3 + d - 0.42) / 2, hx, (d - 0.72) / 2, zt + 0.004, 0.42, "white", 0.14)
         faucet_bath(B, sx, d - 0.24, zt)
         if not wall: continue
-        mw = min(1.0, w / 2 / len(sinks) - 0.08); mz0 = zt + 0.75; mz1 = min(6.3, zc - 1.0)
+        # the owner's LED mirror (material list F19 / F20): black frame, lit border, anti-fog; it IS the vanity light (no fixture above).
+        # 24 in. wide x 30 in. tall over a 24 in. vanity, 32 x 28 in. over the 30-36 in. vanities
+        span = w / len(sinks)
+        mw, mh = ((2.0, 2.5) if span < 2.3 else (2.667, 2.333))
+        mw = min(mw, span - 0.16) / 2
+        mz0 = zt + 0.55; mz1 = min(mz0 + mh, zc - 0.4)
         if mz1 - mz0 > 1.2:
-            B.rbox("black", sx - mw - 0.045, d - 0.07, mz0 - 0.045, sx + mw + 0.045, d, mz1 + 0.045, r=0.012)
-            B.rbox("mirror", sx - mw, d - 0.085, mz0, sx + mw, d - 0.06, mz1, r=0.002)
-            zl = mz1 + 0.42
-            if zl + 0.3 < zc:
-                B.rbox("black", sx - 0.75, d - 0.06, zl - 0.09, sx + 0.75, d, zl + 0.09, r=0.02)
-                B.tube("black", [(sx - 0.62, d - 0.16, zl), (sx + 0.62, d - 0.16, zl)], 0.02, 8)
-                for dx in (-0.45, 0.0, 0.45):
-                    B.tube("black", [(sx + dx, d - 0.05, zl), (sx + dx, d - 0.26, zl)], 0.035, 8)
-                    B.ball("lamp", sx + dx, d - 0.32, zl, 0.15, 0.15, 0.15, 18)
-                    B.lamps.append(tuple((B.M @ np.array([sx + dx, d - 0.32, zl, 1.0]))[:3]) + (3.5, 0.14))
+            B.rbox("black", sx - mw - 0.04, d - 0.07, mz0 - 0.04, sx + mw + 0.04, d, mz1 + 0.04, r=0.012)
+            B.rbox("undercab", sx - mw, d - 0.08, mz0, sx + mw, d - 0.068, mz1, r=0.004)        # the frosted lit border
+            B.rbox("mirror", sx - mw + 0.08, d - 0.09, mz0 + 0.08, sx + mw - 0.08, d - 0.076, mz1 - 0.08, r=0.002)
+            B.lamps.append(tuple((B.M @ np.array([sx, d - 0.45, (mz0 + mz1) / 2, 1.0]))[:3]) + (4.0, 0.6))
     # staged: folded towels and a soap bottle
     tx = 0.42 if sinks[0] > w / 2 - 0.05 and w > 2.4 else None
     if tx is None and w - max(sinks) > 1.0: tx = w - 0.42
