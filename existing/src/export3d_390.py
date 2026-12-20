@@ -312,6 +312,25 @@ def lights(fl, interior, attic):
     return out
 
 
+WALL_LIGHT_KINDS = ("WL", "WLL", "WSC", "SCONCE")    # a wall-mounted light on the E sheets (e.g. the attic stair light); "SC" is a smoke alarm, not a sconce
+
+
+def wall_lights(fl, interior, h=99.0):
+    """Wall-mounted lights of the electrical set, drawn frame: {k, p:[x, y] on the wall face, n:[nx, ny] into the room, z: height of the
+    fixture's centre over this level's floor (the device's z / h, else 6'-6"), room}. Kept out of 'cans' (those are ceiling points)."""
+    import b390_e as E
+    D = E.level_devices(fl); D = D if isinstance(D, list) else D[0]
+    out = []
+    for x in D:
+        if not (x["k"] in WALL_LIGHT_KINDS or (x.get("mount") == "wall" and x["k"] in ("R6", "R4", "L", "LT"))): continue
+        u, v = P(x["x"], x["y"]); n = x.get("n", (0, 1)); nu, nv = float(n[1]), -float(n[0])
+        z = float(x.get("z", x.get("h", 6.5)))
+        well = z > h - .3                                                    # over this level's ceiling: a light in the stair well (the renderer puts it on the well's wall)
+        if not well and not interior.contains(Point(u + nu * .3, v + nv * .3)): FINDINGS.append(f"390 {fl} LIGHT: wall light {x['k']} at {[rnd(u, 2), rnd(v, 2)]} faces out of the interior"); continue
+        out.append(dict(k="WL", p=[rnd(u, 2), rnd(v, 2)], n=[rnd(nu, 3), rnd(nv, 3)], z=rnd(z, 2), room=str(x.get("room", "")), tag=str(x.get("tag", "")), well=well))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ furniture (improvised, authored in the building frame)
 def F(t, r, face=None, **kw):
     """r = (x0, y0, x1, y1) in the building frame; face = the way the front points, in the building frame ('x+' = north, 'y+' = west)."""
@@ -529,7 +548,14 @@ def level(fl):
         if fl == 5 and f["t"] == "tub" and [round(v, 2) for v in f["box"]] == [24.6, 15.6, 27.1, 20.6]:   # drops to the usual 28 in. tub/shower height and the AP is in the back of the kitchen base
             f["valve"] = "y+"; f["ap"] = dict(side="y+", off=0.46, z=2.33, vz=2.33, room="Kitchen", size=1.0, frame=14 / 12, at=[25.2, 20.6], pc=[24.95, 20.6])
             FINDINGS[:] = [n for n in FINDINGS if not n.startswith("TUB-AP 390 5: tub [24.6, 15.6")]
+        # Apt B bath 2 (owner, 20 Dec 2026): the tub's end wall is a 3-piece wall kit and is not cut. The mixer is served from the other side: a
+        # removable 22 x 22 in. screwed panel (24 in. frame) on the boxed chase's east face, in the mechanical closet's recess (Mechanical (2),
+        # x 8.73 to 9.52), on the valve's line; the chase is 2.4 ft deep, so the panel is sized to reach in. Drawings to confirm (A / P sets)
+        if fl == 4 and f["t"] == "tub" and [round(v, 2) for v in f["box"]] == [0.54, 12.26, 5.54, 14.76]:
+            f["valve"] = "x+"; f["ap"] = dict(side="x+", off=3.193, z=3.78, room="Mechanical (chase face)", size=22 / 12, frame=2.0, pc=[8.733, 13.4], removable=True)
+            FINDINGS[:] = [n for n in FINDINGS if not n.startswith("TUB-AP 390 4: tub [0.54, 12.26")]
     cans = lights(fl, interior, attic)
+    wlights = wall_lights(fl, interior, h)
     walls_nav = walls.difference(unary_union(door_cuts))
     # stairs
     stairs = [dict(box=Rl(bx), dir=FD[d], up=up, rise=rnd(rise, 2), label=lab, **({"z0": rnd(z0, 2)} if z0 else {})) for bx, d, up, z0, rise, lab in st["flights"]]
@@ -543,7 +569,7 @@ def level(fl):
     assert interior.geom_type == "Polygon", (fl, interior.geom_type)
     lv = dict(id=sp["id"], label=sp["label"], sub=sp["sub"], h=h, shell=rings(shell)[0][:1], floor=rings(interior)[0] if interior.geom_type == "Polygon" else rings(interior)[0],
               pieces=pieces, windows=win_ops, doors=[{k: v for k, v in o.items() if k != "half"} for o in door_ops], rooms=rooms, fx=fx, furn=furn,
-              entrance=[rnd(v) for v in P(*sp["entrance"])], base=base, cans=cans, ground=sp["ground"])
+              entrance=[rnd(v) for v in P(*sp["entrance"])], base=base, cans=cans, wlights=wlights, ground=sp["ground"])
     if angled: lv["windows_diag"] = [dict(p=w["p"], z0=w["z0"], z1=w["z1"]) for w in angled]
     if stairs: lv["stairs"] = stairs
     if landings: lv["landings"] = landings
@@ -679,7 +705,11 @@ def review_edits(fl, fx, furn, walls):
                    [15.2, 4.0, 17.4, 6.2], [16.3, 5.1, 16.3, 5.1], [15.75, 6.4, 16.85, 7.4], [15.75, 2.8, 16.85, 3.8], [14.1, 4.55, 15.1, 5.65],
                    [0.65, 21.55, 1.7, 22.6]):                      # bedroom 2 plant: in the bath doorway, and no room beside the window once the bed has 30 in.
             drop(bx)
-        move([3.5, 4.5, 7.5, 6.5], [3.5, 5.5, 7.5, 7.5])
+        # living room (owner, 20 Dec 2026: registers stay where the M set puts them): the sofa stands 14 in. off the south wall so the high wall
+        # supply at x 4.88 blows over its back; the coffee table (16 in. off its front) and the rug move with it
+        move([2.0, 8.8, 9.0, 11.8], [2.0, 7.65, 9.0, 10.65])
+        move([3.5, 4.5, 7.5, 6.5], [3.5, 4.35, 7.5, 6.35])
+        move([2.6, 3.0, 9.0, 8.4], [3.1, 2.7, 8.9, 7.95])
         bed = _find(fx, [4.7, 24.28, 9.7, 30.95]); bed["box"] = [3.06, 24.28, 8.06, 30.95]   # 30 in. on both sides, desk chair clear
         move([9.8, 29.45, 11.3, 30.95], [8.16, 29.45, 9.66, 30.95])
         move([0.54, 29.45, 3.54, 30.95], [0.54, 29.45, 2.98, 30.95])   # a 29 in. chest beside the bed head
@@ -744,6 +774,11 @@ def build():
         if holes and fl - 1 in ELEV:                                # walls standing at a floor opening carry on down to the floor below (the stair well)
             well = LAST["walls"].intersection(unary_union(holes).buffer(0.6, join_style=2))
             lv["well_walls"] = [dict(z0=rnd(ELEV[fl - 1] - ELEV[fl], 2), z1=0.0, r=r) for r in rings(well) if Polygon(r[0]).area > 0.05]
+        if holes and out["levels"] and fl - 1 in ELEV:              # the level below's stair-well wall lights that stand on this floor opening's walls show here too
+            dz = ELEV[fl] - ELEV[fl - 1]; edge = unary_union(holes).boundary
+            for w_ in out["levels"][-1].get("wlights", []):
+                if w_.get("well") and edge.distance(Point(*w_["p"])) < .1 and w_["z"] - dz > -1.0:
+                    lv.setdefault("wlights", []).append(dict(w_, z=rnd(w_["z"] - dz, 2), well=False, below=True))
         out["levels"].append(lv); problems += pr
         FINDINGS.extend(tour_checks.check_level("390", lv, LAST["walls"], LAST["interior"], DEVICES[i] if i < len(DEVICES) else None))
     out["flats"] = [dict(name="Apt A", level=0, at=out["levels"][0]["entrance"]), dict(name="Apt B", level=1, at=out["levels"][1]["entrance"]),

@@ -693,6 +693,34 @@ def build_cans(B, lv, C, scene, watts=9.0):
     return n
 
 
+def build_wall_lights(B, lv, C, scene, watts=9.0):
+    """Wall-mounted lights of the electrical set (lv['wlights'], from the exporters' wall_lights()): a small flush LED wall fixture on the wall
+    face at its height, its opal lens lit, with a soft point light just in front of it. Drawn from the device's own p / n / z (a stair-shaft
+    wall is not in the level's pieces). Kinds R6 / R4 / FL are build_cans' and are not touched here."""
+    from pano_geom import T, Rz
+    n_ = 0
+    B.tag = "wlights"
+    for d in lv.get("wlights", []):
+        (x, y), (nx, ny), z = d["p"], d["n"], float(d.get("z", 6.5))
+        if abs(nx) + abs(ny) < 1e-6: continue
+        if z > lv["h"] - 0.3:                                              # up in the stair well: onto the nearest face of the well's walls (build_shell)
+            from shapely.ops import nearest_points
+            bd = [Polygon(hr).exterior for hr in (lv.get("ceil") or [])[1:]]
+            if bd:
+                q = min((nearest_points(g, Point(x, y))[0] for g in bd), key=lambda q_: q_.distance(Point(x, y)))
+                if q.distance(Point(x, y)) < 0.8: x, y = q.x, q.y
+        B.push(T(x, y, 0.0) @ Rz(math.atan2(nx, -ny)))                   # local -y out into the room, as pano_devices.wall_frame
+        B.rbox("whitesat", -0.21, -0.03, z - 0.21, 0.21, 0.004, z + 0.21, r=0.03, seg=2)        # 5 in. square trim plate
+        B.rbox("whitesat", -0.17, -0.13, z - 0.17, 0.17, -0.02, z + 0.17, r=0.04, seg=2)        # the body
+        B.rbox("can", -0.14, -0.137, z - 0.14, 0.14, -0.12, z + 0.14, r=0.03, seg=2)            # opal lens, lit
+        B.pop()
+        li = bpy.data.lights.new("wlight", "POINT"); li.energy = watts * 0.4; li.shadow_soft_size = 0.12 * F; li.color = (1.0, 0.965, 0.92)   # half-space light (tested in the 390 stair well)
+        ob = bpy.data.objects.new("wlight", li); ob.location = ((x + nx * 0.3) * F, (y + ny * 0.3) * F, z * F)
+        ob.visible_glossy = False
+        scene.collection.objects.link(ob); n_ += 1
+    return n_
+
+
 def add_portals(scene, wins):
     for wd in wins:
         M = wd["M"]; W = wd["W"]; z0, z1 = wd["z0"], wd["z1"]
@@ -953,6 +981,7 @@ def build_level(bid, li, opts=None):
         pano_furnish.build_furniture(B, lv, C)
     if C.devs and not opts.get("bare"): pano_devices.build_devices(B, lv, C, bid, li)
     build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
+    build_wall_lights(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
     build_outdoors(B, lv, C)
     B.build(mats)
     for (lx, ly, lz, wt, rad) in B.lamps:

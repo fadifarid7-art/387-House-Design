@@ -285,11 +285,13 @@ def water_heater(B, lv, C, f, e):
 def stacked_wd(B, lv, C, f, e, laundry_machine):
     from pano_geom import T
     M, w, d = orient(f["box"], e.get("front") or "y-")
-    W, D = min(e["W"], w), min(e["D"], d); hh = e["H"] / 2
+    W, D = min(e["W"], w), min(e["D"], d); hh = e.get("H1") or e["H"] / 2
+    D2 = e.get("D2") or D                                                           # 390 (owner, 20 Dec 2026): a deeper ventless heat-pump dryer on top
     ox, oy = (w - W) / 2, (d - D) / 2
+    oy2 = oy + D - D2                                                               # backs in line: the deeper dryer stands proud of the washer (and of the box, if it must)
     B.push(M)
     B.push(T(ox, oy, 0)); laundry_machine(B, W, D, hh - 0.01); B.pop()                 # washer below
-    B.push(T(ox, oy, hh)); laundry_machine(B, W, D, hh - 0.01); B.pop()                # dryer above, on the stacking kit
+    B.push(T(ox, oy2, hh)); laundry_machine(B, W, D2, e["H"] - hh - 0.01); B.pop()     # dryer above, on the stacking kit (ventless: no duct)
     B.rbox("metal", ox + 0.02, oy + 0.1, hh - 0.012, ox + W - 0.02, oy + D - 0.05, hh + 0.012, r=0.004)
     B.pop()
 

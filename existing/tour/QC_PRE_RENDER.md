@@ -75,8 +75,7 @@ The owner confirmed on site that the basement's joists are exposed: the ducts, p
 ## Owner decisions
 - Settled 9 Dec 2026: no dishwasher in the 441 basement kitchen (the 24 in. washer/dryer keeps that slot); the 390 Apt C pantry closet is removed and the kitchen gets one continuous L counter with a stacked full-size washer/dryer (11 Dec).
 
-Still open:
-1. 390 Apt B Bath 2: the wall behind the tub valve is the pipe chase, so the access panel sits in the tub's tiled end wall beside the mixer. Keep, or serve it from the chase / mechanical closet side?
+- Settled 20 Dec 2026 (owner): 390 Apt B Bath 2's tub valve is served from the chase / mechanical closet side, not through the tub's wall kit (see the 20 Dec entry below).
 
 ## Left as is (minor)
 - Bifolds render as open folded pairs (correct for a single pair; 4-panel units fold at both jambs).
@@ -88,13 +87,36 @@ Still open:
 - (Obsolete since 14 Dec 2026: all-electric, so no gas piping or furnaces are drawn; the closets hold air handlers and electric water heaters.)
 - 390 Apt B mechanical closet: the open left leaf reaches about 4 in. into Panel B's 30 in. working-space width; closed, the panel is clear.
 - Neighbouring roofs outside some 390 windows render nearly black; site context only.
-- 390 attic stair flight has no light of its own (none on the E set).
+- ~~390 attic stair flight has no light of its own (none on the E set).~~ 20 Dec 2026: the E set adds WL-1 to WL-3 in the well; the tour draws them.
 - 390 Apt A Bedroom 1 closet: deep shadow under the corner shelf return reads dark from below (present before this QC).
 - 390 Apt B living room: the TV faces the sofa at about 45 degrees.
 
-## Open audit findings (tour_checks.py, unchanged by this QC)
-- 441 level 1 living room: two wall registers behind the sofa; Bedroom 1 floor register under the desk (furniture placement; registers per the M set).
-- 390 Apt B living room (201): a wall register behind the sofa.
+## Open audit findings (tour_checks.py)
+- ~~441 level 1 living room: two wall registers behind the sofa; Bedroom 1 floor register under the desk~~ closed 20 Dec 2026 (furniture moved, registers as the M set).
+- ~~390 Apt B living room (201): a wall register behind the sofa~~ closed 20 Dec 2026.
 - 390 Apt B: WH-B has no full 30 x 30 in. service space in front (the closet's pair of doors opens the full width; carry to the M set).
-- 390 level 5: three R6 lights from the E set fall outside the interior and are not rendered.
+- ~~390 level 5: three R6 lights from the E set fall outside the interior and are not rendered~~ closed 20 Dec 2026 by the E set (downlights back inside the rooms; the attic stair well gets three wall lights WL-1 to WL-3, which the tour now draws).
 - 390 existing stairs (upper flat and attic) are steeper than new-work rules; they are existing and flagged as such.
+
+## 20 Dec 2026: owner decisions applied to the render data (test renders at 1536 px / 16 samples, scratch only)
+- **Tubs:** no glass screen on any tub (both buildings). A curved chrome rod, wall to wall over the apron face, bowing 5-1/2 in. out at the middle, 6'-7" up
+  (lower under a low or sloped ceiling), with a plain white fabric curtain on rings drawn back to the shower-head end (`pano_furnish.shower_curtain`; the web viewer
+  draws a segmented bowed rod). Checked: 441_1_04, 390_1_06, 390_2_05, 390_3_02 (attic slope).
+- **Trim:** already the finish schedule's TR-1 (3-1/4 in. base, 2-1/4 in. flat casing, no crown) since c1f01cf. With it, five E-set plates still touch a door's
+  casing or open leaf and slide 0.1 to 0.3 ft (pano_devices prints them): 441 L0 S (3.6, 29.62), 0.30 ft from the entry jamb; L0 S (25.85, 19.78), 0.25 ft from the bath
+  door jamb; L1 S (0.33, 14.15), a 3-gang 0.33 ft from the entry jamb; L2 S (11.95, 0.33), 0.25 ft from the entry jamb. The E set should set them about 6 in. off
+  the jamb. The fifth was the tour's own Bedroom 1 switch override (export_devices.SW_441), now at y 19.65, clear of the casing.
+- **Registers clear:** 441 L1 living: the sofa stands 14 in. off the bath wall (high wall supplies blow over its back; it clears the rule's 1 ft zone by 2 in.),
+  coffee table / rug / lamp moved with it. This costs three viewpoints: tour_nodes' cover now picks 7 Living / dining points instead of 10 (121 nodes, was 124),
+  and the 441_1 ids after 441_1_10 and the 390_1 ids after 390_1_11 are renumbered, so old img/ files do not match their ids.
+  441 L1 Bedroom 1: 36 in. desk on the east wall between the wardrobe bifold and the window corner (the floor register under the window shows). 441 L1 Bedroom 2:
+  rug pulled off the window's floor register. 390 Apt B living: sofa 15 in. off the south wall (4 in. clear of the 1 ft zone), coffee table and rug moved. The 390 Apt B TV still faces the sofa at about 45 degrees.
+- **390 thermostats:** already rendered from the M model (b390_mr TSTAT / TSTAT2) since f358c20; the old note that they were missing was stale.
+- **390 Apt B Bath 2:** the tub's end wall (wall kit) is not cut; a removable 22 x 22 in. screwed panel on the boxed chase's face in closet 208's 9-1/2 in. recess
+  (x 8.733, y 12.48 to 14.32, centre 3'-9" up), as the drawings now show (A-102 note 2); about 2'-8" from the valve, plumber to verify reach.
+- **Dryers ventless (both buildings):** the tour never drew a dryer duct or wall cap (DV-1 / DV-2 or 390). 390's stacked dryers and Apt B's side-by-side dryer are now
+  the LG DLHC5502W heat-pump dryer, 32-1/4 in. deep; it stands 2 in. proud of the washer below (stacks) or of the laundry top's face (Apt B). The data boxes
+  (30.5 to 31 in. deep) and the walking grid are unchanged, so the dryer is drawn 1.5 to 2 in. past its box: the layout (drawings) should give it 33 in.
+- **Wall lights:** the exporters read wall lights (E-set kind WL) into `wlights`; the renderer draws a small lit LED wall fixture at the device's height. The 390 attic
+  stair well's WL-1 to WL-3 (Apt C level, 10.6 to 14.0 ft over its floor) are drawn on the well's walls there and again on the attic level (z less the 9.55 ft
+  floor-to-floor), where they stand on the opening's walls. In the Apt C model the well's end wall is drawn at x 27.1 (the ceiling opening), in the attic at 27.45.

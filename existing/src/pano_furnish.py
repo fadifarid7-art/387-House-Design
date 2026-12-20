@@ -450,14 +450,15 @@ def kitchen_run(B, lv, C, f):
             CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "24 in. stainless dishwasher, bar handle at the top"))
         elif it[0] == "uw":
             a, bb = it[1], it[2]
-            # real sizes: 27 in. LG WM3400CW washer 39 x 30-1/4 in. deep / DLE3400W dryer 38-11/16 x 30 in.; 24 in. compact LG WM1455HWA washer
-            # 33-1/2 x 22-1/4 in. / DLHC1455W dryer 33-1/2 x 26-3/8 in. (spec sheets, equipment sizes review); the front sits at the cabinet face
+            # real sizes: 27 in. LG WM3400CW washer 39 x 30-1/4 in. deep / ventless heat-pump dryer LG DLHC5502W 39 x 32-1/4 in. (owner, 20 Dec 2026:
+            # every dryer ventless, no duct or wall cap); 24 in. compact LG WM1455HWA washer 33-1/2 x 22-1/4 in. / DLHC1455W ventless heat-pump dryer
+            # 33-1/2 x 26-3/8 in. (spec sheets, equipment sizes review); the front sits at the cabinet face (a deeper machine stands proud of it)
             full = bb - a > 2.1; dry = len(it) > 3 and it[3] == "D"
-            mh = (38.6875 if dry else 39.0) / 12 if full else 33.5 / 12
-            md = (30.0 if dry else 30.25) / 12 if full else (26.375 if dry else 22.25) / 12
+            mh = 39.0 / 12 if full else 33.5 / 12
+            md = (32.25 if dry else 30.25) / 12 if full else (26.375 if dry else 22.25) / 12
             mh = min(mh, top - 0.02)
             B.push(T(a + 0.01, -max(0.0, md - (d - 0.02)), 0.0)); laundry_machine(B, bb - a - 0.02, md, mh); B.pop()
-            CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load machine (data fixture 'uw')" % ((bb - a) * 12)))
+            CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load %s (data fixture 'uw')" % ((bb - a) * 12, "ventless heat-pump dryer" if dry else "washer")))
     # wall behind: painted (no backsplash tile), upper cabinets, hood; windows interrupt both
     back = OPP[fr]
     wall_line = {"y-": b[1], "y+": b[3], "x-": b[0], "x+": b[2]}[back]
@@ -705,6 +706,51 @@ def toilet(B, lv, C, f):
     B.pop()
 
 
+def shower_curtain(B, C, Mw, w, rim, e0, e1, end):
+    """A curved chrome shower curtain rod across the tub's open side, wall to wall, and a plain white fabric curtain on rings, drawn back to
+    the shower-head end (`end`: 0 = local x 0, 1 = local x w), so the tub and its wall kit stay in view. Tub frame: x along the tub, y = 0 at
+    the apron face (the room at y < 0), z up. The rod's ends land over the apron face; it bows 5-1/2 in. out at the middle, 6'-7" up (less
+    under a low or sloped ceiling). The curtain hangs outside the apron to about 6 in. over the floor (a 72 in. curtain)."""
+    import numpy as np
+    def world(lx, ly): p = Mw @ np.array([lx, ly, 0.0, 1.0]); return p[0], p[1]
+    zr = 6.6
+    for lx, ly in ((0.05, 0.0), (w / 2, -0.46), (w - 0.05, 0.0)):
+        zr = min(zr, C.ceil_z(*world(lx, ly)) - 0.25)
+    bow, y0 = 5.5 / 12, 0.0
+    def ry(x): t = min(max(x / w, 0.0), 1.0); return y0 - bow * 4 * t * (1 - t)
+    xs = np.linspace(0.02, w - 0.02, 33)
+    B.tube("chrome", [(x, ry(x), zr) for x in xs], 0.045, 14)                           # 1-1/16 in. curved rod
+    for xe, wall_, s in ((0.0, e0, 1), (w, e1, -1), ):
+        if wall_:                                                                       # the wall flange
+            B.tube("chrome", [(xe, 0.0, zr), (xe + s * 0.05, 0.0, zr)], [0.11, 0.07], 20)
+        else:                                                                           # no wall at this end: a ceiling brace
+            B.tube("chrome", [(xe + s * 0.02, 0.0, zr), (xe + s * 0.02, 0.0, C.ceil_z(*world(xe, 0.0)))], 0.018, 8)
+    # the curtain: gathered into deep folds over about 15 in. of rod at the shower-head end
+    gl = min(1.25, w * 0.26)
+    xa, xb = (0.06, 0.06 + gl) if end == 0 else (w - 0.06 - gl, w - 0.06)
+    nr = 11
+    for i in range(nr):                                                                # the rings
+        x = xa + (xb - xa) * i / (nr - 1); y = ry(x); t = np.linspace(0, 2 * np.pi, 13)
+        B.tube("chrome", [(x, y + 0.055 * np.cos(a), zr - 0.035 + 0.055 * np.sin(a)) for a in t], 0.007, 6, cap=False)
+    zt, zb = zr - 0.1, max(0.45, zr - 6.1)
+    nu, nv = 90, 14
+    G = np.zeros((nu, nv, 3))
+    folds = 6.5
+    for i in range(nu):
+        u = i / (nu - 1)
+        x = xa + (xb - xa) * u
+        for j in range(nv):
+            v = j / (nv - 1)                                                            # 0 at the top, 1 at the hem
+            amp = 0.075 + 0.05 * v                                                      # the folds open a little toward the hem
+            ph = u * 2 * np.pi * folds
+            off = amp * (0.5 + 0.5 * np.sin(ph))                                        # folds bulge outward only, so the cloth stays outside the tub
+            lead = (u if end == 0 else 1 - u)                                           # the free edge swings out a little toward the hem
+            dy = -off - 0.06 * v * lead ** 3 - 0.01 * np.sin(u * 23 + v * 3)
+            dx = 0.03 * v * np.sin(u * 7.0 + 1.3) + (0.18 * v * v * lead ** 2) * (1 if end == 0 else -1)
+            G[i, j] = (x + dx, ry(x) - 0.04 + dy, zt - (zt - zb) * v - 0.04 * v * lead ** 2 * np.sin(u * 9))
+    B.sheet("showercurtain", G)
+
+
 def tub(B, lv, C, f):
     h = lv["h"]; b = f["box"]; x0, y0, x1, y1 = b
     longx = (x1 - x0) > (y1 - y0)
@@ -764,15 +810,19 @@ def tub(B, lv, C, f):
             for (m_, g_, z_) in (("trim", hf, 0.02), ("black", hd + 0.008, 0.024), ("white", hd, 0.032)):
                 a, b = sl(xf, xf + sg * z_)
                 B.rbox(m_, a, ysg - g_, zc_ - g_, b, ysg + g_, zc_ + g_, r=0.004)
-            for dz in (-0.3, 0.3):                                             # two quarter-turn latches
-                a, b = sl(xf + sg * 0.03, xf + sg * 0.05)
-                B.rbox("metal", a, ysg - 0.025, zc_ + dz - 0.025, b, ysg + 0.025, zc_ + dz + 0.025, r=0.006)
-        # fixed glass screen on the open side, from the valve end
-        gl = w * 0.5; gz1 = min(6.4, zc - 0.35)
-        ga, gb = (0.035, gl) if end == 0 else (w - gl, w - 0.035)
-        B.rbox("glass2", ga, 0.1, rim + 0.03, gb, 0.132, gz1, r=0.004)
-        B.rbox("chrome", ga, 0.07, rim, gb, 0.16, rim + 0.045, r=0.006)
-        B.rbox("chrome", (0.035 if end == 0 else w - 0.08), 0.07, rim, (0.08 if end == 0 else w - 0.035), 0.16, gz1, r=0.006)
+            if ap.get("removable"):                                            # a screwed, removable panel: four screws at its corners
+                for dy_ in (-hd + 0.12, hd - 0.12):
+                    for dz in (-hd + 0.12, hd - 0.12):
+                        a, b = sl(xf + sg * 0.03, xf + sg * 0.038)
+                        B.rbox("metal", a, ysg + dy_ - 0.016, zc_ + dz - 0.016, b, ysg + dy_ + 0.016, zc_ + dz + 0.016, r=0.008)
+            else:
+                for dz in (-0.3, 0.3):                                         # two quarter-turn latches
+                    a, b = sl(xf + sg * 0.03, xf + sg * 0.05)
+                    B.rbox("metal", a, ysg - 0.025, zc_ + dz - 0.025, b, ysg + 0.025, zc_ + dz + 0.025, r=0.006)
+    # owner, 20 Dec 2026: no glass screen; a curved shower curtain rod and a plain fabric curtain, drawn back to the shower-head end
+    tag0 = B.tag; B.tag = "showercurtain"
+    shower_curtain(B, C, Mw, w, rim, e0, e1, 0 if end is None else end)
+    B.tag = tag0
     # a folded towel on the rim and a bath mat in front
     B.rbox("towel", w * 0.62, 0.02, rim, w * 0.62 + 0.85, 0.24, rim + 0.09, r=0.04, seg=2) if end != 1 else B.rbox("towel", w * 0.2, 0.02, rim, w * 0.2 + 0.85, 0.24, rim + 0.09, r=0.04, seg=2)
     pm = Mw @ np.array([w / 2, -1.0, 0, 1.0])

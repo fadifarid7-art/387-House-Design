@@ -314,7 +314,8 @@ def check_level(bid, lv, walls, interior, devices=None):
         if any(w in nm for w in ("Closet", "closet", "Pantry", "Wardrobe", "CHASE", "Chase", "Stair")): continue
         x0, y0, x1, y1 = r["rect"]
         if (x1 - x0) * (y1 - y0) < 12: continue
-        if not any(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 for c in lv.get("cans", [])) and not any(room_of(lv, c[:2]) == nm.split(" (")[0] for c in lv.get("cans", [])):
+        pts = [c[:2] for c in lv.get("cans", [])] + [[w_["p"][0] + w_["n"][0] * .3, w_["p"][1] + w_["n"][1] * .3] for w_ in lv.get("wlights", [])]   # wall lights: the room they face
+        if not any(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 for c in pts) and not any(room_of(lv, c) == nm.split(" (")[0] for c in pts):
             add("LIGHT", f"no light of the electrical set in {nm} {[round(v, 2) for v in r['rect']]}")
     return out
 

@@ -19,7 +19,7 @@ def r3(v): return [round(float(v[0]), 3), round(float(v[1]), 3)]
 
 
 # Tour QC: switches on the latch side of their doors (the E sets still show the old spots on the flats; the basement's are the E set's own)
-SW_441 = {("1", (12.4, 16.45)): [12.4, 19.55], ("2", (12.4, 16.45)): [12.4, 19.55]}      # Bedroom 1: the door is now hinged on its north jamb
+SW_441 = {("1", (12.4, 16.45)): [12.4, 19.65], ("2", (12.4, 16.45)): [12.4, 19.65]}      # Bedroom 1: the door is now hinged on its north jamb (19.65: the plate clears the 2-1/4 in. casing at the 19.3 jamb)
 
 
 def export_441():

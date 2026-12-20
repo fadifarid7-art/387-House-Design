@@ -1,5 +1,13 @@
 # Panorama tour: how to resume
 
+20 Dec 2026 (later): owner decisions in the render data (details: QC_PRE_RENDER.md, 20 Dec entry). Curved shower curtain rod + white curtain on every tub
+(no glass); furniture off the registers (441 L1 living sofa and 390 Apt B sofa 14 in. off the wall, 441 L1 Bedroom 1 desk on the east wall, 441 Bedroom 2 rug);
+390 Apt B Bath 2 tub valve panel on the chase face in the mechanical closet; 390 dryers ventless (LG DLHC5502W, 32-1/4 in. deep), no dryer vents anywhere;
+wall lights (E-set WL, e.g. 390 attic stair well WL-1..3) drawn. Trim was already TR-1 and 390 thermostats already rendered (old notes below were stale).
+Gates: 441 PROBLEMS 0 / SERVICES 0 / FINDINGS 0; 390 PROBLEMS 0 / FINDINGS 5 (WH-B service space + 4 existing stairs). tour.json now 121 nodes
+(was 124): the floated 441 L1 sofa leaves less open floor in that living room, so the greedy cover picks 3 fewer points there (7 Living / dining
+instead of 10; the 4 ft cover rule still holds); 441_1 ids after 441_1_10 and 390_1 ids after 390_1_11 are renumbered. All images stale: render the full set.
+
 20 Dec 2026: render data regenerated from the drawing model (approved 441 basement, all-electric, LVP everywhere, tub kits, no backsplash);
 vanity globe lights replaced by the owner's LED mirrors (pano_furnish), point lights hidden from mirror reflections (blender_scene). All images stale: render the full set (RENDER_HANDOFF.md).
 
@@ -8,7 +16,7 @@ Render the remaining viewpoints (skips finished JPEGs, safe to rerun):
     cd existing/src && /home/user/venv_bpy/bin/python render_panos.py
 
 One level: `--level 390_1`. One node again: `--only 441_1_02 --force`.
-Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (52 nodes in tour.json).
+Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (121 nodes in tour.json, 20 Dec 2026).
 
 Status when paused: 441 first floor done; remaining levels rendering or pending.
 Next steps after rendering: independent QC pass against the data (checklist: cabinets and
@@ -335,7 +343,7 @@ Open question for the user: keep the under-counter washer/dryer in the kitchens 
     plates on window/exterior spots. 390 thermostats are not in its E set (its "T" is a data/TV outlet): take them from b390_m (T1 main-floor hall, T2 attic stair hall) in a later pass. export_devices.py needs the system
     python (matplotlib), not the bpy venv; rerun it whenever the E or M sets change. 390 frame conversion (u = y, v = 31 - x) verified by a test render of 390_3_00 (attic Bedroom 1: outlet, high wall supplies, smoke detector
     all land on the right walls); the other 390 levels are checked by the clash script only, not by eye.
-  * Trim: NOT changed. Finding for the user: the 441 finish schedule TR-1 says 3-1/4 in. base and 2-1/4 in. casing, no crown; the tour draws a 6 in. stepped base and a 3-1/2 in. craftsman casing with a built-up head.
+  * Trim (superseded: TR-1 is built since c1f01cf; 20 Dec 2026 owner confirmed it): NOT changed. Finding for the user: the 441 finish schedule TR-1 says 3-1/4 in. base and 2-1/4 in. casing, no crown; the tour draws a 6 in. stepped base and a 3-1/2 in. craftsman casing with a built-up head.
     Ask which is wanted (match the schedule, or change the schedule to the tour's look); crown is not in the set, so none was added.
   * Render settings: tested 32 samples / noise 0.03 against the default 10 / 0.06 on 441_1_02: no visible gain at 4096 px (resolution is the limit, not noise), 21 min against 9 min. Keep the defaults; if more sharpness is
     wanted, raise the panorama resolution instead (6144 px is about 2.3x the time and file size). Dust and edge wear deliberately left out (fresh gut renovation).

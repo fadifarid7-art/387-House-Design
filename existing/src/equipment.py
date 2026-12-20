@@ -51,10 +51,12 @@ ROWS = [
     dict(tag="WH-B", bid="390", lv="4", kind="wh", fuel="electric", leak_valve=False, sched="as WH-A", W=24, D=24, H=64.875, tank=20.25, stand=6, top=64.875, xtank=True, src="as WH-A", verify=False),
     dict(tag="WH-C", bid="390", lv="5", kind="wh", fuel="electric", leak_builtin=True, sched="Electric water heater 55 gal tall, 4,500 W, 240 V, 22-1/4 in. dia., on a 6 in. stand in a 26 in. pan, leak detection and shutoff built in (e.g. Rheem Gladiator XE55T12CS45U0 or equal); serves the upper flat and the attic",
          W=26, D=26, H=63.0, tank=22.25, stand=6, top=63.0, xtank=True, src="P-001; Rheem Gladiator XE55T12CS45U0: 22-1/4 in. dia., 57 in. high, 4,500 W, 240 V, 74 gal first hour (Home Depot), on the 6 in. stand; no vent, no gas", verify=False),
-    dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in. (owner: stacked is fine), dryer vented to the wall (e.g. LG WM3400CW + DLE3400W)",
-         W=27, D=30.25, H=77.69, src="LG WM3400CW washer 27 x 39 x 30-1/4 in. (https://www.lg.com/us/support/products/documents/WM3400CW_Spec_Sheet.pdf) + DLE3400W dryer 27 x 38-11/16 x 30 in. on the KSTK kit", verify=False),
-    dict(tag="W/D-C", bid="390", lv="5", kind="wdstack", sched="Stacked front-load washer / dryer, 27 in., at the west end of the kitchen's north run (owner, 11 Dec 2026: pantry out, one 36 in. top)",
-         W=27, D=30.25, H=77.69, src="as W/D-A", verify=False),
+    # owner, 20 Dec 2026: every 390 dryer is a VENTLESS heat-pump dryer (LG DLHC5502W, 27 W x 32-1/4 D x 39 H in.): no dryer duct, no wall cap.
+    # D = the washer's depth, D2 = the dryer's (backs in line on the stacking kit, so the dryer stands 2 in. proud of the washer), H1 = the washer's height
+    dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / ventless heat-pump dryer, 27 in. (owner: stacked is fine; 20 Dec 2026: ventless, no dryer vent) (e.g. LG WM3400CW + DLHC5502W)",
+         W=27, D=30.25, D2=32.25, H1=39.0, H=78.0, src="LG WM3400CW washer 27 x 39 x 30-1/4 in. (https://www.lg.com/us/support/products/documents/WM3400CW_Spec_Sheet.pdf) + DLHC5502W ventless heat-pump dryer 27 x 39 x 32-1/4 in. (owner, 20 Dec 2026) on the stacking kit", verify=False),
+    dict(tag="W/D-C", bid="390", lv="5", kind="wdstack", sched="Stacked front-load washer / ventless heat-pump dryer, 27 in., at the west end of the kitchen's north run (owner, 11 Dec 2026: pantry out, one 36 in. top; 20 Dec 2026: ventless)",
+         W=27, D=30.25, D2=32.25, H1=39.0, H=78.0, src="as W/D-A", verify=False),
     dict(tag="P-A", bid="390", lv="3", kind="panel", sched="200 A, 40-space panel, 125 A main (b390_eq.MAIN), flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-B", bid="390", lv="4", kind="panel", sched="200 A, 40-space panel, 125 A main (b390_eq.MAIN), flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-C", bid="390", lv="5", kind="panel", sched="200 A, 40-space panel, 150 A main (b390_eq.MAIN), flush", W=14.25, D=3.75, H=39.37, spaces=40, src="b390_e.PANEL; box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
@@ -69,7 +71,7 @@ def rows(bid, lv): return [r for r in ROWS if r["bid"] == bid and r["lv"] == str
 def ft(r):
     """The row in feet (W, D, H and the other inch sizes)."""
     o = dict(r)
-    for k in ("W", "D", "H", "coil", "plat", "tank", "stand", "top", "collar"):
+    for k in ("W", "D", "H", "coil", "plat", "tank", "stand", "top", "collar", "D2", "H1"):
         if k in o and isinstance(o[k], (int, float)): o[k] = round(o[k] * IN, 4)
     if "blower" in o: o["blower"] = [round(v * IN, 4) for v in o["blower"]]
     return o

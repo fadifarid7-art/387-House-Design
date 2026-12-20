@@ -117,9 +117,10 @@ def level(fl, h, label, entrance):
     furn = furniture(fl)
     FINDINGS.extend(f"TUB-AP {n}" for n in tub_access.attach("441", fl, fx, furn, walls, interior, rooms))     # access panel at every tub mixer
     cans = lights(fl, interior)
+    wlights = wall_lights(fl, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
-                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans, exposed=(fl == "B"),
+                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans, wlights=wlights, exposed=(fl == "B"),
                 ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
 
 
@@ -181,6 +182,24 @@ def lights(fl, interior):
     return out
 
 
+WALL_LIGHT_KINDS = ("WL", "WLL", "WSC", "SCONCE")    # a wall-mounted light on the E sheets ("WP" is a weatherproof receptacle, not a light)
+
+
+def wall_lights(fl, interior):
+    """Wall-mounted lights of the electrical set: {k, p:[x, y] on the wall face, n:[nx, ny] into the room, z: centre height over this
+    level's floor (the device's z / h, else 6'-6"), room}. Kept out of 'cans' (those are ceiling points)."""
+    import b441_ed as ed
+    if not any(ed.DEV.values()): ed.build()
+    out = []
+    for x in ed.DEV[fl]:
+        if not (x["k"] in WALL_LIGHT_KINDS or (x.get("mount") == "wall" and x["k"] in ("R6", "R4", "L", "LT"))): continue
+        p = (float(x["p"][0]), float(x["p"][1])); n = x.get("n", (0, 0))
+        if not interior.contains(Point(p[0] + n[0] * .3, p[1] + n[1] * .3)): FINDINGS.append(f"441 {fl} LIGHT: wall light {x['k']} at {[rnd(v, 2) for v in p]} faces out of the interior"); continue
+        z = float(x.get("z", x.get("h", 6.5)))
+        out.append(dict(k="WL", p=[rnd(p[0], 2), rnd(p[1], 2)], n=[rnd(float(n[0]), 3), rnd(float(n[1]), 3)], z=rnd(z, 2), room=str(x.get("room", "")), tag=str(x.get("tag", ""))))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ furniture (improvised)
 def F(t, x0, y0, x1, y1, face=None, **kw):
     """face = the way the front points: 'x+','x-','y+','y-' (drawn frame)."""
@@ -196,9 +215,12 @@ def furniture(fl):
         cx = (sx[0] + sx[1]) / 2
         tl = cx - 1.3 if one else 3.6                                # floor 2: panel P-2's working space is on the east wall
         dy = 7.4                                                     # dining centre: 1 ft north of the old one, so the way south of it to the kitchen stays 36 in. with the chairs out
-        f += [F("rug", sx[0] - .5, 5.8, sx[1] + .5, 11.4, None, c="rug1") if one else F("rug", 3.5, 5.8, sx[1] + .5, 11.4, None, c="rug1"),
-              F("sofa", sx[0], 11.7, sx[1], 14.35, "y-"),
-              F("table", tl, 8.9, tl + 2.6, 10.4, None, h=1.4, c="wood"),   # coffee table 16 in. off the sofa front
+        # owner, 20 Dec 2026 (registers stay where the M set puts them): on floor 1 the sofa stands 14 in. off the bath wall, so its two high
+        # wall supplies (x 9.74 and 11.07) blow over its back; the coffee table, rug and lamp move with it (sy = how far north)
+        sy = 1.05 if one else 0.0
+        f += [F("rug", sx[0] - .5, 5.8 - sy, sx[1] + .5, 11.4 - sy, None, c="rug1") if one else F("rug", 3.5, 5.8, sx[1] + .5, 11.4, None, c="rug1"),
+              F("sofa", sx[0], 11.7 - sy, sx[1], 14.35 - sy, "y-"),
+              F("table", tl, 8.9 - sy, tl + 2.6, 10.4 - sy, None, h=1.4, c="wood"),   # coffee table 16 in. off the sofa front
               F("tv", tx[0], .34, tx[1], 1.2, "y+"),
               F("plant", .6, .6, 1.7, 1.7, None, h=4.2),
               F("table", 13.8, dy - 2.0, 17.8, dy + 2.0, None, h=2.45, c="wood", dining=True, round=True),
@@ -208,13 +230,17 @@ def furniture(fl):
               F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0)]
         # R5 (owner): the living room looked empty. A bookcase on the north wall, a lounge chair facing the sofa across the coffee table, a floor lamp at the sofa's end;
         # kept 3 ft clear of the entry door (floor 1: west wall, north end; floor 2: south wall at x 9.3 to 11.7)
-        if one: f += [F("bookcase", 3.4, 13.4, 6.0, 14.4, "y-"), F("chair", 4.0, 7.4, 5.3, 8.7, "x+", arm=True, accent=True), F("lamp", 12.3, 13.4, 13.0, 14.1, None)]
+        if one: f += [F("bookcase", 3.4, 13.4, 6.0, 14.4, "y-"), F("chair", 4.0, 7.4, 5.3, 8.7, "x+", arm=True, accent=True), F("lamp", 12.3, 13.4 - sy, 13.0, 14.1 - sy, None)]
         else: f += [F("bookcase", 7.9, 13.4, 10.7, 14.4, "y-"), F("chair", 8.4, 7.6, 9.7, 8.9, "x-", arm=True, accent=True), F("lamp", 7.1, 13.4, 7.8, 14.1, None)]
         f += [F("rug", .5, 21.0, 7.4, 29.4, None, c="rug2"),                                       # bedroom 1: bed on the west wall; no dresser (no 30 in. at the bed foot or room
                                                                                             # beside Bath 1's door: the 5 ft wardrobe takes its place)
               F("night", 5.45, 28.1, 6.95, 29.55, "y-"), F("art", 1.33, 29.5, 4.33, 29.6, "y-", z0=4.1, z1=6.1, c=1),
-              F("desk", 8.0, 27.6, 12.0, 29.55, "y-"), F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]   # the desk from bedroom 2, under the south window
-        f += [F("rug", 15.2, 22.5, 24.5, 29.2, None, c="rug2"),                                   # bedroom 2: bed's long side on the window wall
+              # the desk from bedroom 2. Floor 1 (owner, 20 Dec 2026): off the floor register under the south window (9.74, 29.12): a 36 in. desk on the
+              # east wall, between the wardrobe's bifold (y 26; its folded leaves stand there) and the window corner, the chair in front of it (floor 2 has ceiling supplies: unchanged)
+              F("desk", 10.39, 26.45, 12.39, 29.45, "x-") if one else F("desk", 8.0, 27.6, 12.0, 29.55, "y-"),
+              F("chair", 9.05, 27.35, 10.25, 28.55, "x+") if one else F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]
+        f += [F("rug", 15.2, 22.5, 23.75, 29.2, None, c="rug2"),                                  # bedroom 2: bed's long side on the window wall
+                                                                                            # (20 Dec 2026: the rug stops short of the floor register at x 23.9)
               F("night", 15.12, 23.0, 16.57, 24.5, "x+"), F("art", 15.03, 25.7, 15.13, 28.5, "x+", z0=4.1, z1=6.0, c=2),
               F("dresser", 20.4, 20.2, 23.2, 21.5, "y+")]
     else:                                                           # the approved basement (tour/ref/basement_plan_sketch.py); no dinette (owner)

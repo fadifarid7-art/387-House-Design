@@ -440,6 +440,14 @@ def make_materials(can_strength=18.0, lamp_strength=9.0):
     mx = m.n("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.45
     m.t.links.new(df.outputs[0], mx.inputs[1]); m.t.links.new(tl.outputs[0], mx.inputs[2]); m.t.links.new(mx.outputs[0], m.out.inputs["Surface"])
     M["curtain"] = m
+    m = NT("showercurtain")                     # a plain white woven polyester shower curtain: mostly opaque, a little light through it, soft weave bump
+    weave = m.noise(m.pos(), 1400, 2, 0.5)
+    tl = m.n("ShaderNodeBsdfTranslucent"); tl.inputs[0].default_value = (0.86, 0.86, 0.84, 1)
+    df = m.n("ShaderNodeBsdfDiffuse"); df.inputs[0].default_value = (0.86, 0.86, 0.845, 1)
+    m.put(df.inputs["Normal"], m.bump(weave, 0.15, 0.0004))
+    mx = m.n("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.18
+    m.t.links.new(df.outputs[0], mx.inputs[1]); m.t.links.new(tl.outputs[0], mx.inputs[2]); m.t.links.new(mx.outputs[0], m.out.inputs["Surface"])
+    M["showercurtain"] = m
 
     # ---- art (abstract colour fields), books
     pal = [[(0.80, 0.72, 0.58), (0.56, 0.16, 0.05), (0.04, 0.10, 0.15), (0.75, 0.42, 0.07)],

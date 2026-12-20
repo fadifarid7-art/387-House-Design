@@ -97,8 +97,8 @@ def build_devices(B, lv, C, bid, li):
     import numpy as np
     devs = load(bid, li)
     if devs is None: return False
-    h = lv["h"]; skipped = []; hidden = []; moved = 0
-    solid = [(m, t, lo, hi) for (m, t, lo, hi) in B.log if t not in ("shell", "floor") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
+    h = lv["h"]; skipped = []; hidden = []; moved = 0; slid = []
+    solid = [(m, t, lo, hi) for (m, t, lo, hi) in B.log if t not in ("shell", "floor", "showercurtain") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
     LO = np.array([e[2] for e in solid]); HI = np.array([e[3] for e in solid])
     isdoor = np.array([e[1].startswith("door") for e in solid])
     cans = [(c[0], c[1]) for c in lv.get("cans", []) if not (len(c) > 2 and c[2] == "FL")]   # round downlights; a fan / light combo's light sits in the FAN grille itself
@@ -157,7 +157,7 @@ def build_devices(B, lv, C, bid, li):
         zc = C.ceil_z(p[0] + n[0] * 0.3, p[1] + n[1] * 0.3)
         hw, z0, z1 = _extent(d, zc, bid)
         zd = (z0 + z1) / 2
-        M = None
+        M = None; first_hit = None
         for sl in (0.0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5, 0.6, -0.6):      # slide along the wall off a door casing
             q = (p[0] - n[1] * sl, p[1] + n[0] * sl)
             Mq = wall_frame(C, q, n, zd)
@@ -165,7 +165,11 @@ def build_devices(B, lv, C, bid, li):
             # the frame's origin is the point on the wall face
             fx, fy = float(Mq[0, 3]), float(Mq[1, 3])
             hh = hits(*wall_box(fx, fy, n, hw, z0, z1))
-            if not hh.any(): M = Mq; moved += sl != 0.0; break
+            if first_hit is None: first_hit = sorted(set(solid[q][1] for q in np.nonzero(hh)[0]))
+            if not hh.any():
+                M = Mq
+                if sl != 0.0: moved += 1; slid.append((k, p, sl, d.get("room"), first_hit))
+                break
             if not isdoor[hh].all(): break                   # behind furniture, a cabinet, an appliance or a mirror: leave it out
         if M is None:
             (hidden if wall_frame(C, p, n, zd) is not None else skipped).append(d); continue
@@ -188,4 +192,5 @@ def build_devices(B, lv, C, bid, li):
     f = lambda L: [(s_["k"], s_["p"], s_.get("room")) for s_ in L]
     print("devices %s L%d: %d placed (%d moved clear), %d hidden behind furniture / fixtures %s, %d with no wall face %s"
           % (bid, li, len(devs) - len(skipped) - len(hidden), moved, len(hidden), sorted(set(s_["k"] for s_ in hidden)), len(skipped), f(skipped)), flush=True)
+    if slid: print("  slid off a door casing or leaf (kind, drawn spot, ft along the wall, room, what it touched there):", slid, flush=True)
     return True
