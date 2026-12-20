@@ -322,6 +322,8 @@ def level_devices(fl):
         fa = flat_of(fl, r); items, credit = q.layout(fl, r); lights[r["no"]] = []
         for t, x, y in items:
             d = dev("F" if t == "FL" else t, x, y, flat=fa, ckt=lt_key(fl, r), room=r["no"]); D.append(d); lights[r["no"]].append(d)
+            if t == "WL":                                              # wall light (attic stair well): its wall face, normal, tag and height
+                w_ = q.wall_light(fl, r["no"], x, y); d.update(n=w_["n"], z=w_["z"], tag=w_["tag"], lm=q.FIXT["WL"][1], watts=q.FIXT["WL"][2])
         if r["kind"] == "bath":
             van = next(f for f in L["fx"] if f[0] == "van" and any(box(*f[1:5]).intersects(box(*q_)) for q_ in r["rects"]))
             rect = next(q_ for q_ in r["rects"] if box(*van[1:5]).intersects(box(*q_)))
@@ -560,7 +562,7 @@ def circuit_def(fa, key, devs):
     W = sum(q.FIXT[d["k"]][2] for d in devs if d["k"] in q.FIXT) + sum(60 for d in devs if d["k"] == "M") + sum(50 + q.FIXT["FL"][2] for d in devs if d["k"] == "F") + \
         sum(15 for d in devs if d["k"] in ("EX",)) + sum(5 for d in devs if d["k"] in ("SD", "SC"))
     if key == "RNG": return ("Range, 240 V receptacle (NEMA 14-50)", q.APPL["range"][1], 50, 2, "6/3 NM-B Cu", "GFCI")
-    if key == "DRY": return ("Dryer, 240 V receptacle (NEMA 14-30)", q.APPL["dryer"][1], 30, 2, "10/3 NM-B Cu", "GFCI")
+    if key == "DRY": return ("Ventless HP dryer, 15 A, on 14-30R", q.APPL["dryer"][1], 30, 2, "10/3 NM-B Cu", "GFCI")      # owner, 20 Dec 2026: LG DLHC5502W, 15 A nameplate; the 30 A circuit kept
     if key == "AC": return (f"Heat pump HP-{fa} {ac['ton']:g} ton, MCA {ac['mca']:g} A (pocket)", ac["mca"] * q.V, ac["mocp"], 2, {15: "12", 20: "12", 30: "10"}[ac["mocp"]] + " Cu, conduit outdoors", "GFCI")
     if key == "AH": return (f"Air handler AH-{fa}, {ac['kw']} kW strips, MCA {ac['ah_mca']:g} A", q.strips_va(fa) + q.blower_va(fa), ac["ah_mop"], 2, AH_WIRE(ac["ah_mca"]), "-")
     if key == "EWH": return (f"Wall heater EWH-1, stair hall 213, {q.EWH[fa][1]:,} W", q.EWH[fa][1], 15, 2, "14/2 NM-B Cu", "-")
@@ -574,6 +576,7 @@ def circuit_def(fa, key, devs):
     if key == "LIV": return ("Living room + hall receptacles, network box", 180 * (nrec + 1), 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
     if key == "LTC":                                               # AFCI only: the smoke / CO alarms are on it (NFPA 72: never on a GFCI)
         bath = next((d["room"] for d in devs if d["k"] == "F"), None)
+        if any(d["k"] == "WL" for d in devs): return (f"Common + attic stair lights, S/CO, bell, bath {bath}*", W + 30, 15, 1, "14/2 NM-B", "AFCI")
         return (("Common lights, entry, S/CO, doorbell, bath " + f"{bath}*") if bath else "Common lights, entry, S/CO alarms, doorbell", W + 30, 15, 1, "14/2 NM-B", "AFCI")
     if key == "LB":
         rooms_ = sorted({d["room"] for d in devs if d.get("room")})
@@ -698,6 +701,10 @@ def sym(a, d, s=1.0, z=12):
         for sx_, sy_ in ((1, 1), (1, -1), (-1, 1), (-1, -1)): a.plot([x + sx_ * .17 * s, x + sx_ * .38 * s], [y + sy_ * .17 * s, y + sy_ * .38 * s], color=K, lw=.4, zorder=z + .1)
     elif k == "EX":
         ang = math.degrees(math.atan2(ny, nx)); a.add_patch(Wedge((x, y), .32 * s, ang - 90, ang + 90, fc=K, ec=K, lw=lw, zorder=z))
+    elif k == "WL":                                                   # interior wall light: a stub off the wall, an open circle with a cross
+        c_ = P(.36); r_ = .22 * s; a.plot(*zip(P(0), P(.14)), color=K, lw=lw, zorder=z)
+        a.add_patch(Circle(c_, r_, fc="white", ec=K, lw=lw, zorder=z))
+        for sg in (1, -1): a.plot([c_[0] - r_ * .7, c_[0] + r_ * .7], [c_[1] - sg * r_ * .7, c_[1] + sg * r_ * .7], color=K, lw=.45, zorder=z + .1)
     elif k in ("SD", "SC"):
         a.add_patch(Circle((x, y), (.36 if k == "SD" else .42) * s, fc="white", ec=K, lw=lw, zorder=z + 2))
         _lab(a, x, y, "SD" if k == "SD" else "S/CO", 2.9 if k == "SD" else 2.5, z + 3)
@@ -752,13 +759,13 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI 
        ("PB", "Doorbell button, outside the entrance"), ("CH", "Doorbell chime, in the hall"), ("TR", "Doorbell transformer, 16 V, 30 VA, on the\ncommon lighting circuit, beside the panel"),
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer, GF GFCI dead-front"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling center"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
-       ("EX", "Exterior wall light, dusk to dawn"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
+       ("EX", "Exterior wall light, dusk to dawn"), ("WL", "LED wall light, attic stair well (E-103)"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the pipe\nchase (old chimney)"),
        ("ac", "Heat pump circuits HP-A, HP-B, HP-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Pipe chase (old chimney): feeders and pipes"), ("leg", "Switch leg"),
        ("ds", "Drain stack (plumbing), for reference"),
        ("hr", "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral")]
 POWER_LEG = {"R", "G", "D", "Q", "J", "P", "H", "N", "TEL", "T", "PB", "CH", "TR", "ckt", "hr"}
-LEG_LIGHT = {"S", "R6", "M", "F", "EX", "SC", "ckt", "leg", "hr", "P"}
+LEG_LIGHT = {"S", "R6", "M", "F", "EX", "WL", "SC", "ckt", "leg", "hr", "P"}
 
 
 def feeder_up(a, x, y, s=1.0, z=13):
@@ -875,7 +882,7 @@ def meter_pos():
     x = 29.4; return x, ext_face(3, x=x) - .55
 
 
-LIGHT_K = {"R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC", "S"}
+LIGHT_K = {"R6", "R6W", "C", "CL", "M", "F", "EX", "WL", "SD", "SC", "S"}
 KEYN_P = {3: [("Meter stack, 3 positions with a meter-main breaker each (" + _mains() + "), on the east wall at the north end (the left side seen from Forest Ave), where the meters are today. "
                "Internet entry box beside it. See E-004.", (29.4, -3.6), "MTR"),
               ("Heat pump circuits HP-A (panel A), HP-B (B), HP-C (C): with the line sets in this ceiling to junction box J at the south wall, "
@@ -899,13 +906,16 @@ KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's sw
               ("Every switch on the latch side of its door, clear of every door swing (checked against every door, E-001). Bedroom + bath "
                "circuits as on E-101.", (7.0, 22.0), "GEN")],
           5: [("Open kitchen / living / hall: one switch bank at the bath wall for living, kitchen and laundry lights.", (11.6, 15.0), "S:301"),
-              ("Stair to the attic: 3-way pair, this S3 at the bottom and the S3 in stair hall 405 at the top (E-104). The second S3 in hall 306's "
+              ("Stair to the attic: 3-way pair, this S3 at the bottom and the S3 in stair hall 405 at the top (E-104), on the common lighting circuit. The second S3 in hall 306's "
                "bank pairs with the S3 at stair hall 213's door (E-102).", (22.6, 22.6), "S:312"),
+              ("Attic stair: no ceiling over its landing or upper flight (open to the attic). R6 over the lower flight; three LED wall lights WL on the well's "
+               "walls, each 7'-0\" over the treads or landing below it: WL-1 on the landing's end wall clear of the window, WL-2 and WL-3 on the "
+               "side walls of the upper flight. Boxes on the attic's wall framing.", (19.0, 25.6), "WL:312"),
               ("Bedrooms 303 and 304 (no bath of their own): their lights share one bedroom lighting circuit.", (27.0, 6.0), "GEN"),
               ("Bath 305 (shared): its fan / light is fed through a GFCI dead-front (GF) in this switch box; the common lighting circuit stays AFCI for "
                "the smoke / CO alarms.", (12.0, 22.0), "S:305")],
           6: [("Bath fan / lights ducted to the outside through the gable or roof, not into the eave.", (17.3, 4.4), "F:403"),
-              ("Attic stair: 3-way pair, this S3 at the top and the S3 by stair 312 at the bottom (E-103).", (19.5, 19.5), "S:405"),
+              ("Attic stair: 3-way pair, this S3 at the top and the S3 by stair 312 at the bottom (E-103): the stair's R6 and its three wall lights WL in the well.", (19.5, 19.5), "S:405"),
               ("Baths: one fan / light combo in the middle of the ceiling, LED anti-fog mirror on the vanity wall; 3-gang switch at the door: light, mirror, fan boost.", (9.0, 13.0), "GEN")]}
 TITLE = {3: "Lower flat", 4: "Middle flat", 5: "Upper flat main floor", 6: "Attic"}
 
@@ -1050,6 +1060,7 @@ def sym_shape(d):
     if k == "M": h = d.get("half", .9) * .72; return Polygon([P(dd, e) for e, dd in ((-h, .04), (h, .04), (h, .2), (-h, .2))]).buffer(.05)
     if k == "F": return box(x - .42, y - .42, x + .42, y + .42)
     if k == "EX": return Point(x, y).buffer(.35)
+    if k == "WL": return Point(P(.36)).buffer(.27).union(LineString([P(0), P(.2)]).buffer(.08))
     if k in ("SD", "SC"): return Point(x, y).buffer(.46 if k == "SC" else .4)
     if k == "T": return Polygon([P(0), P(.5, -.28), P(.5, .28)]).buffer(.06)
     if k == "H": return Polygon([P(dd, e) for e, dd in ((-.62, .02), (.62, .02), (.62, .34), (-.62, .34))]).buffer(.05)
@@ -1130,7 +1141,7 @@ def example_tag(fl, light):
     return ckt_no(fa_, key)
 
 
-LIGHT_KINDS = ("R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC")
+LIGHT_KINDS = ("R6", "R6W", "C", "CL", "M", "F", "EX", "WL", "SD", "SC")
 POWER_KINDS = ("R", "G", "D", "Q", "WP", "J", "H")
 
 
@@ -1161,7 +1172,7 @@ def plan_sheet(pdf, number, fl, mode="power"):
     if light: switch_labels(fl, D, legs)
     for d in D: sym(ax, dict(d, labels=False) if d["k"] in ("Q", "G", "D") else d)
     ax.text(*q.stack_of(fl), "DS", fontsize=2.2, color="#555", ha="center", va="center", zorder=9.7, fontweight="bold")      # the drain stack
-    kinds = ("R6", "R6W", "C", "CL", "M", "F", "EX", "SD", "SC") if light else ("R", "G", "D", "Q", "WP", "J", "H")
+    kinds = ("R6", "R6W", "C", "CL", "M", "F", "EX", "WL", "SD", "SC") if light else ("R", "G", "D", "Q", "WP", "J", "H")
     runs = circuit_runs(fl, D, kinds); LEGS_ = []
     if light:
         sws = {(round(d["x"], 3), round(d["y"], 3)) for d in D if d["k"] == "S"}
@@ -2005,7 +2016,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "fire-rated walls and floors between flats: listed, putty pads where boxes are back to back, firestop every penetration.",
        "Kitchens: 3 or 4 counter circuits per flat, 20 A each, counter receptacles alternating between them so high-wattage appliances "
        "(air fryers, kettles, toasters) are spread out; refrigerator, dishwasher and microwave-hood each on their own 20 A circuit; range 50 A, 240 V.",
-       "Laundry: washer 20 A circuit of its own; dryer 30 A, 240 V, 4-wire receptacle; dryer vent ducted outside.",
+       "Laundry: washer 20 A circuit of its own; dryer 30 A, 240 V, 4-wire receptacle (NEMA 14-30), kept as drawn: the ventless heat-pump dryer (owner, 20 Dec 2026: "
+       "LG DLHC5502W, 15 A nameplate) runs on it; no dryer vent.",
        "Baths: one fan / LED light combination in the middle of the ceiling (UL listed for tub / shower use on a GFCI circuit: the suite lighting "
        "circuits are dual-function AFCI + GFCI; shared bath 305, on the common circuit, through a GFCI dead-front in its switch box so the smoke / CO "
        "alarms stay off GFCI, NFPA 72), and an LED anti-fog mirror (the owner's front + back lit style, UL listed, about 40 W) as wide as "
@@ -2029,7 +2041,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "at the target, never below the minimum (fc, average / minimum: living rooms, bedrooms, halls and stairs 15 / 10; kitchens 30 / 20 on the counters; "
        "laundry 30 / 20; mechanical 20 / 10), lights in full, even rows, 1.5 ft or more from every wall (centered in stair flights and closet-size "
        "rooms), none over tall equipment or in front of a closet; walls block direct light in the calculation. Kitchen cans over the counters' front "
-       "edge, 2 ft from the wall; no under-cabinet lights. Stairs lit over every flight, 3-way switches top and bottom (IBC 1205.4). "
+       "edge, 2 ft from the wall; no under-cabinet lights. Stairs lit over every flight, 3-way switches top and bottom (IRC R303.7, NEC 210.70(A)(2)); "
+       "the attic stair's landing and upper flight have no ceiling (open well): three LED wall lights WL, 7'-0\" over the treads (E-103). "
        "Plain switches: no dimmers or sensors. "
        "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
        "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "
@@ -2057,7 +2070,7 @@ def notes_sheet(pdf):
     notes = [("Read with", ["E-002 loads, E-003 lighting calculations,", "E-004 service, E-005 to E-007 panel", "schedules, E-008 feeders and equipment,", "E-101 to E-104 lighting and E-111 to",
                             "E-114 power plans, E-201 heat pump", "circuits, E-301 to E-304 lighting", "calculation points. Mechanical: M-001,", "M-101 to M-104, M-201, M-202."]),
              ("Owner's choices built in", ["Electric ranges, dryers and water heaters", "(tenants pay utilities); heat pumps with", "backup heat: all electric, no gas.", "Student rentals: 3 or 4 kitchen counter", "circuits and a data outlet in each bedroom.",
-                                         "Every bath: one fan / light combo and an", "LED anti-fog mirror on its own switch.", "All recessed lights; no dimmers, sensors,", "closet lights or outdoor receptacles;",
+                                         "Every bath: one fan / light combo and an", "LED anti-fog mirror on its own switch.", "Recessed lights (stair well: wall lights);", "no dimmers, sensors,", "closet lights or outdoor receptacles;",
                                          "smoke / CO alarms everywhere."])]
     fig, bg, _ = b.bsheet("E-001", "Electrical general notes and legend", 0, notes, sub="Rear building · all flats"); _scale(fig, "No scale · on 11 x 17")
     bg.text(.5, 10.25, "ELECTRICAL GENERAL NOTES AND LEGEND", fontsize=9.5, fontweight="bold", color=INK, va="center")
@@ -2068,7 +2081,7 @@ def notes_sheet(pdf):
             bg.text(.8, y - j * .118, ln, fontsize=5.1, color=INK, va="center")
         y -= .118 * len(b.wrap(t, 124)) + .055
     bg.text(7.3, 9.95, "LEGEND", fontsize=7.0, fontweight="bold", color=INK, va="center")
-    yl = legend(bg, 7.35, 9.68, fs=5.6, rh=.205)
+    yl = legend(bg, 7.35, 9.68, fs=5.6, rh=.19)
     S = schedules(); yy = yl - .25
     bg.text(7.3, yy, "CIRCUIT COUNT", fontsize=7.0, fontweight="bold", color=INK, va="center"); yy -= .2
     rows = [["Panel", "Flat", "Circuits", "2-pole", "Counter"]] + [[k, q.FLATS[k]["name"].split(" (")[0], f"{len(S[k][0])}", f"{sum(1 for r in S[k][0] if r[5] == 2)}", f"{q.FLATS[k]['sa']}"] for k in q.FLATS]

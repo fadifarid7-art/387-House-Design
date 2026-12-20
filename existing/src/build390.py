@@ -149,7 +149,7 @@ LV = {
             cut=[(12.27, 14.6, 13.0, 17.2), (9.65, 8.05, 10.25, 10.4),                                    # old bath door; old bedroom 2 door (walled up: drawn as new wall)
                  (16.86, 10.4, 18.3, 11.4), (18.72, 9.71, 19.9, 11.4), (29.0, 13.42, 31.05, 14.84),          # diagonals drawn by the phone-scan plan that the 3D scan does not show
                  (31.41, 0.1, 33.7, 3.9)],                                                                   # its attempt at the south-east corner (replaced by the bay wall below)
-            ap=[(5.9, 19.68, 7.1, 19.68, 1)],
+            ap=[(5.9, 19.68, 7.1, 19.68, 1), (16.69, 8.733, 18.52, 8.733, 1)],          # bath 1's (bedroom side); bath 2's on the chase's face in closet 208's recess (owner, 20 Dec 2026)
             # stair to the upper flat, from the 3D scan: 7 risers west along the north wall, landing, 9 risers south; the top of it passes over the closet
             stairs=[(19.9, 24.7, 24.5, 27.39, "x-", "UP", 0.767), (16.85, 24.7, 19.9, 27.39, "x-", "", 0), (16.85, 21.63, 19.52, 24.7, "y-", "UP", 0.64)],
             above=[(16.85, 19.6, 19.52, 21.3, "stair\nabove")],
@@ -195,7 +195,7 @@ LV = {
             tagpos={"207": (16.6, 20.75), "204": (10.75, 7.55), "201": (9.25, 11.0)},
             lead={16: (33.0, 3.9)},
             notes=[(1, (17.5, 3.0), "Bath 2, private to bedroom 2, where its old closet and the old furnace closet were: 60 in. tub, toilet, 36 in. vanity. Door is the old closet doorway widened to 2'-6\"."),
-                   (2, (17.5, 4.6), "New 2x6 wet wall, tub valve at this end. No access panel (chase behind): glued waste and overflow (no slip joints, IPC 405.8); valve serviced through its trim."),
+                   (2, (17.5, 4.6), "New 2x6 wet wall, tub valve here; wall kit not cut. Access from the chase: 22 x 22 in. removable panel AP on its face in closet 208's recess, about 2'-8\" from the valve (plumber to verify reach)."),
                    (3, (17.5, 1.35), "Not seen by the scan. Bath 2 is drawn 8'-6\" long and needs at least 7'-6\": open up and measure before ordering the tub."),
                    (4, (14.2, 11.6), "Mech. closet 3'-11\" x 3'-6\", 2x3 walls: air handler AH-B (20-1/4 in., on its return box) and 50-gal tank (22 in. max.) in a 24 in. pan; 30 in. in front with doors open. Louvered doors (IPC 802.4)."),
                    (5, (18.05, 7.3), "Chimney removed, roof to lower flat. New pipe chase: pipes in a 12 x 26 in. zone in line on every floor. Frame the old floor opening under the tank."),
@@ -964,7 +964,7 @@ def free_spot(ax, fig, fl, x, y, reach=3.0):
 # ---------------------------------------------------------------------------------------------- architectural sheets
 CHECK_HINTS = bool(os.environ.get("B390_HINTS"))          # True: print the nearest clear spot for each keynote that clashes (slow; for laying out a sheet)
 ALEG = [("fill", EXW, "Existing wall: framing stays, stripped\nto the studs and re-boarded"), ("fill", NEWW, "New wall: 2x4 at 16 in. o.c.,\n1/2 in. board each side (2x6 where noted)"), ("dash", NEWW, "Existing wall or chimney removed\n(dashed outline)"),
-        ("fill", FIXE, "Amber edge: wall the scan missed.\nVerify before building to it"), ("dot", FXN, "S  New 3 in. drain stack"), ("AP", "#8a6a00", "Access panel 12 x 12 in. behind the\ntub valve, on the side shown"), ("3", NEWW, "Keynote (list below)")]
+        ("fill", FIXE, "Amber edge: wall the scan missed.\nVerify before building to it"), ("dot", FXN, "S  New 3 in. drain stack"), ("AP", "#8a6a00", "Access panel behind the tub valve, on the side\nshown: 12 x 12 in. (A-102 note 2: 22 x 22 in.)"), ("3", NEWW, "Keynote (list below)")]
 
 
 def arch_sheet(pdf, number, fl):

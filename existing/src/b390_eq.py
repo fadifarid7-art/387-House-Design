@@ -42,7 +42,7 @@ CODE = "NEC 2020 (confirm the edition Morgantown enforces)"
 
 # ---------------------------------------------------------------------------------------------- equipment assumed per flat
 # Nameplates are typical values for the class of appliance; the electrician confirms them against what is bought.
-APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
+APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Heat-pump dryer, ventless, 15 A", 3600), dw=("Dishwasher", 1200),
             mw=("Over-range microwave with vented hood", 1650), fridge=("Refrigerator (own circuit)", 720),
             fan=("Bath exhaust fan, 80 cfm, humidity sensing", 50), mirror=("LED mirror, built-in light and anti-fog pad", 60),
             wh=("Electric water heater, 4,500 W, 240 V", 4500))                   # tank heaters (owner: tenants pay utilities): A, B 50 gal, C 55 gal (P-001)
@@ -262,7 +262,32 @@ STACK_BUS = 400                       # the 3-position meter stack's bus rating,
 
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
-        "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15)}       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
+        "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15),       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
+        "WL": ("LED wall light, 3000 K, opal diffuser, damp (attic stair well)", 1600, 18)}     # surface wall bracket, light all round its front (half space)
+
+# The attic stair (312, owner 20 Dec 2026: it had no light of its own). It climbs in a DOUBLE-HEIGHT WELL open to the attic's stair-hall wing (3D scan):
+# flight 1 (5 risers) under the attic's shelf bulkhead, a landing 3'-7" up across the outside wall, then flight 2 (8 risers) over the stair down.
+# There is no ceiling over the landing or flight 2 (the dormer's flat ceiling is about 17 ft up): the old layout's three downlights over the well had
+# nothing to hang from. Its light: the downlight over flight 1 (flat ceiling) and three LED wall lights on the well's walls, each 7'-0" over the
+# treads or landing below it (6'-8" headroom kept, R311.7.2; relamped from the treads with a step stool). Calculated on the treads and landing at
+# their own heights. The well's walls above the attic floor line (9'-6 1/2" up) are the attic's: the lights' x / y are those faces.
+STAIR_WELL = {(5, "312"): dict(flight1=(21.0, 21.0, 23.75, 24.0), landing=(17.35, 24.0, 23.75, 27.1), flight2=(17.35, 18.8, 20.4, 24.0),
+                               land=3.58, top=9.55, ceil=9.55 + 7.68, mid_wall=(20.6, 20.2, 21.0, 24.0))}
+WALL_LT = {(5, "312"): [dict(tag="WL-1", x=22.7, y=27.45, n=(0.0, -1.0), z=10.58, above=7.0, on="the landing's end (outside) wall, east of the attic window, over the top of flight 1"),
+                        dict(tag="WL-2", x=17.05, y=23.2, n=(1.0, 0.0), z=11.5, above=7.0, on="the well's west wall, over the foot of flight 2"),
+                        dict(tag="WL-3", x=20.4, y=21.0, n=(-1.0, 0.0), z=14.02, above=7.0, on="the well's east wall, over the upper half of flight 2")]}
+
+
+def well_z(fl, no, x, y):
+    """Walking surface under (x, y) in a stair well (ft over the level's floor): flight 1, the landing, flight 2 (nosing line)."""
+    w = STAIR_WELL[(fl, no)]; f1 = w["flight1"]
+    if f1[0] <= x <= f1[2] and f1[1] <= y < f1[3]: return w["land"] * (y - f1[1]) / (f1[3] - f1[1])
+    if y >= w["landing"][1]: return w["land"]
+    f2 = w["flight2"]; return w["land"] + (f2[3] - y) / (f2[3] - f2[1]) * (w["top"] - w["land"])
+
+
+def wall_light(fl, no, x, y):
+    return next(w for w in WALL_LT[(fl, no)] if abs(w["x"] - x) < 1e-6 and abs(w["y"] - y) < 1e-6)
 MIRROR_LM, MIRROR_CREDIT = 1600, 0.5          # LED mirror light; half counted, since it faces the user rather than the floor
 LLF = 0.80                                    # LED lumen depreciation x dirt: maintained light
 CU_TAB = [(0, 0.95), (1, 0.88), (2, 0.79), (3, 0.71), (4, 0.64), (5, 0.58), (6, 0.52), (7, 0.47), (8, 0.43), (9, 0.39), (10, 0.36)]
@@ -423,11 +448,18 @@ def shape_of(fl, no):
     return unary_union(parts) if parts else room_poly(r)
 
 
+def calc_shape(fl, no):
+    """The calculated floor: the room's open floor (shape_of), or a stair well's flights and landing (at their own heights)."""
+    if (fl, no) in STAIR_WELL:
+        w = STAIR_WELL[(fl, no)]; return unary_union([box(*w["flight1"]), box(*w["landing"]), box(*w["flight2"])])
+    return shape_of(fl, no)
+
+
 @lru_cache(None)
 def calc_points(fl, no):
     """The calculation grid: GRID apart, centered in the room both ways, every point at least 0.5 ft inside the room's real shape. In an
     L-shaped room the grid may shift up to 0.75 ft from the centre of the overall box if that sits it more evenly in the room."""
-    S = shape_of(fl, no); x0, y0, x1, y1 = S.bounds; edge = S.boundary
+    S = calc_shape(fl, no); x0, y0, x1, y1 = S.bounds; edge = S.boundary
     L = b.LV[fl]; eq = unary_union([box(*f[1:5]) for f in L["fx"] if f[0] in TALL and f[0] != "twh" and len(f) >= 5 and all(isinstance(v, (int, float)) for v in f[1:5])] +
                                    [Point(f[1], f[2]).buffer(.9) for f in L["fx"] if f[0] in TALL and len(f) == 3])
     hung = unary_union([box(*f[1:5]).buffer(.15) for f in L["fx"] if f[0] == "twh"] or [Point(-99, -99)])   # a wall-hung heater: no point under it (0.15 ft margin)
@@ -469,6 +501,7 @@ def meets(fl, r, pts, vals):
 def _occluders(fl, no):
     """Walls that stand between parts of a room (a stair's middle wall, the corner of an L): they block direct light. None if the room is clear."""
     from shapely.prepared import prep
+    if (fl, no) in STAIR_WELL: return prep(box(*STAIR_WELL[(fl, no)]["mid_wall"]).buffer(-.05))       # the wall between the flights
     S = shape_of(fl, no); x0, y0, x1, y1 = S.bounds
     g = walls_of(fl).intersection(box(x0 - .1, y0 - .1, x1 + .1, y1 + .1)).buffer(-.05)
     hull = S.convex_hull.buffer(-.05)
@@ -479,15 +512,23 @@ def _occluders(fl, no):
 def pbp(fl, r, lights, credit=0.0):
     """Illuminance (fc) at each calculation point: direct from each light (inverse square and cosine) plus the room's average
     interreflected light, Phi x LLF x rho / (A_surfaces x (1 - rho)). lights: [(x, y, lumens)]."""
-    E_, wp, _ft = TARGET[kind(r)]; Hc = ceil_ft(fl, r); h = max(1.0, Hc - wp); P = shape_of(fl, r["no"]); A = P.area; Pm = P.length
-    As = 2 * A + Pm * Hc; rho = (REFL["ceiling"] * A + REFL["floor"] * A + REFL["wall"] * Pm * Hc) / As
-    e_ir = (sum(l for _x, _y, l in lights) + credit) * LLF * rho / (As * (1 - rho))
+    E_, wp, _ft = TARGET[kind(r)]; Hc = ceil_ft(fl, r); h = max(1.0, Hc - wp); P = calc_shape(fl, r["no"]); A = P.area; Pm = P.length
+    well = STAIR_WELL.get((fl, r["no"])); Hw = well["ceil"] if well else Hc          # a well: its walls run up to the attic's ceiling (less light comes back)
+    As = 2 * A + Pm * Hw; rho = (REFL["ceiling"] * A + REFL["floor"] * A + REFL["wall"] * Pm * Hw) / As
+    e_ir = (sum(l_[2] for l_ in lights) + credit) * LLF * rho / (As * (1 - rho))
     pts = calc_points(fl, r["no"]); out = []; occ = _occluders(fl, r["no"])
     for px, py in pts:
-        e = 0.0
-        for x, y, l in lights:
+        e = 0.0; zp = well_z(fl, r["no"], px, py) if well else 0.0
+        for lt_ in lights:
+            x, y, l = lt_[:3]; t_ = lt_[3] if len(lt_) > 3 else "R6"
+            if t_ == "WL":                                                     # wall light: light into the half space in front of its wall, I = lumens / 2 pi
+                w_ = wall_light(fl, r["no"], x, y); sx, sy = x + w_["n"][0] * .25, y + w_["n"][1] * .25; dz = w_["z"] - zp - wp
+                if dz <= .1 or (occ is not None and occ.intersects(LineString([(sx, sy), (px, py)]))): continue
+                d2 = (px - sx) ** 2 + (py - sy) ** 2 + dz * dz; e += l / (2 * math.pi) * (dz / math.sqrt(d2)) / d2; continue
             if occ is not None and occ.intersects(LineString([(x, y), (px, py)])): continue        # a wall between: no direct light
-            d2 = (px - x) ** 2 + (py - y) ** 2 + h * h; c = h / math.sqrt(d2)
+            hh = (Hc - zp - wp) if well else h                                 # in a well: from the ceiling down to that tread
+            if hh <= .1: continue
+            d2 = (px - x) ** 2 + (py - y) ** 2 + hh * hh; c = hh / math.sqrt(d2)
             e += l * (N_EXP + 1) / (2 * math.pi) * c ** N_EXP * c / d2
         out.append(e * LLF + e_ir)
     return pts, out
@@ -613,7 +654,7 @@ def counter_lines(fl, r):
 
 # Odd-shaped rooms laid out by hand, as a lighting designer would: rows and columns carried through the wing, alcove or stair flight.
 # The same calculation checks them (E-003, E-301 to E-304); the generator's check fails the build if one stops meeting its target.
-LAYOUT_HAND = {(5, "312"): [(18.4, 21.5), (22.37, 21.5), (18.4, 25.25), (22.37, 25.25)],          # centred on both flights, rows level
+LAYOUT_HAND = {(5, "312"): [(22.37, 21.5)] + [(w["x"], w["y"], "WL") for w in WALL_LT[(5, "312")]],        # downlight over flight 1 (flat ceiling); wall lights in the well
                (3, "107"): [(14.68, 11.25), (18.68, 11.25), (22.68, 11.25), (14.68, 14.5)],         # corridor row lined up with the leg's light
                (3, "102"): [(18.8, 22.9), (18.8, 25.27), (15.77, 18.6), (15.77, 21.93), (15.77, 25.27)],
                (3, "105"): [(21.6, 3.9), (21.6, 5.9), (21.6, 7.9)],
@@ -645,7 +686,7 @@ def _layout(fl, no):
                 else: z[3] = tub[2]
         return (("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2),), mirror_lm(fl, r)[1] * MIRROR_CREDIT      # one fan / light mid-floor (owner)
     W = clear_of(fl); S = shape_of(fl, no); T = keepout_of(fl)
-    if (fl, no) in LAYOUT_HAND: return tuple((ft, x, y) for x, y in LAYOUT_HAND[(fl, no)]), 0.0
+    if (fl, no) in LAYOUT_HAND: return tuple(((p_[2] if len(p_) > 2 else ft), p_[0], p_[1]) for p_ in LAYOUT_HAND[(fl, no)]), 0.0
     if k == "kitchen": return _kitchen(fl, r, W, S, ft, lm, T), 0.0
     x0, y0, x1, y1 = S.bounds; Wd, Ht = x1 - x0, y1 - y0; best, near = None, None
     keep = unary_union([Polygon(g.exterior) for g in getattr(S, "geoms", [S])])     # a light drops out only where most of its cell is outside the room (an L)
@@ -780,7 +821,7 @@ def layout(fl, r):
 def calc(fl, r):
     g = geo(fl, r); items, credit = layout(fl, r); cnt = {}
     for t, _x, _y in items: cnt[t] = cnt.get(t, 0) + 1
-    pts, vals = pbp(fl, r, [(x, y, FIXT[t][1]) for t, x, y in items], credit); s = stats(vals)
+    pts, vals = pbp(fl, r, [(x, y, FIXT[t][1], t) for t, x, y in items], credit); s = stats(vals)
     lm = sum(FIXT[t][1] for t, _x, _y in items) + credit
     g.update(items=items, cnt=cnt, credit=credit, lm=lm, pts=pts, vals=vals, ach=s["avg"], st=s, Emin=MIN_FC.get(kind(r)),
              cmin=min(min_vals(fl, r, pts, vals)) if kind(r) == "kitchen" else None, w=sum(FIXT[t][2] for t, _x, _y in items) + (40 if credit else 0),
@@ -916,6 +957,7 @@ def light_sheet(pdf):
     sched = [["Label", "Qty", "Description", "Lumens", "LLF", "Watts"],
              ["R6", f"{qty.get('R6', 0)}", "6 in. LED recessed downlight, 3000 K, damp", f"{FIXT['R6'][1]}", f"{LLF:.2f}", f"{FIXT['R6'][2]}"],
              ["FL", f"{qty.get('FL', 0)}", "Bath fan / LED light combo, mid-ceiling", f"{FIXT['FL'][1]}", f"{LLF:.2f}", f"{FIXT['FL'][2]}"],
+             ["WL", f"{qty.get('WL', 0)}", "LED wall light, opal, 3000 K: attic stair well, 7 ft up", f"{FIXT['WL'][1]:,}", f"{LLF:.2f}", f"{FIXT['WL'][2]}"],
              ["M", f"{nm}", f"LED mirror, front + back lit ({mtxt} wide)", "about 1,400-1,700", f"{LLF:.2f}", "about 40"]]
     yy = table(bg, x, yy, [.36, .3, 2.2, .75, .35, .45], sched, fs=4.6, rh=.15, title="LUMINAIRE SCHEDULE") - .2
     for t in ["FL: UL listed for tub / shower use on a GFCI circuit; typical 700 to 1,150 lm.", "M: the owner's style (60 x 28 in., about 2,200 lm, IP44) is too wide for these",
@@ -928,7 +970,7 @@ def light_sheet(pdf):
             ["Distribution", f"generic wide-beam downlight, I = I0 cos^{N_EXP:g}(angle)"], ["Interreflection", "room average: lumens x LLF x rho / (surface area x (1 - rho))"],
             ["Criteria", f"avg at the target (within 3 %); min as listed (kitchens: counters); avg / min {U_MAX:g} or less"],
             ["Walls", "block direct light; an overlap between rooms goes to the smaller room"],
-            ["Stairs", "flights and landings taken flat at the floor below; their lights mount in the stairwell ceiling"],
+            ["Stairs", "flights and landings flat at the floor below; attic stair 312 (open well): on its treads and landing, wall lights at height"],
             ["Equipment", f"points {EQ_CLR[0]:g} ft clear of tall equipment ({EQ_CLR[1]:g} ft in a closet-size room); no light over it"],
             ["Big rooms", "201, 301, 303, 304, 401, 402: also at least the lumen method's count (owner: the safe side)"]]
     table(bg, x, yy, [1.05, 3.36], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")
@@ -958,7 +1000,7 @@ def light_plan(pdf, number, fl):
     rows = [["Room", "Avg", "Max", "Min", "Avg/Min", "Result"]]; cs = []; labs = []
     for r in lit_rooms(fl):
         c = calc(fl, r); s = c["st"]; cs.append((r, c))
-        for t, x, y in c["items"]: e_.sym(ax, dict(k="F" if t == "FL" else t, x=x, y=y, n=(0, 1)))
+        for t, x, y in c["items"]: e_.sym(ax, dict(k="F" if t == "FL" else t, x=x, y=y, n=wall_light(fl, r["no"], x, y)["n"] if t == "WL" else (0, 1)))
         lx, ly = r["lab"]; lab = f"{r['no']}  avg {s['avg']:.1f} / min {s['min']:.1f} / {s['avgmin']:.1f}:1" + (f" · counters min {c['cmin']:.1f}" if c["cmin"] is not None else "")
         labs.append((r, c, ax.text(lx, ly, lab, fontsize=3.0, color="#111", ha="center", va="center", fontweight="bold", zorder=17, path_effects=e_.HALO)))
     fig.canvas.draw(); rend = fig.canvas.get_renderer(); inv = ax.transData.inverted()
@@ -1013,7 +1055,7 @@ def light_plan(pdf, number, fl):
             e0 = LineString([(x2, y2), d_]).intersection(bb.boundary); e0 = e0 if e0.geom_type == "Point" else Point(x2, y2)
             ld = LineString([(e0.x, e0.y), d_]); ax.plot(*ld.xy, color="#111", lw=.3, zorder=16.5); ax.add_patch(plt_circle(d_, .06))
             TX.append(bb); TX.append(ld.buffer(.03)); TX.append(Point(d_).buffer(.08)); continue
-        lx, ly = r["lab"]; S = shape_of(fl, r["no"]); rows_y = sorted({round(p_[1], 3) for p_ in c["pts"]}); g_ = GRID if S.area >= 25 else 1.0
+        lx, ly = r["lab"]; S = calc_shape(fl, r["no"]); rows_y = sorted({round(p_[1], 3) for p_ in c["pts"]}); g_ = GRID if S.area >= 25 else 1.0
         ys = sorted({round(y_ + d_, 3) for y_ in rows_y for d_ in (-g_ / 2, g_ / 2)}, key=lambda y_: abs(y_ - ly))[:8]
         cand = sorted(((dx, y_) for y_ in ys for dx in (0, -.5, .5, -1, 1, -1.5, 1.5, -2, 2, -2.5, 2.5, -3, 3)), key=lambda t: abs(t[0]) + abs(t[1] - ly))
         txt0 = t_.get_text(); best = None

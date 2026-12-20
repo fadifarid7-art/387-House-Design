@@ -17,7 +17,7 @@ Two systems (2 dwelling units, IRC):
 All-electric (owner, 14 Dec 2026: the tenants pay every utility, no gas at all): each system is a heat-pump split, an outdoor heat pump HP-n in the
 open notch and an indoor air handler AH-n with electric backup (auxiliary / emergency) heat strips sized to the design heat loss at 9 F.
 Layout draft 14 (owner, 3 Dec 2026): bath 1 in bedroom 1's north-east corner on both floors; the old bath 1 and the laundry room are part
-of one open living / dining / kitchen; a 24 in. washer and vented dryer under the kitchen's south counter."""
+of one open living / dining / kitchen; a 24 in. washer and ventless heat-pump dryer under the kitchen's south counter."""
 import math
 import os
 import sys

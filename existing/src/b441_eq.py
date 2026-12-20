@@ -33,7 +33,7 @@ AREA_HOW = {"A": f"first floor {AREA_LV['1']:.1f} + basement {AREA_LV['B']:.1f} 
             "SP-B": f"basement {AREA_LV['B']:.1f} sf, rounded up", "P-1": f"first floor {AREA_LV['1']:.1f} sf, rounded up"}
 
 # ---------------------------------------------------------------------------------------------- equipment (typical nameplates; the electrician confirms what is bought)
-APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Electric clothes dryer", 5500), dw=("Dishwasher", 1200),
+APPL = dict(range=("Electric range, 30 in. freestanding", 12000), dryer=("Heat-pump dryer, ventless (240 V, 30 A)", 5500), dw=("Dishwasher", 1200),
             hood=("Range hood, ducted, fan + light", 360), hoodr=("Range hood, recirculating", 150), fridge=("Refrigerator", 720),
             fan=("Bath fan / light, 80 cfm", 50), efd=("Living-area fan EF-1D, continuous", 30), mirror=("LED mirror, light + anti-fog", 60),
             wh=("Electric water heater, 4,500 W at 240 V", 4500), dh=("Dehumidifier DH-1 (basement storage)", 780))   # wh: WH-1 (P-1), WH-2 (P-2), tenants pay their power (owner); DH-1 on P-1 (owner, 5 Dec): 6.5 A at 120 V
@@ -46,7 +46,7 @@ def ac(apt):
                 cool=hp + fan, heat=hp + fan + strips, opt=hp + fan + rhu(.65 * strips))
 
 
-# dryers: the first floor's vented 5.5 kW dryer only; the basement's washer / dryer is ONE 120 V ventless combo (owner, 15 Dec 2026) on its 1,500 VA laundry circuit
+# dryers: the first floor's 5.5 kW dryer only (ventless heat pump, owner 20 Dec 2026; 5,500 VA kept until its nameplate is read); the basement's washer / dryer is ONE 120 V ventless combo (owner, 15 Dec 2026) on its 1,500 VA laundry circuit
 UNITS = {"A": dict(name="Apt A (first floor + basement)", panel="P-1", sa=4, laundry=2, dryers=1, ranges=2,
                    fixed=[("Dishwasher", APPL["dw"][1]), ("Hood RH-1", APPL["hood"][1]), ("Hood RH-1B", APPL["hoodr"][1]), ("Water heater WH-1", APPL["wh"][1]),
                           ("Bath fans x 3", 3 * APPL["fan"][1]), ("Fan EF-1D", APPL["efd"][1]), ("Mirrors x 3", 3 * APPL["mirror"][1]),

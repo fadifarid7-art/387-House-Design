@@ -440,7 +440,7 @@ def circuits():
         ckt(pn, "HD", f"Range hood RH-{1 if one else 2} (fan + light)", 15, 1, "AFCI", "Fixed appliances", va=360)
         ckt(pn, "RNG", "Electric range, 50 A receptacle", 50, 2, "GFCI", "Range", va=12000)
         ckt(pn, "WSH", "Washer (under the counter)", 20, 1, "DF", "Kitchen and laundry", va=1500)
-        ckt(pn, "DRY", "Electric dryer, 30 A receptacle", 30, 2, "GFCI", "Dryer", va=5500)
+        ckt(pn, "DRY", "Heat-pump dryer, ventless, 30 A receptacle", 30, 2, "GFCI", "Dryer", va=5500)   # owner, 20 Dec 2026: ventless (e.g. Samsung DV25B6800HW, 240 V 30 A); 5,500 VA kept (220.54: 5,000 min.) until the nameplate is read
         a = mq.system("1" if one else "2")["ah"]                                       # the air handler with its backup heat (owner, 14 Dec 2026: all-electric)
         awg = next(g for g, amp in (("10", 30), ("8", 40), ("6", 55), ("4", 70)) if amp >= a["mca"])          # NM-B at its 60 C ampacity (334.80) >= the MCA
         brk = next(b for b in (15, 20, 25, 30, 35, 40, 45, 50, 60) if b >= a["mca"])                          # the smallest standard breaker >= the MCA, never over its max.

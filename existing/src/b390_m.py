@@ -3,7 +3,8 @@ M-003 (air distribution schedule, outdoor units, venting) and M-101 to M-104 (du
 
 All electric (owner, 14 Dec 2026): per flat one heat pump outdoors and one wall-mount air handler with electric backup strips in the closet.
 Supply trunk in the ceiling framing, round branches to a register per room, one central filter return per flat (plus an attic return for
-the upper flat), jump ducts from the bedrooms, bath fans for exhaust and continuous ventilation, dryer and range-hood exhaust. No flues.
+the upper flat), jump ducts from the bedrooms, bath fans for exhaust and continuous ventilation, range-hood exhaust. Ventless heat-pump dryers
+(owner, 20 Dec 2026): no dryer ducts. No flues.
 Loads and airflows: b390_mq.py. Heat pumps: three top-discharge units in the open pocket west of the deck (M-201); line sets from each air handler
 down the chase and across the lower flat's ceiling to one wall sleeve (M-202). The earlier under-deck bay studies are SK-201 to SK-205
 (390-Forest_Condenser-Studies.pdf), kept for 441."""
@@ -324,7 +325,7 @@ def keynotes(fl, D):
         return [("Air handler AH-B against the closet's west wall, its front in line with the old cabinet's (30 in. service space out the doors). Two trunks: west up the hall; north along the bath 2 wall, then west into the living room.", fur, None),
                 ("Stair hall 213 is the upper flat's: no duct can reach it without crossing this flat, so it gets a 1,000 W electric wall heater EWH on panel C.", D["heater"][0]["p"] if D["heater"] else None, None),
                 (LS_NOTE[4], lsend, None),
-                ("Dryer vent: 4 in. rigid to the west wall, about 19.5 ft with 5 smooth long-radius elbows = 30 ft equivalent of the 35 ft allowed. No extra elbows, no flex.", dry, None),
+                ("Dryer: ventless heat-pump dryer (owner, 20 Dec 2026): no dryer duct or wall cap. Its condensate hose drains to the washer's standpipe (P-102).", dry, None),
                 ("Range hood recirculating: the only outside wall beside the range has the kitchen window within 3 ft.", rng, None),
                 ("Pipes and vents from below rise in the new framed chase beside this closet (A-102 note 5).", chc, None)]
     if fl == 5:
@@ -334,7 +335,7 @@ def keynotes(fl, D):
         return [("Air handler AH-C (8 kW backup strips inside). The 14 x 8 trunk rises off its top into the attic floor framing; the same trunk feeds the attic floor registers (M-104).", fur, None),
                 ("R-C1 high on the living-room wall, straight through into the return box under AH-C. R-C2 is in the attic stair hall (M-104).", r1["p"], None),
                 (LS_NOTE[5], lsend, None),
-                ("Bath fan: 4 in. duct to a small cap on the west wall (fine there; nothing big on that side). Dryer the same.", fan["cap"] if fan else None, None),
+                ("Bath fan: 4 in. duct to a small cap on the west wall (fine there; nothing big on that side). The dryer is ventless: no duct.", fan["cap"] if fan else None, None),
                 ("Supply ducts stay under the attic rooms (inside the insulation). The kitchen branch passes under the eave floor: R-8 insulated duct there.", kit["p"] if kit else None, (8.0, 10.0) if not kit else None),
                 (f"Two zones, one air handler and one heat pump: MD-1 on this floor's trunk (zone 1, T1); MD-2 and MD-3 on the two attic ducts off the plenum (zone 2, T2 upstairs; M-104). All three 24 V, in this closet's ceiling. Bypass BP-C ({mq.bypass('C')['d']} in. barometric, about {mq.bypass('C')['cfm']} CFM) from the plenum to the return, in this closet: it takes the air the attic cannot when only T2 calls.", D["dampers"][0]["p"] if D.get("dampers") else None, None)]
     tg = next((j for j in D["jumps"] if j["kind"] == "wall"), None); r2 = next((rt for rt in D["rets"] if rt["name"] == "R-C2"), None)
@@ -350,7 +351,7 @@ LEG = [("trunk", SUPF, "Supply trunk 14 x 8 in., to scale, in the joist space"),
        ("reg", SUP, "Supply register HIGH ON THE WALL, top 6 in. below the\nceiling; arrow = throw. Tag and CFM: schedule M-003"),
        ("ret", RET, "Return filter grille in the wall, box behind; duct dashed"),
        ("tg", RET, "TG: transfer grilles through the wall (bedroom high,\nhall low); J: jump duct between two wall grilles"),
-       ("exh", EXH, "Exhaust: bath fan EF (ceiling), dryer DV, range hood RH"),
+       ("exh", EXH, "Exhaust: bath fan EF (ceiling), range hood RH"),
        ("ls", LS, "Refrigerant line set, to the west pocket: M-202"), ("md", SUP, "MD: motorized zone damper (upper flat)"),
        ("T", INK, "Thermostat, 5 ft, inside wall; T1 / T2 upper flat zones")]
 
@@ -395,9 +396,9 @@ GEN = ["Scope: full gut; all heating, cooling, ductwork, exhaust and venting are
        "boosting to 80 CFM on the humidity sensor or timer. Each fan ducted in 4 in. smooth duct to its own cap with a back-draft damper.",
        "Outside caps (IRC M1504.3, M1502.3): 3 ft or more from property lines and from windows and doors; 12 in. above grade; not blowing onto the east stair or a walkway. West wall: small caps are fine; nothing large goes on that "
        "side. The lower flat's north end is below grade. Caps are drawn where these rules allow: verify on site before cutting (detail 5).",
-       "Dryers (all three vented, normal dryers): 4 in. rigid smooth metal duct, no screws through it, no flex except the 8 ft transition, to a wall cap with a "
-       "damper; 35 ft equivalent maximum. Elbows: smooth long-radius 90s, 6 in. centerline radius or more, 1'-9\" each (IRC Table M1502.4.5.1; a standard mitered "
-       "elbow counts 5 ft). Middle flat: 30 ft equivalent to the west wall: no added elbows; if the route changes, add a listed dryer booster fan. Range hoods: "
+       "Dryers (owner, 20 Dec 2026): all three are VENTLESS heat-pump dryers (LG DLHC5502W, 27 in., 240 V; stacked on the washer with kit KSTK4 where the "
+       "laundry is stacked): no dryer duct, wall cap or booster fan anywhere. Each dryer's condensate drains by its hose to the washer's standpipe in the "
+       "same washer box (P sheets); clean its lint filters as the maker says. Range hoods: "
        "ducted in 6 in. metal in the upper flat; recirculating in the lower (inside wall) and middle (window within 3 ft) flats; 300 CFM or less.",
        "No flues or roof terminations: nothing burns fuel. Coil condensate to the funnel drain FD (lower flat by gravity, middle and upper by a pump; overflow "
        "switch in the coil pan; P sheets). Below the balance point (M-002) the strips add heat as the second stage; in a defrost (a few minutes) they come on so "
@@ -431,8 +432,7 @@ def exhaust_rows():
                          f"4 in. smooth, about {Ld:.0f} ft" if x_["to"] == "wall" else "4 in. insulated, straight up", cap, "humidity sensor + timer"])
         for x_ in D["dry"]:
             k = FLAT_LEV[x_["fl"]]
-            if x_.get("ventless"):
-                rows.append([f"DRY-{k}", f"{k}: laundry", "Heat-pump dryer, ventless (condensate to the drain)", "-", "none", "-", "-"])
+            if x_.get("ventless"): continue                                  # owner, 20 Dec 2026: ventless heat-pump dryers, no exhaust (M-001 note)
             else:
                 rows.append([f"DV-{k}", f"{k}: laundry", "Dryer exhaust (dryer per owner)", "per dryer", (f"4 in. rigid, {x_['len']:.0f} ft run, {x_['eq']:.0f} ft eq." if x_['len'] >= .5 else f"4 in. rigid, side-vent dryer straight out the wall, {x_['eq']:.0f} ft eq."),
                              f"{ {'N': 'north', 'S': 'south', 'E': 'east', 'W': 'west'}.get(side(x_['fl'], x_['cap']), '?') } wall cap", "-"])
@@ -467,7 +467,7 @@ def notes_sheet(pdf):
              ["MD-1..3", "Upper flat", "Motorized dampers, 24 V, the type ZP-C's maker lists: MD-1 14 x 8 trunk (zone 1); MD-2, MD-3 8 in. round (zone 2)", "", "", "24 V from ZP-C", "mech. 307 ceiling"],
              ["T", "Each flat", "Heat pump thermostats (heat pump + auxiliary heat, emergency heat): T-A, T-B; upper flat T1 main-floor hall, T2 attic stair hall", "", "", "thermostat cable", "M-101 to M-104"]]
     y = table(bg, .5, y, [.6, 1.1, 4.75, 1.45, .7, 1.75, 1.05], rows, fs=4.8, rh=.138) - .18
-    bg.text(.5, y, "FAN, DRYER AND HOOD SCHEDULE (from the plans)", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
+    bg.text(.5, y, "FAN AND HOOD SCHEDULE (from the plans; dryers ventless: none)", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
     rows = [["Tag", "Flat: room", "Type", "Airflow CFM", "Duct", "Outside", "Control"]] + exhaust_rows()
     table(bg, .5, y, [.6, 1.25, 2.85, 1.25, 2.1, 1.65, 1.3], rows, fs=4.8, rh=.138)
     bad = b.clarity(fig, None, None, bg); print("M-001 text clashes:", len(bad)); [print("   ", m) for m in bad[:8]]
@@ -784,12 +784,12 @@ def details_sheet(pdf):
 
     # ---- 5: exhaust to an outside wall cap
     px, top = PX[1], TOP[1]
-    panel(px, top, "5  BATH FAN OR DRYER TO A CAP ON AN OUTSIDE WALL", "Bath fans and dryers push air out of the house: a duct in the ceiling runs to a cap on an outside wall. West-wall caps are small (4 in.) only.")
+    panel(px, top, "5  BATH FAN TO A CAP ON AN OUTSIDE WALL", "Bath fans push air out of the house: a duct in the ceiling runs to a cap on an outside wall. West-wall caps are small (4 in.) only. Dryers are ventless.")
     T, rect, line, note, arrow = _det(bg, px + .75, 1.3, sc)
     _wall(rect, line, 0, 8.0, u0=2.2, t=.5); _joists(rect, line, -1.6, 2.2, 8.0); line([(-1.6, 0), (2.2, 0)], color=INK, lw=.9)
     rect(-1.3, 8.2, 2.7, 8.53, fc="white", ec=EXH, lw=.7); rect(2.7, 8.05, 3.0, 8.7, fc=EXH, ec=EXH, lw=.5); rect(-1.35, 7.85, -.75, 8.0, fc="white", ec=EXH, lw=.8)
     arrow((2.95, 8.37), (4.2, 8.37), EXH)
-    zone(T, .3, 4.2, "BATH OR\nLAUNDRY", fs=6.0); zone(T, 3.6, 4.2, "OUT-\nSIDE", fs=6.0)
+    zone(T, .3, 4.2, "BATH", fs=6.0); zone(T, 3.6, 4.2, "OUT-\nSIDE", fs=6.0)
     part(T, .3, 9.0, "CEILING JOISTS", col="#6b5235", fs=4.0); part(T, .3, -.3, "FLOOR"); part(T, 2.45, 3.0, "OUTSIDE WALL (cut)", fs=4.0, rot=90)
     _callout(bg, T, -1.0, 6.6, 1, (-1.05, 7.85)); _callout(bg, T, .9, 7.1, 2, (.9, 8.22)); _callout(bg, T, 3.7, 7.0, 3, (2.85, 8.1))
     E = _inset(bg, px + 2.75, top - .62, "WHAT YOU SEE OUTSIDE", w=9.0, ceil=False)
@@ -798,8 +798,8 @@ def details_sheet(pdf):
     _dimline(bg, E(4.0, 7.6), E(7.0, 7.6), "3 ft min.", 1, fs=3.8)
     bg.text(*E(2.5, 2.4), "window", fontsize=3.8, color=INK, ha="center", va="center"); bg.text(*E(7.25, 6.3), "cap", fontsize=3.8, color=EXH, ha="center", va="center")
     _numnotes(bg, px + 2.7, top - 2.0, [
-        (1, "Bath fan in the ceiling (dryer: from the wall box behind the dryer)."),
-        (2, "4 in. smooth metal duct, sloped 1/4 in. per ft down toward the outside. Dryer: 4 in. rigid, long-radius elbows, 35 ft equivalent max."),
+        (1, "Bath fan in the ceiling."),
+        (2, "4 in. smooth metal duct, sloped 1/4 in. per ft down toward the outside."),
         (3, "Wall cap with a back-draft flap."),
         (None, "Caps 3 ft from windows, doors and the property line; 12 in. above the ground; not onto the east stair.")])
 
@@ -854,7 +854,7 @@ def iso_sheet(pdf):
         bg.text(xl + .45, yl, t, fontsize=5.0, color=INK, va="center"); yl -= .2
     yl -= .1
     for t in ["The upper flat has two zones on one air handler: the main floor (T1)", "and the attic (T2). Its attic ducts run in the attic floor and come", "up inside the walls (detail 2, M-501).", "",
-              "Bath fans, the dryer and range hood ducts are on the plans", "(M-101 to M-104), not in these views."]:
+              "Bath fan and range hood ducts are on the plans", "(M-101 to M-104), not in these views."]:
         bg.text(xl, yl, t, fontsize=4.8, color=INK, va="center"); yl -= .135
     bad = b.clarity(fig, None, None, bg); print("M-502 text clashes:", len(bad)); [print("   ", m_) for m_ in bad[:20]]
     b.save(fig, "M-502", pdf)

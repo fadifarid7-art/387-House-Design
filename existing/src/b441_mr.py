@@ -176,7 +176,10 @@ DRY_SRC = (KDRY[2] - .25, 14.2)                            # the dryer's outlet,
 DRY_RISE_X = (DRY_SRC[0], DRY_SRC[0] + .5)                 # DV-1 turns up right behind the dryer, in the first 6 in. of the corner cabinet
 DRY_CAP = (30.94, 14.2)                                    # the west wall, where a dryer vents today (owner, 3 Dec 2026)
 # the basement's washer / dryer: ONE 24 in. ventless combo under the kitchen counter, 120 V (owner, 15 Dec 2026): no DV-1B, no duct, no cap
-DRYERS = [dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
+# owner, 20 Dec 2026: Apt A's and Apt B's dryers go VENTLESS too (heat-pump, 24 in., e.g. Samsung DV25B6800HW, 240 V 30 A, under the counter as
+# before): no dryer duct, no cap, nothing through the west wall. The old DV-1 / DV-2 records are kept here, unused, for reference.
+DRYERS = []
+_DRYERS_VENTED_OLD = [dict(tag="DV-1", unit="1", fl="1", fp=KDRY, space="1", layer="R1", rise=1.25, el90=3, src=DRY_SRC, cap_z=1.75, owner=True),   # up 1'-3" in the corner cabinet (grade), out
           dict(tag="DV-2", unit="2", fl="2", fp=KDRY, space="2", layer="R2", rise=0.0, el90=1, src=DRY_SRC, cap_z=0.5, owner=True)]     # straight through the corner cabinet, out
 HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up=6.5),   # along the wall cabinets, out the recess wall at its west end, clear of HP-1 (13 Dec 2026)
          dict(tag="RH-1B", unit="1", fl="B", x=8.65, ducted=False),                              # recirculating: the over-the-range microwave's own filter (no duct)
@@ -189,7 +192,7 @@ HOODS = [dict(tag="RH-1", unit="1", fl="1", x=25.85, cap_x=30.0, ducted=True, up
 EXH_PATH = {"EF-1D": [(8.4, 17.45), (7.2, 17.45), (7.2, 29.95)],                  # south wall, west of the walk to the basement door
             "EF-1C": [(24.4, 17.28), (29.4, 17.28), (29.4, 26.125), (30.94, 26.125)],  # west wall, low
             "EF-1B": [(25.74, 17.28), (30.94, 17.28)],                                 # straight west, in bath 2's dropped ceiling
-            "DV-1": [DRY_SRC, DRY_CAP], "DV-2": [DRY_SRC, DRY_CAP]}
+            }                                                                          # (DV-1 / DV-2 gone: ventless dryers, owner 20 Dec 2026)
 EXH2 = {"EF-2A": ("A", [(3.07, 17.6), (0.0, 17.6)]),                                  # attic, 3 ft east, out the east gable wall
         "EF-2B": ("A", [(29.6, 18.9), (29.6, 23.75), (30.94, 23.75)])}                # attic, out the west gable wall
 ROOF_CAPS = ()

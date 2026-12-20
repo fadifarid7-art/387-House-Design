@@ -163,7 +163,7 @@ def plan3():
     s("lead", wh[0] + 0.5, wh[1] + 0.6, 21.3, HA[3] + 3.4, MCTAG % "WH-A, AH-A, FD-A in 105", "K", "m", "left")
     T(xh + 1.15, yh + 0.12, "3/4\" H+C in the hall ceiling", "C", "m", "center", "bottom"); T(xbc + 0.15, (yc + l1[1]) / 2, "1/2\"\nH+C", "C", "m", "left")
     T(xkh + 0.15, (HA[3] + KT[1]) / 2 + 0.2, "3/4\" H+C\nto kitchen", "C", "m", "left"); T(TV1[0] + 0.3, t1[4] + 0.92, "1/2\" H+C to the tub valve", "C", "m", "left", "bottom")
-    s("lead", wb[0], wb[1], B1[0] - 0.45, wb[1] - 0.5, "washer box in the wet wall: 1/2\" H+C, HA;\n2\" standpipe and trap to the bath 1 line", "C", "m", "right")
+    s("lead", wb[0], wb[1], B1[0] - 0.45, wb[1] - 0.5, "washer box in the wet wall: 1/2\" H+C, HA;\n2\" standpipe to bath 1's line + dryer hose", "C", "m", "right")
     # enlarged plan only
     s("lead", fd[0] - 0.12, fd[1] - 0.04, 19.35, fd[1] - 0.07, "FD-A", "D", "i", "right"); T(wh[0] + 0.96, wh[1] - 0.43, "DV", "P", "i", "left")
     T(fu[1] + 0.2, fu[4] + 0.06, "CD", "P", "i", "left", "bottom")
@@ -212,14 +212,14 @@ def plan4():
     s("lead", TD[0], TD[1], B2[2] + 0.75, TD[1] - 1.2, "tub trap 1-1/2\", 2\" arm through\nthe wet wall to S1", "D", "m", "left")
     s("lead", l2[0] - 0.45, B2[3] + 0.08, B2[0] - 0.85, B2[1] + 2.4, "lavatory vent up in the wet wall,\nacross the closet ceiling to VR", "V", "m", "right")
     s("lead", VR0[0], VR0[1], B2[2] + 0.75, VR0[1] + 0.5, "VR 2\" vent riser in the chase: the lower\nflat's bath vents, this bath and washer", "V", "m", "left")
-    s("lead", S1[0], S1[1], B2[2] + 0.75, S1[1] + 0.95, "S1 3\" (stack S) in the chase: bath 2, washer\nand FD-B join here; below this floor S1\noffsets 1.1 ft at 45 degrees (IPC 704.3)", "D", "m", "left")
+    s("lead", S1[0], S1[1], B2[2] + 0.75, S1[1] + 0.3, "S1 3\" (stack S) in the chase: bath 2, washer\nand FD-B join here; below this floor S1\noffsets 1.1 ft at 45 degrees (IPC 704.3)", "D", "m", "left")
     s("lead", s3[0], s3[1], s3[0] - 0.5, s3[1] - 0.7, "S3 3\" stack in this wall;\non up as a 2\" vent", "D", "m", "right");
     T(l1[0] + 0.35, s3[1] - 0.45, "1-1/2\" V to S3", "V", "m", "center", "top")
     s("lead", s4[0], s4[1], s4[0] + 0.4, s4[1] + 1.3, "S4 2\" stack in this wall;\non up as a vent", "D", "m", "left")
     s("lead", S2[0], S2[1], S2[0] + 1.6, S2[1] - 1.1, "S2 3\" passes down in the old boxed-out\nsection (note 21, A-102): open it and\nconfirm before setting out (P-001)", "D", "m", "left")
     T(xt + 0.15, HL[1] + 2.15, "3/4\"\nH+C", "C", "m", "left"); T(xt + 1.35, yth + 0.12, "1/2\" H+C to bath 1", "C", "m", "center", "bottom")
-    T(KT[0] + 0.9, ytc - 0.12, "3/4\" H+C to the kitchen", "C", "m", "left", "top"); s("lead", TV[0], TV[1] + 0.12, B2[2] + 0.75, TV[1] - 0.25, "tub valve: 1/2\" H+C along the wet wall; no\naccess panel (A-102 note 2): serviced\nthrough its trim", "K", "m", "left")
-    s("lead", xb, wa[2] + 0.1, KT[0] + 2.2, wa[2] - 0.75, "washer box: 1/2\" H+C, HA;\n2\" standpipe to FD-B's line, vent to VR", "C", "m", "left")
+    T(KT[0] + 0.9, ytc - 0.12, "3/4\" H+C to the kitchen", "C", "m", "left", "top"); s("lead", TV[0], TV[1] + 0.12, B2[2] + 0.75, TV[1] - 0.25, "tub valve: 1/2\" H+C along the wet wall;\nkit uncut: 22 in. AP on the chase face in\ncloset 208's recess (A-102 note 2)", "K", "m", "left")
+    s("lead", xb, wa[2] + 0.1, KT[0] + 2.2, wa[2] - 0.75, "washer box: 1/2\" H+C, HA;\n2\" standpipe (+ dryer hose) to FD-B's\nline, vent to VR", "C", "m", "left")
     T(dw[3] + 0.05, dw[2] - 0.45, KSTAG % ("below the floor to S4\n(trap arm 7.7 ft, 8 ft max.)", "the stack vent above, or an AAV"), "D", "m", "right", "top")
     T(TV1[0] + 0.6, B1[3] + 0.55, "AP", "K", "m", "left", "bottom"); s("lead", 14.6, MC[3] - 0.25, 4.4, 11.0, MCTAG % "WH-B, AH-B, FD-B in closet 208", "K", "m", "center")
     s("lead", MC[0] + 0.48, MC[3] - 0.5, 11.35, 8.95, "", "K", "m", "center")
@@ -275,7 +275,7 @@ def plan5():
     s("lead", TV1[0] + 0.12, TV1[1], 11.0, 28.0, "tub valve offset 8 in. toward the apron,\ninside the pantry AP; glued waste and\noverflow, no slip joints (IPC 405.8)", "K", "m", "left")
     T(xb - 0.15, B1[1] + 1.2, "1/2\" H+C", "C", "m", "right"); T((xk + fu[1]) / 2 + 2.6, yth + 0.12, "3/4\" H+C in the ceiling", "C", "m", "center", "bottom")
     T(xk + 0.15, wa[2] - 1.0, "3/4\"\nH+C", "C", "m", "left"); s("lead", xa, 7.75, xa - 0.85, 7.85, "3/4\" H+C up\nto the attic", "C", "m", "right")
-    s("lead", wb[0], wb[1], xkh - 0.25, wa[2] + 0.3, "washer box in the 11 in.\nwall: 1/2\" H+C, HA;\n2\" standpipe to S2", "C", "m", "right")
+    s("lead", wb[0], wb[1], xkh - 0.25, wa[2] + 0.3, "washer box in the 11 in.\nwall: 1/2\" H+C, HA;\n2\" standpipe to S2 (the\ndryer's drain hose too)", "C", "m", "right")
     T(KT[0] + 2.35, sk[2] - 0.2, "1/2\" H+C up through the cabinet\nfloor. Sink: 1-1/2\" trap, 2\" drain\nbelow the floor to S2; vent to the\nstack vent, or an AAV. DW: hot off\nthe sink stop; drain to the sink\ntailpiece with a high loop.", "D", "m", "left", "top")
     s("lead", wh[0] - 0.4, wh[1] + 0.55, MC[2] + 1.9, MC[1] - 1.3, MCTAG % "WH-C, AH-C, FD-C in closet 307", "K", "m", "left")
     # enlarged plan only
@@ -410,7 +410,7 @@ NOTES = {
                         "Building drain probably in the crawl space", "(door stuck): route to the sewer unknown.", "If this floor is a slab, saw-cut and trench.",
                         "WH-A: 50 gal electric on a stand, in a pan;", "FD-A by the hall wall takes PD, T&P, AH-A's", "CD (gravity) and the flush hose.", "Range: electric. No gas in the building."]), KITCH, COMMON],
     4: [("This level", ["Everything is new.", "Bath 2 (206): a wet-vented group to S1 in", "the chase, through the 2x6 wet wall. Tub",
-                        "valve in that wall, no access panel: glued", "waste and overflow (A-102 note 2).", "Washer and FD-B: 2 in. to S1. S1 offsets",
+                        "valve in that wall, kit uncut: 22 in. AP on", "the chase face in 208's recess (A-102 n. 2).", "Washer and FD-B: 2 in. to S1. S1 offsets",
                         "below this floor at 45 degrees (IPC 704.3).", "Bath 1 (205): a wet-vented group to S3.", "Kitchen sink and DW: 2 in. below the floor",
                         "to S4. S2: old boxed-out section (note 21).", "WH-B, 50 gal electric, on a stand, in a pan",
                         "FD-B west of the chase", "(trapped, vented) takes PD, T&P, CD (pump)", "and the flush hose. Closet 208: louvered",
@@ -590,12 +590,12 @@ def notes_sheet(pdf):
     def row(tag, name, desc, k):
         ks = k if isinstance(k, tuple) else (k,); n = [sum(len(fxs(fl, k_)) for fl in lv for k_ in ks) for _, lv in FLATS]; return [tag, name, desc] + n + [sum(n)]
     rows = [["Tag", "Fixture", "Description and rough-in (all new)", "Lower", "Middle", "Upper", "Total"],
-            row("T", "Bathtub", "60 x 30 tub, tile flange; 3-piece direct-to-stud wall kit, no tile; P-B valve, trim kit w/ head; 1-1/2 in. trap; panel or glued waste", "tub"),
+            row("T", "Bathtub", "60 x 30 tub, tile flange; 3-piece direct-to-stud wall kit, no tile; P-B valve, trim kit w/ head; 1-1/2 in. trap; panel or glued waste; never cut the kit", "tub"),
             row("WC", "Toilet", "1.28 gpf, elongated (attic: round-front), 12 in. rough-in, set on the finished LVP (flange to suit); 3 in. drain; 1/2 in. cold", "wc"),
             row("L", "Lavatory", "Vanity (21 to 36 in.: A sheets), lavatory and faucet; 1-1/4 in. trap, 1-1/2 in. drain; 1/2 in. hot + cold", "van"),
             row("KS", "Kitchen sink", "Sink and faucet; 1-1/2 in. P-trap, 2 in. drain; vent or air admittance valve; 1/2 in. hot + cold", "sinkbase"),
             row("DW", "Dishwasher hookup", "Hot off the sink stop; drain hose to the sink tailpiece above the trap, with a high loop", "dw"),
-            row("WB", "Washer box", "1/2 in. hot + cold, hammer arrestors; 2 in. standpipe 18 to 42 in. above its trap weir (IPC 802.4.3), trap accessible, vented", ("washer", "wdstack")),
+            row("WB", "Washer box", "1/2 in. hot + cold, hammer arrestors; 2 in. standpipe 18-42 in. over its trap weir (IPC 802.4.3), trap accessible, vented; + dryer drain hose", ("washer", "wdstack")),
             row("FD", "Funnel drain", "At each heater: 2 in. trapped, vented hub with a strainer, rim 2 in. up, air gap (IPC 802), trap primer; PD, T&P, CD, DV hose", "wh"),
             row("WH", "Water heater", "Electric tank, 4,500 W, 240 V (no gas, no vent): 50 gal, 20-1/4 in. across (upper: 55 gal, 22-1/4 in., leak shutoff built in); in a pan", "wh")]
     H(0.5, 9.82, "Fixture schedule"); y = table(bg, 0.5, 9.66, [0.4, 1.1, 5.15, 0.5, 0.55, 0.5, 0.45], rows, fs=5.4, rh=0.18)
@@ -612,14 +612,15 @@ def notes_sheet(pdf):
     for i, (fl, _) in enumerate(FLATS): water(bg, 0.62 + i * 4.2, 0.55, fl, G[fl])
     TB = lambda y, t, lines: b.text_block(bg, 9.85, y, t, lines, fs=5.0, lh=0.127)
     yg = TB(9.82, "No gas service (owner, 14 Dec 2026)", [
-        "All electric: heat pumps with electric backup heat (M-001),", "electric water heaters, ranges and dryers (E sheets).",
+        "All electric: heat pumps with electric backup heat (M-001),", "electric water heaters, ranges, ventless heat-pump dryers.",
         "No gas service: Mountaineer Gas removes the meters and caps", "the service. No gas pipe anywhere in the building; the old",
         "piping comes out with the rest (cut and cap any left buried).", "Tenants pay all utilities: one electric meter per flat (E-004)."])
     yg = TB(yg - 0.03, "Basis of design: to confirm", [
         "IPC (a 3-unit building), design intent, to be confirmed", "by the licensed plumber. Drains PVC, wet-vented", "bath groups (IPC 912). S1 (stack S, chase): attic baths, middle",
         "bath 2, its washer, FD-B and FD-C. Lower bath 1, washer, FD-A:", "the building drain by S1's base (IPC 704.3). S2 (old box: if it", "is a flue, S2 moves; 45s in the lower ceiling to the pier box,",
         "its CO behind an access plate): upper bath 1, kitchen, washer. S3: middle",
-        "bath 1. S4: middle and lower kitchens. Lower bath 2: its own", "line to the building drain. Water: PEX, 3/4 in. trunks."])
+        "bath 1. S4: middle and lower kitchens. Lower bath 2: its own", "line to the building drain. Water: PEX, 3/4 in. trunks.",
+        "Middle bath 2: its wall kit is never cut; the tub valve is reached", "from the chase, 22 x 22 in. AP in closet 208's recess (A-102 n. 2)."])
     TB(yg - 0.03, "There now (to be removed) · not known", [
         "Three 40 gal heaters (no pans, expansion tanks or full T&P pipes),", "S-traps, all old piping, the gas meters (Mountaineer Gas). Not", "known: joists; where the water service and sewer are (crawl space?)."])
     heater_detail(bg, 9.85, 1.95)

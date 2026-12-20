@@ -314,7 +314,7 @@ def drains(pdf, lvl):
         items = [((2.3, 15.45), (2.6, 12.3), "Tub: 1-1/2 in. trap and arm under\nthe floor, through two joists\n(2-1/8 in. holes at mid-depth),\nvent at the chase's end, on to S-1", "SAN"),
                  (pr.S1, (7.6, 12.3), "S-1, 3 in. stack in the chase.\nToilet: 3 in. arm between two\njoists, straight to the stack", "SAN"),
                  ((6.0, pr.YD), (12.4, 12.3), "Lavatory: 2 in. in the chase,\nCL +10 in., 1/4 in. per ft\nto the stack", "SAN"),
-                 ((25.4, pr.YD), (21.5, 11.3), "Lavatory + washer standpipe:\n2 in. in the chase to S-2;\nthe washer's trap is in the chase,\nits box in the kitchen wall", "SAN"),
+                 ((25.4, pr.YD), (21.5, 11.3), "Lavatory + washer standpipe:\n2 in. in the chase to S-2;\nthe washer's trap is in the chase,\nits box in the kitchen wall. The\nventless dryer's drain hose goes\ninto the same standpipe", "SAN"),
                  (pr.S2, (25.0, 8.9), "S-2, 3 in. stack behind the toilet", "SAN"),
                  ((30.25, 13.0), (27.2, 11.2), "Kitchen sink (+ DW): 2 in. arm in the\nbase cabinets, through the wall,\nvent in the wall, down under the\ntub's rim, then one joist to S-3", "SAN"),
                  ((28.9, 15.45), (25.9, 19.25), "Tub 2: 1-1/2 in. through one joist to\nits vent at the chase's end, then S-3 (2 in.)", "SAN"),
@@ -416,7 +416,7 @@ def combined(pdf, lvl):
     if lvl == "2":
         notes_on(ax, [((16.0, 14.55), (13.0, 11.3), "The soffit, 3 in. wider here (owner): the 12 x 8 duct and,\nnorth of it, the two 3/4 in. water pipes to bath 1\n(4-3/4 in. kept for them; 3-1/2 in. needed)", "HW"),
                       ((28.3, 19.5), (24.9, 20.48), "Plumbing vent to VTR-W (south slope, PB-303's key plan):\nbetween the ceiling joists, under the ducts' level", "V"),
-                      ((30.25, 14.2), (25.2, 8.7), "Corner cabinet: dryer duct DV-2 on the cabinet's\nfloor (4 to 8 in. up); OVER it the sink's drain\n(centre 15 in.) and its water (10-1/2 in.)", "SAN")])
+                      ((30.25, 14.2), (25.2, 8.7), "Corner cabinet: the sink's drain (centre\n15 in.) and its water (10-1/2 in.); no dryer\nduct (the dryer is ventless, owner 20 Dec)", "SAN")])
         for k_ in pr.MARKS:                                                  # the roof terminals in view
             if k_["kind"] == "vtr" and YL[lvl][0] < k_["p"][1] < YL[lvl][1]:
                 ax.add_patch(Circle(k_["p"], .3, fc="white", ec=lk.CC["V"][1], lw=1.1, zorder=11.5))
@@ -428,7 +428,7 @@ def combined(pdf, lvl):
     else:
         notes_on(ax, [((4.25, 15.8), (7.4, 12.3), "In the 1-hr floor above: Apt B's toilet and tub arms\n(dashed), each between or through its joists. The bath\nfans' ducts run UNDER the joists, in dropped ceilings", "SAN"),
                       ((26.0, 15.0), (21.6, 11.2), "Bath 2's chase: S-2, S-3, vents,\nwater. All of Apt B's stacks\npass here in firestop collars.", "SAN"),
-                      ((30.25, 14.2), (25.2, 8.7), "Corner cabinet: dryer duct DV-1 runs 19 to 23 in.\nover the floor; UNDER it the sink's drain (centre\n15 in.) and its water (10-1/2 in.)", "SAN")])
+                      ((30.25, 14.2), (25.2, 8.7), "Corner cabinet: the sink's drain (centre\n15 in.) and its water (10-1/2 in.); no dryer\nduct (the dryer is ventless, owner 20 Dec)", "SAN")])
     has_open = any(c[0] != "OK" and ((lvl == "2") == ("soffit" in c[1])) for c in chk)
     y = legend(bg, .75, 3.0, [("duct", "Duct or mechanical item (MB sheets)"), ("SAN", "3", "Drain"), ("V", "2", "Vent"), ("CW", "3/4", "Cold water"), ("HW", "3/4", "Hot water")]
                + [("CD", "1", "Condensate, pan drains")] + ([("clash", "Open item")] if has_open else []))
@@ -493,7 +493,7 @@ def notes_sheet(pdf):
          "Vents: a vent on every trap (the basement bath is one wet-vented group, IPC 912). In each chase the vents join a 2 in. header 3'-6\" above the floor and leave by one 2 in. riser; the kitchen sinks have "
          "their own riser (KV) in the tub's valve wall. Two roof terminals, 3 in., 12 in. above the roof; no appliance vent or air intake is on the roof (all-electric). No air admittance valves.",
          "NO GAS SERVICE (owner, 14 Dec 2026: all-electric; the tenants pay every utility): Mountaineer Gas removes the meters and caps the service. Heat pumps with electric backup heat, "
-         "electric water heaters, ranges and dryers. No gas piping, meters, risers or appliance vents anywhere in the building.",
+         "electric water heaters and ranges, ventless heat-pump dryers. No gas piping, meters, risers or appliance vents anywhere in the building.",
          "The 1-hr floor between the apartments (IRC R302.3): plumbing passes it at the two bath chases (S-1, S-2, S-3, two vent risers, KV in the wall beside bath 2's chase) and in the closets (Apt B's cold main, condensate "
          "and pan drain). Every pipe in a listed firestop system for that pipe and that floor (R302.4.1): PVC in intumescent collars. Apt B's toilet and tub arms lie inside the floor's joists, above its ceiling "
          "membrane. The one complete list of what passes the floor, with each pipe's protection, is the table on MB-003 (made from the same pipe model as these sheets).",
@@ -505,7 +505,8 @@ def notes_sheet(pdf):
          "the kit maker's matching tub). The kit's top is 73-1/4 in. over the floor (the Princeton's rim 14 in. + 59-1/4 in.), so the shower's walls clear the 72 in. of IRC R307.2. The shower head comes "
          "with the tub / shower valve's trim kit (valve body to suit that trim). One floating LVP floor in every room, baths included: each toilet sits ON the finished LVP, its closet flange at a height to suit "
          "it. The basement's washer box, RECESSED in the wall behind the kitchen counter's east end (hoses and the 2 in. standpipe inside the wall), serves ONE 24 in. ventless washer / dryer combo "
-         "(120 V; Hamilton Beach HBWD270 or equal, 25.2 in. deep): it stands about 1 in. off the wall, 26-1/4 in. in all, about 1-1/4 in. proud of the 25 in. top. No dryer vent.",
+         "(120 V; Hamilton Beach HBWD270 or equal, 25.2 in. deep): it stands about 1 in. off the wall, 26-1/4 in. in all, about 1-1/4 in. proud of the 25 in. top. No dryer vent. Apt A's and Apt B's dryers (first and second floors) are VENTLESS heat-pump dryers too (owner, 20 Dec 2026): "
+         "each one's condensate drain hose goes into the washer's 2 in. standpipe in the same washer box (no new pipe), held at the standpipe's top with an air gap; no dryer vent anywhere.",
          "Testing: water 100 psi (or 50 psi air where the PEX maker allows), drains and vents 10 ft of water or 5 psi air: each 15 min with the inspector, before anything is covered."]
     y = 9.72
     for i, t in enumerate(G):

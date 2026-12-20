@@ -484,9 +484,11 @@ def bay(bg, m, x0, y0, x1, y1):
     for i in range(2):                                                                                                # the shutoffs, in the open pocket
         xa = ds["x"][0] + i * .55; zg = g(xa, RY - .5)
         sc.box(xa, RY - .28, zg + 4.0, xa + .45, RY, zg + 4.9, "#8b9199", obj=ods, mat=METAL, fam=("ds", i)); sc.box(xa + .16, RY - .34, zg + 4.3, xa + .29, RY - .28, zg + 4.62, "#33373d", obj=ods, fam=("dsh", i))
-    dv = next(x for x in m.D["dry"] if x["tag"] == "DV-1"); zc = g(RX + .3, dv["cap"][1]) + dv["above"]; odv = sc.obj(key=True)
-    sc.box(RX, dv["cap"][1] - .25, zc - .25, RX + .08, dv["cap"][1] + .25, zc + .25, "#f4f4f1", obj=odv)
-    sc.box(RX + .08, dv["cap"][1] - .2, zc - .2, RX + .3, dv["cap"][1] + .2, zc + .16, "#e3e3df", obj=odv, fam=("hood", 1))
+    dv = next((x for x in m.D["dry"] if x["tag"] == "DV-1"), None)                          # ventless dryers (owner, 20 Dec 2026): no dryer cap to draw
+    if dv:
+        zc = g(RX + .3, dv["cap"][1]) + dv["above"]; odv = sc.obj(key=True)
+        sc.box(RX, dv["cap"][1] - .25, zc - .25, RX + .08, dv["cap"][1] + .25, zc + .25, "#f4f4f1", obj=odv)
+        sc.box(RX + .08, dv["cap"][1] - .2, zc - .2, RX + .3, dv["cap"][1] + .2, zc + .16, "#e3e3df", obj=odv, fam=("hood", 1))
     # ---- 390's side: its wall's line on the ground, and its three units' pads as outlines
     xs = np.linspace(e_ - 1.5, XW + .5, 30)
     sc.line([(x, max(y3(x), YN), g(x, max(y3(x), YN) + .3) + .08) for x in xs], "#4f4a3c", lw=1.0, dash=(5, 2.5), test=False)
@@ -638,7 +640,7 @@ def sheet_a_bsmt(pdf, m):
              ("How it works", ["Air handler AH-1 stands in the first-floor", "closet and blows DOWN into a plenum.", "One trunk runs east under the joists.", "Round branches leave it: some end at",
                                "a basement register, the rest turn up", "between two joists to a first-floor", "floor register, or into a stack inside", "a first-floor wall."]),
              ("Basement registers", ["Four, each with a lever. Close them to", "save heat when the basement is empty,", "but not more than two fully at once;", "installer to confirm at start-up."]),
-             ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes: MB-101, MB-401, MB-402."])]
+             ("Not shown", ["Bath fan and hood ducts, vent", "pipes: MB-101, MB-401, MB-402."])]
     fig, bg = m.sheet("MB-502", "3D: Apt A's basement ducts", "Front building · Apt A (basement)", notes, scale="3D view: not to scale · measure from MB-101")
     m.head(bg, "Apt A: the basement and every duct on its ceiling", f"Air handler AH-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size. The first floor is taken off.")
     basement(bg, m, .7, .72, 13.2, 9.9)
@@ -651,7 +653,7 @@ def sheet_a_first(pdf, m):
              ("How it works", ["Rooms over the basement get a FLOOR", "register, fed from the basement ceiling", "(MB-502). The living room and kitchen", "stand on solid ground, so each gets a",
                                "register high on the wall, fed by a", "stack inside that wall. All the air", "returns through the grille over the", "closet doors; bedrooms have transfer",
                                "grilles so it gets there with the", "doors shut."]),
-             ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes: MB-102, MB-401, MB-402."])]
+             ("Not shown", ["Bath fan and hood ducts, vent", "pipes: MB-102, MB-401, MB-402."])]
     fig, bg = m.sheet("MB-503", "3D: Apt A's first floor", "Front building · Apt A (first floor)", notes, scale="3D view: not to scale · measure from MB-102")
     m.head(bg, "Apt A: the first floor's registers and returns", f"Air handler AH-1, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
     first_floor(bg, m, .7, .72, 13.2, 9.9)
@@ -663,7 +665,7 @@ def sheet_b(pdf, m):
     notes = [("This sheet", ["Apt B's second floor, the ducts in its", "attic and the soffit along its hall.", "The roof and the ceiling are taken off."]), HOW,
              ("How it works", ["Air handler AH-2 blows UP into a trunk that", "lies on the ceiling joists of the south", "half. Insulated branches run from it to", "boots over the bedrooms and bath 2.",
                                "The north half has no attic: a duct in", "a soffit along the hall ceiling carries", "air north to the living room, kitchen", "and bath 1."]),
-             ("Not shown", ["Bath fans, dryer and hood ducts, vent", "pipes, the attic's insulation: MB-103,", "MB-401, MB-402."])]
+             ("Not shown", ["Bath fan and hood ducts, vent", "pipes, the attic's insulation: MB-103,", "MB-401, MB-402."])]
     fig, bg = m.sheet("MB-504", "3D: Apt B's ducts", "Front building · Apt B (second floor)", notes, scale="3D view: not to scale · measure from MB-103")
     m.head(bg, "Apt B: the second floor, its attic ducts and the hall soffit", f"Air handler AH-2, {s['cfm']} CFM, {s['tons']:g} ton. Each label gives the register's tag, its air (CFM), what it is and its size.")
     second_floor(bg, m, .7, .72, 13.2, 9.9)

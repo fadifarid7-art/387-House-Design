@@ -239,7 +239,9 @@ def checks():
                     if (abs(y1 - y2) > .01 or dz) and wood < 2.0:
                         out.append(("PROBLEM", f"joist at x {x:.2f} ({zone}): {wood:.1f} in. of wood between the holes for {p1['sy']} {p1['size']} and {p2['sy']} {p2['size']} (2 in. min.)"))
     for f in ("1", "2"):                                                      # the kitchen's corner cabinet: the dryer's duct, the sink's drain and its water share it, by height
-        dv = next(q for q in mr.DRYERS if q["tag"] == f"DV-{f}"); path = mr.EXH_PATH[dv["tag"]]; r = 2 / 12
+        dv = next((q for q in mr.DRYERS if q["tag"] == f"DV-{f}"), None)
+        if dv is None: continue                                               # ventless dryers (owner, 20 Dec 2026): no duct in the cabinet
+        path = mr.EXH_PATH[dv["tag"]]; r = 2 / 12
         zlo, zhi = dv["cap_z"] * 12 - 2, dv["cap_z"] * 12 + 2                  # the duct after its rise (in. over the floor)
         zlo0 = mr.DRY_OUT_Z * 12 - 2                                          # ... and where it rises, just behind the dryer
         worst = None

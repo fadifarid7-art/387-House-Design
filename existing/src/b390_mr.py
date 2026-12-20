@@ -41,7 +41,7 @@ TRUNK = {3: [[(18.9, 5.83), (18.9, 11.95)], [(15.3, 11.95), (22.6, 11.95)], [(15
 RET = {3: dict(rooms=("107",), drop=(20.95, 5.1), name="R-A"), 4: dict(rooms=("207", "210"), drop=(13.25, 9.1), name="R-B"),
        5: dict(rooms=("301", "306"), drop=(16.2, 10.5), name="R-C1", through=True)}
 RET2 = dict(fl=6, rooms=("405",), name="R-C2", cfm=160, drop=(18.5, 12.4))      # attic: high wall return at the top of the stair, stack down, duct to AH-C
-VENTLESS = {}                                   # every dryer vented; long-radius elbows keep them within 35 ft equivalent
+VENTLESS = {3: "A", 4: "B", 5: "C"}            # owner, 20 Dec 2026: every dryer a VENTLESS heat-pump dryer (LG DLHC5502W): no dryer duct or cap anywhere
 ELBOW_EQ = 1.75
 SLEEVE_LS = (1.15, 25.9)            # inside face of the lower flat's south wall, 1'-2" from the south-west corner: the three line sets go out here to the west pocket                                 # IRC Table M1502.4.5.1: 6 in. radius smooth 90 degree elbow = 1'-9" (mitered 4 in. radius = 5 ft)
 # Vertical shafts: the old chimney becomes the chase; on the middle level it is new framing just east of closet 208 (build390.CHASE_BOX).

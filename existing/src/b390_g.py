@@ -77,7 +77,7 @@ def cover(pdf):
         "4  Lower flat ceilings are too low for a soffit: ducts in joist space (M-101).",
         "5  Exhaust caps on the east wall: verify grade and the stair. Heat pumps",
         "   in the west pocket (M-201): find the lot line, ask the city first.",
-        "6  Middle flat dryer vent: 30 of 35 ft eq., long-radius elbows (M-102).",
+        "6  Dryers: ventless heat-pump (owner, 20 Dec 2026): no dryer vents (M-001).",
         "7  Middle bath 2 toilet drain crosses joists on its way to stack S1: fur",
         "   the lower flat ceiling there or shift the toilet (P-102).",
         "8  Upper kitchen drain runs 14 ft to stack S2: 3 1/2 in. of fall (P-103).",
@@ -122,7 +122,7 @@ def schedules(pdf):
          ["Upper", "Refrigerator", "30 in. wide x 30 in. deep space (36 in. does not fit)", "beside the window"],
          ["Upper", "Electric range", "30 in.", "replaces the gas range (all electric); hood ducted out"],
          ["Upper", "Base cabinets, sink, dishwasher", "L-shape: 36 in. sink base, 24 in. DW, 6 ft of base", "kitchen is 7'-2\" wide: 5 ft clear in front"],
-         ["All", "Washer and dryer", "27 in. wide each, side by side", "present positions; dryers electric"],
+         ["All", "Washer + ventless dryer", "27 in. each; dryer 32-1/4 in. deep, 39 in. high", "lower: stacked, KSTK4; B, C: A-102 / 103"],
          ["All", "Wall cabinets", "12 in. deep, 30 in. high over the base runs", "18 in. above the counter; hood over range"]]
     table(bg, 7.0, y - 0.25, [0.6, 1.3, 2.5, 1.9], k, fs=5.4, rh=0.17)
     b.text_block(bg, 0.6, yd - 0.3, "Bedrooms: what fits", [

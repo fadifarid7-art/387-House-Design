@@ -108,7 +108,7 @@ PBOX2 = (12.14, 14.78, 12.4, 15.12)              # 2nd floor: a 3 x 4 in. box at
 SOFFIT2 = [(12.73, 14.45), (19.9, 14.45), (19.9, 16.0), (14.07, 16.0), (14.07, 19.6), (12.73, 19.6)]   # 2nd floor: the soffit (7'-2") along the hall and across its mouth
 LS_COVER_X = 22.1                                # both floors: the line set's 3 x 3 in. cover on the kitchen ceiling, closet to recess wall (MB-202)
 KWASH = (24.35, 12.46, 26.4, 14.46)              # 24 in. washer under the kitchen's south counter, on bath 2's wet wall (owner, 3 Dec)
-KDRY = (26.45, 12.46, 28.5, 14.46)               # 24 in. vented dryer beside it; its duct through the corner cabinet, out the west wall (owner)
+KDRY = (26.45, 12.46, 28.5, 14.46)               # 24 in. dryer beside it: VENTLESS heat-pump (owner, 20 Dec 2026; e.g. Samsung DV25B6800HW 23.6 x 25.8 x 33.5 in.): no duct
 NORTH = "true north: down the sheet"             # the drawn +y is true south
 NORTH_VEC = (0.139, -0.990)                      # true north on paper (drawn frame)
 
@@ -309,8 +309,6 @@ def draw(ax, fl, L):
         if fl == "1": k_ = KSTACK; ax.add_patch(Rectangle(k_[:2], k_[2] - k_[0], k_[3] - k_[1], fc=WALL, ec="none", zorder=5.6))
         for b_ in MSVC: ax.add_patch(Rectangle(b_[:2], b_[2] - b_[0], b_[3] - b_[1], fill=False, ec=MECH, lw=.5, ls=(0, (2, 1.5)), zorder=5.7))
         ax.text(18.65, 16.1, "working\nspace,\ndoors\nopen", fontsize=3.6, color=MECH, ha="center", va="center", zorder=7, linespacing=1.1)
-        ax.plot([KDRY[2] - .25, 30.94], [14.2, 14.2], color=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6)   # the dryer's duct, in the corner cabinet
-        ax.text(31.55, 12.6, "dryer vent cap (existing place)", fontsize=3.8, color=MECH, rotation=90, ha="center", va="center", zorder=7)
         ax.plot([LS_COVER_X, LS_COVER_X], [14.46, 5.42], color=MECH, lw=.6, ls=(0, (4, 2)), zorder=6.6)      # the line set's cover on the kitchen ceiling
         ax.text(LS_COVER_X + .3, 9.9, "line-set cover on the ceiling", fontsize=3.6, color=MECH, ha="center", va="center", rotation=90, zorder=7)
     if fl == "2":                                                  # Apt B's small soffit for the north rooms; bath 1's lowered ceiling (its fan)
@@ -433,14 +431,12 @@ NOTES = {
                           "The old bath 1 and the laundry room are", "out: living, dining and kitchen are one",
                           "open room; the front door opens into it.",
                           "Washer and dryer (24 in. each) under the", "kitchen's south counter, on bath 2's wall;",
-                          "the dryer's duct through the corner cabinet", "to the west wall (the existing vent place).",
+                          "the dryer is a ventless heat-pump dryer", "(owner, 20 Dec 2026): no dryer vent.",
                           "Bath 2: 24 in. vanity. The west recess is", "closed in. Kitchen: U-shaped, no island.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Mech. closet: AH-1, WH-1; the drain pipes", "rise exposed at the back (dashed), no chase.",
                           "P-1: hall wall. 1-hr floor: owner to confirm."]),
           ("Verify", ["Entrance door 2'-6\" (existing, east wall):", "the city to accept it (R311.2 asks 32 in.).",
-                      "Dryer cap, west wall: under 3 ft to the", "county's lot line and by the kitchen window",
-                      "(owner: existing vent place). Survey; city.",
                       "North half over solid ground: a floor over", "earth or a sealed void.",
                       "Beams B-1, B-3: the engineer sizes them."])],
     "2": [HEAD,
@@ -448,15 +444,13 @@ NOTES = {
                           "mech. closet sit over the first floor's.",
                           "Bath 1 (8'-0\" x 5'-0\") in bedroom 1's north-", "east corner, 9 in. short of its window.",
                           "The old bath 1 and the laundry room are", "out: one open living / dining / kitchen.",
-                          "Washer and dryer (24 in. each) under the", "kitchen's south counter; the dryer's duct",
-                          "to the west wall (the existing vent place).",
+                          "Washer and dryer (24 in. each) under the", "kitchen's south counter; the dryer is",
+                          "ventless (heat pump, owner 20 Dec): no vent.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Entrance in the north wall, onto the deck.", "1-hr floor below: owner to confirm.",
                           "Mech. closet: AH-2, WH-2 (electric). No", "gas, no vents: all-electric (owner).",
                           "No attic north: a soffit (dashed, 7'-2\")", "along the hall and across its mouth."]),
           ("Verify", ["Entrance door 2'-5\" (existing): the city", "to accept it (IRC R311.2 asks 32 in.).",
-                      "Dryer cap, west wall: under 3 ft to the lot", "line, under the kitchen window (owner: the",
-                      "existing vent place). Survey; the city.",
                       "Ceiling 8'-0\" assumed (the 7'-2\" soffit", "depends on it). No attic north (verify).",
                       "Beam B-2: the engineer sizes it."])],
 }
