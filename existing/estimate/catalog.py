@@ -159,7 +159,7 @@ C = [
 ("A05","Appliances","Washer 24 in. front-load (under-counter, 441)","Magic Chef MCSFLW27W 2.7 cu ft (or equal basic front-load)","each","DESIGN: 24 in. compact, fits under the counter (33-1/2 in. tall).",True),
 ("A06","Appliances","Dryer 24 in. electric, VENTLESS heat pump (under-counter, 441 Apt A and B)","Samsung DV25B6800HW 24 in. 4.0 cu ft ventless heat pump dryer (or equal)","each","DESIGN (owner, 20 Dec 2026): ventless, no dryer vent or wall cap; 24 in. under-counter (23.6 W x 25.8 D x 33.5 H in.); 240 V 30 A; drain hose to the washer standpipe.",True),
 ("A07","Appliances","Washer 27 in. front-load (390)","LG WM3400CW","each","DESIGN: 27 in. stackable front-load.",True),
-("A08","Appliances","Dryer 27 in. electric (390)","LG DLE3400W","each","DESIGN: 27 in. electric, vented.",True),
-("A09","Appliances","Stacking kit 27 in. (390 A and C)","LG KSTK1 stacking kit","each","",False),
+("A08","Appliances","Dryer 27 in. electric, VENTLESS heat pump (390)","LG DLHC5502W 7.8 cu ft ventless heat pump dryer (or equal)","each","DESIGN (owner, 20 Dec 2026): ventless, no dryer vent; 27 W x 32.25 D x 39 H in.; 240 V; stacks on the LG washer with kit KSTK4; drain hose to the washer standpipe.",True),
+("A09","Appliances","Stacking kit 27 in. (390 A and C)","LG KSTK4 stacking kit (for the DLHC heat pump dryer)","each","",False),
 ("A10","Appliances","Washer/dryer all-in-one 24 in., ventless, 120 V (441 basement)","Hamilton Beach HBWD270 2.7 cu ft all-in-one (or equal: Summit SPWD2203P)","each","Owner (15 Dec 2026): one combo in the 441 basement, no dryer vent, no 240 V dryer circuit. 23.4 W x 25.2 D x 33.5 H in.; 120 V 10 A on the 20 A laundry circuit.",True),
 ]

@@ -353,5 +353,21 @@
    "price_per_unit": 39.99,
    "url": "https://www.homedepot.com/p/202044573"
   }
+ ],
+ "A08": [
+  {
+   "store": "Home Depot",
+   "product": "LG 7.8 cu. ft. Mega Capacity ventless Smart Front Load Dryer in White with Dual Inverter HeatPump Technology DLHC5502W",
+   "price_per_unit": 1249.0,
+   "url": "https://www.homedepot.com/p/336324776"
+  }
+ ],
+ "A09": [
+  {
+   "store": "Home Depot",
+   "product": "LG KSTK4 stacking kit for LG heat pump dryers (allowance)",
+   "price_per_unit": 45.0,
+   "url": "https://www.homedepot.com/s/LG%20KSTK4"
+  }
  ]
 }

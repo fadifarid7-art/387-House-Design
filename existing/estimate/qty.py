@@ -24,7 +24,7 @@ Q = {
 "M20": (17, 22, "supply registers (devices_*.json)"),
 "M21": (5, 6, "return / filter grilles (RETL / RETH + jumpers)"),
 "M22": (5, 7, "one per bath fan / light (FL fixtures)"),
-"M23": (0, 3, "one per vented dryer: 390 only (441 dryers are ventless)"),
+"M23": (0, 0, "none: every dryer is ventless (owner, 20 Dec 2026)"),
 "M24": (1, 0, "441 basement DH-1 only"),
 "M25": (3, 3, "allowance per apartment system"),
 "M26": (0, 0, "not used"),
@@ -150,7 +150,7 @@ Q = {
 "A05": (2, 0, "441: Apt A, Apt B (24 in.); the basement gets the all-in-one A10"),
 "A06": (2, 0, "441 Apt A, Apt B: ventless heat pump (owner)"),
 "A07": (0, 3, "390: A (stacked), B (under counter), C (stacked)"),
-"A08": (0, 3, "390: A, B, C"),
+"A08": (0, 3, "390: A, B, C (ventless heat pump, owner)"),
 "A09": (0, 2, "390 A and C"),
 "A10": (1, 0, "441 basement (owner: all-in-one)"),
 }
