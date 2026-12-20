@@ -127,9 +127,9 @@
  "A06": [
   {
    "store": "Home Depot",
-   "product": "Equator 220V 4 cu. ft. Compact Vented Dryer ED 880 (33.5 in. tall, 25.2 in. deep: check the counter depth)",
-   "price_per_unit": 803.99,
-   "url": "https://www.homedepot.com/p/324616281"
+   "product": "Samsung 24 in. 4.0 cu. ft. Ventless Smart Dial Electric Heat Pump Dryer in White with Sensor Dry DV25B6800HW",
+   "price_per_unit": 1169.0,
+   "url": "https://www.homedepot.com/p/323095588"
   }
  ],
  "F14": [
@@ -344,6 +344,14 @@
    "product": "MOEN Adler Single Handle 4-Spray Tub and Shower Faucet 1.8 GPM in Chrome (Valve Included) 82603",
    "price_per_unit": 99.0,
    "url": "https://www.homedepot.com/p/300213962"
+  }
+ ],
+ "F25": [
+  {
+   "store": "Home Depot",
+   "product": "60 in. Curved Shower Rod with Pivoting Flanges in Chrome",
+   "price_per_unit": 39.99,
+   "url": "https://www.homedepot.com/p/202044573"
   }
  ]
 }

@@ -41,7 +41,7 @@ def ppu(o):
         v = o.get(k)
         if isinstance(v, (int, float)) and v > 0: return float(v)
     return None
-SKIP = {"F02": lambda o: True, "F03": lambda o: True, "D03": lambda o: True,
+SKIP = {"A06": lambda o: "DV25B6800" not in (o.get("product") or ""), "F02": lambda o: True, "F03": lambda o: True, "D03": lambda o: True,
         "E12": lambda o: "250 ft" not in (o.get("product") or ""), "E30": lambda o: "250 ft" not in (o.get("product") or ""),
         "E34": lambda o: "125 ft" not in (o.get("product") or ""),
         "F01": lambda o: "cedar point" not in (o.get("product") or "").lower(),
