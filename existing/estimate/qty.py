@@ -149,7 +149,7 @@ Q = {
 "A04": (3, 3, "one per range"),
 "A05": (2, 0, "441: Apt A, Apt B (24 in.); the basement gets the all-in-one A10"),
 "A06": (2, 0, "441 Apt A, Apt B: ventless heat pump (owner)"),
-"A07": (0, 3, "390: A (stacked), B (under counter), C (stacked)"),
+"A07": (0, 3, "390: A (stacked), B (side by side in its open recess, no counter), C (stacked)"),
 "A08": (0, 3, "390: A, B, C (ventless heat pump, owner)"),
 "A09": (0, 2, "390 A and C"),
 "A10": (1, 0, "441 basement (owner: all-in-one)"),
