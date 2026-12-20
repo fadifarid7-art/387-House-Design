@@ -203,11 +203,11 @@ SW = {3: {"101": [("door", "100", ("EX",))], "102": [((16.75, 16.5), ())], "107"
       4: {"201": [("door", "200", ("EX",))], "202": [((20.1, 17.9), ())], "207": [((10.6, 13.2), ())], "210": [((19.1, 17.3), ())], "209": [((17.5, 14.6), ())],
           "208": [((16.59, 9.35), ())], "203": [((15.6, 22.2), ())], "204": [("door", "201", ())], "205": [("door", "205", ())], "206": [("door", "202", ())],
           "213": [("door", "208", ("EX",))]},
-      5: {"301": [((11.3, 16.8), ("KT", "LD"))], "306": [((16.95, 19.0), ("ST",)), ((23.4, 14.2), ())], "312": [((23.5, 20.6), ())],
+      5: {"301": [((11.3, 16.8), ("KT",))], "306": [((16.95, 19.0), ("ST",)), ((23.4, 14.2), ())], "312": [((23.5, 20.6), ())],
           "303": [("door", "305", ())], "304": [("door", "301", ())], "305": [("door", "306", ())], "307": [((20.6, 14.05), ())]},
       6: {"401": [("door", "404", ())], "402": [("door", "403", ())], "403": [("door", "401", ())], "404": [("door", "402", ())], "405": [((17.3, 17.9), ())]}}
 THREE_WAY = {(3, "107"), (4, "207"), (4, "210"), (5, "306"), (4, "213"), (5, "312"), (6, "405")}
-GROUP = {(4, "210"): (4, "207"), (5, "302"): (5, "301"), (5, "308"): (5, "301")}          # lights switched from another room's switch
+GROUP = {(4, "210"): (4, "207"), (5, "302"): (5, "301")}          # (the upper flat's laundry 308 is now in kitchen 302: owner, 11 Dec 2026)          # lights switched from another room's switch
 EXT = {3: [("100", "EX"), ("100", "WP")], 4: [("200", "EX"), ("200", "WP"), ("208", "EX"), ("208", "WP")]}
 SMOKE = {3: [("SC", "103"), ("SC", "104"), ("SC", "107")], 4: [("SC", "203"), ("SC", "204"), ("SC", "207"), ("SC", "210"), ("SC", "213")],
          5: [("SC", "303"), ("SC", "304"), ("SC", "306")], 6: [("SC", "401"), ("SC", "402"), ("SC", "405")]}          # smoke + CO everywhere
@@ -322,7 +322,7 @@ def level_devices(fl):
         fa = flat_of(fl, r); items, credit = q.layout(fl, r); lights[r["no"]] = []
         for t, x, y in items:
             d = dev("F" if t == "FL" else t, x, y, flat=fa, ckt=lt_key(fl, r), room=r["no"]); D.append(d); lights[r["no"]].append(d)
-            if t == "WL":                                              # wall light (attic stair well): its wall face, normal, tag and height
+            if t == "WL":                                              # wall light (a stair well: 213, 312): its wall face, normal, tag and height
                 w_ = q.wall_light(fl, r["no"], x, y); d.update(n=w_["n"], z=w_["z"], tag=w_["tag"], lm=q.FIXT["WL"][1], watts=q.FIXT["WL"][2])
         if r["kind"] == "bath":
             van = next(f for f in L["fx"] if f[0] == "van" and any(box(*f[1:5]).intersects(box(*q_)) for q_ in r["rects"]))
@@ -576,7 +576,7 @@ def circuit_def(fa, key, devs):
     if key == "LIV": return ("Living room + hall receptacles, network box", 180 * (nrec + 1), 20, 1, "12/2 NM-B", "DF" if base else "AFCI")
     if key == "LTC":                                               # AFCI only: the smoke / CO alarms are on it (NFPA 72: never on a GFCI)
         bath = next((d["room"] for d in devs if d["k"] == "F"), None)
-        if any(d["k"] == "WL" for d in devs): return (f"Common + attic stair lights, S/CO, bell, bath {bath}*", W + 30, 15, 1, "14/2 NM-B", "AFCI")
+        if any(d["k"] == "WL" for d in devs): return (f"Common + stair well lights, S/CO, bell, bath {bath}*", W + 30, 15, 1, "14/2 NM-B", "AFCI")
         return (("Common lights, entry, S/CO, doorbell, bath " + f"{bath}*") if bath else "Common lights, entry, S/CO alarms, doorbell", W + 30, 15, 1, "14/2 NM-B", "AFCI")
     if key == "LB":
         rooms_ = sorted({d["room"] for d in devs if d.get("room")})
@@ -759,7 +759,7 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI 
        ("PB", "Doorbell button, outside the entrance"), ("CH", "Doorbell chime, in the hall"), ("TR", "Doorbell transformer, 16 V, 30 VA, on the\ncommon lighting circuit, beside the panel"),
        ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer, GF GFCI dead-front"), ("R6", "Recessed LED downlight, 6 in."),
        ("F", "Bath fan / LED light combo, ceiling center"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
-       ("EX", "Exterior wall light, dusk to dawn"), ("WL", "LED wall light, attic stair well (E-103)"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
+       ("EX", "Exterior wall light, dusk to dawn"), ("WL", "LED wall light, stair well (E-102, E-103)"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the pipe\nchase (old chimney)"),
        ("ac", "Heat pump circuits HP-A, HP-B, HP-C in the\nceiling, to junction box J (E-201): dash-dot-dot"), ("chase", "Pipe chase (old chimney): feeders and pipes"), ("leg", "Switch leg"),
        ("ds", "Drain stack (plumbing), for reference"),
@@ -903,9 +903,12 @@ KEYN_L = {3: [("Every switch on the latch side of its door, never in a door's sw
               ("Exterior light at the deck door on this flat's lighting circuit; dusk to dawn.", (2.6, 17.0), "EXL")],
           4: [("Stair hall 213 belongs to the upper flat: its lights and alarm are on panel C. 3-way pair: this S3 at the door and the second S3 "
                "of hall 306's bank at the top of the stair (E-103).", (25.0, 25.2), "S:213"),
+              ("Stair to the upper flat: no ceiling over its flights and landing (open to the floor above). Four R6 in the hall's ceiling, none over the opening; "
+               "two LED wall lights on the well's walls, 7'-0\" over the landing or tread below: WL-4 on the landing's end wall east of the window, WL-5 on the "
+               "bath-side wall over flight B. Same 3-way pair. Boxes on the wall framing.", (18.4, 20.4), "WL:213"),
               ("Every switch on the latch side of its door, clear of every door swing (checked against every door, E-001). Bedroom + bath "
                "circuits as on E-101.", (7.0, 22.0), "GEN")],
-          5: [("Open kitchen / living / hall: one switch bank at the bath wall for living, kitchen and laundry lights.", (11.6, 15.0), "S:301"),
+          5: [("Open kitchen / living / hall: one switch bank at the bath wall for living and kitchen lights (the stacked W/D is in the kitchen).", (11.6, 15.0), "S:301"),
               ("Stair to the attic: 3-way pair, this S3 at the bottom and the S3 in stair hall 405 at the top (E-104), on the common lighting circuit. The second S3 in hall 306's "
                "bank pairs with the S3 at stair hall 213's door (E-102).", (22.6, 22.6), "S:312"),
               ("Attic stair: no ceiling over its landing or upper flight (open to the attic). R6 over the lower flight; three LED wall lights WL on the well's "
@@ -2042,7 +2045,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "laundry 30 / 20; mechanical 20 / 10), lights in full, even rows, 1.5 ft or more from every wall (centered in stair flights and closet-size "
        "rooms), none over tall equipment or in front of a closet; walls block direct light in the calculation. Kitchen cans over the counters' front "
        "edge, 2 ft from the wall; no under-cabinet lights. Stairs lit over every flight, 3-way switches top and bottom (IRC R303.7, NEC 210.70(A)(2)); "
-       "the attic stair's landing and upper flight have no ceiling (open well): three LED wall lights WL, 7'-0\" over the treads (E-103). "
+       "where a stair has no ceiling over it (open well) LED wall lights WL go on the well's walls, 7'-0\" over the treads: the attic stair's landing and "
+       "upper flight, WL-1 to WL-3 (E-103); the upper flat's entrance stair in hall 213, WL-4 and WL-5 (E-102). "
        "Plain switches: no dimmers or sensors. "
        "Closets: no light. Exterior: dusk-to-dawn light at each entrance on the flat's common lighting circuit.",
        "Smoke and CO alarms: combination smoke / CO alarms everywhere (every bedroom, outside each sleeping area, every level), hardwired with "

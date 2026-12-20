@@ -263,7 +263,7 @@ STACK_BUS = 400                       # the 3-position meter stack's bus rating,
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
         "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15),       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
-        "WL": ("LED wall light, 3000 K, opal diffuser, damp (attic stair well)", 1600, 18)}     # surface wall bracket, light all round its front (half space)
+        "WL": ("LED wall light, 3000 K, opal diffuser, damp (stair wells)", 1600, 18)}     # surface wall bracket, light all round its front (half space)
 
 # The attic stair (312, owner 20 Dec 2026: it had no light of its own). It climbs in a DOUBLE-HEIGHT WELL open to the attic's stair-hall wing (3D scan):
 # flight 1 (5 risers) under the attic's shelf bulkhead, a landing 3'-7" up across the outside wall, then flight 2 (8 risers) over the stair down.
@@ -278,9 +278,35 @@ WALL_LT = {(5, "312"): [dict(tag="WL-1", x=22.7, y=27.45, n=(0.0, -1.0), z=10.58
                         dict(tag="WL-3", x=20.4, y=21.0, n=(-1.0, 0.0), z=14.02, above=7.0, on="the well's east wall, over the upper half of flight 2")]}
 
 
+# Stair hall 213 (the upper flat's entrance stair, on the middle flat's floor; tour QC 20 Dec 2026): the stair to the upper flat climbs flight A
+# (7 risers, west along the outside wall), a landing, then flight B (9 risers, south), and all of it is OPEN to the floor above (the upper flat's
+# stair and the attic stair are built over it). The old layout's downlights over the landing and flight B, and the one over flight A's foot, had no
+# ceiling to hang from. Its light now: four R6 in the hall's real ceiling (one moved 15 in. off flight A's foot) and two LED wall lights on the
+# well's walls, 7'-0" over the landing or tread below (as WL-1 to WL-3). Treads, landing and hall floor are calculated at their own heights.
+R4_213 = 8.76 / 16                                     # riser (scan floor to floor 8.76 ft, 16 risers)
+S213 = dict(fA=(19.9, 24.7, 24.5, 27.39), land=(16.85, 24.7, 19.9, 27.39), fB=(16.85, 21.63, 19.52, 24.7), zl=7 * R4_213, runB=5.0, riseB=9 * R4_213)
+
+
+def _z213(x, y):
+    a, l_, f = S213["fA"], S213["land"], S213["fB"]
+    if a[0] <= x <= a[2] and a[1] <= y <= a[3]: return S213["zl"] * (a[2] - x) / (a[2] - a[0])
+    if l_[0] <= x <= l_[2] and l_[1] <= y <= l_[3]: return S213["zl"]
+    if f[0] <= x <= f[2] and f[1] <= y <= f[3]: return S213["zl"] + (f[3] - y) / S213["runB"] * S213["riseB"]
+    return 0.0
+
+
+STAIR_WELL[(4, "213")] = dict(whole=True, zf=_z213, ceil=9.75)          # the whole hall is calculated; the well's walls rise past the 8'-9" ceiling
+WALL_LT[(4, "213")] = [dict(tag="WL-4", x=19.3, y=27.39, n=(0.0, -1.0), z=round(S213["zl"] + 7.0, 2), above=7.0,
+                            on="the landing's end (outside) wall, east of the landing window, over the landing and the top of flight A"),
+                       dict(tag="WL-5", x=16.85, y=22.2, n=(1.0, 0.0), z=round(_z213(18.2, 22.2) + 7.0, 2), above=7.0,
+                            on="the well's west wall (bath side), over flight B")]
+
+
 def well_z(fl, no, x, y):
     """Walking surface under (x, y) in a stair well (ft over the level's floor): flight 1, the landing, flight 2 (nosing line)."""
-    w = STAIR_WELL[(fl, no)]; f1 = w["flight1"]
+    w = STAIR_WELL[(fl, no)]
+    if "zf" in w: return w["zf"](x, y)
+    f1 = w["flight1"]
     if f1[0] <= x <= f1[2] and f1[1] <= y < f1[3]: return w["land"] * (y - f1[1]) / (f1[3] - f1[1])
     if y >= w["landing"][1]: return w["land"]
     f2 = w["flight2"]; return w["land"] + (f2[3] - y) / (f2[3] - f2[1]) * (w["top"] - w["land"])
@@ -450,7 +476,7 @@ def shape_of(fl, no):
 
 def calc_shape(fl, no):
     """The calculated floor: the room's open floor (shape_of), or a stair well's flights and landing (at their own heights)."""
-    if (fl, no) in STAIR_WELL:
+    if (fl, no) in STAIR_WELL and not STAIR_WELL[(fl, no)].get("whole"):
         w = STAIR_WELL[(fl, no)]; return unary_union([box(*w["flight1"]), box(*w["landing"]), box(*w["flight2"])])
     return shape_of(fl, no)
 
@@ -501,7 +527,7 @@ def meets(fl, r, pts, vals):
 def _occluders(fl, no):
     """Walls that stand between parts of a room (a stair's middle wall, the corner of an L): they block direct light. None if the room is clear."""
     from shapely.prepared import prep
-    if (fl, no) in STAIR_WELL: return prep(box(*STAIR_WELL[(fl, no)]["mid_wall"]).buffer(-.05))       # the wall between the flights
+    if "mid_wall" in STAIR_WELL.get((fl, no), {}): return prep(box(*STAIR_WELL[(fl, no)]["mid_wall"]).buffer(-.05))       # the wall between the flights
     S = shape_of(fl, no); x0, y0, x1, y1 = S.bounds
     g = walls_of(fl).intersection(box(x0 - .1, y0 - .1, x1 + .1, y1 + .1)).buffer(-.05)
     hull = S.convex_hull.buffer(-.05)
@@ -664,8 +690,8 @@ LAYOUT_HAND = {(5, "312"): [(22.37, 21.5)] + [(w["x"], w["y"], "WL") for w in WA
                (5, "304"): [(27.65, 15.42), (27.65, 18.76), (27.65, 22.09), (27.65, 25.43)],                    # 4 (lumen method)
                (4, "201"): [(21.66, 2.4), (26.83, 2.4), (21.66, 6.0), (26.83, 6.0), (32.0, 6.0), (21.66, 9.6), (26.83, 9.6), (32.0, 9.6)],   # 3 rows; the bay's corner cell left out
                (4, "203"): [(3.44, 21.4), (12.46, 21.4), (3.44, 24.5), (12.46, 24.5), (3.44, 17.0)],
-               (4, "213"): [(18.45, 22.7), (24.05, 22.7), (28.72, 22.7), (18.45, 25.8), (24.05, 25.8), (28.72, 25.8)],
-               (5, "302"): [(2.1, 18.41), (2.1, 25.1), (5.83, 25.1), (4.65, 15.4), (4.65, 19.0), (4.65, 22.6), (8.5, 15.4)],
+               (4, "213"): [(24.05, 22.7), (28.72, 22.7), (25.3, 25.8), (28.72, 25.8)] + [(w["x"], w["y"], "WL") for w in WALL_LT[(4, "213")]],   # no light over the open well (tour QC)
+               (5, "302"): [(2.1, 18.41), (2.1, 25.1), (5.83, 25.1), (4.65, 15.4), (4.65, 19.0), (4.65, 22.6), (8.5, 15.4), (7.94, 23.1)],   # + the north run (pantry out, owner 11 Dec 2026)
                (6, "401"): [(2.93, 10.03), (8.28, 10.03), (2.93, 14.4), (8.28, 14.4), (2.93, 18.77), (8.28, 18.77), (13.7, 18.77), (8.28, 5.1)],   # 3 rows (lumen method: 8)
                (6, "402"): [(24.2, 9.58), (28.9, 9.58), (24.2, 14.09), (28.9, 14.09), (24.2, 18.6), (28.9, 18.6), (22.8, 4.07)]}           # 3 rows (lumen method: 7)
 LUMEN_MIN = {(5, "303"), (5, "304"), (4, "201"), (5, "301"), (6, "401"), (6, "402")}     # big rooms: at least the lumen method's count too (owner: the safe side)
@@ -957,7 +983,7 @@ def light_sheet(pdf):
     sched = [["Label", "Qty", "Description", "Lumens", "LLF", "Watts"],
              ["R6", f"{qty.get('R6', 0)}", "6 in. LED recessed downlight, 3000 K, damp", f"{FIXT['R6'][1]}", f"{LLF:.2f}", f"{FIXT['R6'][2]}"],
              ["FL", f"{qty.get('FL', 0)}", "Bath fan / LED light combo, mid-ceiling", f"{FIXT['FL'][1]}", f"{LLF:.2f}", f"{FIXT['FL'][2]}"],
-             ["WL", f"{qty.get('WL', 0)}", "LED wall light, opal, 3000 K: attic stair well, 7 ft up", f"{FIXT['WL'][1]:,}", f"{LLF:.2f}", f"{FIXT['WL'][2]}"],
+             ["WL", f"{qty.get('WL', 0)}", "LED wall light, opal, 3000 K: stair wells, 7 ft up", f"{FIXT['WL'][1]:,}", f"{LLF:.2f}", f"{FIXT['WL'][2]}"],
              ["M", f"{nm}", f"LED mirror, front + back lit ({mtxt} wide)", "about 1,400-1,700", f"{LLF:.2f}", "about 40"]]
     yy = table(bg, x, yy, [.36, .3, 2.2, .75, .35, .45], sched, fs=4.6, rh=.15, title="LUMINAIRE SCHEDULE") - .2
     for t in ["FL: UL listed for tub / shower use on a GFCI circuit; typical 700 to 1,150 lm.", "M: the owner's style (60 x 28 in., about 2,200 lm, IP44) is too wide for these",
@@ -970,7 +996,7 @@ def light_sheet(pdf):
             ["Distribution", f"generic wide-beam downlight, I = I0 cos^{N_EXP:g}(angle)"], ["Interreflection", "room average: lumens x LLF x rho / (surface area x (1 - rho))"],
             ["Criteria", f"avg at the target (within 3 %); min as listed (kitchens: counters); avg / min {U_MAX:g} or less"],
             ["Walls", "block direct light; an overlap between rooms goes to the smaller room"],
-            ["Stairs", "flights and landings flat at the floor below; attic stair 312 (open well): on its treads and landing, wall lights at height"],
+            ["Stairs", "flights and landings flat at the floor below; stairs 213, 312 (open wells): on treads and landings, wall lights at height"],
             ["Equipment", f"points {EQ_CLR[0]:g} ft clear of tall equipment ({EQ_CLR[1]:g} ft in a closet-size room); no light over it"],
             ["Big rooms", "201, 301, 303, 304, 401, 402: also at least the lumen method's count (owner: the safe side)"]]
     table(bg, x, yy, [1.05, 3.36], sett, fs=4.6, rh=.15, title="CALCULATION SETTINGS")

@@ -162,12 +162,13 @@ def plan_sheet(pdf, fl):
                   "Seal every pipe, wire and duct that goes up into the first floor at its hole.",
                   "Slab: dimple mat and vapor layer under the finish floor (D-101); no insulation needed. This level is conditioned (Apt A's ducts and equipment are in it)."],
             "1": ["Seal the top and bottom plates of every exterior wall; seal behind each tub and shower on an outside wall.",
+                  "Old dryer-vent opening(s) in the west wall (dryers now ventless): block the hole, R-21 batt in the bay, sheathe, patch the siding, seal air-tight (DM-001).",
                   "Block each balloon-framed bay at the floor line before the batts (I-002).",
                   "New wall (W2): frame, sheathe, flash, seal the plates, then R-21 batts (D1)."],
             "2": ["Wall build as the first floor (W1 and D1).",
                   "Attic floor: seal first, then blow R-49 (D4). Baffles at every eave bay.",
                   "North part (C2): baffles in every roof-joist bay, then R-30 batts; fur the joists if shallow.",
-                  "Bath fan ducts: sealed to the housing, insulated through the attic, with caps and dampers (M sets). Dryers: ventless."]}[fl]
+                  "Bath fan ducts: sealed to the housing, insulated through the attic, with caps and dampers (M sets). Dryers: ventless; close any old dryer-vent hole in the west wall as on the first floor."]}[fl]
     for t in todo: y = cx.para(bg, x, y, t, 62, fs=4.8, lh=.112, bullet="•", gap=.03)
     cx.save(fig, number, pdf)
 
@@ -245,7 +246,7 @@ def air_sheet(pdf):
     for t in ["APT A: ducts run on the basement ceiling, inside the conditioned space: seal them with mastic anyway; no duct insulation or test is required for ducts wholly inside the envelope.",
               "APT B: the air handler is in the second-floor mech. closet (inside); its trunk, the south-room branches and the fan ducts run in the low attic, OUTSIDE the envelope. Seal every joint with mastic, wrap R-8, and the 2015 IECC (R403.3.3) asks the total leakage to be tested: 4 cfm or less per 100 sq ft. The R-49 blown insulation buries the ducts; bury them only as the mechanical engineer allows.",
               "NO COMBUSTION: all-electric (owner, 14 Dec 2026: heat pumps, electric water heaters, ranges and dryers; no gas), so tightening the shell starves nothing. The combination smoke / CO alarms stay (E set).",
-              "FANS: ducted to outside, sealed at the housing and the cap, backdraft damper, insulated where they cross the attic (M sets). Dryers are ventless (no duct).",
+              "FANS: ducted to outside, sealed at the housing and the cap, backdraft damper, insulated where they cross the attic (M sets). Dryers are ventless (no duct): each old dryer-vent hole in the west wall is closed, insulated, sheathed, siding patched and sealed (DM-001).",
               "FRESH AIR: a tight shell needs whole-dwelling ventilation (2015 IECC R403.6; IRC M1505). The M set's bath and kitchen fans are not yet a continuous-ventilation scheme: OPEN, the mechanical engineer sizes a continuous low-speed fan or an ERV per flat before the walls close.",
               "MOISTURE: zone 5 asks a Class I or II vapor retarder on the warm side (IRC R702.7): kraft-faced batts, or unfaced batts and a vapor-retarder primer on the drywall. No polyethylene sheet (or a smart membrane instead)."]:
         y = cx.para(bg, X[1], y, t, n - 2, fs=FS - .2, lh=.166, gap=.07, bullet="•")

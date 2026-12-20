@@ -533,18 +533,22 @@ def flat_devices(fl):
     t = next(t for t in mr.layout()["tstat"] if t["fl"] == fl); dev(fl, "T", t["p"], t["n"], tag=t["tag"])
 
 
-# switches: (p, normal, controls, circuit, tag). Every one on the latch side, clear of door swings (checked: switch_check).
+# switches: (p, normal, controls, circuit, tag). Every one on the latch side, clear of door swings, its plate 1 in. or more clear of the door's
+# 2-1/4 in. casing (checked: b441_e.switch_check; tour QC 20 Dec 2026 moved the near ones 1/2 to 6 in. along their walls).
 SWITCHES = {
-    "1": [((0.33, 14.15), (1, 0), ["living", "dining", "EX"], "LT", ""),                     # at the entrance, latch side (the door hinges south)
+    # entrance 3-gang (tour QC 20 Dec 2026: at 0.33 ft from the jamb its plate hit the 2-1/4 in. casing): only 5-1/4 in. of wall between the casing and
+    # bath 1's wall, too little for a 3-gang plate (5-3/4 in.), so it goes round the corner on bath 1's living-room face, just past the tub valve's
+    # 14 in. access panel (plate 1-1/2 in. clear of its frame), 2.3 ft from the latch jamb, outside the door's swing
+    "1": [((2.6, 14.453), (0, -1), ["living", "dining", "EX"], "LT", ""),                    # at the entrance, latch side (the door hinges south)
           ((19.31, 4.4), (-1, 0), ["kitchen"], "LT", ""),                                  # the fridge wall's living-room face, at the kitchen
           ((11.85, 14.45), (0, -1), ["hall"], "LT", ""),                                   # living-room face beside the hall's mouth, clear of B-1's post
-          ((12.4, 16.45), (-1, 0), ["bedroom 1"], "LT1", ""),                              # inside bedroom 1, latch side of its door
-          ((5.25, 19.79), (0, -1), ["bath 1"], "LT1", ""),                                 # inside bath 1, latch side
-          ((18.45, 20.11), (0, 1), ["bedroom 2"], "LT2", ""),                              # inside bedroom 2, latch side
-          ((26.4, 19.78), (0, -1), ["bath 2"], "LT2", ""),                                 # inside bath 2, latch side
+          ((12.4, 16.4), (-1, 0), ["bedroom 1"], "LT1", ""),                                # inside bedroom 1, latch side of its door
+          ((5.2, 19.79), (0, -1), ["bath 1"], "LT1", ""),                                  # inside bath 1, latch side
+          ((18.5, 20.11), (0, 1), ["bedroom 2"], "LT2", ""),                               # inside bedroom 2, latch side
+          ((26.48, 19.78), (0, -1), ["bath 2"], "LT2", ""),                                 # inside bath 2, latch side
           ((20.75, 14.78), (0, 1), ["mech"], "LT", "")],                                   # inside the closet at its doors (NEC 210.70(A)(3))
 }
-SWITCHES["2"] = [((11.95, 0.33), (0, 1), ["living", "dining", "EX"], "LT", "")] + SWITCHES["1"][1:]
+SWITCHES["2"] = [((12.3, 0.33), (0, 1), ["living", "dining", "EX"], "LT", "")] + SWITCHES["1"][1:]      # 3-gang plate 2 in. clear of the entry casing (tour QC)
 
 
 def basement_devices(fl):
@@ -577,10 +581,10 @@ def basement_devices(fl):
     for p, n in (((24.0, 29.62), (0, -1)), ((0.33, 24.0), (1, 0))): dev(fl, "DATA", p, n)
 
 
-SWITCHES_B = [((3.6, 29.62), (0, -1), ["living", "kitchen", "EX"], "LT", ""),                    # at the entrance, latch side
-              ((12.73, 28.05), (1, 0), ["bedroom"], "LT1", ""),                                # inside the bedroom, latch side
-              ((25.85, 19.778), (0, -1), ["bath"], "LT1", ""),                                 # inside the bath, latch side (the door hinges on its east jamb)
-              ((12.73, 21.12), (1, 0), ["storage"], "LT", "")]                                 # inside the storage, latch side (the door hinges at y 18.0)
+SWITCHES_B = [((3.9, 29.62), (0, -1), ["living", "kitchen", "EX"], "LT", ""),                    # at the entrance, latch side: 3-gang plate 2 in. clear of the casing (tour QC)
+              ((12.73, 28.1), (1, 0), ["bedroom"], "LT1", ""),                                 # inside the bedroom, latch side
+              ((26.1, 19.778), (0, -1), ["bath"], "LT1", ""),                                  # inside the bath, latch side (the door hinges on its east jamb); plate 2 in. clear of the casing
+              ((12.73, 21.2), (1, 0), ["storage"], "LT", "")]                                  # inside the storage, latch side (the door hinges at y 18.0)
 
 
 # ---------------------------------------------------------------------------------------------- service and feeders on the plans

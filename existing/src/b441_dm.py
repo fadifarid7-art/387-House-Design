@@ -126,7 +126,8 @@ def plan_sheet(pdf, fl):
     y = cx.h2(bg, x, y, "EVERY ROOM ON THIS LEVEL", fs=6.0)
     for t in ["Out to the studs, joists and subfloor: plaster and lath or drywall, ceilings, floor coverings, trim, doors, cabinets, fixtures, appliances.",
               "Out: all wiring (incl. any knob-and-tube), plumbing, gas piping, ducts, registers, old heating and water-heating equipment.",
-              "Stays: exterior walls and siding, windows, the entrance doors, floor and roof framing (repairs on the S sheets)."]:
+              "Stays: exterior walls and siding, windows, the entrance doors, floor and roof framing (repairs on the S sheets)."] + \
+             (["Old dryer-vent hole(s) in the west wall: close each (block, insulate, sheathe, patch the siding, seal); see DM-001."] if fl in ("1", "2") else []):
         y = cx.para(bg, x, y, t, 62, fs=4.8, lh=.112, bullet="•", gap=.03)
     cx.save(fig, number, pdf)
 
@@ -154,7 +155,8 @@ def notes_sheet(pdf):
     # ---- column 1: scope and hazards
     y = 9.75; y = cx.h2(bg, X[0], y, "WHAT COMES OUT, WHAT STAYS")
     for t in ["OUT: every interior finish (plaster and lath or drywall, ceilings, floors, trim, doors, cabinets, fixtures, appliances); all wiring (the inspector found knob-and-tube), plumbing, gas piping, ducts and the old furnaces and water heaters; the old walls tagged R on DM-101..103; the old chimney, basement to roof (its roof opening is framed and roofed over: roofer).",
-              "FIRST FLOOR, WEST SIDE: the recess is closed in (D-102): the old recess walls come out and a new exterior wall goes up (S-102, I-102). That is the one piece of exterior work in this gut.",
+              "FIRST FLOOR, WEST SIDE: the recess is closed in (D-102): the old recess walls come out and a new exterior wall goes up (S-102, I-102). That, and closing the old dryer-vent openings (next), are the only exterior work in this gut.",
+              "OLD DRYER VENTS: every dryer is now ventless (owner, 20 Dec 2026), so each old dryer-vent opening in the west wall (a dryer vents there today, near the kitchen's south-west corner, about 14 ft from the north face; find each on site) is closed: cap or remove the old duct, frame or block the hole, insulate it like the wall (I-001), sheathe it, patch the siding to match, and seal it against air, water and pests (flashing at the patch, caulk, no gaps at the siding).",
               "STAYS: foundation, exterior walls and siding, windows, the three entrance doors (basement, first floor, second floor), the stairs outside, roof framing and roofing, floor framing and subfloor. Repairs to any of it are on the S sheets, found only after the gut."]:
         y = cx.para(bg, X[0], y, t, n, fs=FS, lh=.146, gap=.08, bullet="•")
     y -= .08; y = cx.h2(bg, X[0], y, "TEST AND SORT OUT BEFORE ANY DEMOLITION")

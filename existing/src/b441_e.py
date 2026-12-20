@@ -423,17 +423,27 @@ def notes_sheet(pdf):
     save(fig, "EB-001", pdf)
 
 
+CASING, PLATE_CLR = 2.25 / 12, 1 / 12        # TR-1 casing (F set) and the clear gap a plate keeps from it
+
+
 def switch_check():
-    """Each switch: on a wall, not in any door swing, not behind an open door."""
+    """Each switch: on a wall, not in any door swing, not behind an open door, and its plate (2-3/4 in. + 1-13/16 in. per extra gang) at least
+    1 in. clear of a door's 2-1/4 in. casing on the same wall face (tour QC 20 Dec 2026)."""
     bad = []; n = 0
     for fl in ed.LEVELS:
-        sw = ed.swings(fl).buffer(.1)
+        sw = ed.swings(fl).buffer(.1); drs = ed.mq.layout(fl)["doors"]
         for x in ed.DEV[fl]:
             if x["k"] != "S": continue
             n += 1; p = Point(x["p"][0] + x["n"][0] * .1, x["p"][1] + x["n"][1] * .1)
             if sw.contains(p): bad.append(f"{fl}: switch at {x['p']} is in a door's swing")
             if ed.walls(fl).distance(Point(x["p"])) > .3: bad.append(f"{fl}: switch at {x['p']} is not on a wall")
-    return [f"Switches: {n} checked, none in a door's swing or off a wall."] if not bad else bad
+            hw = (2.75 + 1.8125 * (int(x.get("gang", 1)) - 1)) / 24
+            for axis, w, a0, a1, _h, _s in drs:
+                along, across = (x["p"][0], x["p"][1]) if axis == "h" else (x["p"][1], x["p"][0])
+                if abs(across - w) > .45 or (x["n"][1] if axis == "h" else x["n"][0]) == 0: continue          # not on this door's wall
+                gap = max(min(a0, a1) - (along + hw), (along - hw) - max(a0, a1)) - CASING
+                if gap < PLATE_CLR - 1e-3: bad.append(f"{fl}: switch at {x['p']} is {gap * 12:.1f} in. from a door casing (1 in. min.)")
+    return [f"Switches: {n} checked, none in a door's swing or off a wall, every plate 1 in. or more clear of a door casing."] if not bad else bad
 
 
 def rec_checks():

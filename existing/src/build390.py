@@ -103,8 +103,8 @@ LV = {
             fx=[("tub", 12.41, 0.95, 17.41, 3.45, True), ("wc", 17.45, 5.0, "x-", True), ("van", 15.7, 6.4, 17.45, 8.4, True),
                 ("tub", 25.25, 2.14, 30.25, 4.64, True), ("wc", 24.63, 6.4, "x+", True), ("van", 24.63, 8.3, 26.38, 11.3, True),
                 ("fridge", 18.27, 16.4, 20.77, 19.15), ("range", 18.6, 19.15, 20.77, 21.65), ("dw", 18.69, 21.65, 20.77, 23.65), ("sinkbase", 18.69, 23.65, 20.77, 26.65),
-                # mechanical: all three units along the south (wet) wall, fronts to a 3'-8" aisle; panel on the outside (east) wall
-                ("wdstack", 17.95, 2.45, 20.53, 4.85), ("furnace", 18.2, 5.0, 20.62, 6.6875), ("wh", 19.04, 7.85), ("panel", 21.6, 2.4, 22.85, 2.4, 1)],   # W/D south; AH-A (air handler, 20-1/4 in. wide, its front at x 20.62; return drop at its south front corner (b390_mr.RET); key "furnace" kept for the code); tank in a 24 in. pan by the pipe wall
+                # mechanical: all three units along the south (wet) wall, fronts to a 3'-7" aisle (W/D 33 in. deep); panel on the outside (east) wall
+                ("wdstack", 17.95, 2.45, 20.7, 4.85), ("furnace", 18.2, 5.0, 20.62, 6.6875), ("wh", 19.04, 7.85), ("panel", 21.6, 2.4, 22.85, 2.4, 1)],   # W/D south; AH-A (air handler, 20-1/4 in. wide, its front at x 20.62; return drop at its south front corner (b390_mr.RET); key "furnace" kept for the code); tank in a 24 in. pan by the pipe wall
             furn=[("bed", 4.6, 0.95, "y+"), ("night", 7.2, 0.95, 8.7, 2.45), ("desk", 10.03, 2.95, 12.03, 6.45), ("dresser", 8.0, 11.28, 10.4, 12.78),
                   ("bed", 25.4, 26.07, "y-"), ("desk", 28.25, 16.0, 30.25, 20.0), ("dresser", 21.11, 16.5, 22.61, 19.5),
                   ("couch", 9.4, 19.5, 12.4, 26.5, "x+"), ("tv", 1.1, 21.8, 2.5, 26.3), ("ctable", 5.0, 22.3, 7.0, 25.7), ("table", 4.0, 13.6, 9.0, 16.6)],
@@ -113,7 +113,7 @@ LV = {
                    (2, (11.2, 7.75), "New wall 11 in. inside the old one; old wall out. Tub valve at this end; access panel AP on the bedroom side, kept clear of furniture."),
                    (3, (16.3, 2.2), "2x6 wet wall with drain stack S (circle). Chimney base removed; patch the floor."),
                    (4, (2.5, 11.7), "New closet for bedroom 1, 4'-7\" bifold."),
-                   (5, (22.2, 4.7), "Laundry / mechanical (the old bath): air handler AH-A (20-1/4 in. wall-mount cabinet on its sealed return box; the return duct drops at its south front corner), 50-gal electric tank in a 24 in. pan and stacked washer-dryer along the south wall, 30 in. clear in front on a 3'-8\" aisle. New electrical panel on the outside wall, 30 x 36 in. kept clear. 5/8 in. type X board. No sink. WH-A, 58-7/8 in. tall on its 6 in. stand (no vent), clears the 7'-0\" ceiling; check the ducts over it."),
+                   (5, (22.2, 4.7), "Laundry / mechanical (the old bath): air handler AH-A (20-1/4 in. wall-mount cabinet on its sealed return box; the return duct drops at its south front corner), 50-gal electric tank in a 24 in. pan and stacked washer / ventless dryer (33 in. deep space) along the south wall, 30 in. clear in front on a 3'-7\" aisle. New electrical panel on the outside wall, 30 x 36 in. kept clear. 5/8 in. type X board. No sink. WH-A, 58-7/8 in. tall on its 6 in. stand (no vent), clears the 7'-0\" ceiling; check the ducts over it."),
                    (6, (22.3, 10.45), "New 3'-0\" solid door (34 in. clear): a 27 in. washer, the air handler and the water heater fit through. It opens back against the north wall. Hall wall rebuilt in one straight line; hall 3'-0\" clear."),
                    (7, (28.75, 6.3), "Bath 2, private to bedroom 2 (the old laundry): toilet, 36 in. vanity; the old storage closet becomes the 60 in. tub alcove, 2x6 wet wall, access panel AP on the laundry side. Door opens back against the outside wall. The old electrical panel here is removed."),
                    (8, (31.6, 5.8), "Old laundry outside door closed up and insulated (patch outside)."),
@@ -121,7 +121,7 @@ LV = {
                    (10, (17.15, 14.85), "Old furnace closet becomes bedroom 2's closet: 2'-4\" bifold cut in from the bedroom, in the closet's north wall. The fridge stands against the other side of its west wall; that wall stays."),
                    (11, (25.0, 14.2), "Bedroom 2 entrance: new 2'-6\" door from the hall; it can fold back flat against the wall. Wall each side not in the scan: verify."),
                    (12, (27.3, 17.4), "Old closet walls removed: bedroom 2 is one room, and bath 2 opens straight off it."),
-                   (13, (29.1, 25.0), "Small high basement window only (photo): not an escape window. Bedroom 2 needs a larger window or an outside door."),
+                   (13, (29.1, 25.0), "Existing window (photo): accepted as is by the code official (owner, Dec 2026)."),
                    (14, (29.1, 22.6), "Door on this wall: closet or outside door? Verify."),
                    (15, (31.6, 1.2), "Meter socket outside this corner (owner). New feeders run from it to the new panel in each flat."),
                    (16, (2.6, 17.6), "Flat entrance. Every door is new and drawn with its swing; check each on site."),
@@ -187,7 +187,7 @@ LV = {
                 ("tub", 5.27, 14.36, 7.77, 19.11, True), ("wc", 9.02, 14.36, "y+", True), ("van", 10.27, 14.36, 12.27, 16.11, True),
                 ("fridge", 19.9, 18.22, 22.9, 20.72), ("dw", 22.9, 18.64, 24.9, 20.72), ("base", 24.9, 18.64, 25.9, 20.72), ("sinkbase", 25.9, 18.64, 28.9, 20.72), ("base", 28.9, 18.64, 31.06, 20.72),
                 ("base", 28.98, 17.7, 31.06, 18.64), ("range", 28.9, 15.2, 31.06, 17.7),
-                ("washer", 17.2, 11.76, 19.45, 14.3), ("dryer", 19.45, 11.76, 21.7, 14.3),
+                ("washer", 17.2, 11.76, 19.45, 14.51), ("dryer", 19.45, 11.76, 21.7, 14.51),     # 33 in. deep spaces: ventless dryer 32-1/4 in. (owner, 20 Dec 2026)
                 ("furnace", 12.505, 6.29, 14.1925, 8.71), ("wh", 15.23, 7.13), ("panel", 16.0, 11.8, 16.0, 13.05, -1, -0.3)],   # AH-B: 20-1/4 in. air handler against the west wall, its front at y 8.71, return drop on the closet's front wall (b390_mr.RET); 22 in. tank in a 24 in. pan (x 14.19 to 16.27) beside it
             furn=[("bed", 0.05, 7.2, "x+"), ("night", 0.05, 9.8, 1.55, 11.3), ("desk", 1.0, 11.81, 5.0, 13.81), ("dresser", 0.05, 0.54, 1.55, 3.54),
                   ("bed", 0.05, 24.89, "x+"), ("night", 0.05, 20.85, 1.55, 22.35), ("desk", 11.0, 25.39, 15.0, 27.39), ("dresser", 0.05, 14.6, 1.55, 17.6),      # bedroom 1: bed along the outside wall, before the projection
@@ -207,7 +207,7 @@ LV = {
                    (11, (8.0, 20.4), "Access panel AP for the tub valve: keep clear of furniture."),
                    (12, (11.6, 20.6), "Bedroom 1 door: existing opening, 2'-4\" door (the most that fits)."),
                    (13, (16.6, 19.3), "Bedroom 1's closet, as today: about 2'-11\" x 3'-3\", under the top of the upper flat's stair (8 ft and up). Verify (scanned through the door). New 2'-6\" bifold."),
-                   (14, (19.45, 16.6), "Washer and dryer stay in the open recess. Doors do not fit: the 3'-4\" passage would drop under 36 in."),
+                   (14, (19.45, 16.6), "Washer, ventless dryer: 33 in. deep. No doors: the 3'-4\" passage would drop under 36 in."),
                    (15, (31.4, 7.8), "Flat entrance (existing: verify size and swing)."),
                    (16, (31.3, 5.7), "Shape from the 3D scan (the phone-scan plan missed it or drew it at an angle): verify. Angled bay, a window each side of the door."),
                    (16, (30.3, 12.6), ""), (16, (20.2, 10.4), ""),
@@ -237,11 +237,12 @@ LV = {
                                (20.6, 20.2, 21.0, 24.0), (20.0, 20.2, 20.6, 22.5), (23.75, 13.75, 24.1, 15.05), (23.75, 17.55, 24.1, 27.1)]),                                            # wall between the stair flights; Room B wall
             floor=[(0.05, 0.2, 31.2, 27.1)],
             win=[(5.5, -0.13, 8.05, 0.2), (21.95, -0.13, 24.95, 0.2), (-0.28, 8.5, 0.05, 10.7), (-0.28, 16.15, 0.05, 18.65), (31.2, 5.0, 31.53, 7.6), (31.2, 19.4, 31.53, 21.6)],
-            ap=[(9.4, 24.55, 9.4, 25.45, -1)],
+            ap=[(9.94, 24.5, 9.94, 25.4, -1)],          # tub valve access: in the back of the kitchen base cabinet by the boxed chase (owner, 11 Dec 2026)
             stairs=[(21.0, 21.0, 23.75, 24.0, "y+", "UP", 0.75), (17.35, 24.0, 23.75, 27.1, "x-", "", 0), (17.35, 22.5, 20.6, 24.0, "y-", "UP", 0.75), (16.7, 19.7, 20.0, 22.5, "y+", "DN", 0.64)],
             above=[(17.35, 18.8, 20.6, 22.5, "attic stair\nabove")],
             demo=[(17.83, 0.75, 18.17, 5.75), (17.83, 9.6, 18.17, 13.3), (16.3, 13.28, 19.97, 13.77), (25.15, 13.28, 30.15, 13.77),
-                  (2.9, 13.28, 12.4, 13.77), (15.63, 3.48, 17.87, 3.82)],          # centre wall between kitchen and living room; coat closet back wall
+                  (2.9, 13.28, 12.4, 13.77), (15.63, 3.48, 17.87, 3.82),          # centre wall between kitchen and living room; coat closet back wall
+                  (7.68, 23.28, 7.97, 25.45), (7.97, 23.28, 9.94, 23.57)],         # the pantry closet's walls and door (owner, 11 Dec 2026: pantry removed)
             beams=[(2.9, 13.525, 15.0, 13.525, "NEW BEAM OVER")], posts=[(2.7, 13.525), (15.2, 13.525)],
             new=[Hh(8.765, 15.65, 20.57), V(20.4, 8.6, 13.3), Hh(11.135, 23.43, 31.2), V(23.6, 10.97, 13.3), Hh(6.035, 15.65, 17.85),      # the chase is the chimney's own place, y 6.2 to 8.6, under the attic shaft
                  V(18.0, 6.0, 8.6, 0.3), V(15.5, 5.3, 8.9, 0.3), (15.35, 1.35, 15.65, 3.35)],
@@ -259,15 +260,14 @@ LV = {
                    room("306", "Hall", "hall", [(15.0, 13.75, 23.75, 17.1), (16.7, 17.1, 23.75, 19.7), (20.0, 19.7, 23.75, 21.0)], "3'-4\" wide", "7'-5\"", (18.2, 16.2)),
                    room("312", "Stair", "stair", [(16.7, 19.7, 23.75, 27.1)], "", "", (20.5, 18.4)),
                    room("307", "Mechanical", "mech", [(15.65, 8.93, 20.23, 13.3)], "4'-7\" x 4'-4\"", "", (19.2, 12.75), True, disp="MECH.", compact=True, plansize=False),
-                   room("308", "Laundry", "laundry", [(7.2, 18.4, 9.94, 23.0)], "", "", (6.0, 19.5)),
                    room("309", "Closet (BR 3)", "closet", [(15.65, 0.2, 17.85, 5.87)], "", "", (16.75, 4.6), True),
                    room("314", "CHASE", "closet", [(15.65, 6.2, 17.85, 8.6)], "", "", (16.5, 6.6)),
-                   room("310", "Closet (BR 4)", "closet", [(23.77, 11.3, 31.2, 13.3)], "", "", (25.6, 12.3), True),
-                   room("313", "Pantry", "closet", [(7.95, 23.55, 9.94, 25.45)], "", "", (8.75, 24.1))],
+                   room("310", "Closet (BR 4)", "closet", [(23.77, 11.3, 31.2, 13.3)], "", "", (25.6, 12.3), True)],
             fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 20.3, 12.15, 22.3, True), ("wc", 16.0, 23.25, "x-", True),
                 ("base", 0.05, 25.02, 2.13, 27.1), ("dw", 2.13, 25.02, 4.13, 27.1), ("sinkbase", 4.13, 25.02, 7.13, 27.1), ("base", 7.13, 25.02, 7.7, 27.1),
                 ("base", 0.05, 23.02, 2.13, 25.02), ("range", 0.05, 20.52, 2.22, 23.02), ("base", 0.05, 16.3, 2.13, 20.52), ("fridge", 0.05, 13.8, 2.88, 16.3),
-                ("washer", 7.2, 18.4, 9.9, 20.7), ("dryer", 7.2, 20.7, 9.9, 23.0), ("furnace", 15.9725, 9.3, 17.66, 11.72), ("wh", 19.0, 10.2),
+                ("wdstack", 7.15, 18.4, 9.9, 20.7), ("base", 7.7, 20.75, 9.9, 25.45),          # W/D-C stacked (33 in. deep space: ventless dryer 32-1/4 in.), then one 36 in. top to the boxed chase
+                ("furnace", 15.9725, 9.3, 17.66, 11.72), ("wh", 19.0, 10.2),
                 ("panel", 15.35, 1.75, 15.35, 2.95, -1), ("xequip", 24.9, 24.9, 31.0, 26.9, "")],
             furn=[("couch", 0.25, 1.4, 3.25, 8.4, "x-"), ("tv", 13.95, 5.6, 15.35, 9.8), ("ctable", 6.0, 3.3, 8.0, 6.7), ("table", 5.5, 9.6, 10.5, 12.6),
                   ("bed", 31.2, 5.6, "x-"), ("night", 29.7, 8.3, 31.2, 9.8), ("desk", 19.9, 0.2, 23.9, 2.2), ("dresser", 25.5, 0.2, 28.5, 1.7),
@@ -283,10 +283,10 @@ LV = {
                    (7, (25.25, 18.2), "Bedroom 4 (old Room B) is 7'-1\" wide: a queen fits with a 2'-1\" aisle. The furnace and water heater here today (dashed) go. Existing door opening."),
                    (7, (25.5, 23.4), ""),
                    (8, (12.2, 18.55), "Bath 1 stays, all new: 60 in. tub, toilet and 21 in. vanity in today's positions. 2'-8\" door opens back against the wall."),
-                   (9, (11.3, 26.0), "Tub valve at this end; access panel AP in the pantry. The wall between is about 11 in. thick: open it from the pantry side first."),
+                   (9, (11.3, 26.0), "Tub valve here, 28 in. up; access panel AP in the back of the kitchen base by the chase: open it from the kitchen."),
                    (10, (8.9, 26.4), "Closed-in box, not opened, over the boxed-out section in the middle flat's bedroom 1: likely a drain and vent stack or an old flue. Keep it."),
-                   (11, (6.2, 24.1), "Pantry closet (existing): door and shelves to verify."),
-                   (12, (6.2, 21.9), "Washer and dryer stay side by side here, as today."),
+                   (11, (6.2, 24.1), "Pantry removed (owner): one 36 in. counter to the chase."),
+                   (12, (6.2, 21.9), "W/D-C stacked, ventless dryer: 33 in. deep space."),
                    (13, (13.1, 2.35), "New panel on the living room wall; 30 x 36 in. kept clear, no furniture here. The meter corner is outside bedroom 3, about 16 ft along this side. Old panel not found in the video."),
                    (14, (22.4, 19.6), "Stairs, existing. Down to the entrance: 16 risers. Up to the attic: 5 risers, a landing 3'-7\" up, then 8 risers over the stair down; about 8 1/2 in. each."),
                    (15, (19.5, 28.35), "Attic stair landing. The window on this wall is at the landing below, under this floor."),
@@ -939,6 +939,7 @@ def clarity(fig, ax, fl=None, bg=None, pad=1.0):
             for og, on, ok in obs:
                 if gid.startswith("keynote") and (ok == "tub" or ok == "lead:" + gid[8:]): continue
                 if gid.startswith("dim:") and (ok == gid or ok == "tub"): continue
+                if gid == "ap" and on == "fixture base": continue          # an access panel in the back of a base cabinet (A-103 note 9): its tag is on the cabinet
                 if og.intersects(shp):
                     out.append(f"{nm} is on {on}")
     return out

@@ -163,6 +163,10 @@ def plan_sheet(pdf, number, fl):
             patch(ax, sh, fc="white", ec=SUP, lw=.55, zorder=8.7 if fl != 6 else 8.7); block.append(sh.buffer(.04)); branch_shapes[id(rg)] = sh
     for rg in D["regs"]:                                          # high sidewall register: on the wall face, arrow = throw
         patch(ax, rg["shape"], fc="white", ec=SUP, lw=.85, zorder=9.5)
+        if rg.get("kind") == "ceil":                              # ceiling register: a box with an X, no throw arrow
+            x0_, y0_, x1_, y1_ = rg["shape"].bounds
+            for a0_, a1_ in (((x0_, y0_), (x1_, y1_)), ((x0_, y1_), (x1_, y0_))): ax.plot([a0_[0], a1_[0]], [a0_[1], a1_[1]], color=SUP, lw=.45, zorder=9.6)
+            block.append(rg["shape"].buffer(.04)); continue
         p, n, u, w = rg["p"], rg["n"], rg["u"], rg["w"]
         for k_ in (-.25, 0, .25):
             q0 = (p[0] + u[0] * w * k_, p[1] + u[1] * w * k_); ax.plot([q0[0], q0[0] + n[0] * .28], [q0[1], q0[1] + n[1] * .28], color=SUP, lw=.4, zorder=9.6)
@@ -336,7 +340,7 @@ def keynotes(fl, D):
                 ("R-C1 high on the living-room wall, straight through into the return box under AH-C. R-C2 is in the attic stair hall (M-104).", r1["p"], None),
                 (LS_NOTE[5], lsend, None),
                 ("Bath fan: 4 in. duct to a small cap on the west wall (fine there; nothing big on that side). The dryer is ventless: no duct.", fan["cap"] if fan else None, None),
-                ("Supply ducts stay under the attic rooms (inside the insulation). The kitchen branch passes under the eave floor: R-8 insulated duct there.", kit["p"] if kit else None, (8.0, 10.0) if not kit else None),
+                ("Supply ducts stay under the attic rooms (inside the insulation). The kitchen's supply is a ceiling register (the pantry wall it was on is gone, owner 11 Dec 2026); its branch passes under the eave floor: R-8 insulated duct there.", kit["p"] if kit else None, (8.0, 10.0) if not kit else None),
                 (f"Two zones, one air handler and one heat pump: MD-1 on this floor's trunk (zone 1, T1); MD-2 and MD-3 on the two attic ducts off the plenum (zone 2, T2 upstairs; M-104). All three 24 V, in this closet's ceiling. Bypass BP-C ({mq.bypass('C')['d']} in. barometric, about {mq.bypass('C')['cfm']} CFM) from the plenum to the return, in this closet: it takes the air the attic cannot when only T2 calls.", D["dampers"][0]["p"] if D.get("dampers") else None, None)]
     tg = next((j for j in D["jumps"] if j["kind"] == "wall"), None); r2 = next((rt for rt in D["rets"] if rt["name"] == "R-C2"), None)
     fan = next((x_ for x_ in D["exh"]), None)
@@ -348,7 +352,7 @@ def keynotes(fl, D):
 
 
 LEG = [("trunk", SUPF, "Supply trunk 14 x 8 in., to scale, in the joist space"), ("br", SUP, "Supply branch, round, to scale; size on the run"),
-       ("reg", SUP, "Supply register HIGH ON THE WALL, top 6 in. below the\nceiling; arrow = throw. Tag and CFM: schedule M-003"),
+       ("reg", SUP, "Supply register HIGH ON THE WALL, top 6 in. below the\nceiling; arrow = throw (box with an X: ceiling register). M-003"),
        ("ret", RET, "Return filter grille in the wall, box behind; duct dashed"),
        ("tg", RET, "TG: transfer grilles through the wall (bedroom high,\nhall low); J: jump duct between two wall grilles"),
        ("exh", EXH, "Exhaust: bath fan EF (ceiling), range hood RH"),
@@ -576,8 +580,9 @@ def dist_sheet(pdf):
         rows = [["Tag", "Room", "CFM", "Zone", "Register", "Duct", "Fed by", "Throw"]]
         for rg in sorted(D["regs"], key=lambda rg: int(rg["tag"].split(k)[1])):
             r = mr.room_of(rg["fl"], rg["room"]); nm = f"{r['no']} {r['name'].split(' (')[0]}"[:20] + (f" (from {rg['host']})" if rg.get("host") else "")
-            rows.append([rg["tag"], nm, f"{rg['cfm']:.0f}", {1: "1", 2: "2 (MD)"}.get(rg.get("zone"), ""), f"{rg['g']} high wall", f"{rg['d']} in. Ø",
-                         ("stack " if rg["fl"] == 6 else "boot ") + rg["stack"].replace(" ", ""), f"{rg['throw']:.0f} ft"])
+            cl_ = rg.get("kind") == "ceil"
+            rows.append([rg["tag"], nm, f"{rg['cfm']:.0f}", {1: "1", 2: "2 (MD)"}.get(rg.get("zone"), ""), f"{rg['g']} " + ("ceiling" if cl_ else "high wall"), f"{rg['d']} in. Ø",
+                         "ceiling boot" if cl_ else ("stack " if rg["fl"] == 6 else "boot ") + rg["stack"].replace(" ", ""), "4-way" if cl_ else f"{rg['throw']:.0f} ft"])
         for x in s["rooms"]:
             if "via" in x and x["r"]["kind"] == "bath":
                 rows.append(["-", f"{x['r']['no']} {x['r']['name'].split(' (')[0]}", "-", "", "none: door undercut", "", "air from bedroom", ""])
@@ -900,7 +905,7 @@ def iso(bg, k, fls, box_, num):
         pth = rg.get("path", [])
         if len(pth) < 2: continue
         bg.plot([T(x, y, zc)[0] for x, y in pth], [T(x, y, zc)[1] for x, y in pth], color=SUP, lw=.9, zorder=5)
-        e_ = pth[-1]; zr = (FLZ[rg["fl"]] + (7.17 if rg["fl"] == 6 else ZC[rg["fl"]] - .75))
+        e_ = pth[-1]; zr = (FLZ[rg["fl"]] + (7.17 if rg["fl"] == 6 else ZC[rg["fl"]] - (.45 if rg.get("kind") == "ceil" else .75)))
         bg.plot([T(*e_, zc)[0], T(*e_, zr)[0]], [T(*e_, zc)[1], T(*e_, zr)[1]], color=SUP, lw=.9, zorder=5)
         x_, y_ = T(*e_, zr); bg.add_patch(Rectangle((x_ - .035, y_ - .025), .07, .05, fc="white", ec=SUP, lw=.6, zorder=6))
         bg.text(x_ + .06, y_ - .07, rg["tag"], fontsize=3.7, color=SUP, ha="left", va="center", zorder=7, path_effects=HALO)

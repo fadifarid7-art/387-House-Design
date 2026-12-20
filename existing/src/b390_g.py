@@ -37,7 +37,8 @@ def cover(pdf):
         "2  Remove the chimney from the roof down to the lower flat (confirmed by the owner's photo). Patch roof, floors and ceilings.",
         "3  Lower flat: build bath 2 (room 106); move bedroom 1's wall 9 in.; new closet; mechanical closet 109.",
         "4  Middle flat: build bath 2 (room 206) in the south half of the hall and the chimney space; re-frame bedroom 2's door; new closet; mechanical closet 208.",
-        "5  Upper flat main floor: bedroom 3 with a new closet; bedroom 4 (where the old furnace stands) with a door and a new closet; mechanical closet 307.",
+        "5  Upper flat main floor: bedroom 3 with a new closet; bedroom 4 (where the old furnace stands) with a door and a new closet; mechanical closet 307;",
+        "   the pantry closet comes out: the kitchen's north run is a stacked washer / dryer and one counter to the boxed chase (owner, 11 Dec 2026).",
         "6  Attic: private bath A for bedroom 1 and private bath B for bedroom 2; move bedroom 2's door; two closets.",
         "7  All new in every flat, all electric: electrical service, panel and wiring; heat pump and air handler with ducts to every room; electric water heater;",
         "   water, drain and vent piping; 7 baths; 3 kitchens with cabinets and appliances in their present positions; insulation, board, doors, trim and finishes."], fs=6.4, lh=0.165)
@@ -52,7 +53,7 @@ def cover(pdf):
         "D  The lower flat's position under the other floors is good to about 12 in. Set out the drain stack on site from the floors above.",
         "E  Walls with an amber edge were missed by the scan and are drawn in to close the outline.",
         "F  The lower flat's living room and kitchen floor is 1'-5\" lower than the rest of that flat. Ceilings there are 6'-10\" to 7'-6\".",
-        "G  Lower flat: bedroom 2 has only a small high basement window and bedroom 1 shows none in the scan. Bedrooms need an escape window or door: resolve first.",
+        "G  Lower flat bedroom windows: existing, accepted as they are by the code official (owner, Dec 2026).",
         "H  Bedroom windows must open at least 5.7 sf clear, 24 in. high and 20 in. wide, sill no more than 44 in. up. Sizes were not readable in the scan.",
         "I  Fire separation between the flats (walls, floors, and around the new stack and ducts) is to be kept or restored: 5/8 in. type X board, firestop every penetration."], fs=6.4, lh=0.165)
     b.text_block(bg, 0.6, y - 0.05, "General notes", [
@@ -70,7 +71,7 @@ def cover(pdf):
     bg.text(8.9, 9.45, "SHEET INDEX", fontsize=6.6, fontweight="bold", color=INK, va="center")
     ye = table(bg, 8.9, 9.3, [0.7, 3.5], [["Sheet", "Title"]] + [[a, t] for a, t in INDEX], fs=5.4, rh=0.14)
     b.text_block(bg, 8.9, ye - 0.3, "Open items the trade checks raised", [
-        "1  Lower flat bedrooms need an escape window or outside door (A-101).",
+        "1  Lower flat bedroom windows: existing, accepted by the code official (owner, Dec 2026); no change (A-101).",
         "2  Panels: 200 A, 40 spaces, mains " + "/".join(str(q_.MAIN[k]) for k in "ABC") + " A (E-002); 30 x 36 in. clear",
         "   in front of all three (E-005 to E-007).",
         "3  Internet: confirm where the provider brings its line (E-004).",
@@ -122,13 +123,15 @@ def schedules(pdf):
          ["Upper", "Refrigerator", "30 in. wide x 30 in. deep space (36 in. does not fit)", "beside the window"],
          ["Upper", "Electric range", "30 in.", "replaces the gas range (all electric); hood ducted out"],
          ["Upper", "Base cabinets, sink, dishwasher", "L-shape: 36 in. sink base, 24 in. DW, 6 ft of base", "kitchen is 7'-2\" wide: 5 ft clear in front"],
-         ["All", "Washer + ventless dryer", "27 in. each; dryer 32-1/4 in. deep, 39 in. high", "lower: stacked, KSTK4; B, C: A-102 / 103"],
+         ["Upper", "North run (pantry out)", "W/D-C stacked, then one 36 in. top 4'-8\" to the chase", "joins the sink run (an L); tub AP in its back"],
+         ["All", "Washer + ventless dryer", "27 in. wide, 33 in. deep space (dryer 32-1/4 in.)", "A, C stacked (KSTK4); B side by side"],
          ["All", "Wall cabinets", "12 in. deep, 30 in. high over the base runs", "18 in. above the counter; hood over range"]]
-    table(bg, 7.0, y - 0.25, [0.6, 1.3, 2.5, 1.9], k, fs=5.4, rh=0.17)
-    b.text_block(bg, 0.6, yd - 0.3, "Bedrooms: what fits", [
-        "Every bedroom is drawn with a queen bed (5'-0\" x 6'-8\"), a desk (2'-0\" x 4'-0\", or 2'-0\" x 3'-0\" where noted) and a closet.",
-        "Bedroom 4 (upper flat, 7'-6\" wide) and lower flat bedroom 2 are the tightest: the bed goes against a wall with one side clear.",
-        "Bedroom 1 in the attic keeps its existing 2'-0\" doorway: check that the bed and mattress can be carried in, or use a split box spring."], fs=6.2, lh=0.16)
+    yk = table(bg, 7.0, y - 0.25, [0.6, 1.3, 2.5, 1.9], k, fs=5.4, rh=0.17)
+    b.text_block(bg, 7.0, yk - 0.3, "Bedrooms: what fits", [                       # under the kitchen table (below the door table it ran off the sheet)
+        "Every bedroom is drawn with a queen bed (5'-0\" x 6'-8\"), a desk (2'-0\" x 4'-0\", or 2'-0\" x 3'-0\"",
+        "where noted) and a closet. Bedroom 4 (upper flat, 7'-6\" wide) and lower flat bedroom 2 are the tightest:",
+        "the bed goes against a wall with one side clear. Bedroom 1 in the attic keeps its existing 2'-0\" doorway:",
+        "check that the bed and mattress can be carried in, or use a split box spring."], fs=6.2, lh=0.16)
     b.save(fig, "A-601", pdf)
 
 

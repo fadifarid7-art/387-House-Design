@@ -231,11 +231,12 @@ def plan4():
 
 
 def plan5():
-    P, S, p, s, T, tubs = base(5); B1, HL, MC, C9, KT, LR, PN = (rm(5, n) for n in ("305", "306", "307", "309", "302", "301", "313"))
-    (TV1, TD1, t1), = tubs; TV1 = (TV1[0], 25.2)          # valve 8 in. toward the apron: inside the pantry AP (y 24.55 to 25.45); glued waste and overflow
+    P, S, p, s, T, tubs = base(5); B1, HL, MC, C9, KT, LR = (rm(5, n) for n in ("305", "306", "307", "309", "302", "301"))
+    (TV1, TD1, t1), = tubs; TV1 = (TV1[0], 25.2)          # valve 8 in. toward the apron, 28 in. up: AP in the back of the kitchen base by the chase (y 24.5 to 25.4;
+                                                          # owner, 11 Dec 2026: pantry out); glued waste and overflow
     w1, v1 = fxs(5, "wc")[0], fxs(5, "van")[0]; f1, l1 = flange(w1), mid(v1)
-    wh, fu, wa, sk, dw = fxs(5, "wh")[0][1:], fxs(5, "furnace")[0], fxs(5, "washer")[0], fxs(5, "sinkbase")[0], fxs(5, "dw")[0]
-    tw, xm, ks, s3, s4, fd = (KT[2] + B1[0]) / 2, B1[0] + 0.25, mid(sk), S3[5], S4[5], (wh[0] + 0.65, MC[3] - 1.7)     # tw: the 11 in. wall between bath 1 and pantry / laundry
+    wh, fu, wa, sk, dw = fxs(5, "wh")[0][1:], fxs(5, "furnace")[0], fxs(5, "wdstack")[0], fxs(5, "sinkbase")[0], fxs(5, "dw")[0]   # wa: W/D-C, stacked
+    tw, xm, ks, s3, s4, fd = (KT[2] + B1[0]) / 2, B1[0] + 0.25, mid(sk), S3[5], S4[5], (wh[0] + 0.65, MC[3] - 1.7)     # tw: the 11 in. wall between bath 1 and the kitchen
     wb = (tw, mid(wa)[1])
     # drains, in the floor framing over the middle flat: bath 1 (a wet-vented group), the washer and the kitchen sink + DW to S2; FD-C to S1, jogging
     # clear of the feeder rise where it enters the chase
@@ -272,10 +273,10 @@ def plan5():
     s("lead", tw, B1[1] + 0.8, S3[5][0] + 0.42, HL[1] + 2.75, "S3 2\" vent from below: offset\nin this floor (the kitchen\nwall is gone), up this wall,\njoins the S2 vent in the attic\nfloor, above every fixture", "V", "m", "left")
     s("lead", S1[0], S1[1], C9[0] - 0.5, S1[1] - 1.4, "S1 3\" (stack S), VR 2\" and the attic\nH+C risers in the chase; FD-C on S1", "D", "m", "right")
     s("lead", s4[0], s4[1], s4[0] + 1.1, s4[1] - 2.5, "S4 2\" vent up in\nthe stair wall", "V", "m", "center")
-    s("lead", TV1[0] + 0.12, TV1[1], 11.0, 28.0, "tub valve offset 8 in. toward the apron,\ninside the pantry AP; glued waste and\noverflow, no slip joints (IPC 405.8)", "K", "m", "left")
+    s("lead", TV1[0] + 0.12, TV1[1], 11.0, 28.0, "tub valve 8 in. toward the apron, 28 in.\nup; AP in the back of the kitchen base\nby the chase. Glued waste and overflow,\nno slip joints (IPC 405.8)", "K", "m", "left")
     T(xb - 0.15, B1[1] + 1.2, "1/2\" H+C", "C", "m", "right"); T((xk + fu[1]) / 2 + 2.6, yth + 0.12, "3/4\" H+C in the ceiling", "C", "m", "center", "bottom")
     T(xk + 0.15, wa[2] - 1.0, "3/4\"\nH+C", "C", "m", "left"); s("lead", xa, 7.75, xa - 0.85, 7.85, "3/4\" H+C up\nto the attic", "C", "m", "right")
-    s("lead", wb[0], wb[1], xkh - 0.25, wa[2] + 0.3, "washer box in the 11 in.\nwall: 1/2\" H+C, HA;\n2\" standpipe to S2 (the\ndryer's drain hose too)", "C", "m", "right")
+    s("lead", wb[0], wb[1], xkh - 0.25, wa[2] + 0.3, "W/D-C washer box in the\n11 in. wall: 1/2\" H+C, HA;\n2\" standpipe to S2 (+ the\nventless dryer's drain hose)", "C", "m", "right")
     T(KT[0] + 2.35, sk[2] - 0.2, "1/2\" H+C up through the cabinet\nfloor. Sink: 1-1/2\" trap, 2\" drain\nbelow the floor to S2; vent to the\nstack vent, or an AAV. DW: hot off\nthe sink stop; drain to the sink\ntailpiece with a high loop.", "D", "m", "left", "top")
     s("lead", wh[0] - 0.4, wh[1] + 0.55, MC[2] + 1.9, MC[1] - 1.3, MCTAG % "WH-C, AH-C, FD-C in closet 307", "K", "m", "left")
     # enlarged plan only
@@ -416,7 +417,7 @@ NOTES = {
                         "FD-B west of the chase", "(trapped, vented) takes PD, T&P, CD (pump)", "and the flush hose. Closet 208: louvered",
                         "doors (a receptor needs a ventilated space,", "IPC 802.4). No gas: all electric."]), KITCH, COMMON],
     5: [("This level", ["Everything is new. Bath 1 (305): wet-vented", "group to S2 in the old closed-in box (A-103", "note 10); tub valve 8 in. toward the apron,",
-                        "inside the pantry AP. Washer, kitchen sink", "+ DW: 2 in. to S2 in the floor. Bath 1 and", "washer vents go up the 11 in. wall. S1, VR",
+                        "28 in. up; its AP in the back of the kitchen", "base by the chase. W/D-C (stacked), sink", "+ DW: 2 in. to S2 in the floor. Bath 1 and", "washer vents go up the 11 in. wall. S1, VR",
                         "and the attic risers pass through the chase;", "S3's vent offsets in this floor (the kitchen", "wall is gone). Firestop at floor and ceiling.",
                         "One heater serves this floor and the attic:", "WH-C, 55 gal electric, own leak shutoff; its",
                         "26 in. pan clears the walls by 2 in. and the", "air handler by 3 in. Working space 30 in.: x 17.0", "to 19.45, past FD-C, out the doors. Closet 307:",
@@ -620,7 +621,8 @@ def notes_sheet(pdf):
         "bath 2, its washer, FD-B and FD-C. Lower bath 1, washer, FD-A:", "the building drain by S1's base (IPC 704.3). S2 (old box: if it", "is a flue, S2 moves; 45s in the lower ceiling to the pier box,",
         "its CO behind an access plate): upper bath 1, kitchen, washer. S3: middle",
         "bath 1. S4: middle and lower kitchens. Lower bath 2: its own", "line to the building drain. Water: PEX, 3/4 in. trunks.",
-        "Middle bath 2: its wall kit is never cut; the tub valve is reached", "from the chase, 22 x 22 in. AP in closet 208's recess (A-102 n. 2)."])
+        "Middle bath 2: its wall kit is never cut; the tub valve is reached", "from the chase, 22 x 22 in. AP in closet 208's recess (A-102 n. 2).",
+        "Upper bath 1: valve 28 in. up, AP in the back of the kitchen base", "by the chase (pantry removed: A-103 n. 9, 11). W/D-C stacked:", "its washer box takes the ventless dryer's drain hose."])
     TB(yg - 0.03, "There now (to be removed) · not known", [
         "Three 40 gal heaters (no pans, expansion tanks or full T&P pipes),", "S-traps, all old piping, the gas meters (Mountaineer Gas). Not", "known: joists; where the water service and sewer are (crawl space?)."])
     heater_detail(bg, 9.85, 1.95)

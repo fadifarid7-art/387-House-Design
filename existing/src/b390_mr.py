@@ -54,6 +54,9 @@ TSTAT = {3: (3.0, 13.12, (0, 1)), 4: (11.3, 13.55, (0, -1)), 5: (23.75, 18.6, (-
 CAPS = {3: dict(N=None, S=8.0, E=0.0, W=0.0), 4: dict(N=0.0, S=0.0, E=6.0, W=0.0), 5: dict(N=0.0, S=0.0, E=6.0, W=0.0)}
 BELOW_GRADE = {3: lambda p, s: s in ("N", "W") and p[0] > 21.0}     # lower flat north end (bedroom 2): north and west walls against earth
 HOST = {(4, "202"): "201", (5, "302"): "301"}
+# owner, 11 Dec 2026: the upper flat's pantry closet is removed. Its wall carried the kitchen's high-wall register; the kitchen has no free wall left
+# (counters, the stacked W/D, windows, the open side), so its supply is a CEILING register over the same spot, fed in the attic floor framing above.
+CEIL_REG = {(5, "302"): (6.8, 23.9)}
 CHASE_ROOMS = {4: ("214",), 5: ("314",), 6: ("408",)}
 # attic: where the ceiling is too low for a high wall register (the slopes): the bath alcoves under the east slope, and the west slope
 ATTIC_LOW = unary_union([box(11.0, 5.5, 22.7, 9.0), box(-1.0, 19.8, 32.0, 22.0)])         # pipe chases: no grille boots in their walls  # kitchens with every wall taken by cabinets, windows or openings: fed from the open living room
@@ -507,6 +510,14 @@ def layout(space):
         R = room_shape(r); got = []
         rets_here = [rt_["p"] for rt_ in out["rets"] if rt_["fl"] == fl and rt_["room"] == r["no"]]
         host = room_of(fl, HOST[(fl, r["no"])]) if (fl, r["no"]) in HOST else None
+        if (fl, r["no"]) in CEIL_REG:                                # a ceiling register (no wall for it): long side along y
+            cx, cy = CEIL_REG[(fl, r["no"])]; a_, b2 = [int(v) / 12 for v in sz.split("x")]
+            shp = box(cx - b2 / 2, cy - a_ / 2, cx + b2 / 2, cy + a_ / 2); items.append((shp, fl)); items.append((shp.buffer(.5), fl))
+            tags[FLAT[fl]] = tags.get(FLAT[fl], 0) + 1
+            out["regs"].append(dict(p=(cx, cy), n=(0.0, 0.0), u=(0.0, 1.0), w=a_, th=0.0, cfm=c_, cfm_size=cmax, d=mq.round_duct(cmax),
+                                    g=sz, stack=stack, room=r["no"], flat=k, fl=fl, floor=False, kind="ceil", shape=shp, throw=0.0, faces_out=False, back="ceiling", bno=None,
+                                    tag=f"S-{FLAT[fl]}{tags[FLAT[fl]]}", feed="boot down through the ceiling", host=None))
+            continue
         for pi in range(n):
             best = None
             for rm, ok_back, pen in ((r, ("interior",), 0.0), (r, ("interior", "exterior", "none"), 4.0)) + (((host, ("interior", "none"), 1.0),) if host else ()):
@@ -572,7 +583,7 @@ def layout(space):
         path = corners(g, cells, (a.x, a.y), tip); rg["zone"] = 2 if zone2 else (1 if FLAT[fl] in mq.ZONES else None)
         rg["path"] = path; g.occupy(path)
     for rg in out["regs"]:
-        g.occ[g.mask(cavity(rg, rg["w"]).buffer(.8))] += 60.0
+        g.occ[g.mask((rg["shape"] if rg.get("kind") == "ceil" else cavity(rg, rg["w"])).buffer(.8))] += 60.0
     for rt in out["rets"]:
         g.occ[g.mask(cavity(rt, rt["w"]).buffer(.35))] += 60.0
     # ---- exhaust: bath fans, dryers, range hoods
