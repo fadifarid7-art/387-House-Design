@@ -92,6 +92,7 @@ C = [
 ("E20W","Electrical","LED recessed downlight 6 in., WET-location listed (shower trim), over each tub (R6W)","6 in. canless LED wafer downlight wet rated 3000K","each","DESIGN: wet-location listed, on the bath's GFCI circuit (render notes 14, 25: every bath was below its 20 fc target).",False),
 ("E22","Electrical","Bath fan / LED light combo, 80-110 CFM, quiet","Broan / Panasonic WhisperCeiling exhaust fan with LED light 80 CFM","each","DESIGN: fan/light combo (owner); ~900 lm light; 4 in. duct.",False),
 ("E23","Electrical","Exterior LED wall light, dusk-to-dawn","outdoor LED wall lantern dusk to dawn","each","",False),
+("E23S","Electrical","LED wall light, opal diffuser, ~1,800 lm, 3000 K, damp (390 stair wells, WL)","indoor LED wall sconce flush mount 1800 lumen 3000K","each","DESIGN: about 1,800 lm (the stair well calcs, E-304), mounted 7 ft over the tread or landing below.",False),
 ("E24","Electrical","Cat6 cable 1000 ft + jacks","Cat6 cable 1000 ft","1000 ft","",False),
 ("E25","Electrical","Doorbell / chime kit","wired doorbell chime kit","each","",False),
 ("E26","Electrical","Range receptacle 50 A 4-wire + dryer receptacle 30 A 4-wire","50 amp range receptacle 4 wire + 30 amp dryer receptacle 4 wire","set","",False),

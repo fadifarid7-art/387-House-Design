@@ -87,6 +87,7 @@ Q = {
 "E21": (4, 0, "4 in. downlights R4"),
 "E22": (5, 7, "bath fan / light combos (FL)"),
 "E23": (2, 3, "entrance lights (EX)"),
+"E23S": (0, 5, "390 stair wells: WL-1 to WL-3 (attic stair), two in hall 213 (entrance stair)"),
 "E24": (1, 1, "Cat6 box per house"),
 "E25": (3, 3, "one per apartment"),
 "E26": (3, 3, "one set per kitchen / laundry"),

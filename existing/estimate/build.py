@@ -94,6 +94,7 @@ ALLOW = {
  "P09L": (600, "48 in. single-sink vanity with top, about $450-800 at the stores (estimate)."),
  "F26": (850, "Estimate: oak handrail 1-3/4 in. ~$6/ft x 28 ft + 2 turn fittings ~$60 + ~10 brackets ~$120 + 7 spindles ~$70 + 13 primed 1x10 x 8 ft ~$330 + returns, glue, fasteners."),
  "F27": (180, "Estimate: one sheet 3/4 in. birch plywood ~$75 + 1x2 trim, screws, paint."),
+ "E23S": (60, "LED wall light about 1,800 lm, about $45-80 at the stores (estimate: check the lumens on the box)."),
  "P02": (25, "24 in. drain pan with fitting, about $20-30 (owner: no separate leak valve)."),
 }
 # spec level (owner, 12 Dec 2026: be less strict; only what has to fit or pass code is fixed)
