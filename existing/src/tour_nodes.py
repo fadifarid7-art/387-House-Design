@@ -245,6 +245,75 @@ def add_node(tour_nodes, bd, bid, li, lv, p, name, links_to=()):
     return nd
 
 
+STAIR_EYE = 64 / 12      # ft: a viewpoint on the stair stands 5'-4" over the tread under it
+
+
+def stair_route(nodes, bd, bid, data, feet):
+    """Viewpoints ON each stair, so the tour climbs it: one in the middle of every flight of 6 or more risers and one on every landing, linked
+    foot -> mid-flight -> landing -> mid-flight -> top and back (the foot-to-top shortcut goes). Their pos[2] is the eye over the tread or landing,
+    relative to the stair's lower level (whose nodes they join); 'stack' lists the levels their scene builds."""
+    L = data["levels"]
+    for sw, a, b in feet:
+        lo = sw["lo"]; e = L[lo].get("elev", 0.0)
+        a["links"].remove(b["id"]); b["links"].remove(a["id"])
+        chain = [a]
+        mine = lambda: [n for n in nodes if n["building"] == bid and n["level"] == lo]
+        def put(name, x, y, z, toward):
+            nid = "%s_%d_%02d" % (bid, lo, len(mine()))
+            nd = dict(id=nid, building=bid, level=lo, name=name, room="Stair", pos=[round(x, 2), round(y, 2), round(z - e + STAIR_EYE, 2)], yaw0=0,
+                      view=openview_at(L[lo], (x, y), toward), links=[], img="img/%s.jpg" % nid, preview="img/%s_s.jpg" % nid, onstair=True)
+            nodes.append(nd); bd["levels"][lo]["nodes"].append(nid); chain.append(nd)
+        fl = sw["flights"]
+        for k, f in enumerate(fl):
+            x0, y0, x1, y1 = f["box"]; d = f["dir"]; n = f["risers"]
+            L_ = (x1 - x0) if d[0] == "x" else (y1 - y0); g = L_ / max(1, n - 1); r = (f["z1"] - f["z0"]) / n
+            top = {"x+": (x1, (y0 + y1) / 2), "x-": (x0, (y0 + y1) / 2), "y+": ((x0 + x1) / 2, y1), "y-": ((x0 + x1) / 2, y0)}[d]
+            if n >= 6:
+                i = (n - 2) // 2; s = (i + 0.5) * g                  # the middle tread
+                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                x, y = {"x+": (x0 + s, cy), "x-": (x1 - s, cy), "y+": (cx, y0 + s), "y-": (cx, y1 - s)}[d]
+                put("Stair, flight %d" % (k + 1) if len(fl) > 1 else "Stair", x, y, f["z0"] + (i + 1) * r, top)
+            if k < len(fl) - 1:
+                q = next(q for q in sw["landings"] if abs(q["z"] - f["z1"]) < 0.02)
+                bx = q["box"]; nf = fl[k + 1]; nb = nf["box"]
+                ntop = {"x+": (nb[2], (nb[1] + nb[3]) / 2), "x-": (nb[0], (nb[1] + nb[3]) / 2), "y+": ((nb[0] + nb[2]) / 2, nb[3]), "y-": ((nb[0] + nb[2]) / 2, nb[1])}[nf["dir"]]
+                # stand on the landing where the walking line turns: in line with the arriving flight and the leaving one
+                ax = (f["box"][0] + f["box"][2]) / 2 if d[0] == "y" else None; ay = (f["box"][1] + f["box"][3]) / 2 if d[0] == "x" else None
+                bxx = (nb[0] + nb[2]) / 2 if nf["dir"][0] == "y" else None; byy = (nb[1] + nb[3]) / 2 if nf["dir"][0] == "x" else None
+                x = ax if ax is not None else bxx if bxx is not None else (bx[0] + bx[2]) / 2
+                y = ay if ay is not None else byy if byy is not None else (bx[1] + bx[3]) / 2
+                x = min(max(x, bx[0] + 0.6), bx[2] - 0.6); y = min(max(y, bx[1] + 0.6), bx[3] - 0.6)
+                put("Stair landing", x, y, q["z"], ntop)
+        chain.append(b)
+        for u, v in zip(chain, chain[1:]):
+            if v["id"] not in u["links"]: u["links"].append(v["id"])
+            if u["id"] not in v["links"]: v["links"].append(u["id"])
+        print(bid, "stair route", sw["name"], " -> ".join(n["id"] for n in chain))
+    # the scenes: a viewpoint on a stair, or one that can see a flight, a landing or a stair opening, renders with the neighbouring levels built
+    from shapely.geometry import Polygon, LineString, box as sbox
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    for li, lv in enumerate(L):
+        sws = [sw for sw in data.get("stairways", []) if sw["lo"] <= li <= sw["hi"]]
+        if not sws: continue
+        walls = prep(unary_union([Polygon(p["r"][0], p["r"][1:]).buffer(0) for p in lv["pieces"] if p["z0"] <= 0.01 and p["z1"] > 6.0]))
+        targets = [sbox(*b_) for sw in sws for b_ in [f["box"] for f in sw["flights"]] + [q["box"] for q in sw["landings"]]]
+        targets += [Polygon(r) for r in lv["floor"][1:]] + [Polygon(r) for r in (lv.get("ceil") or [])[1:]]
+        pts = []
+        for g in targets:
+            g = g.buffer(-0.1)
+            if g.is_empty: continue
+            x0, y0, x1, y1 = g.bounds
+            for x in np.arange(x0, x1 + 1e-9, 0.5):
+                for y in np.arange(y0, y1 + 1e-9, 0.5):
+                    pts.append((x, y))
+        st = sorted({k for sw in sws for k in range(sw["lo"], sw["hi"] + 1)} | {k for s_ in data["stairways"] for sw in sws for k in range(s_["lo"], s_["hi"] + 1) if s_["lo"] == sw["hi"] or s_["hi"] == sw["lo"]})
+        for nd in nodes:
+            if nd["building"] != bid or nd["level"] != li: continue
+            if nd.get("onstair") or any(not walls.intersects(LineString([nd["pos"][:2], q])) for q in pts if math.hypot(q[0] - nd["pos"][0], q[1] - nd["pos"][1]) < 30):
+                nd["stack"] = st
+
+
 def openview_at(lv, pos, toward):
     return int(round(math.degrees(math.atan2(toward[0] - pos[0], toward[1] - pos[1])))) % 360
 
@@ -267,7 +336,8 @@ def main():
                                      doors=[dict(axis=o["axis"], w=o["w"], a0=o["a0"], a1=o["a1"]) for o in lv["doors"]]))
             tour["nodes"] += nodes
             print(bid, li, lv["label"], len(nodes), [(nd["name"], nd["pos"][:2], len(nd["links"])) for nd in nodes])
-        # stairs: a viewpoint at the foot of every flight run and one at its top, linked both ways, so the arrows carry on up (and back down) the stairs
+        # stairs: a viewpoint at the foot of every flight run and one at its top (the steps between them: stair_route)
+        feet = []
         for sw in data.get("stairways", []):
             lo, hi = sw["lo"], sw["hi"]
             foot = flight_ends(sw["flights"][0]["box"], sw["flights"][0]["dir"])[0]
@@ -279,6 +349,7 @@ def main():
                 fb = sw["flights"][0]["box"]; a["view"] = openview_at(data["levels"][lo], a["pos"], ((fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2))      # face up the flight
                 lb = sw["flights"][-1]["box"]; b["view"] = openview_at(data["levels"][hi], b["pos"], ((lb[0] + lb[2]) / 2, (lb[1] + lb[3]) / 2))      # face back down it
                 a["stair"] = b["id"]; b["stair"] = a["id"]
+                feet.append((sw, a, b))
                 print(bid, "stair", sw["name"], a["id"], "->", b["id"])
         if bid == "390":                                            # owner R5: the 390 tour starts at Apt C's front door (on the middle floor, foot of its stair) and works up;
             # the level chip keeps going to Apt B (the entrance hall has no door into Apt B), so the building start is its own node
@@ -286,6 +357,7 @@ def main():
             ent = add_node(tour["nodes"], bd, bid, li, lv1, (ex[0], ex[1] + 1.2), "Apt C entrance")
             if ent:
                 bd["start"] = li; bd["start_node"] = ent["id"]; ent["view"] = openview_at(lv1, ent["pos"], (26.05, 7.0))
+        stair_route(tour["nodes"], bd, bid, data, feet)
         tour["buildings"].append(bd)
     tour["order"] = ["%s_%d" % o for o in ORDER]
     json.dump(tour, open(os.path.join(OUT, "tour.json"), "w"), indent=1)

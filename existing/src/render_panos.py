@@ -45,10 +45,17 @@ def render_level(key, args):
     todo = [n for n in nodes if args.force or not os.path.exists(os.path.join(out, n["id"] + ".jpg"))]
     if not todo:
         print("level", key, "nothing to do"); return
+    groups = {}                           # viewpoints on or near a stair list the levels their scene builds ('stack', tour_nodes.stair_route)
+    for n in todo: groups.setdefault(tuple(n.get("stack") or ()), []).append(n)
+    for stack, todo in sorted(groups.items()):
+        render_group(bid, li, key, stack, todo, out, args, bs, np, Image)
+
+
+def render_group(bid, li, key, stack, todo, out, args, bs, np, Image):
     t0 = time.time()
-    scene, lv, C, B = bs.build_level(bid, li, {})
+    scene, lv, C, B = bs.build_level(bid, li, {"stack": list(stack)})
     cam = bs.setup_render(scene, args.res, args.samples, noise=args.noise, device=args.device)
-    print("level", key, lv["label"], "built in %.1fs," % (time.time() - t0), len(todo), "viewpoints", flush=True)
+    print("level", key, lv["label"], ("with levels %s" % (list(stack),)) if stack else "", "built in %.1fs," % (time.time() - t0), len(todo), "viewpoints", flush=True)
     for n in todo:
         t = time.time()
         png = os.path.join(out, n["id"] + ".png")

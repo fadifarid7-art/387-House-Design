@@ -205,7 +205,7 @@ function buildLevel(lv,ctx){
   lv.pieces.forEach(function(p){L.extrude("wall",p.r,p.z0,p.z1)});
   lv.base.forEach(function(r){L.extrude("trim",r,0,BASE_H)});
   (lv.well_walls||[]).forEach(function(p){L.extrude("wall",p.r,p.z0,p.z1)}); // the stair well: walls at a floor opening carry on down to the floor below
-  guards(L,lv,ctx.stairways||[]);
+  if(!ctx.parts)guards(L,lv,ctx.stairways||[]); // (else the stair parts carry the guards: pano_stairs)
   if(ctx.drop>0)lv.floor.slice(1).forEach(function(ring){ // the floor's edge at an opening, down to the ceiling below (no gap through the well)
     for(var k=0;k<ring.length;k++){var p=ring[k],q=ring[(k+1)%ring.length];L.box("white",Math.min(p[0],q[0])-.05,Math.min(p[1],q[1])-.05,-ctx.drop,Math.max(p[0],q[0])+.05,Math.max(p[1],q[1])+.05,0)}});
   // floor (oak), tile rooms over it, ceiling
@@ -450,8 +450,23 @@ function slopeBox(L,mat,f,s0,s1,z0,z1,c0,c1,dz0,dz1){ // a box laid along a flig
   var b=f.box,cr=ux?[b[1],b[3]]:[b[0],b[2]],cm=cr[0]+(c0+c1)/2;
   var p0=flightPt(f,(s0+s1)/2,0),mid=new THREE.Vector3(ux?p0[0]:cm,ux?cm:p0[1],(z0+z1)/2).addScaledVector(w,-(dz0+dz1)/2);
   var g=new THREE.BoxGeometry(ln,c1-c0,dz1-dz0),m=new THREE.Matrix4().makeBasis(u,v,w).setPosition(mid);L.add(mat,g,m)}
+function partsInto(L,parts){ // the stairs as laid out for the renders (export3d_390 -> pano_stairs): boxes, prisms in a flight's vertical plane, tubes
+  var MM={oak:"oak",woodl:"woodl",trim:"trim",wall:"wall",black:"black"},up=new THREE.Vector3(0,1,0);
+  parts.forEach(function(p){var m=MM[p.m]||"trim";
+    if(p.t==="box"){var b=p.b;L.box(m,b[0],b[1],b[2],b[3],b[4],b[5])}
+    else if(p.t==="prism"){var u=p.u,w=[u[1],-u[0]],sg=p.v[0]*w[0]+p.v[1]*w[1],c0=Math.min(p.c[0]*sg,p.c[1]*sg),c1=Math.max(p.c[0]*sg,p.c[1]*sg);
+      if(c1-c0<1e-4)return;var sh=new THREE.Shape(p.p.map(function(q){return new THREE.Vector2(q[0],q[1])}));
+      var g=new THREE.ExtrudeGeometry(sh,{depth:c1-c0,bevelEnabled:false});
+      var M=new THREE.Matrix4().set(u[0],0,w[0],p.o[0], u[1],0,w[1],p.o[1], 0,1,0,0, 0,0,0,1).multiply(new THREE.Matrix4().makeTranslation(0,0,c0));L.add(m,g,M)}
+    else if(p.t==="tube"){for(var i=0;i+1<p.pts.length;i++){var a=new THREE.Vector3().fromArray(p.pts[i]),b2=new THREE.Vector3().fromArray(p.pts[i+1]),dv=b2.clone().sub(a),ln=dv.length();if(ln<1e-4)continue;
+      var g2=new THREE.CylinderGeometry(p.r,p.r,ln+p.r*.6,10),q=new THREE.Quaternion().setFromUnitVectors(up,dv.clone().normalize());
+      L.add(m,g2,new THREE.Matrix4().compose(a.clone().add(b2).multiplyScalar(.5),q,new THREE.Vector3(1,1,1)))}}})}
 function buildStairways(d){
   var L=new Level();
+  if(d.stair_parts){partsInto(L,d.stair_parts);
+    (d.bulkheads||[]).forEach(function(k){var b=k.box,lv=d.levels.filter(function(l){return l.elev<k.z&&k.z<l.elev+l.h+3})[0],zc=lv?lv.elev+lv.h:k.z-2;
+      L.box("wall",b[0]-.25,b[1]-.25,k.z,b[2]+.25,b[3]+.25,k.top);[[b[0]-.25,b[1]-.25,b[0],b[3]+.25],[b[2],b[1]-.25,b[2]+.25,b[3]+.25],[b[0],b[1]-.25,b[2],b[1]],[b[0],b[3],b[2],b[3]+.25]].forEach(function(r){L.box("wall",r[0],r[1],zc,r[2],r[3],k.z)})});
+    var g0=new THREE.Group();L.build(g0);return g0}
   (d.stairways||[]).forEach(function(sw){
     sw.flights.forEach(function(f){var q=flightS(f,0,0),len=q.len,wid=q.c1-q.c0,n=f.risers,r=(f.z1-f.z0)/n,gd=len/Math.max(1,n-1);
       for(var i=0;i<n-1;i++){var zt=f.z0+(i+1)*r,a=flightPt(f,i*gd-.07,0),b2=flightPt(f,(i+1)*gd,1); // tread with a 1 in. nosing
@@ -487,10 +502,23 @@ var APRON=.9;
 function surfaces(b,x,y,only){var out=[],d=DATA[b];
   d.levels.forEach(function(lv,i){if(only&&only.indexOf(i)<0)return;var c=cellAt(lv.nav,x,y);if(free(lv.nav,c[0],c[1]))out.push({e:elevOf(b,i),lvl:i})});
   (d.stairways||[]).forEach(function(sw,k){
-    sw.flights.forEach(function(f){var q=flightS(f,x,y);if(q.c<q.c0+.05||q.c>q.c1-.05||q.s<-APRON||q.s>q.len+APRON)return;out.push({e:f.z0+(f.z1-f.z0)*Math.max(0,Math.min(1,q.s/q.len)),sw:k})});
+    sw.flights.forEach(function(f,j){var q=flightS(f,x,y);if(q.c<q.c0+.05||q.c>q.c1-.05||q.s<-APRON||q.s>q.len+APRON)return;out.push({e:treadAt(f,q.s,q.len),sw:k,fl:j,s:q.s,len:q.len,c:(q.c-q.c0)/(q.c1-q.c0)})});
     sw.landings.forEach(function(q){var bx=q.box;if(x>=bx[0]&&x<=bx[2]&&y>=bx[1]&&y<=bx[3])out.push({e:q.z,sw:k})})});
   return out}
-function stepTo(x,y,E){var best=null,bd=.9;surfaces(S.bld,x,y).forEach(function(q){var dd=Math.abs(q.e-E);if(dd<bd){bd=dd;best=q}});return best}
+function treadAt(f,s,len){ // the tread under a point of a flight (stepped: n risers, n-1 treads, the last riser lands on the landing or floor)
+  if(s<0)return f.z0;if(s>=len-1e-9)return f.z1;var n=f.risers,g=len/Math.max(1,n-1);return f.z0+(Math.floor(s/g)+1)*(f.z1-f.z0)/n}
+function endOf(q){if(q.sw==null||q.fl==null)return true;var f=DATA[S.bld].stairways[q.sw].flights[q.fl],g=q.len/Math.max(1,f.risers-1);return q.s<=g+.05||q.s>=q.len-g-.05} // its first or last tread
+function stepTo(x,y,E,cur){var best=null,bd=.9;surfaces(S.bld,x,y).forEach(function(q){var dd=Math.abs(q.e-E);
+    // on and off a flight only at its ends (never sideways over its skirt, knee wall or guard onto a floor or landing)
+    if(cur&&(cur.sw!=null&&cur.fl!=null)!==(q.sw!=null&&q.fl!=null)&&!(endOf(cur)&&endOf(q)))return;
+    if(cur&&cur.fl!=null&&q.fl!=null&&(cur.sw!==q.sw||cur.fl!==q.fl))return;
+    if(dd<bd){bd=dd;best=q}});return best}
+function surfAt(x,y,E){var best=null,bd=.5;surfaces(S.bld,x,y).forEach(function(q){var dd=Math.abs(q.e-E);if(dd<bd){bd=dd;best=q}});return best}
+function eyeAt(x,y,E){ // 5.4 ft, lower only where something hangs low over a flight (f.head: lowest solid over three lanes)
+  var q=surfAt(x,y,E);if(!q||q.fl==null)return EYE;var f=DATA[S.bld].stairways[q.sw].flights[q.fl];if(!f.head)return EYE;
+  var i=Math.max(0,Math.min(f.head.length-1,Math.round(q.s/.25))),h=f.head[i],c=q.c,ob=c<.5?h[1]+(h[2]-h[1])*c*2:h[2]+(h[3]-h[2])*(c-.5)*2;
+  if(ob==null||isNaN(ob))return EYE;return Math.max(3.5,Math.min(EYE,ob-E-.35))}
+function snapE(x,y,E){var best=E,bd=.8;surfaces(S.bld,x,y).forEach(function(q){if(q.fl==null)return;var dd=Math.abs(q.e-E);if(dd<bd){bd=dd;best=q.e}});return best}
 function centerline(sw){ // low mouth -> each flight (via its landing) -> high mouth, [x,y,e]
   var P=[],F=sw.flights;
   F.forEach(function(f,i){var q=flightS(f,0,0);if(i===0){var m=flightPt(f,-APRON+.1,.5);P.push([m[0],m[1],f.z0])}
@@ -578,15 +606,16 @@ function pick(px,py){ // the first walkable surface under the screen point: marc
   var prev=null,far=S.mode==="doll"?S.dist*3:90;
   for(var t=.3;t<far;t+=.06){var X=o.x+d.x*t,Y=o.y+d.y*t,Z=o.z+d.z*t,x=-X,y=Z;
     if(S.mode==="walk"&&Y>S.E+EYE+3&&d.y>0)break;
-    var ss=surfaces(S.bld,x,y,vis);for(var k=0;k<ss.length;k++){var e=ss[k].e;if(Y<=e+.03&&prev!==null&&prev>e+.03)return[x,y,e]}prev=Y}
+    var ss=surfaces(S.bld,x,y,vis);for(var k=0;k<ss.length;k++){var e=ss[k].e;if(Y<=e+.03&&prev!==null&&(prev>e+.03||(ss[k].fl!=null&&Y>e-.8)))return[x,y,e]}prev=Y} // (a stepped flight: hitting a riser face counts as that tread)
   return null}
 function tap(px,py){var h=pick(px,py);if(!h)return;
   if(S.mode==="doll"){var i=levelOf(S.bld,h[2]);S.lvl=i;setMode("walk");fadeBlink();placeAt(h[0],h[1],null,h[2]);S.yaw=S.az;setLevelFromWalk(i);buildUI();return}
   walkTo(h[0],h[1],h[2])}
 function keyMove(fw,st){var f=new THREE.Vector3(-Math.sin(S.yaw),0,-Math.cos(S.yaw)),r=new THREE.Vector3(Math.cos(S.yaw),0,-Math.sin(S.yaw));
-  var nx=S.pos.x+f.x*fw+r.x*st,nz=S.pos.z+f.z*fw+r.z*st,q;
-  if((q=stepTo(-nx,nz,S.E))){S.pos.x=nx;S.pos.z=nz}else if((q=stepTo(-nx,S.pos.z,S.E))){S.pos.x=nx}else if((q=stepTo(-S.pos.x,nz,S.E))){S.pos.z=nz}
-  if(q){S.E=q.e;S.pos.y=S.E+EYE;setLevelFromWalk(levelOf(S.bld,S.E))}S.path=null}
+  var k=Math.max(1,Math.ceil(Math.hypot(fw,st)/.2));fw/=k;st/=k; // sub-steps of 0.2 ft or less: never more than one riser at a time
+  for(var i=0;i<k;i++){var cur=surfAt(-S.pos.x,S.pos.z,S.E),nx=S.pos.x+f.x*fw+r.x*st,nz=S.pos.z+f.z*fw+r.z*st,q;
+    if((q=stepTo(-nx,nz,S.E,cur))){S.pos.x=nx;S.pos.z=nz}else if((q=stepTo(-nx,S.pos.z,S.E,cur))){S.pos.x=nx}else if((q=stepTo(-S.pos.x,nz,S.E,cur))){S.pos.z=nz}
+    if(q){S.E=q.e;S.pos.y=S.E+EYE;setLevelFromWalk(levelOf(S.bld,S.E))}}S.path=null}
 
 // ---- frame
 function frame(){requestAnimationFrame(frame);var dt=Math.min(clock.getDelta(),.1);
@@ -595,10 +624,11 @@ function frame(){requestAnimationFrame(frame);var dt=Math.min(clock.getDelta(),.
       var remain=0;for(var i=S.pi;i<S.path.length;i++)remain+=i===S.pi?d:Math.hypot(S.path[i][0]-S.path[i-1][0],S.path[i][1]-S.path[i-1][1]);
       var sp=Math.min(1,.35+remain*.5)*step,segL=Math.hypot(tgt[0]-a[0],tgt[1]-a[1]);
       if(d<=sp){S.pos.x=-tgt[0];S.pos.z=tgt[1];S.E=tgt[2];S.seg0=tgt;S.pi++;if(S.pi>=S.path.length){S.lastStand=[tgt[0],tgt[1],S.lvl,S.bld];S.path=null}}
-      else{S.pos.x+=-(dx/d)*sp;S.pos.z+=(dy/d)*sp;var fr=segL>1e-6?1-(d-sp)/segL:1;S.E=a[2]+(tgt[2]-a[2])*Math.max(0,Math.min(1,fr));
+      else{S.pos.x+=-(dx/d)*sp;S.pos.z+=(dy/d)*sp;var fr=segL>1e-6?1-(d-sp)/segL:1;S.E=a[2]+(tgt[2]-a[2])*Math.max(0,Math.min(1,fr));if(Math.abs(tgt[2]-a[2])>.05)S.E=snapE(-S.pos.x,S.pos.z,S.E); // step by step up the treads
         var want=Math.atan2(dx/d,-(dy/d)),dd=want-S.yaw;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;if(Math.abs(dd)>.01&&d>1.2)S.yaw+=dd*Math.min(1,dt*2.2)}
       S.pos.y=S.E+EYE;setLevelFromWalk(levelOf(S.bld,S.E))}
-    camera.fov=S.fov;camera.updateProjectionMatrix();camera.position.copy(S.pos);camera.rotation.set(S.pitch,S.yaw,0);
+    var want=S.E+eyeAt(-S.pos.x,S.pos.z,S.E);if(S.camY==null||Math.abs(S.camY-want)>3)S.camY=want;else S.camY+=(want-S.camY)*Math.min(1,dt*14); // each riser a step, not a ramp
+    camera.fov=S.fov;camera.updateProjectionMatrix();camera.position.copy(S.pos);camera.position.y=S.camY;camera.rotation.set(S.pitch,S.yaw,0);
     // the ceiling lights nearest the viewer light the room
     var Ls=curGroup().userData.lights.slice().sort(function(a,b){return a.distanceToSquared(S.pos)-b.distanceToSquared(S.pos)});for(var k=0;k<ptL.length;k++){if(Ls[k])ptL[k].position.copy(Ls[k])}
   }else{camera.fov=50;camera.updateProjectionMatrix();var d2=S.dist,ce=Math.cos(S.el);camera.position.set(S.target.x+Math.sin(S.az)*ce*d2,Math.sin(S.el)*d2+S.target.y,S.target.z+Math.cos(S.az)*ce*d2);camera.lookAt(S.target)}
@@ -627,7 +657,7 @@ function boot(){
   var jobs=BUILDINGS.map(function(b){return fetch(b.file).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){return d}).catch(function(){return null})});
   Promise.all(jobs).then(function(res){
     res.forEach(function(d){if(!d)return;DATA[d.id]=d;ORDER.push(d.id);var bg=new THREE.Group();BG[d.id]=bg;scene.add(bg);
-      d.levels.forEach(function(lv,i){if(lv.elev==null)lv.elev=i*9;var lb=d.levels[i-1],g=buildLevel(lv,{stairways:d.stairways,drop:lb?lv.elev-(lb.elev!=null?lb.elev:(i-1)*9)-lb.h+.05:0});g.position.y=lv.elev;g.visible=false;bg.add(g);LV[lvKey(d.id,i)]=g});
+      d.levels.forEach(function(lv,i){if(lv.elev==null)lv.elev=i*9;var lb=d.levels[i-1],g=buildLevel(lv,{stairways:d.stairways,parts:!!d.stair_parts,drop:lb?lv.elev-(lb.elev!=null?lb.elev:(i-1)*9)-lb.h+.05:0});g.position.y=lv.elev;g.visible=false;bg.add(g);LV[lvKey(d.id,i)]=g});
       if(d.stairways&&d.stairways.length){var sg=buildStairways(d);bg.add(sg);SG[d.id]=sg}
       var gl=d.levels.filter(function(l){return l.ground!=null})[0]; // one ground and one ring of trees per building, at grade
       if(gl){var gy=gl.elev+gl.ground,sc=new THREE.Group(),gg=new THREE.Mesh(new THREE.CircleGeometry(160,40),MAT.grass);gg.rotation.x=-Math.PI/2;gg.position.set(0,gy,0);gg.receiveShadow=true;sc.add(gg);scenery(sc,{shell:gl.shell,ground:gy});bg.add(sc)}});

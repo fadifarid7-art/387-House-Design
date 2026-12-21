@@ -98,7 +98,9 @@ def build_devices(B, lv, C, bid, li):
     devs = load(bid, li)
     if devs is None: return False
     h = lv["h"]; skipped = []; hidden = []; moved = 0; slid = []
-    solid = [(m, t, lo, hi) for (m, t, lo, hi) in B.log if t not in ("shell", "floor", "showercurtain") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
+    dz = float(B.M[2, 3])                                   # a stacked scene builds this level shifted up or down: test in its own frame, against its own parts
+    solid = [(m, t, lo - np.array([0, 0, dz]), hi - np.array([0, 0, dz])) for (m, t, lo, hi) in B.log[getattr(B, "log_start", 0):]
+             if t not in ("shell", "floor", "showercurtain") and m not in ("wall", "ceil", "oak", "oakgap", "tile", "grout", "subway", "showertile")]
     LO = np.array([e[2] for e in solid]); HI = np.array([e[3] for e in solid])
     isdoor = np.array([e[1].startswith("door") for e in solid])
     cans = [(c[0], c[1]) for c in lv.get("cans", []) if not (len(c) > 2 and c[2] == "FL")]   # round downlights; a fan / light combo's light sits in the FAN grille itself

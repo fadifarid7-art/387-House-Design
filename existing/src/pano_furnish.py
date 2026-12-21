@@ -451,8 +451,8 @@ def kitchen_run(B, lv, C, f):
         elif it[0] == "uw":
             a, bb = it[1], it[2]
             # real sizes: 27 in. LG WM3400CW washer 39 x 30-1/4 in. deep / ventless heat-pump dryer LG DLHC5502W 39 x 32-1/4 in. (owner, 20 Dec 2026:
-            # every dryer ventless, no duct or wall cap); 24 in. compact LG WM1455HWA washer 33-1/2 x 22-1/4 in. / DLHC1455W ventless heat-pump dryer
-            # 33-1/2 x 26-3/8 in. (spec sheets, equipment sizes review); the front sits at the cabinet face (a deeper machine stands proud of it)
+            # every dryer ventless, no duct or wall cap); 24 in. compact LG WM1455HWA washer 33-1/2 x 22-1/4 in. / ventless heat-pump dryer (441: Samsung DV25B6800HW,
+            # equipment.UW_DRYER_441; drawn at the earlier 33-1/2 x 26-3/8 in. box, within 5/8 in. of its 25.8 in. depth); the front sits at the cabinet face (a deeper machine stands proud of it)
             full = bb - a > 2.1; dry = len(it) > 3 and it[3] == "D"
             mh = 39.0 / 12 if full else 33.5 / 12
             md = (32.25 if dry else 30.25) / 12 if full else (26.375 if dry else 22.25) / 12
@@ -981,7 +981,7 @@ def furn_item(B, lv, C, f):
         B.tube("black", [(cx, cy, z - 0.05), (cx, cy, zb + 0.7)], 0.008, 6)
         B.lathe("black", [(0.06, zb + 0.72), (0.1, zb + 0.66), (0.42, zb + 0.3), (0.62, zb + 0.0), (0.6, zb - 0.0), (0.4, zb + 0.28), (0.08, zb + 0.62)], cx, cy, 36, smooth=True)
         B.ball("bulb", cx, cy, zb + 0.22, 0.11, 0.11, 0.13, 14)
-        B.lamps.append((cx, cy, zb + 0.05, 14.0, 0.12)); return
+        p_ = B.M @ np.array([cx, cy, zb + 0.05, 1.0]); B.lamps.append((p_[0], p_[1], p_[2], 14.0, 0.12)); return     # (through B.M: a stacked level is built shifted up or down)
     if t == "table" and f.get("round"):
         hh = f.get("h", 2.45)
         cx, cy = PM.round_table(B, x0, y0, x1, y1, hh)

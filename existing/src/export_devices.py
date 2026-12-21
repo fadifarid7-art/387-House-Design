@@ -19,7 +19,7 @@ def r3(v): return [round(float(v[0]), 3), round(float(v[1]), 3)]
 
 
 # Tour QC: switches on the latch side of their doors (the E sets still show the old spots on the flats; the basement's are the E set's own)
-SW_441 = {("1", (12.4, 16.45)): [12.4, 19.65], ("2", (12.4, 16.45)): [12.4, 19.65]}      # Bedroom 1: the door is now hinged on its north jamb (19.65: the plate clears the 2-1/4 in. casing at the 19.3 jamb)
+SW_441 = {("1", (12.4, 16.4)): [12.4, 19.65], ("2", (12.4, 16.4)): [12.4, 19.65]}      # Bedroom 1: the door is now hinged on its north jamb (19.65: the plate clears the 2-1/4 in. casing at the 19.3 jamb)
 
 
 def export_441():
@@ -54,12 +54,11 @@ def export_441():
     return out
 
 
-# owner, 11 Dec 2026: the Apt C pantry closet goes. Its south wall carried the kitchen's high-wall register: it becomes a ceiling register over the
-# same spot (the branch already runs in the attic floor framing above this ceiling: M-103 note). The new 36 in. north-run top gets a counter
-# receptacle (GFCI) like the rest of the kitchen.
+# owner, 11 Dec 2026: the Apt C pantry closet goes. The E and M sets now carry it (20 Dec 2026): the kitchen's ceiling register (b390_mr.CEIL_REG,
+# exported as REGC below) and the north-run counter's GFCI receptacles (b390_e, 2 ft rule), so the tour's own overrides are gone.
 MOVE_390 = {}
-DROP_390 = {(5, "REG", (23.925, 23.25))}
-ADD_390 = {5: [dict(k="G", p=[22.9, 21.06], n=[0.0, 1.0], room="302"), dict(k="REGC", p=[23.9, 24.2], n=[0, 0], ax="x", w=10 / 12, hgt=6 / 12, room="302")]}
+DROP_390 = set()
+ADD_390 = {}
 
 
 def export_390():
@@ -88,6 +87,9 @@ def export_390():
             if r.get("floor") or r["kind"] == "floor":
                 u = N(r.get("u", (0, 1)))
                 ds.append(dict(k="REGF", p=P(*r["p"]), n=[0, 0], ax="x" if abs(u[0]) > abs(u[1]) else "y", w=max(a, b), hgt=min(a, b), room=str(r["room"])))
+            elif r["kind"] == "ceil":                                                     # ceiling register (b390_mr.CEIL_REG): long side along u
+                u = N(r.get("u", (0, 1)))
+                ds.append(dict(k="REGC", p=P(*r["p"]), n=[0, 0], ax="x" if abs(u[0]) > abs(u[1]) else "y", w=max(a, b), hgt=min(a, b), room=str(r["room"])))
             else: ds.append(dict(k="REG", p=P(*r["p"]), n=N(r["n"]), w=a, hgt=b, room=str(r["room"])))
         for r in L["rets"]:
             if r["fl"] != fl: continue

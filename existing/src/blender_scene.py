@@ -156,6 +156,7 @@ def build_shell(B, lv, C):
     h = lv["h"]
     B.tag = "shell"
     # pieces with the same height range are fused first: two solids that meet on a mitre leave a hairline seam
+    open_top = bool((lv.get("ceil") or [])[1:]) or bool(lv.get("_above"))    # a ceiling with a stair opening: a wall's top can show at the opening's edge (closed, never a black slit)
     groups = {}
     for p in lv["pieces"]:
         try: groups.setdefault((p["z0"], p["z1"]), []).append(Polygon(p["r"][0], p["r"][1:]).buffer(0))
@@ -165,12 +166,17 @@ def build_shell(B, lv, C):
         u = unary_union([q.buffer(0.01, join_style=2) for q in polys]).buffer(-0.01, join_style=2)
         for rr in rect_rings(u):
             for r2 in tidy_rings(rr):
-                B.poly("wall", r2, z0, z1, bottom=z0 > 0, top=z1 < h - 0.01 or C.attic)
+                B.poly("wall", r2, z0, z1, bottom=abs(z0) > 1e-6, top=z1 < h - 0.01 or C.attic or open_top)      # (a header hanging into a stair well below the floor: closed underneath)
     # structural floor (dark, shows only in the plank joints) and the ceiling slab; both overlap the walls so no light leaks
     holes_f = lv["floor"][1:]
     slab = C.shellp
     for hr in holes_f: slab = slab.difference(Polygon(hr))
-    for r in rect_rings(slab): B.poly("oakgap", r, -1.0, -0.052)
+    below, above = lv.get("_below"), lv.get("_above")            # stacked scene (stair viewpoints): the level under / over this one is built too
+    zs0 = max(-1.0, -below["gap"] + 0.012) if below else -1.0     # the slab stays inside the floor structure, clear of the ceiling below
+    if below:                                                      # its dark edge stays back from the opening: the painted edge (below) shows there
+        for hr in lv.get("_wells", []): slab = slab.difference(Polygon(hr).buffer(0.25, join_style=2))
+    for r in rect_rings(slab): B.poly("oakgap", r, zs0, -0.052)
+    holes_f = lv.get("_wells", holes_f)                            # the stair openings (a bulkhead hole is not a well)
     if C.attic:
         for q in lv["ceil_quads"]:
             B.quad("ceil", *q)
@@ -190,13 +196,18 @@ def build_shell(B, lv, C):
         pano_exposed.build(B, lv, C)
     else:
         cp = Polygon(lv["ceil"][0], lv["ceil"][1:]) if lv.get("ceil") else C.shellp
-        for r in rect_rings(cp): B.poly("ceil", r, h, h + 0.8)
+        for r in rect_rings(cp): B.poly("ceil", r, h, h + (min(0.8, above["gap"] - 0.07) if above else 0.8))      # (under the floor planks above)
         for hr in (lv.get("ceil") or [])[1:]:            # stair shaft above the opening
             hp = Polygon(hr)
+            if above or any(hp.buffer(0.05).contains(Polygon(q)) for q in lv.get("_bulk", [])): continue      # the level above is built / a bulkhead (drawn with the stairs)
             for r in rect_rings(hp.buffer(0.25, join_style=2).difference(hp)): B.poly("wall", r, h + 0.8, h + 8.0, bottom=False)   # above the slab (the slab's own hole faces close h..h+0.8; overlapping them renders black)
             for r in rect_rings(hp.buffer(0.25, join_style=2)): B.poly("ceil", r, h + 8.0, h + 8.4)
     for hr in holes_f:                                       # stair well below a floor opening
         hp = Polygon(hr)
+        if below:                                            # the level below is built: only the floor structure's edge at the opening, down to its ceiling
+            for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp.buffer(0.004, join_style=2))): B.poly("wall", r, -below["gap"] + 0.004, -0.06, top=False)   # (never coplanar with the ceiling's edge below: Cycles renders coincident faces black)
+            for r in rect_rings(hp.buffer(0.035, join_style=2).difference(hp.buffer(0.002, join_style=2))): B.poly("oak", r, -0.075, 0.002)   # an LVP edge strip over the floor boards' cut ends
+            continue
         deep = max([s["rise"] for s in lv.get("stairs", []) if s.get("up") is False] or [3.0])
         for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp)): B.poly("wall", r, -deep - 1.0, -1.0, top=False)
         for r in rect_rings(hp.buffer(0.02, join_style=2).difference(hp.buffer(-0.045, join_style=2))): B.poly("trim", r, -1.02, 0.0)
@@ -660,7 +671,7 @@ def guard(B, pa, pb, ht=3.0):
 
 
 # =============================================================================================== lights
-def build_cans(B, lv, C, scene, watts=9.0):
+def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
     h = lv["h"]; n = 0
     B.tag = "cans"
     seen = set()
@@ -677,23 +688,25 @@ def build_cans(B, lv, C, scene, watts=9.0):
         if kind == "FL":                                           # bath fan / light combo: the light only; its grille and lens are the FAN device (pano_devices)
             li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(150); li.spot_blend = 1.0
             li.shadow_soft_size = 0.2; li.color = (1.0, 0.965, 0.92)
-            ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.07) * F)
+            ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.07 + dz) * F)
             scene.collection.objects.link(ob); n += 1
             continue
+        B.push(T(0, 0, dz))
         if lv.get("exposed"):                                      # no ceiling to recess into: a surface disc under the joists
             import pano_exposed
             pano_exposed.can_disc(B, c, z, k)
         else:
             B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
             B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
+        B.pop()
         li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0
         li.shadow_soft_size = 0.09; li.color = (1.0, 0.965, 0.92)
-        ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06) * F)
+        ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06 + dz) * F)
         scene.collection.objects.link(ob); n += 1
     return n
 
 
-def build_wall_lights(B, lv, C, scene, watts=9.0):
+def build_wall_lights(B, lv, C, scene, watts=9.0, dz=0.0, world=None, e=0.0):
     """Wall-mounted lights of the electrical set (lv['wlights'], from the exporters' wall_lights()): a small flush LED wall fixture on the wall
     face at its height, its opal lens lit, with a soft point light just in front of it. Drawn from the device's own p / n / z (a stair-shaft
     wall is not in the level's pieces). Kinds R6 / R4 / FL are build_cans' and are not touched here."""
@@ -703,19 +716,24 @@ def build_wall_lights(B, lv, C, scene, watts=9.0):
     for d in lv.get("wlights", []):
         (x, y), (nx, ny), z = d["p"], d["n"], float(d.get("z", 6.5))
         if abs(nx) + abs(ny) < 1e-6: continue
-        if z > lv["h"] - 0.3:                                              # up in the stair well: onto the nearest face of the well's walls (build_shell)
+        if d.get("below") and lv.get("_below"): continue                  # the level below is built and draws it
+        if world is not None and (d.get("well") or d.get("below")):       # in the stair well: onto the wall face behind it at its height (any level's walls)
+            for t in np.arange(-0.8, 0.81, 0.02):
+                if world.wall_at(x - nx * t, y - ny * t, e + z, skip_stairs=False, slabs=False):
+                    x, y = x - nx * (t - 0.005), y - ny * (t - 0.005); break
+        elif z > lv["h"] - 0.3:                                            # up in the stair well: onto the nearest face of the well's walls (build_shell)
             from shapely.ops import nearest_points
             bd = [Polygon(hr).exterior for hr in (lv.get("ceil") or [])[1:]]
             if bd:
                 q = min((nearest_points(g, Point(x, y))[0] for g in bd), key=lambda q_: q_.distance(Point(x, y)))
                 if q.distance(Point(x, y)) < 0.8: x, y = q.x, q.y
-        B.push(T(x, y, 0.0) @ Rz(math.atan2(nx, -ny)))                   # local -y out into the room, as pano_devices.wall_frame
+        B.push(T(x, y, dz) @ Rz(math.atan2(nx, -ny)))                    # local -y out into the room, as pano_devices.wall_frame
         B.rbox("whitesat", -0.21, -0.03, z - 0.21, 0.21, 0.004, z + 0.21, r=0.03, seg=2)        # 5 in. square trim plate
         B.rbox("whitesat", -0.17, -0.13, z - 0.17, 0.17, -0.02, z + 0.17, r=0.04, seg=2)        # the body
         B.rbox("can", -0.14, -0.137, z - 0.14, 0.14, -0.12, z + 0.14, r=0.03, seg=2)            # opal lens, lit
         B.pop()
         li = bpy.data.lights.new("wlight", "POINT"); li.energy = watts * 0.4; li.shadow_soft_size = 0.12 * F; li.color = (1.0, 0.965, 0.92)   # half-space light (tested in the 390 stair well)
-        ob = bpy.data.objects.new("wlight", li); ob.location = ((x + nx * 0.3) * F, (y + ny * 0.3) * F, z * F)
+        ob = bpy.data.objects.new("wlight", li); ob.location = ((x + nx * 0.3) * F, (y + ny * 0.3) * F, (z + dz) * F)
         ob.visible_glossy = False
         scene.collection.objects.link(ob); n_ += 1
     return n_
@@ -832,12 +850,14 @@ def build_outdoors(B, lv, C):
     x0, y0, x1, y1 = C.shellp.bounds; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     R = 700
     B.quad("grass", (cx - R, cy - R, gz), (cx + R, cy - R, gz), (cx + R, cy + R, gz), (cx - R, cy + R, gz))
-    if not C.attic:
-        for r in rect_rings(C.shellp.buffer(0.02).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, gz, -0.9)
+    if not C.attic:                                     # (stacked scene: the siding stops under the lowest level built; no cap under a level that has one below it)
+        for r in rect_rings(C.shellp.buffer(0.02).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, gz, lv.get("_lowest", 0.0) - 0.9)
         cap = C.shellp
         for hr in lv["floor"][1:]: cap = cap.difference(Polygon(hr).buffer(0.31, join_style=2))      # not over a stair well: its flight and landing show
-        for r in rect_rings(cap): B.poly("ownsiding", r, -1.2, -0.95)
-        for r in rect_rings(C.shellp.buffer(0.03).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, lv["h"] + 0.75, lv["h"] + 4.0)
+        if not lv.get("_below"):
+            for r in rect_rings(cap): B.poly("ownsiding", r, -1.2, -0.95)
+        if not lv.get("_above"):
+            for r in rect_rings(C.shellp.buffer(0.03).difference(C.shellp.buffer(-0.3))): B.poly("ownsiding", r, lv["h"] + 0.75, lv["h"] + 4.0)
     rs = np.random.RandomState(5 + int(abs(gz)))
     # the block is laid out with the street to the north, then turned half a turn so the street is on the south
     # side (+y), where the entrances face it
@@ -960,28 +980,141 @@ def setup_render(scene, res=4096, samples=10, exposure=0.38, noise=0.06, threads
     return ob
 
 
+def _rings(g):
+    out = []
+    for q in ([g] if g.geom_type == "Polygon" else [q for q in getattr(g, "geoms", []) if q.geom_type == "Polygon"]):
+        if q.is_empty or q.area < 1e-4: continue
+        out.append([[list(c) for c in q.exterior.coords[:-1]]] + [[list(c) for c in h.coords[:-1]] for h in q.interiors])
+    return out
+
+
+def prep_level(data, lj, lay, stack):
+    """A copy of level lj ready to build: in a stacked scene it knows the levels built under / over it; walls standing under a flight stop at
+    the flight's underside; the ceiling opens where a flight passes up through it; the attic stair bulkhead's hole; headers of walls standing
+    over a stair opening come down to the ceiling below (when that level is built)."""
+    import copy
+    from shapely.geometry import box as sbox_
+    L = data["levels"]; lv = copy.deepcopy(L[lj]); e = lv.get("elev", 0.0)
+    if lj - 1 in stack: lv["_below"] = dict(gap=e - L[lj - 1].get("elev", 0.0) - L[lj - 1]["h"])
+    if lj + 1 in stack: lv["_above"] = dict(gap=L[lj + 1].get("elev", 0.0) - e - lv["h"])
+    lv["_lowest"] = min(L[k].get("elev", 0.0) for k in stack) - e
+    lv["_wells"] = [list(r) for r in lv["floor"][1:]]
+    if lay is None: return lv
+    Wd = lay["_world"]
+    new = []
+    for p in lv["pieces"]:
+        g = Polygon(p["r"][0], p["r"][1:]).buffer(0); cut = False
+        for F in Wd.flights:
+            I = g.intersection(F.poly)
+            if I.area < 1e-4: continue
+            ss = [F.sc(x, y)[0] for x, y in np.array(I.envelope.exterior.coords)]
+            s0, s1 = max(0.0, min(ss)), min(F.L, max(ss))
+            if p["z0"] > F.tread(s1) - e - 0.05 or p["z1"] <= F.under(s0) - e: continue      # a header over the flight, or wholly under it
+            g = g.difference(F.poly); cut = True
+            for a in np.arange(s0, s1, 0.1):
+                b_ = min(a + 0.1, s1); pa, pb = F.P(a, -1), F.P(b_, F.W + 1)
+                st = I.intersection(sbox_(min(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[0], pb[0]), max(pa[1], pb[1])))
+                z1 = min(p["z1"], F.under(b_) - e + 0.02)
+                if z1 > p["z0"] + 0.02:
+                    for r in _rings(st): new.append(dict(z0=p["z0"], z1=z1, r=r))
+        if cut:
+            for r in _rings(g): new.append(dict(z0=p["z0"], z1=p["z1"], r=r))
+        else: new.append(p)
+    lv["pieces"] = new
+    attic = "ceil_quads" in lv
+    if not attic and not lv.get("exposed"):
+        cp = Polygon(lv["ceil"][0], lv["ceil"][1:]).buffer(0) if lv.get("ceil") else Polygon(lv["shell"][0]).buffer(0)
+        ch = False
+        up_holes = None
+        if lj + 1 < len(L) and L[lj + 1]["floor"][1:]: up_holes = unary_union([Polygon(r) for r in L[lj + 1]["floor"][1:]])
+        for F in Wd.flights:
+            if F.z0 < e + lv["h"] - 0.01 and F.z1 > e + lv["h"] - 1.0:   # a flight from this level up into the floor above: no ceiling over it in the well
+                cut = F.poly.buffer(0.3, join_style=2)
+                cut = cut.intersection(up_holes) if up_holes is not None else F.poly
+                if not cut.is_empty: cp = cp.difference(cut); ch = True
+        if ch:
+            rr = _rings(cp)
+            if rr: lv["ceil"] = max(rr, key=lambda r: Polygon(r[0]).area)
+    for bk in data.get("bulkheads", []):
+        bb = sbox_(*bk["box"])
+        if e < bk["z"] < e + lv["h"] + 3: lv["_bulk"] = [_rings(bb)[0][0]]
+        if e < bk["top"] < e + 3:                                       # the attic: the bulkhead rises through its floor; walls on it stand on its lid
+            fp = Polygon(lv["floor"][0], lv["floor"][1:]).buffer(0).difference(bb)
+            rr = _rings(fp)
+            if rr: lv["floor"] = max(rr, key=lambda r: Polygon(r[0]).area)
+            np_ = []
+            for p in lv["pieces"]:
+                g = Polygon(p["r"][0], p["r"][1:]).buffer(0); I = g.intersection(bb)
+                if I.area < 1e-4 or p["z0"] > bk["top"] - e: np_.append(p); continue
+                for r in _rings(g.difference(bb)): np_.append(dict(p, r=r))
+                for r in _rings(I): np_.append(dict(p, r=r, z0=bk["top"] - e))
+            lv["pieces"] = np_
+    if lv.get("_below") and lv["_wells"]:                               # headers: walls standing over the opening come down to the ceiling below
+        holes = unary_union([Polygon(r) for r in lv["_wells"]])
+        for p in list(lv["pieces"]):
+            if abs(p["z0"]) > 0.01: continue
+            I = Polygon(p["r"][0], p["r"][1:]).buffer(0).intersection(holes)
+            for r in _rings(I): lv["pieces"].append(dict(z0=-lv["_below"]["gap"], z1=0.0, r=r))
+    return lv
+
+
+def pano_stairs_S():
+    import pano_stairs
+    return pano_stairs.SPEC
+
+
 def build_level(bid, li, opts=None):
-    """Build one level. Returns (scene, level dict, context, builder)."""
+    """Build one level (opts['stack']: other levels of the same house to build with it, at their own heights: the stair viewpoints see
+    up and down the well). Returns (scene, level dict, context, builder) of level li."""
     import pano_furnish
+    import pano_devices
+    import pano_stairs
     opts = opts or {}
-    data = load(bid); lv = data["levels"][li]
+    data = load(bid)
+    stack = sorted(set([li] + [int(k) for k in (opts.get("stack") or [])]))
+    lay = pano_stairs.layout(data) if data.get("stairways") else None
+    e0 = data["levels"][li].get("elev", 0.0)
+    lv0 = prep_level(data, li, lay, stack)
     scene = reset()
-    C = Ctx(lv)
-    dark = lv.get("ground") is None or not lv["windows"]
+    dark = lv0.get("ground") is None or not lv0["windows"]
     mats = pano_mats.make_materials(can_strength=opts.get("can_emit", 60.0 if dark else 40.0), lamp_strength=opts.get("lamp_emit", 12.0))
     B = Builder(seed=int(bid) * 10 + li)
-    import pano_devices
-    C.devs = pano_devices.load(bid, li) is not None      # devices from the E / M sets replace the door-side switch and the generic alarms
-    build_shell(B, lv, C)
-    build_doors(B, lv, C)
-    wins = build_windows(B, lv, C)
-    build_stairs(B, lv, C)
-    if not opts.get("bare"):
-        pano_furnish.build_fixtures(B, lv, C)
-        pano_furnish.build_furniture(B, lv, C)
-    if C.devs and not opts.get("bare"): pano_devices.build_devices(B, lv, C, bid, li)
-    build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
-    build_wall_lights(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0))
+    wins = []; C0 = None
+    for lj in stack:
+        lv = lv0 if lj == li else prep_level(data, lj, lay, stack)
+        C = Ctx(lv); dz = lv.get("elev", 0.0) - e0
+        C.devs = pano_devices.load(bid, lj) is not None      # devices from the E / M sets replace the door-side switch and the generic alarms
+        if lj == li: C0 = C
+        B.log_start = len(B.log)                             # pano_devices tests against this level's own parts
+        B.push(T(0, 0, dz))
+        build_shell(B, lv, C)
+        build_doors(B, lv, C)
+        wins += [dict(w, M=T(0, 0, dz) @ w["M"]) for w in build_windows(B, lv, C)]
+        if lay is None: build_stairs(B, lv, C)
+        if not opts.get("bare"):
+            pano_furnish.build_fixtures(B, lv, C)
+            pano_furnish.build_furniture(B, lv, C)
+        if C.devs and not opts.get("bare"): pano_devices.build_devices(B, lv, C, bid, lj)
+        B.pop()
+        build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz)
+        build_wall_lights(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz, world=lay and lay["_world"], e=lv.get("elev", 0.0))
+    lv, C = lv0, C0
+    if lay is not None:                                    # the stairs: one definition per stair, absolute heights (pano_stairs)
+        lo_z = min(data["levels"][k].get("elev", 0.0) for k in stack) - (1.5 if len(stack) == 1 else 0.5)
+        hi_z = max(data["levels"][k].get("elev", 0.0) + data["levels"][k]["h"] for k in stack) + 0.8
+        parts = [p for p in lay["parts"] if pano_stairs.zmin(p) < hi_z and pano_stairs.zmax(p) > lo_z]
+        pano_stairs.draw(B, parts, dz=e0)
+        for bk in data.get("bulkheads", []):                # the attic stair bulkhead over its lower flight (lid height assumed: see export3d_390.L5_BULK)
+            x0, y0, x1, y1 = bk["box"]; zc = None
+            for k in stack:                                  # from the ceiling it rises out of (the highest one under its lid)
+                L_ = data["levels"][k]; c_ = L_.get("elev", 0.0) + L_["h"]
+                if "ceil_quads" not in L_ and c_ < bk["z"] < c_ + 3 and (zc is None or c_ > zc): zc = c_
+            if zc is None and not any(data["levels"][k].get("elev", 0.0) < bk["top"] < data["levels"][k].get("elev", 0.0) + 3 for k in stack): continue
+            zc = zc if zc is not None else bk["z"] - 2.25
+            ring_ = sbox(x0, y0, x1, y1).buffer(0.25, join_style=2).difference(sbox(x0 + 0.004, y0 + 0.004, x1 - 0.004, y1 - 0.004))   # (faces just in front of the ceiling's and floor's cut edges: never coincident)
+            B.tag = "bulkhead"
+            for r in rect_rings(ring_): B.poly("wall", r, zc - e0 + 0.02, bk["top"] - e0)      # (its foot 1/4 in. up inside the ceiling it rises from: closed, never in the ceiling's plane)
+            B.rbox("wall", x0 - 0.246, y0 - 0.246, bk["z"] - e0, x1 + 0.246, y1 + 0.246, bk["top"] - e0 - 0.004, r=0.01)   # (the lid sits just inside the ring's faces: coplanar faces render black)
     build_outdoors(B, lv, C)
     B.build(mats)
     for (lx, ly, lz, wt, rad) in B.lamps:
@@ -991,7 +1124,7 @@ def build_level(bid, li, opts=None):
     pano_mats.make_world(scene, sun_elev=opts.get("sun_elev", 38.0), sun_az=opts.get("sun_az", 125.0 if str(bid) == "441" else 235.0),
                          sky_strength=opts.get("sky", 1.3), sun_strength=opts.get("sun", 60.0))
     if wins and not opts.get("no_portals"): add_portals(scene, wins)
-    for hr in (lv.get("ceil") or [])[1:]:       # a soft light at the top of the stair shaft
+    for hr in (lv.get("ceil") or [])[1:] if not lv.get("_above") else []:       # a soft light at the top of the stair shaft
         c = Polygon(hr).centroid
         la = bpy.data.lights.new("shaft", "AREA"); la.size = 0.9; la.energy = 60; la.color = (1.0, 0.9, 0.78)
         ob = bpy.data.objects.new("shaft", la); ob.location = (c.x * F, c.y * F, (lv["h"] + 7.8) * F); scene.collection.objects.link(ob)

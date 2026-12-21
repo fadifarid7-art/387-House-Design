@@ -142,8 +142,13 @@ ELEV = {3: 0.0}                                                                 
 for _k in (4, 5, 6): ELEV[_k] = round(ELEV[_k - 1] + FLOOR_TO_FLOOR[_k - 1], 2)
 GRADE = -3.0                                                                      # the ground, ft relative to the lower flat's floor (SPEC[3]["ground"])
 # The stairwell from the middle flat up to the upper flat: flight A (7 risers), landing, flight B (9 risers) passing over bedroom 1's closet. Its
-# footprint is open to the floor above (the attic stair is built over it), so a walker has headroom the whole way up.
-SW1_FOOT = [(19.9, 24.7, 24.5, 27.39), (16.85, 24.7, 19.9, 27.39), (16.7, 19.7, 20.0, 24.7)]
+# footprint is open to the floor above (the attic stair is built over it). The opening over flight A starts at the upper flat's bedroom wall over its
+# first tread (x 23.75 here; was 24.5, which left a 5 in. slot in bedroom 4's floor along that wall: headroom there is 7 ft under the wall's header).
+SW1_FOOT = [(19.9, 24.7, 23.75, 27.39), (16.85, 24.7, 19.9, 27.39), (16.7, 19.7, 20.0, 24.7)]
+# The attic stair's lower flight climbs under the attic floor; the drawings show a "stair bulkhead" with shelves on it over this flight in the attic
+# (A-104 keynote 10) but give no height. The tour opens the ceiling over the flight to an ASSUMED lid 6'-8" over the top nosing (the least headroom
+# allowed): measure the real bulkhead (tour_checks reports the drawn condition, 4'-4" under a flat ceiling).
+L5_BULK = (21.0, 21.0, 23.75, 24.0)
 # One definition per stairway (building frame, absolute heights): the walk viewer draws and walks these; each level's own "stairs" stay for the renderer.
 STAIRWAYS = [
     dict(name="Stair to the upper flat", lo=4, hi=5,
@@ -163,7 +168,7 @@ STAIRS = {
     5: dict(flights=[((16.7, 19.7, 20.0, 22.5), "y-", False, 0.0, L5_DN_DEPTH, "Down to the entrance"),
                      ((21.0, 21.0, 23.75, 24.0), "y+", True, 0.0, L5_LAND, "Up to the attic"),
                      ((17.35, 18.8, 20.6, 24.0), "y-", True, L5_LAND, L5_C_RISE, "")],
-            landings=[((17.35, 24.0, 23.75, 27.1), L5_LAND, "")], holes=SW1_FOOT, ceil_holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.1)]),
+            landings=[((17.35, 24.0, 23.75, 27.1), L5_LAND, "")], holes=SW1_FOOT, ceil_holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.1), L5_BULK]),
     6: dict(flights=[((17.05, 18.8, 20.4, 24.0), "y-", False, 0.0, L5_C_RISE, "Down to the upper flat")],
             landings=[], holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.45)], ceil_holes=[]),
 }
@@ -656,7 +661,8 @@ def kitchen_std(fl, fx):
                                                                      [3.11, 6.11, "sink"], [8.11, 8.35, "filler"]]),
                K("sink", (18.64, 3.11, 20.72, 6.11), "x+"), K("dw", (18.64, 6.11, 20.72, 8.11), "x+"),
                K("ref", (18.22, 8.35, 20.72, 10.85), "x+", tag="topfreezer"), K("tfill", (18.22, 10.85, 20.72, 11.1), "x+"),
-               K("counter", (11.76, 9.3, 14.3, 13.8), "x-", top=3.4), K("uw", (11.76, 11.55, 14.3, 13.8), "x-", tag="W"), K("uw", (11.76, 9.3, 14.3, 11.55), "x-", tag="D")]
+               # laundry pair under one top: 33 in. deep spaces as the drawings (A-102 keynote 14; ventless dryer 32-1/4 in., owner 20 Dec 2026)
+               K("counter", (11.76, 9.3, 14.51, 13.8), "x-", top=3.4), K("uw", (11.76, 11.55, 14.51, 13.8), "x-", tag="W"), K("uw", (11.76, 9.3, 14.51, 11.55), "x-", tag="D")]
     if fl == 5:
         fx += [K("counter", (25.02, 23.3, 27.1, 30.95), "x+", cabs=[[23.3, 23.45, "filler"], [23.45, 25.95, "sink"], [27.95, 28.87, "lsdoor"], [28.87, 30.95, "hidden"]]),
                K("sink", (25.02, 23.45, 27.1, 25.95), "x+"), K("dw", (25.02, 25.95, 27.1, 27.95), "x+"),
@@ -664,8 +670,8 @@ def kitchen_std(fl, fx):
                                                                     [23.85, 24.1, "filler"], [24.1, 25.02, "lsdoor"]]),
                K("range", (21.35, 28.87, 23.85, 30.95), "y+"), K("ref", (13.8, 28.12, 16.3, 30.95), "y+", tag="topfreezer"),
                # owner, 11 Dec 2026: the pantry closet goes; full-size washer and dryer stacked at the west end (W/D-C), one 36 in. top from there
-               # to the boxed chase, joining the sink run (an L). The base by the chase has the tub's access panel in its back.
-               K("wd", (18.4, 21.1, 20.7, 23.65), "y-"),
+               # to the boxed chase, joining the sink run (an L). The base by the chase has the tub's access panel in its back. The stack itself ('wd')
+               # now comes from the drawings (build390 'wdstack', 33 in. deep space, 20 Dec 2026), so it is not added here.
                K("counter", (20.75, 21.1, 25.45, 23.3), "y-", cabs=[[20.75, 20.8, "filler"], [20.8, 22.3, "drawers"], [22.3, 23.52, "door"],
                                                                    [23.52, 25.02, "pair"], [25.02, 25.45, "hidden"]])]
 
@@ -761,6 +767,7 @@ DOOR_HINGE = {(4, "v", 9.685, 16.55): dict(hinge="hi"), (6, "v", 7.165, 0.8): di
               (5, "v", 13.525, 12.865): dict(hinge="hi", swing=1)}          # equipment-closet double doors: each leaf hinged on its outer jamb, both opening the same way (a pair, not a post in the middle)
 EXTRA_DOORS = {}                                                   # (fl -> extra openings; the pantry opening went with the pantry, 11 Dec 2026)
 FINDINGS = []
+ACCEPTED = []                                                       # existing conditions the owner settled with the code official (reported, not findings)
 try: DEVICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "walk3d", "devices_390.json")))["levels"]
 except OSError: DEVICES = []
 
@@ -771,9 +778,11 @@ def build():
         lv, pr = level(fl)
         lv["elev"] = ELEV[fl]; lv["ground"] = rnd(GRADE - ELEV[fl], 2)
         holes = [tg(box(*r)) for r in STAIRS[fl]["holes"]]
-        if holes and fl - 1 in ELEV:                                # walls standing at a floor opening carry on down to the floor below (the stair well)
-            well = LAST["walls"].intersection(unary_union(holes).buffer(0.6, join_style=2))
-            lv["well_walls"] = [dict(z0=rnd(ELEV[fl - 1] - ELEV[fl], 2), z1=0.0, r=r) for r in rings(well) if Polygon(r[0]).area > 0.05]
+        if holes and fl - 1 in ELEV:                                # walls standing at a floor opening carry on down through the floor structure to the ceiling
+            well = LAST["walls"].intersection(unary_union(holes).buffer(0.6, join_style=2))     # below (the well's walls between the two floors); not over a flight or landing
+            well = well.difference(unary_union([tg(box(*bx)) for sw in STAIRWAYS for bx, *_r in sw["flights"] + sw["landings"]]))
+            zc = rnd(ELEV[fl - 1] + SPEC[fl - 1]["h"] - ELEV[fl], 2)
+            lv["well_walls"] = [dict(z0=zc, z1=0.0, r=r) for r in rings(well) if Polygon(r[0]).area > 0.05]
         if holes and out["levels"] and fl - 1 in ELEV:              # the level below's stair-well wall lights that stand on this floor opening's walls show here too
             dz = ELEV[fl] - ELEV[fl - 1]; edge = unary_union(holes).boundary
             for w_ in out["levels"][-1].get("wlights", []):
@@ -788,12 +797,24 @@ def build():
         fl = [dict(box=Rl(bx), dir=FD[d], z0=rnd(z0, 2), z1=rnd(z1, 2), risers=n) for bx, d, z0, z1, n in sw["flights"]]
         ld = [dict(box=Rl(bx), z=rnd(z, 2)) for bx, z in sw["landings"]]
         out["stairways"].append(dict(name=sw["name"], lo=[3, 4, 5, 6].index(sw["lo"]), hi=[3, 4, 5, 6].index(sw["hi"]), flights=fl, landings=ld))
-        for f in fl:                                                # the stairs are existing (scan): report against IRC R311.7.5 (riser 7-3/4 in. max, tread 10 in. min), never resize
-            r_in = (f["z1"] - f["z0"]) / f["risers"] * 12
-            b_ = f["box"]; run = (b_[2] - b_[0]) if f["dir"][0] == "x" else (b_[3] - b_[1])
-            t_in = run / max(1, f["risers"] - 1) * 12                # the last riser lands on the landing or floor
-            if r_in > 7.75 + 0.01 or t_in < 10 - 0.01:
-                FINDINGS.append(f"390 STAIR (existing) {sw['name']}, {f['risers']} risers: riser {r_in:.2f} in., tread {t_in:.2f} in. (new work: 7-3/4 in. max / 10 in. min)")
+    lid = ELEV[5] + L5_LAND + 81 / 12                               # the attic stair bulkhead: ASSUMED lid 6'-8" over the lower flight's top nosing (6'-9" over the landing; see L5_BULK)
+    out["bulkheads"] = [dict(box=Rl(L5_BULK), z=rnd(lid, 2), top=rnd(lid + 0.35, 2), assumed=True, note="attic stair bulkhead (shelves on it in the attic): height assumed, measure")]
+    import pano_stairs                                              # the stairs' parts (treads, nosings, skirts, rails, brackets, guards) for the viewer and the checks
+    lay = pano_stairs.layout(out)
+    out["stair_parts"] = [pano_stairs.rounded(p) for p in lay["parts"]]
+    for lv in out["levels"]:                                        # a stair-well wall light sits on the wall face the stair sees at its height (the floors' wall
+        for w_ in lv.get("wlights", []):                            # faces differ by up to 4 in. in the scan): its copy on the floor above lands on the same face
+            if not (w_.get("well") or w_.get("below")): continue
+            (x, y), (nx, ny), za = w_["p"], w_["n"], lv["elev"] + w_["z"]
+            for t in np.arange(-0.8, 0.81, 0.02):
+                if lay["_world"].wall_at(x - nx * t, y - ny * t, za, skip_stairs=False, slabs=False):
+                    w_["p"] = [rnd(x - nx * (t - 0.01), 3), rnd(y - ny * (t - 0.01), 3)]; break
+    for sw_ in out["stairways"]:
+        for f in sw_["flights"]:
+            F_ = next(F for F in lay["_world"].flights if F.f is f)
+            f["head"] = pano_stairs.head_lanes(lay["_world"], F_)      # [s, lowest solid over 3 lanes] for the viewer's eye height
+    fnd, acc = tour_checks.check_stairs("390", out, lay)
+    FINDINGS.extend(fnd); ACCEPTED.extend(acc)
     return out, problems
 
 
@@ -813,3 +834,5 @@ if __name__ == "__main__":
     for p in problems: print("  ", p)
     print("FINDINGS (owner's review rules, tour_checks.py):", len(FINDINGS))
     for p in FINDINGS: print("  ", p)
+    print("STAIR NOTES (existing conditions: accepted by the code official, or to measure; not findings):", len(ACCEPTED))
+    for p in ACCEPTED: print("  ", p)

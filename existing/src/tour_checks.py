@@ -19,6 +19,12 @@ Rules (each one traces to a review note in tour/RESUME.md):
   LIGHT    the recessed lights are the electrical set's: none within 4 in. of a wall face, none over a refrigerator, range or tall cabinet
   EQUIP    equipment drawn at its table size (equipment.py): clear of walls and other fixtures, under the ceiling, 30 x 30 in. of service
            floor in front of every furnace and water heater (doors open), the panel's 30 in. x 36 in. working space clear
+  STAIR    (check_stairs, on the stairways and the parts pano_stairs lays out for the renders and the viewer) the risers of each stair sum exactly
+           to its floor-to-floor and each flight starts and ends on a floor or its landing (no gap, no lip); risers equal within a flight (3/16 in.);
+           stair nose 3/4 to 1-1/4 in.; a continuous handrail on every flight, 34 to 38 in. over the nosings, returned to a wall or a newel at
+           both ends; every bracket on a wall and under the rail; guards 36 in. with balusters less than 4 in. apart wherever a flight, landing or
+           floor opening has an open side; no part floating; nothing inside a wall. Existing rise / run (accepted by the code official, owner
+           Dec 2026), riser differences between flights, headroom under 6'-8" and clear widths are reported as notes, not findings.
 """
 import json
 import math
@@ -320,6 +326,153 @@ def check_level(bid, lv, walls, interior, devices=None):
     return out
 
 
+def check_stairs(bid, data, lay=None):
+    """STAIR: returns (findings, notes)."""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import pano_stairs as PS
+    lay = lay or PS.layout(data)
+    Wd = lay.get("_world") or PS.World(data); SP = PS.SPEC
+    out, notes = [], []
+    def add(m): out.append(f"{bid} STAIR: {m}")
+    def note(m): notes.append(f"{bid} STAIR: {m}")
+    acc = "existing, accepted by the code official (owner, Dec 2026)"
+    ev = [lv.get("elev", 0.0) for lv in data["levels"]]
+    def ftin(v): i = round(v * 12 * 16) / 16; return f"{int(i // 12)}'-{i % 12:g}\""
+    for k, sw in enumerate(data.get("stairways", [])):
+        F = [f for f in Wd.flights if f.sw == k]; nm = sw["name"]
+        tot = sum(f.n for f in F); f2f = ev[sw["hi"]] - ev[sw["lo"]]
+        if abs(F[0].z0 - ev[sw["lo"]]) > 0.01 or abs(F[-1].z1 - ev[sw["hi"]]) > 0.01: add(f"{nm}: starts at {F[0].z0:.2f} / ends at {F[-1].z1:.2f}, floors at {ev[sw['lo']]:.2f} / {ev[sw['hi']]:.2f}")
+        rs = sum(f.r * f.n for f in F)
+        if abs(rs - f2f) > 1 / 96: add(f"{nm}: {tot} risers sum to {rs * 12:.2f} in., floor to floor is {f2f * 12:.2f} in.")
+        for a, b_ in zip(F, F[1:]):
+            ld = [q for q in sw["landings"] if abs(q["z"] - a.z1) < 0.01]
+            if abs(a.z1 - b_.z0) > 0.01 or not ld: add(f"{nm}: flight {a.k + 1} ends at {a.z1:.2f}, flight {b_.k + 1} starts at {b_.z0:.2f}, landing {[q['z'] for q in sw['landings']]}")
+            for f_, s_ in ((a, a.L), (b_, 0.0)):                      # each end on the landing's edge (in plan)
+                m = f_.P(s_, f_.W / 2)
+                if ld and not any(q["box"][0] - 0.03 <= m[0] <= q["box"][2] + 0.03 and q["box"][1] - 0.03 <= m[1] <= q["box"][3] + 0.03 for q in ld): add(f"{nm}: flight {f_.k + 1} does not meet its landing at {m.round(2).tolist()}")
+        r_in = [f.r * 12 for f in F]; t_in = [f.g * 12 for f in F]
+        for f in F:
+            if f.r * 12 > 7.75 + 0.01 or f.g * 12 < 10 - 0.01:
+                note(f"{nm}, flight {f.k + 1} ({f.n} risers): riser {f.r * 12:.2f} in., tread {f.g * 12:.2f} in. (new work 7-3/4 in. max / 10 in. min): {acc}")
+        if max(r_in) - min(r_in) > 3 / 16 + 1e-6: note(f"{nm}: risers {', '.join(f'{v:.2f}' for v in r_in)} in. differ by {max(r_in) - min(r_in):.2f} in. between flights (each flight is uniform): {acc}")
+        if max(t_in) - min(t_in) > 3 / 16 + 1e-6: note(f"{nm}: treads {', '.join(f'{v:.2f}' for v in t_in)} in. differ between flights (each flight is uniform): {acc}")
+        for f in F:
+            clear = f.W * 12 - 2 * SP["skirt_t"] * 12 - (SP["rail_d"] + SP["rail_wall"]) * 12
+            if clear < 31.5: note(f"{nm}, flight {f.k + 1}: {f.W * 12:.1f} in. wide, {clear:.1f} in. clear past the skirts and the handrail (new work 31-1/2 in. min): existing width (the code official's OK covers the stairs as they are; confirm it includes the width)")
+    if not (0.75 * PS.IN - 1e-9 <= SP["nose"] <= 1.25 * PS.IN + 1e-9): add(f"stair nose projects {SP['nose'] * 12:.2f} in. (3/4 to 1-1/4 in.)")
+    # rails, brackets, balusters, guards
+    for fl in lay["flights"]:
+        f = next(x for x in Wd.flights if x.sw == fl["sw"] and x.k == fl["k"]); tag = f"{data['stairways'][f.sw]['name']}, flight {f.k + 1}"
+        if not fl.get("rail"): add(f"{tag}: no handrail"); continue
+        pts = np.array(fl["rail"]["pts"])
+        for i_, p in enumerate(pts):
+            if i_ in (0, len(pts) - 1): continue                          # (a return's end meets the wall)
+            s, c = f.sc(p[0], p[1]); top = p[2] + PS.RAIL_R - f.nose(min(max(s, 0), f.L))
+            if not (34 / 12 - 1e-6 <= top <= 38 / 12 + 1e-6): add(f"{tag}: rail {top * 12:.1f} in. over the nosings at {p[:2].round(2).tolist()} (34 to 38 in.)"); break
+            if Wd.wall_at(p[0], p[1], p[2]): add(f"{tag}: the rail runs into a wall at {p.round(2).tolist()}"); break
+        s0 = min(f.sc(p[0], p[1])[0] for p in pts); s1 = max(f.sc(p[0], p[1])[0] for p in pts)
+        if s0 > 0.05 or s1 < f.L - 0.05: add(f"{tag}: the rail runs only from {s0:.2f} to {s1:.2f} ft of {f.L:.2f}")
+        def to_rail(q):                                                   # distance from a point to the rail's centre line
+            q = np.array(q, float); best = 9.0
+            for a_, b2 in zip(pts, pts[1:]):
+                ab = b2 - a_; t = np.clip((q - a_) @ ab / max(ab @ ab, 1e-12), 0, 1); best = min(best, float(np.linalg.norm(a_ + ab * t - q)))
+            return best
+        for b in fl.get("brackets", []):                                  # each bracket: its plate on a wall (or the knee wall), its arm up under the rail
+            w, n = np.array(b["wall"]), np.array(b["n"])
+            behind = w - n * 0.04
+            on_knee = any(ka <= f.sc(*w)[0] <= kb and abs(f.sc(*w)[1] - (0 if fl["rail_side"] == 0 else f.W)) < 0.05 for ka, kb, _ in fl.get("knees", []))
+            if not (Wd.wall_at(behind[0], behind[1], b["p"][2]) or on_knee): add(f"{tag}: bracket at {w.round(2).tolist()} is not on a wall"); continue
+            if to_rail(b["top"]) > PS.RAIL_R + 0.03: add(f"{tag}: bracket at {w.round(2).tolist()} does not reach the rail ({to_rail(b['top']) * 12:.1f} in. off)")
+        for e_, q in (("bottom", pts[0]), ("top", pts[-1])):              # the rail's ends: returned into a wall or onto a newel
+            on_wall = any(Wd.wall_at(q[0] + dx, q[1] + dy, q[2]) for dx, dy in ((0.06, 0), (-0.06, 0), (0, 0.06), (0, -0.06)))
+            sq, cq = f.sc(q[0], q[1])
+            on_wall = on_wall or any(ka - 0.05 <= sq <= kb + 0.05 and abs(cq - (0 if fl["rail_side"] == 0 else f.W)) < 0.05 for ka, kb, _ in fl.get("knees", []))
+            on_newel = any(abs(q[0] - nw[0]) < SP["newel"] / 2 + 0.08 and abs(q[1] - nw[1]) < SP["newel"] / 2 + 0.08 and nw[2] - 0.05 <= q[2] <= nw[3] + 0.05 for nw in fl.get("newels", []))
+            if not (on_wall or on_newel): add(f"{tag}: the rail's {e_} end at {q.round(2).tolist()} stops in the air (no wall, no newel)")
+        if len(fl.get("brackets", [])) + len(fl.get("balusters", [])) + len(fl.get("newels", [])) < 2: add(f"{tag}: the rail has fewer than two supports")
+        for nw in fl.get("newels", []):                                   # newels stand on a floor, landing or tread
+            sb = Wd.surface_below(nw[0], nw[1], nw[2] + 0.05)
+            if sb is None or abs(sb - nw[2]) > 0.05: add(f"{tag}: newel at {[round(v, 2) for v in nw[:2]]} does not stand on a floor or tread")
+        bal = sorted(fl.get("balusters", []), key=lambda q: f.sc(q[0], q[1])[0])
+        for q in bal:                                                     # balusters: on a tread, up to the rail
+            s_, c_ = f.sc(q[0], q[1])
+            if not (-0.01 <= s_ <= f.L + 0.01 and -0.01 <= c_ <= f.W + 0.01) or abs(f.tread(s_) - q[2]) > 0.03: add(f"{tag}: baluster at {[round(v, 2) for v in q[:2]]} is not on a tread"); continue
+            if to_rail([q[0], q[1], q[3] + PS.RAIL_R]) > PS.RAIL_R + 0.05: add(f"{tag}: baluster at {[round(v, 2) for v in q[:2]]} does not reach the rail")
+        for q1, q2 in zip(bal, bal[1:]):
+            gap = math.hypot(q2[0] - q1[0], q2[1] - q1[1]) - SP["bal"]
+            if 4 / 12 < gap < 1.0: add(f"{tag}: {gap * 12:.1f} in. between balusters at {[round(v, 2) for v in q1[:2]]}")
+    for g in lay["guards"]:
+        if g["h"] < 36 / 12 - 1e-6: add(f"level {g['level']}: guard {g['h'] * 12:.0f} in. high at {g['a']}")
+    for g in lay.get("guard_log", []):                                    # every floor opening's edge: closed by a wall, a stair's arrival / knee wall, or guarded
+        if g["why"].get("guard") and not any(q["level"] == g["level"] for q in lay["guards"]): add(f"level {g['level']}: opening edge {g['a']}-{g['b']} is open with no guard")
+    if lay.get("guard_log"):
+        tot = {}
+        for g in lay["guard_log"]:
+            for k_, v in g["why"].items(): tot[k_] = tot.get(k_, 0) + v
+        note(f"floor openings' edges (0.1 ft samples): {tot}; 'no floor beside' = the closed space under the attic stair's landing and lower flight, or a slot under 5 in. behind an attic wall")
+    # nothing floating: every part touches a wall, a floor / landing / tread, or a part that does
+    P = [p for p in lay["parts"]]
+    lo = []; hi = []
+    for p in P:
+        if p["t"] == "box": b = p["b"]; lo.append(b[:3]); hi.append(b[3:])
+        elif p["t"] == "tube": a = np.array(p["pts"]); lo.append(list(a.min(0) - p["r"])); hi.append(list(a.max(0) + p["r"]))
+        else:
+            o, u, v = np.array(p["o"]), np.array(p["u"]), np.array(p["v"]); Q = []
+            for s_, z_ in p["p"]:
+                for c_ in p["c"]: Q.append(list(o + u * s_ + v * c_) + [z_])
+            Q = np.array(Q); lo.append(list(Q.min(0))); hi.append(list(Q.max(0)))
+    lo = np.array(lo); hi = np.array(hi); n_ = len(P); tol = 0.03
+    grounded = np.zeros(n_, bool)
+    for i in range(n_):
+        cx, cy = (lo[i][0] + hi[i][0]) / 2, (lo[i][1] + hi[i][1]) / 2
+        sb = Wd.surface_below(cx, cy, lo[i][2] + 0.05)
+        if sb is not None and abs(sb - lo[i][2]) < 0.08: grounded[i] = True; continue
+        for (x, y) in ((lo[i][0] - tol, cy), (hi[i][0] + tol, cy), (cx, lo[i][1] - tol), (cx, hi[i][1] + tol)):
+            if Wd.wall_at(x, y, (lo[i][2] + hi[i][2]) / 2, skip_stairs=False): grounded[i] = True; break
+    par = list(range(n_))
+    def find(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for i in range(n_):
+        t = np.all(lo[i] - tol <= hi, axis=1) & np.all(hi[i] + tol >= lo, axis=1)
+        for j in np.nonzero(t)[0]:
+            if j > i: par[find(i)] = find(int(j))
+    comp = {}
+    for i in range(n_): comp.setdefault(find(i), []).append(i)
+    for cmp in comp.values():
+        if not any(grounded[i] for i in cmp):
+            i = cmp[0]; add(f"floating: {P[i].get('tag')} ({len(cmp)} parts) at {np.round(lo[i], 2).tolist()}")
+    # headroom, from the nosing line over the walking width (the handrail zone left out) and over each landing
+    bulk = data.get("bulkheads", [])
+    for F in Wd.flights:
+        tag = f"{data['stairways'][F.sw]['name']}, flight {F.k + 1}"
+        pr = [p for p in PS.headroom(Wd, F) if p["clear"] is not None]
+        bad = [p for p in pr if p["clear"] < SP["headroom"] - 1e-6]
+        if bad:
+            m = min(bad, key=lambda p: p["clear"])
+            cl = []
+            for p in pr:                                                  # the same on the flight's centre line (where a person walks)
+                q = F.P(p["s"], F.W / 2); ob = Wd.obstruction(q[0], q[1], p["zn"], own=F)
+                if ob is not None: cl.append((ob - p["zn"], [round(float(v), 2) for v in q]))
+            cm = min(cl) if cl else None
+            note(f"{tag}: headroom {ftin(m['clear'])} at {[round(v, 2) for v in m['at']]} (6'-8\" min; {len(bad)} of {len(pr)} points along the flight, worst over its width"
+                 + (f"; on the centre line {ftin(cm[0])} at {cm[1]}" if cm else "") + f"; a flight above taken up to {max(x.soffit for x in Wd.flights) * 12:.1f} in. deep under its nosing line, a landing {SP['landing_t'] * 12:.0f} in.)"
+                 "; to verify on site")
+        for bk in bulk:                                             # the bulkhead the tour assumes: report the drawn flat ceiling under it
+            x0, y0, x1, y1 = bk["box"]
+            ss = [s_ for s_ in np.arange(0.0, F.L + 1e-9, 0.1) if x0 - 1e-6 <= F.P(s_, F.W / 2)[0] <= x1 + 1e-6 and y0 - 1e-6 <= F.P(s_, F.W / 2)[1] <= y1 + 1e-6]
+            if not ss: continue
+            li = max(i for i, e_ in enumerate(ev) if e_ <= F.z0 + 0.01); zc = ev[li] + data["levels"][li]["h"]
+            worst = min(zc - F.nose(s_) for s_ in ss)
+            note(f"{tag}: under the drawn flat ceiling ({ftin(data['levels'][li]['h'])} over the floor) the headroom drops to {ftin(worst)} at the top; the drawings "
+                 f"mention a stair bulkhead with shelves on it in the attic but give no height: the tour ASSUMES its lid {ftin(bk['z'] - F.z1)} over the landing "
+                 f"(6'-8\" over the top nosing): measure it")
+    for q in Wd.landings:
+        hm = PS.landing_headroom(Wd, q)
+        if hm and hm[0] < SP["headroom"] - 1e-6: note(f"{data['stairways'][q['sw']]['name']}: landing headroom {ftin(hm[0])} at {[round(v, 2) for v in hm[1]]} (6'-8\" min); to verify on site")
+    return out, notes
+
+
 def run_saved():
     tot = []
     for bid in ("441", "390"):
@@ -330,6 +483,9 @@ def run_saved():
             walls = unary_union([Polygon(p["r"][0], p["r"][1:]) for p in lv["pieces"] if p["z0"] <= 0.01 and p["z1"] >= 6.6]).buffer(0)
             interior = Polygon(lv["floor"][0], lv["floor"][1:])
             tot += check_level(bid, lv, walls, interior, dv[i] if i < len(dv) else None)
+        if d.get("stairways"):
+            f, n = check_stairs(bid, d); tot += f
+            for x in n: print("note:", x)
     return tot
 
 

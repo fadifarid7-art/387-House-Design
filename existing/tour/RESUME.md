@@ -1,5 +1,23 @@
 # Panorama tour: how to resume
 
+20 Dec 2026 (stairs): the 390 stairs, from Apt C's front door to the attic, are rebuilt in the render data as a gut rebuild on the EXISTING geometry
+(the code official accepted the existing rise / run; owner). One definition per stair (export3d_390.STAIRWAYS, absolute heights) now drives everything:
+`src/pano_stairs.py` lays out the parts once (LVP treads, risers and landings with a flush stair nose on every tread, landing and floor edge; painted skirt
+boards / closed stringers; one continuous 1-3/4 in. round handrail per flight, 36 in. over the nosings, on black wall brackets 1-1/2 in. off the wall, returned
+to the wall or into a newel; 36 in. guards with 1-1/4 in. balusters under 4 in. apart and newels on open sides; a sloped painted knee wall where the side wall
+stops below the rail) and blender_scene draws them, the exporter writes them into data_390.json (`stair_parts`) for the web viewer, and tour_checks.check_stairs
+checks them (STAIR: sum of risers = floor to floor, flights meet floors / landings, equal risers per flight, nose 3/4-1-1/4 in., rails 34-38 in. and continuous,
+rail ends on a wall or newel, brackets on a wall and under the rail, balusters on treads and under 4 in. apart, every opening edge closed or guarded, nothing
+floating, nothing in a wall; existing rise / run, widths and headroom as notes). The 34 viewpoints on a stair or in sight of one render in a STACKED scene
+(tour.json `stack`: levels 1-3 built at their own heights; render_panos builds one per level, about 2 to 3 min a viewpoint at 1536 / 16 on 4 CPU cores), so the
+well is continuous. Also: stair-well wall lights snapped to the wall face the stair sees (WL-4's upper copy was inside a wall); Apt B laundry pair 33 in. deep.
+Five new viewpoints ON the stairs (tour_nodes.stair_route): 390_1_20 flight 1 mid, 390_1_21 landing, 390_1_22 flight 2 mid (entrance stair), 390_2_20 landing,
+390_2_21 flight 2 mid (attic stair); the foot-to-top shortcut links are gone, so the tour climbs entrance 390_1_19 -> 390_1_18 -> _20 -> _21 -> _22 -> 390_2_18
+-> 390_2_19 -> 390_2_20 -> 390_2_21 -> 390_3_15 -> 390_3_04. tour.json: 126 nodes (was 121; no existing id changed). The web viewer walks the stairs tread by
+tread (stepped surfaces, sub-steps, the eye eases up each riser and ducks under a low header), on and off a flight only at its ends. Gates: 390 PROBLEMS 0,
+FINDINGS 1 (WH-B service space; the 4 existing-stair items are now STAIR NOTES, accepted), 441 unchanged. Re-render every 390 stair-hall node with --force.
+Still to measure / settle on the drawings: see QC_PRE_RENDER.md (20 Dec, stairs).
+
 20 Dec 2026 (later): owner decisions in the render data (details: QC_PRE_RENDER.md, 20 Dec entry). Curved shower curtain rod + white curtain on every tub
 (no glass); furniture off the registers (441 L1 living sofa and 390 Apt B sofa 14 in. off the wall, 441 L1 Bedroom 1 desk on the east wall, 441 Bedroom 2 rug);
 390 Apt B Bath 2 tub valve panel on the chase face in the mechanical closet; 390 dryers ventless (LG DLHC5502W, 32-1/4 in. deep), no dryer vents anywhere;
@@ -16,7 +34,7 @@ Render the remaining viewpoints (skips finished JPEGs, safe to rerun):
     cd existing/src && /home/user/venv_bpy/bin/python render_panos.py
 
 One level: `--level 390_1`. One node again: `--only 441_1_02 --force`.
-Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (121 nodes in tour.json, 20 Dec 2026).
+Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (126 nodes in tour.json, 20 Dec 2026).
 
 Status when paused: 441 first floor done; remaining levels rendering or pending.
 Next steps after rendering: independent QC pass against the data (checklist: cabinets and
