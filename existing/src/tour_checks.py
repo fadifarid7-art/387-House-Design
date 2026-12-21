@@ -226,6 +226,9 @@ def check_level(bid, lv, walls, interior, devices=None):
                          px + hw if n[0] == 0 else max(px, px + n[0]), py + hw if n[1] == 0 else max(py, py + n[1])))
             for f in furn:
                 if f["t"] in ("rug", "art", "pendant", "plant", "table", "chair"): continue   # open underneath, or moved in use
+                # 441 only (owner, 21 Dec 2026): A1-BR1's LOW grille is back under bedroom 1's window, in the knee space of the desk the owner
+                # keeps at that window ("the desk isn't going to be blocking it; this is just for modeling"). Only that desk, only that grille.
+                if (bid == "441" and lid == "1" and f["t"] == "desk" and d["k"] == "REGL" and d.get("room") == "Bedroom 1"): continue
                 if B(f["box"]).intersection(face).area > .05: add("REG", f"wall register at {d['p']} ({d.get('room', '')}) is blocked by the {f['t']} {f['box']}")
 
     # WC

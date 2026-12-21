@@ -32,7 +32,7 @@ STAGES = [
     (7, "Finishes (paint, trim, doors, cabinets, counters, floors)",
      ["F06", "F05", "F07", "F08", "F09", "F10", "F11", "F12", "F13", "F14", "F15", "F16", "F01", "F24", "F26", "F27", "F04", "F17", "F21", "F22"]),
     (8, "Fixtures and trim-out (toilets, vanities, faucets, devices, lights)",
-     ["P04", "P07", "P08", "P09", "P09L", "P10", "P11", "P12", "F25", "E15", "E16", "E17", "E18", "E19", "E20", "E20H", "E20W", "E21", "E23", "E23S", "E25", "F18", "F19", "F20"]),
+     ["P04", "P07", "P08", "P09", "P09L", "P10", "P11", "P12", "F25", "E15", "E16", "E17", "E18", "E19", "E20", "E20H", "E20W", "E21", "E23", "E23S", "E25", "F18", "F19", "F20", "F20W"]),
     (9, "Appliances", ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]),
 ]
 NOT_LOWES = {  # bought elsewhere and Lowe's has no real equivalent: listed for the stage total only

@@ -80,7 +80,7 @@ def base(fl):
     P, S = [], []
     tubs = [tub(f, e) + (f,) for f, e in zip(fxs(fl, "tub"), TUBEND[fl])]
     for (tv, td, f), w, v in zip(tubs, fxs(fl, "wc"), fxs(fl, "van")):
-        S.extend([("trap", td[0], td[1], 0.13), ("trap",) + flange(w) + (0.22,), ("trap",) + mid(v) + (0.13,)])
+        S.extend([("trap", td[0], td[1], 0.13), ("trap",) + flange(w) + (0.22,)] + [("trap",) + tuple(c) + (0.13,) for c in b.van_bowls(v)])   # a trap at each bowl
     for d in fxs(fl, "dw"):             # both lines drawn on the room side of the counter, clear of the supply lines at the wall
         a, c, k = mid(d), mid(fxs(fl, "sinkbase")[0]), mid((0,) + next(r for r in b.LV[fl]["rooms"] if r["kind"] == "kitchen")["rects"][0])
         n = math.hypot(c[0] - a[0], c[1] - a[1]); nx, ny = -(c[1] - a[1]) / n, (c[0] - a[0]) / n; sg = 1 if nx * (k[0] - a[0]) + ny * (k[1] - a[1]) > 0 else -1
@@ -235,17 +235,17 @@ def plan5():
     P, S, p, s, T, tubs = base(5); B1, HL, MC, C9, KT, LR = (rm(5, n) for n in ("305", "306", "307", "309", "302", "301"))
     (TV1, TD1, t1), = tubs; TV1 = (TV1[0], 25.2)          # valve 8 in. toward the apron, 28 in. up: AP in the back of the kitchen base by the chase (y 24.5 to 25.4;
                                                           # owner, 11 Dec 2026: pantry out); glued waste and overflow
-    w1, v1 = fxs(5, "wc")[0], fxs(5, "van")[0]; f1, l1 = flange(w1), mid(v1)
+    w1, v1 = fxs(5, "wc")[0], fxs(5, "van")[0]; f1 = flange(w1); lA, lB = b.van_bowls(v1)     # the 48 in. double vanity (owner): lA at the door-wall end (upstream), lB by the toilet
     wh, fu, wa, sk, dw = fxs(5, "wh")[0][1:], fxs(5, "furnace")[0], fxs(5, "wdstack")[0], fxs(5, "sinkbase")[0], fxs(5, "dw")[0]   # wa: W/D-C, stacked
     tw, xm, ks, s3, s4, fd = (KT[2] + B1[0]) / 2, B1[0] + 0.25, mid(sk), S3[5], S4[5], (wh[0] + 0.65, MC[3] - 1.7)     # tw: the 11 in. wall between bath 1 and the kitchen
     wb = (tw, mid(wa)[1])
     # drains, in the floor framing over the middle flat: bath 1 (a wet-vented group), the washer and the kitchen sink + DW to S2; FD-C to S1, jogging
     # clear of the feeder rise where it enters the chase
-    p("D", "3", f1, Y(f1[1] + 0.65), X(xm), Y(S2[1]), X(S2[0])); p("D", "1.5", l1, X(xm)); p("D", "2", (xm, l1[1]), Y(f1[1] + 0.65)); p("D", "2", TD1, X(xm))
+    p("D", "3", f1, Y(f1[1] + 0.65), X(xm), Y(S2[1]), X(S2[0])); p("D", "1.5", lA, X(xm)); p("D", "1.5", lB, X(xm)); p("D", "2", (xm, lA[1]), Y(f1[1] + 0.65)); p("D", "2", TD1, X(xm))
     p("D", "2", wb, Y(S2[1] - 0.25), X(S2[0] + 0.1), S2); p("D", "2", ks, Y(S2[1]), X(S2[0]))
     p("D", "2", fd, Y(fd[1] + 0.25), X(fu[3] + 0.1), Y(8.75), X(17.42), Y(S1[1]), X(S1[0]))
-    p("V", "v", (S3[4][0], S3[4][1] + 0.3), Y(B1[1] - 0.1), X(tw))      # up in the wall corner by the door wall: the 49 in. vanity is on this wall (render note 45)
-    for q in ((tw, l1[1]), (tw, wb[1] + 0.4), (S2[0] - 0.3, S2[1] + 0.45)): s("vup", *q)
+    p("V", "v", (S3[4][0], S3[4][1] + 0.3), Y(B1[1] - 0.1), X(tw))      # up in the wall corner by the door wall: the 48 in. double vanity is on this wall (render note 45; owner)
+    for q in ((tw, lA[1]), (tw, lB[1]), (tw, wb[1] + 0.4), (S2[0] - 0.3, S2[1] + 0.45)): s("vup", *q)      # each lavatory: 1-1/2 in. vent up the 11 in. wall
     for q in (ks, wb): s("trap", q[0], q[1], 0.13)
     for q in (S1, S2): s("stk", *q)
     for q in (VR0, (tw, B1[1] - 0.1), s4): s("vr", *q)
@@ -263,7 +263,7 @@ def plan5():
     p("C", "1/2", (xb, yt), Y(TV1[1] - 0.55), X(TV1[0] + 0.3), Y(TV1[1] - 0.12)); p("H", "1/2", (xbh, yth), Y(TV1[1] - 0.3), X(TV1[0] + 0.5), Y(TV1[1] + 0.12))
     p("C", "1/2", (xb, wb[1] + 0.12), X(tw + 0.12)); p("H", "1/2", (xbh, wb[1] - 0.12), X(tw + 0.12)); p("C", "1/2", (xb, f1[1] - 0.2), X(f1[0] + 0.5))
     s("in", IN[0], IN[1], "C"); s("valve", IN[0], IN[1] - 0.32, "C", "v")
-    for q in ((xb, l1[1] + 0.15, "C"), (xbh, l1[1] - 0.15, "H"), (tw + 0.12, wb[1] + 0.12, "C"), (tw + 0.12, wb[1] - 0.12, "H"), (f1[0] + 0.5, f1[1] - 0.2, "C"),
+    for q in ((xb, lA[1] + 0.15, "C"), (xbh, lA[1] - 0.15, "H"), (xb, lB[1] + 0.15, "C"), (xbh, lB[1] - 0.15, "H"), (tw + 0.12, wb[1] + 0.12, "C"), (tw + 0.12, wb[1] - 0.12, "H"), (f1[0] + 0.5, f1[1] - 0.2, "C"),
               (xk, ks[1] - 0.6, "C"), (xkh, ks[1] - 0.35, "H")):
         s("dot", *q)
     s("tv", TV1[0] + 0.12, TV1[1])
@@ -417,9 +417,9 @@ NOTES = {
                         "to S4. S2: old boxed-out section (note 21).", "WH-B, 50 gal electric, on a stand, in a pan",
                         "FD-B west of the chase", "(trapped, vented) takes PD, T&P, CD (pump)", "and the flush hose. Closet 208: louvered",
                         "doors (a receptor needs a ventilated space,", "IPC 802.4). No gas: all electric."]), KITCH, COMMON],
-    5: [("This level", ["Everything is new. Bath 1 (305): wet-vented", "group to S2 in the old closed-in box (A-103", "note 10); tub valve 8 in. toward the apron,",
-                        "28 in. up; its AP in the back of the kitchen", "base by the chase. W/D-C (stacked), sink", "+ DW: 2 in. to S2 in the floor. Bath 1 and", "washer vents go up the 11 in. wall. S1, VR",
-                        "and the attic risers pass through the chase;", "S3's vent offsets in this floor (the kitchen", "wall is gone). Firestop at floor and ceiling.",
+    5: [("This level", ["Everything is new. Bath 1 (305): wet-vented", "group to S2 in the old closed-in box (A-103", "note 10), two lavatories (48 in. double vanity,",
+                        "each vented); tub valve 8 in. toward the apron,", "28 in. up; its AP in the back of the kitchen", "base by the chase. W/D-C, sink + DW: 2 in. to", "S2 in the floor. Bath 1 and washer vents go up",
+                        "the 11 in. wall. S1, VR and the attic risers", "pass through the chase; S3's vent offsets in", "this floor. Firestop at floor and ceiling.",
                         "One heater serves this floor and the attic:", "WH-C, 55 gal electric, own leak shutoff; its",
                         "26 in. pan clears the walls by 2 in. and the", "air handler by 3 in. Working space 30 in.: x 17.0", "to 19.45, past FD-C, out the doors. Closet 307:",
                         "louvered doors (IPC 802.4); open both to move", "the tank. No gas: all electric."]), KITCH, COMMON],
@@ -503,7 +503,7 @@ def riser(bg, x0, y0):
     grp(3, "Bath 1 + washer", ("TUB", "WC", "LAV", "CW"), x0 + 0.62, 0.36, None, xh, ("TUB", "LAV", "CW"), xv, -0.3)
     grp(3, "FD-A", ("FD",), xs["S1"] + 0.71, c, None, xs["S1"] + 0.71, ("FD",), xv)
     grp(3, "Bath 2 (108)", ("LAV", "WC", "TUB"), x0 + 3.75, c, None, None, ("LAV", "WC", "TUB"), xv)
-    grp(5, "Bath 1 (305)", ("LAV", "WC", "TUB"), x0 + 4.3, c, xs["S2"], None, ("LAV",), xs["S2"]); grp(5, "Kitchen, washer", ("CW", "KS"), x0 + 6.46, -c, xs["S2"])
+    grp(5, "Bath 1 (305)", ("LAV", "LAV", "WC", "TUB"), x0 + 4.2, 0.38, xs["S2"], None, ("LAV",), xs["S2"]); grp(5, "Kitchen, washer", ("CW", "KS"), x0 + 6.46, -c, xs["S2"])
     grp(4, "Bath 1 (205)", ("LAV", "WC", "TUB"), x0 + 7.0, c, xs["S3"], None, ("LAV",), xs["S3"]); grp(4, "Kitchen", ("KS",), x0 + 8.65, c, xs["S4"], None, ("KS",), xs["S4"])
     grp(3, "KS: AAV", ("KS",), x0 + 8.65, c, xs["S4"])
     for q in ((xv + 0.06, fy[5] + 0.45, "VR 2 in.: bath and FD vents of the\nlower and middle flats; joins\nS1 above the attic baths", VTC),
@@ -590,11 +590,12 @@ def notes_sheet(pdf):
     bg.text(0.5, 10.25, "PLUMBING: NOTES, FIXTURE SCHEDULE, RISER DIAGRAMS", fontsize=10, fontweight="bold", color=INK, va="center")
 
     def row(tag, name, desc, k):
-        ks = k if isinstance(k, tuple) else (k,); n = [sum(len(fxs(fl, k_)) for fl in lv for k_ in ks) for _, lv in FLATS]; return [tag, name, desc] + n + [sum(n)]
+        ks = k if isinstance(k, tuple) else (k,); cnt = lambda fl, k_: sum(len(b.van_bowls(f)) for f in fxs(fl, k_)) if k_ == "van" else len(fxs(fl, k_))   # lavatories: one per bowl
+        n = [sum(cnt(fl, k_) for fl in lv for k_ in ks) for _, lv in FLATS]; return [tag, name, desc] + n + [sum(n)]
     rows = [["Tag", "Fixture", "Description and rough-in (all new)", "Lower", "Middle", "Upper", "Total"],
             row("T", "Bathtub", "60 x 30 tub, tile flange; 3-piece direct-to-stud wall kit, no tile; P-B valve, trim kit w/ head; 1-1/2 in. trap; panel or glued waste; never cut the kit", "tub"),
             row("WC", "Toilet", "1.28 gpf, elongated (attic: round-front), 12 in. rough-in, set on the finished LVP (flange to suit); 3 in. drain; 1/2 in. cold", "wc"),
-            row("L", "Lavatory", "Vanity (21 to 36 in.: A sheets), lavatory and faucet; 1-1/4 in. trap, 1-1/2 in. drain; 1/2 in. hot + cold", "van"),
+            row("L", "Lavatory", "Vanity 21 to 36 in. (upper bath 1: 48 in. double, bowls 24 in. apart, IPC 405.3.1 to confirm); per bowl: faucet, 1-1/4 in. trap, 1-1/2 in. drain, H + C", "van"),
             row("KS", "Kitchen sink", "Sink and faucet; 1-1/2 in. P-trap, 2 in. drain; vent or air admittance valve; 1/2 in. hot + cold", "sinkbase"),
             row("DW", "Dishwasher hookup", "Hot off the sink stop; drain hose to the sink tailpiece above the trap, with a high loop", "dw"),
             row("WB", "Washer box", "1/2 in. hot + cold, hammer arrestors; 2 in. standpipe 18-42 in. over its trap weir (IPC 802.4.3), trap accessible, vented; + dryer drain hose", ("washer", "wdstack")),
@@ -610,7 +611,7 @@ def notes_sheet(pdf):
     H(0.5, y - 0.2, "Drain and vent riser: stacks S1 to S4 (not to scale)"); riser(bg, 0.5, 2.3)
     H(0.5, 1.93, "Water risers, one per flat (not to scale): each bath = tub + lavatory (hot + cold) + toilet (cold); 1/2 in. branches; upper flat risers to the attic in the chase")
     G = {"Lower": ["BATH 1", "BATH 2", "KITCHEN\nSINK + DW", "WASHER\n+ HA"], "Middle": ["BATH 2", "BATH 1", "KITCHEN\nSINK + DW", "WASHER\n+ HA"],
-         "Upper": ["BATH 1", "KITCHEN\nSINK + DW", "WASHER\n+ HA", "ATTIC\nBATH A", "ATTIC\nBATH B"]}
+         "Upper": ["BATH 1\n2 LAV", "KITCHEN\nSINK + DW", "WASHER\n+ HA", "ATTIC\nBATH A", "ATTIC\nBATH B"]}
     for i, (fl, _) in enumerate(FLATS): water(bg, 0.62 + i * 4.2, 0.55, fl, G[fl])
     TB = lambda y, t, lines: b.text_block(bg, 9.85, y, t, lines, fs=5.0, lh=0.127)
     yg = TB(9.82, "No gas service (owner, 14 Dec 2026)", [

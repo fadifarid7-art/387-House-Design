@@ -102,8 +102,9 @@ REGS = {"1": [dict(fl="1", room="Living / dining", kind="chase", axis="h", c=14.
               # owner, 21 Dec 2026 (render review): no grilles in the floor. The bedrooms' become LOW wall registers ('low': the same boot up from the
               # basement in one joist bay, set tight to the wall and turned up through the plate into the stud bay; the grille 6 in. over the floor);
               # the baths' go HIGH on their south walls (out of the water by the tub), each on a 3-1/4 in. stack in that partition, like the living room's
-              dict(fl="1", room="Bedroom 1", kind="floor", low=True, p=(8.795, 19.4), ax="y", wall=(8.663, 19.4), wn=(1, 0)),   # on the entry's east (bath 1) wall, at its mouth: the window wall is the desk's
-                                                                                                    # (the bed's 30 in. leaves 54 in. there) and EF-1D's duct bars the bays east of x 7.2
+              dict(fl="1", room="Bedroom 1", kind="floor", low=True, p=(9.74, 29.42), ax="x", wall=(9.74, 29.62), wn=(0, -1)),     # the south wall, UNDER THE WINDOW (8.12-11.13), back where it was
+                                                                                                    # before 21 Dec (owner, 21 Dec 2026: the 54 in. desk at the window stays; "the desk isn't going to be
+                                                                                                    # blocking it"): in the desk's knee space; the receptacle there moves 6 in. east, out of the boot's stud bay (b441_ed)
               dict(fl="1", room="Bath 1", kind="chase", axis="h", c=19.953, at=4.4, side=-1, stack_at=(4.4, 19.953)),   # high on the south wall, between the tub and the door
               dict(fl="1", room="Bedroom 2", kind="floor", low=True, p=(24.4, 29.42), ax="x", wall=(24.4, 29.62), wn=(0, -1)),     # the south wall, at the window's west end, clear of the bed
               dict(fl="1", room="Bath 2", kind="chase", axis="h", c=19.945, at=27.07, side=-1, stack_at=(27.07, 19.945)),   # high on the south wall, between the door and the tub
@@ -132,7 +133,7 @@ FLOOR_REG_W = 4 / 12                             # floor registers 4 in. wide, b
 BRANCH = {"A1-LIV": [(14.0, 18.283), (14.0, 16.07), (10.38, 16.07), (10.38, 15.45), (9.74, 15.45), (9.74, 15.15)],   # living room: two 6 in. runs to the two stacks in the chase at
           "A1-LIV2": [(14.67, 18.283), (14.67, 15.4), (11.07, 15.4), (11.07, 15.15)],                                   # bedroom 1's door end (A1-LIV jogs round A1-BA1)
           "A1-KIT": [(18.75, 18.283), (18.75, 15.15), (STACK_AT[("1", "Kitchen")][0], 15.15)],   # kitchen: to the stack in the closet's corner, west of DH-1's bay
-          "A1-BR1": [(13.1, 19.617), (13.1, 21.3), (8.4, 21.3), (8.4, 19.4)],       # bedroom 1: past the storage door's jamb, through the wall, then north up in a joist bay
+          "A1-BR1": [(13.1, 19.617), (13.1, 21.3), (9.74, 21.3), (9.74, 29.42)],    # bedroom 1: past the storage door's jamb, through the wall, then south up in a joist bay to the window wall
           "A1-BA1": [(13.2, 18.283), (13.2, 16.75), (9.7, 16.75), (9.7, 16.15), (4.4, 16.15), (4.4, 19.8)],   # bath 1: east over the basement's kitchen, jogging north past its lights' row
           "A1-BR2": [(19.07, 19.617), (19.07, 21.85), (24.4, 21.85), (24.4, 29.42)],  # bedroom 2: south of AL-RET's box, through the storage wall, then up into a joist bay
           "A1-BA2": [(PLEN1[2], 18.6), (27.07, 18.6), (27.07, 19.35), (27.07, 19.79)],   # bath 2 (up into its joist bay before the basement bath's south wall, to its stack over that wall): off the plenum's west side, over the basement bath

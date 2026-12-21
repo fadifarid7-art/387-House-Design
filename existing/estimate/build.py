@@ -91,10 +91,11 @@ ALLOW = {
  "F05": (85, "Lowe's Pro tier contractor paint, about $80-90 per 5 gal (estimate: confirm on the quote)."),
  "E20H": (28, "6 in. high-output (about 1,800 lm) canless downlight, about $22-35 each at the stores (estimate: confirm lumens on the box)."),
  "E20W": (18, "6 in. canless wafer downlight listed for wet locations, about $12-25 each (estimate; many 6 in. wafers are wet-rated: check the box)."),
- "P09L": (600, "48 in. single-sink vanity with top, about $450-800 at the stores (estimate)."),
+ "P09L": (750, "48 in. double-sink vanity with top, about $550-1,000 at the stores (estimate)."),
  "F26": (850, "Estimate: oak handrail 1-3/4 in. ~$6/ft x 28 ft + 2 turn fittings ~$60 + ~10 brackets ~$120 + 7 spindles ~$70 + 13 primed 1x10 x 8 ft ~$330 + returns, glue, fasteners."),
  "F27": (180, "Estimate: one sheet 3/4 in. birch plywood ~$75 + 1x2 trim, screws, paint."),
  "E23S": (60, "LED wall light about 1,800 lm, about $45-80 at the stores (estimate: check the lumens on the box)."),
+ "F20W": (190, "48 x 32 in. black-frame lit LED mirror, about $150-250 online (estimate)."),
  "P02": (25, "24 in. drain pan with fitting, about $20-30 (owner: no separate leak valve)."),
 }
 # spec level (owner, 12 Dec 2026: be less strict; only what has to fit or pass code is fixed)

@@ -267,7 +267,7 @@ LV = {
                    room("309", "Closet (BR 3)", "closet", [(15.65, 0.2, 17.85, 5.87)], "", "", (16.75, 4.6), True),
                    room("314", "CHASE", "closet", [(15.65, 6.2, 17.85, 8.6)], "", "", (16.5, 6.6)),
                    room("310", "Closet (BR 4)", "closet", [(23.77, 11.3, 31.2, 13.3)], "", "", (25.6, 12.3), True)],
-            fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 17.8, 12.15, 21.9, True), ("wc", 10.4, 23.15, "x+", True),     # owner (tour review): toilet beside the vanity; render note 45: vanity to the door wall
+            fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 17.8, 12.15, 21.8, True, (18.8, 20.8)), ("wc", 10.4, 23.15, "x+", True),     # owner (tour review): toilet beside the vanity; render note 45: vanity to the door wall; owner: 48 in. double, bowls 12 in. from each end, 24 in. apart (f[6]: bowl centres along the run)
                 ("base", 0.05, 25.02, 2.13, 27.1), ("dw", 2.13, 25.02, 4.13, 27.1), ("sinkbase", 4.13, 25.02, 7.13, 27.1), ("base", 7.13, 25.02, 7.7, 27.1),
                 ("base", 0.05, 23.02, 2.13, 25.02), ("range", 0.05, 20.52, 2.22, 23.02), ("base", 0.05, 16.3, 2.13, 20.52), ("fridge", 0.05, 13.8, 2.88, 16.3),
                 ("wdstack", 7.15, 18.4, 9.9, 20.7), ("base", 7.15, 20.75, 9.9, 25.45),          # W/D-C stacked (33 in. deep space: ventless dryer 32-1/4 in.), then one 36 in. top to the boxed chase
@@ -286,7 +286,7 @@ LV = {
                    (6, (19.6, 4.3), "Bedroom 3's closet: the old coat closet, 5'-8\" long, 5'-0\" bifold."),
                    (7, (25.25, 18.2), "Bedroom 4 (old Room B) is 7'-1\" wide: a queen fits with a 2'-1\" aisle. The furnace and water heater here today (dashed) go. Existing door opening."),
                    (7, (25.5, 23.4), ""),
-                   (8, (14.6, 23.3), "Bath 1, all new: 60 in. tub in today's place. The stub wall goes (dashed); a 49 in. vanity on the kitchen wall runs to the door wall (no gap at its end), the toilet beside it (owner). 2'-8\" door opens back against the wall."),
+                   (8, (14.6, 23.3), "Bath 1, all new: 60 in. tub in today's place. The stub wall goes (dashed); a 48 in. double vanity (two sinks, 24 in. apart) on the kitchen wall runs to the door wall (no gap at its end), the toilet beside it (owner). 2'-8\" door opens back against the wall."),
                    (9, (11.3, 26.0), "Tub valve here, 28 in. up; access panel AP in the back of the kitchen base by the chase: open it from the kitchen."),
                    (10, (8.9, 26.4), "Closed-in box, not opened, over the boxed-out section in the middle flat's bedroom 1: likely a drain and vent stack or an old flue. Keep it."),
                    (11, (6.2, 24.1), "Pantry removed (owner): one 36 in. counter to the chase."),
@@ -298,7 +298,7 @@ LV = {
                    (17, (16.75, 1.6), "Coat closet removed: door walled up (red); its space joins bedroom 3's closet."),
                    (18, (3.6, 11.4), "Room sizes are from the 3D scan; good to about 2 in.: tape-check."),
                    (19, (5.0, 15.1), "Wall between kitchen and living room removed (dashed): 9'-6\" of it, a 12'-1\" clear span with the old opening. New beam overhead on a post at each end, carried down through both flats below to footings: engineer to design. 2'-10\" of wall stays beside the fridge. Ceilings today: kitchen 7'-2\", living room 8'-2\".")],
-            dims=[(10.4, 24.2, 16.0, 24.2, 0.6), (24.1, 20.31, 31.2, 20.31, 0.155), (24.55, 13.75, 24.55, 27.1, 0.42), (18.15, 2.75, 31.2, 2.75, 0.35), (24.22, 0.2, 24.22, 10.97, 0.85),
+            dims=[(10.4, 24.2, 16.0, 24.2, 0.6), (12.4, 17.8, 12.4, 21.8, 0.72, "4'-0\" double"), (24.1, 20.31, 31.2, 20.31, 0.155), (24.55, 13.75, 24.55, 27.1, 0.42), (18.15, 2.75, 31.2, 2.75, 0.35), (24.22, 0.2, 24.22, 10.97, 0.85),
                   (24.1, 11.3, 24.1, 13.3, 0.5)]),
     6: dict(name="Attic (upper flat)", view=((-3.5, 36.1), (-0.5, 32.5)), inset="attic_section", chimney=(15.7, 5.96, 17.75, 8.4),
             # Drawn from the 3D scan, read ABOVE furniture height (5 ft and up), and checked against the owner's video. Below that the scan smooths over
@@ -463,9 +463,20 @@ def s_wc(ax, x, y, face, col):
     ax.add_patch(Ellipse((x + dx * 1.45, y + dy * 1.45), 1.5 if dx else 1.2, 1.2 if dx else 1.5, fc="white", ec=col, lw=0.7, zorder=6))
 
 
-def s_van(ax, x0, y0, x1, y1, col):
+def van_bowls(f):
+    """Bowl centres (x, y) of a vanity: f[6] lists them along its long side (a double vanity); else one in the middle."""
+    x0, y0, x1, y1 = f[1:5]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if len(f) < 7 or not f[6]: return [(cx, cy)]
+    return [(cx, s) for s in f[6]] if (y1 - y0) > (x1 - x0) else [(s, cy) for s in f[6]]
+
+
+def s_van(ax, x0, y0, x1, y1, col, bowls=None):
     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec=col, lw=0.7, zorder=6))
-    ax.add_patch(Ellipse(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) * 0.55, (y1 - y0) * 0.55, fc="#eef4fb", ec=col, lw=0.4, zorder=6.1))
+    if not bowls or len(bowls) < 2:
+        ax.add_patch(Ellipse(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) * 0.55, (y1 - y0) * 0.55, fc="#eef4fb", ec=col, lw=0.4, zorder=6.1)); return
+    lng = (y1 - y0) > (x1 - x0); dep = (x1 - x0) if lng else (y1 - y0)            # a double vanity: one oval bowl per sink, 17 x 14 in.
+    for bx, by in bowls:
+        ax.add_patch(Ellipse((bx, by), dep * 0.55 if lng else 1.42, 1.42 if lng else dep * 0.55, fc="#eef4fb", ec=col, lw=0.4, zorder=6.1))
 
 
 def s_box(ax, x0, y0, x1, y1, name, col=FXE, fc="white", fs=3.4, z=6):
@@ -610,7 +621,7 @@ def draw_base(ax, fl, mode="arch", labels=True):
         k = f[0]
         if k == "tub": s_tub(ax, *f[1:5], FXN if (f[5] and arch) else FXE)
         elif k == "wc": s_wc(ax, f[1], f[2], f[3], FXN if (f[4] and arch) else FXE)
-        elif k == "van": s_van(ax, *f[1:5], FXN if (f[5] and arch) else FXE)
+        elif k == "van": s_van(ax, *f[1:5], FXN if (f[5] and arch) else FXE, van_bowls(f))
         elif k == "range": s_range(ax, *f[1:5])
         elif k == "fridge": s_box(ax, *f[1:5], "REF")
         elif k == "base": s_box(ax, *f[1:5], "", FXE, "#f1f2f4")

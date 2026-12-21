@@ -334,7 +334,15 @@ def level_devices(fl):
             best = None; wc = next((f[1:3] for f in L["fx"] if f[0] == "wc" and any(box(*q_).buffer(.5).contains(Point(f[1], f[2])) for q_ in r["rects"])), None)
             tubs = [box(*f[1:5]) for f in L["fx"] if f[0] == "tub" and any(box(*f[1:5]).intersects(box(*q_).buffer(.1)) for q_ in r["rects"])]
             far_tub = lambda p_: all(t_.distance(Point(p_)) >= 3.0 for t_ in tubs)            # 406.9(C): not within 3 ft of a tub
-            for sgn in sorted((1, -1), key=lambda g_: 0 if wc is None else -math.dist((c[0] + (0 if ax_ == 1 else g_ * half), c[1] + (g_ * half if ax_ == 1 else 0)), wc)):
+            if len(b.van_bowls(van)) > 1:          # a double vanity (bath 305, owner): its one mirror spans the back wall, so the GFCI goes on the side wall
+                lo, hi = (rect[1], rect[3]) if ax_ == 1 else (rect[0], rect[2])     # at the vanity's end, over the counter, mid-depth
+                dep = (van[1] + van[3]) / 2 if ax_ == 1 else (van[2] + van[4]) / 2
+                for sgn in (-1, 1):
+                    e_ = (c[1] if ax_ == 1 else c[0]) + sgn * half
+                    if abs(e_ - (lo if sgn < 0 else hi)) > .05: continue
+                    p = (dep, e_) if ax_ == 1 else (e_, dep)
+                    if far_tub(p) and not gaps(fl).contains(Point(*p)): best, n = p, ((0, -sgn) if ax_ == 1 else (-sgn, 0)); break
+            for sgn in ([] if best else sorted((1, -1), key=lambda g_: 0 if wc is None else -math.dist((c[0] + (0 if ax_ == 1 else g_ * half), c[1] + (g_ * half if ax_ == 1 else 0)), wc))):
                 t = (c[1] if ax_ == 1 else c[0]) + sgn * (half - .45)               # over the vanity, 5 in. in from its end
                 p = (w, t) if ax_ == 1 else (t, w)
                 if math.dist(p, q.stack_of(fl)) > .8 and not gaps(fl).contains(Point(*p)) and far_tub(p) and \
@@ -1028,7 +1036,8 @@ def hard_fixtures(fl):
     for f in b.LV[fl]["fx"]:
         if f[0] in HARD_FX: out.append(b._fx_geom(f).buffer(.03))
         elif f[0] == "van":
-            x0, y0, x1, y1 = f[1:5]; out.append(affinity.scale(Point((x0 + x1) / 2, (y0 + y1) / 2).buffer(1), (x1 - x0) * .3, (y1 - y0) * .3))
+            x0, y0, x1, y1 = f[1:5]; bw = b.van_bowls(f); lng = (y1 - y0) > (x1 - x0)          # one basin per bowl (a double vanity: two)
+            for bx_, by_ in bw: out.append(affinity.scale(Point(bx_, by_).buffer(1), (x1 - x0) * (.3 if lng or len(bw) == 1 else .3 / len(bw)), (y1 - y0) * (.3 if not lng or len(bw) == 1 else .3 / len(bw))))
         elif f[0] == "sinkbase":
             x0, y0, x1, y1 = f[1:5]; out.append(box(x0 + .22 * (x1 - x0), y0 + .17 * (y1 - y0), x0 + .78 * (x1 - x0), y0 + .83 * (y1 - y0)))
     return tuple(out)
@@ -2024,7 +2033,7 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "Baths: one fan / LED light combination in the middle of the ceiling (UL listed for tub / shower use on a GFCI circuit: the suite lighting "
        "circuits are dual-function AFCI + GFCI; shared bath 305, on the common circuit, through a GFCI dead-front in its switch box so the smoke / CO "
        "alarms stay off GFCI, NFPA 72), and an LED anti-fog mirror (the owner's front + back lit style, UL listed, about 40 W) as wide as "
-       "the vanity (24, 30 or 36 in.; the 60 in. size does not fit), hardwired from a box behind it on its own switch; its touch dimmer and memory "
+       "the vanity (24, 30 or 36 in.; 48 in. over bath 305's double vanity, its GFCI on the side wall; the 60 in. size does not fit), hardwired from a box behind it on its own switch; its touch dimmer and memory "
        "stay in the mirror. 3-gang at the door: light, mirror, fan boost (bath 305: a 4th gang, its GFCI dead-front). The bath's receptacle has its own 20 A GFCI circuit (210.11(C)(3)).",
        "Circuit groups: each bedroom with its own bath has a suite lighting circuit (bedroom lights, the bath's fan / light and mirror) and a "
        "separate bedroom receptacle circuit; bedrooms without a bath of their own (303, 304) share one bedroom lighting circuit; the living room, "

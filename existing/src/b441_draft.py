@@ -107,8 +107,10 @@ MSVC = [(17.4, 17.28, 19.9, 19.78), (17.4, 14.85, 19.9, 17.35)]   # 30 x 30 in. 
 PBOX2 = (12.14, 14.78, 12.4, 15.12)              # 2nd floor: a 3 x 4 in. box at the soffit's height in bedroom 1's entry corner: the water pipes pass B-2's post
 SOFFIT2 = [(12.73, 14.45), (19.9, 14.45), (19.9, 16.0), (14.07, 16.0), (14.07, 19.6), (12.73, 19.6)]   # 2nd floor: the soffit (7'-2") along the hall and across its mouth
 LS_COVER_X = 22.1                                # both floors: the line set's 3 x 3 in. cover on the kitchen ceiling, closet to recess wall (MB-202)
-KWASH = (24.35, 12.46, 26.4, 14.46)              # 24 in. washer under the kitchen's south counter, on bath 2's wet wall (owner, 3 Dec)
-KDRY = (26.45, 12.46, 28.5, 14.46)               # 24 in. dryer beside it: VENTLESS heat-pump (owner, 20 Dec 2026; e.g. Samsung DV25B6800HW 23.6 x 25.8 x 33.5 in.): no duct
+KDEEP = 2 / 12                                   # the kitchen's south counter (the W/D run), both floors: 2 in. DEEPER than the other runs (owner, 21 Dec 2026, "deeper"):
+KSOUTH_Y = 12.46 - KDEEP                         # 26 in. to the cabinet faces, a 27 in. top, so the 25.8 in. dryer's and the washer's fronts are flush with them
+KWASH = (24.35, KSOUTH_Y, 26.4, 14.46)           # 24 in. washer under the kitchen's south counter, on bath 2's wet wall (owner, 3 Dec)
+KDRY = (26.45, KSOUTH_Y, 28.5, 14.46)            # 24 in. dryer beside it: VENTLESS heat-pump (owner, 20 Dec 2026; e.g. Samsung DV25B6800HW 23.6 x 25.8 x 33.5 in.): no duct
 NORTH = "true north: down the sheet"             # the drawn +y is true south
 NORTH_VEC = (0.139, -0.990)                      # true north on paper (drawn frame)
 
@@ -156,7 +158,7 @@ def flat(fl):
         ("Closet", (27.71, 23.36, 30.61, 29.62), "small", {}),
     ]
     dims = [(0.33, 2.2, 19.31, 2.2, .4), (13.2, 0.33, 13.2, 14.45, .28),      # the open living / dining room (inside faces)
-            (27.85, 7.42, 27.85, 12.46, .5),                                   # the kitchen's aisle, counter to counter
+            (27.85, 7.42, 27.85, KSOUTH_Y, .5),                                # the kitchen's aisle, counter to counter (to the deeper W/D run: 4'-10 1/2")
             (12.73, 18.05, 19.9, 18.05, .62),                                  # the hall to the bedrooms
             (0.33, 21.4, 12.4, 21.4, .62), (10.9, BR1_Y, 10.9, 29.62, .55),   # bedroom 1
             (BR1_LEG[0], 15.6, BR1_LEG[2], 15.6, .5),                          # its door end
@@ -179,7 +181,7 @@ def flat(fl):
     fx = [("tub", B1[0], B1[1], B1[0] + 2.5, B1[3]), ("chase", *PC1), ("wc", 4.25, PC1[3], "y+"), ("van", 5.6, PC1[3], B1[2], PC1[3] + 1.75),   # bath 1: all on its north (wet) wall
           ("chase", *PC2), ("van", 23.52, PC2[3], 25.52, PC2[3] + 1.75, [24.52]), ("wc", 26.85, PC2[3], "y+"), ("tub", 28.11, 14.78, 30.61, 19.78),   # bath 2: a 24 in. vanity (M8), 16 in. to the WC's centre
           ("ref", 19.85, 5.42, 22.75, 8.0), ("counter", 22.75, 5.42, 30.61, 7.42),
-          ("counter", 28.61, 7.42, 30.61, 14.46), ("counter", 23.08, 12.46, 28.61, 14.46), ("range", 24.6, 5.42, 27.1, 7.42),   # U-shaped: no island
+          ("counter", 28.61, 7.42, 30.61, 14.46), ("counter", 23.08, KSOUTH_Y, 28.61, 14.46), ("range", 24.6, 5.42, 27.1, 7.42),   # U-shaped: no island
           ("sink", 28.61, 10.2, 30.61, 12.6), ("dw", 28.61, 8.15, 30.61, 10.15),         # sink and dishwasher stack on both floors (QC)
           ("uw", *KWASH, "W"), ("uw", *KDRY, "D"),                                     # 24 in. washer and dryer under the south counter
           ("bed", 1.2, 22.95, 6.2, 29.62), ("bed", 15.02, 23.3, 21.69, 28.3, "x"),   # bed 2: headboard on the west wall, clear of the closet
@@ -373,7 +375,7 @@ def fixture(ax, f):
     elif k == "uw":                                             # under the counter: dashed
         x0, y0, x1, y1 = f[1:5]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#f3f6fb", ec=FXE, lw=.6, ls=(0, (2.5, 1.5)), zorder=6.05))
         ax.text((x0 + x1) / 2, (y0 + y1) / 2, f[5], fontsize=5.0, color=FXE, fontweight="bold", ha="center", va="center", zorder=6.2)
-        if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
+        if f[5] == "W" and SHOW_NOTES: ax.text(x1 + .05, y0 - .4, "countertop over the\nwasher and dryer, 2 in.\ndeeper: fronts flush (owner)", fontsize=3.4, color=FXE, ha="center", va="center", zorder=6.2, linespacing=1.1)
         if f[5] == "W/D" and SHOW_NOTES:                        # the basement's all-in-one under the kitchen counter (owner, 15 Dec 2026)
             ax.plot([x0 + .3, x0 + .3], [y0 + .3, 13.75], color=FXE, lw=.35, zorder=6.2)
             ax.text(x0 - .1, 12.35, "W/D: ONE 24 in. ventless washer / dryer combo under the counter (owner; Hamilton Beach\n"
@@ -431,7 +433,8 @@ NOTES = {
                           "The old bath 1 and the laundry room are", "out: living, dining and kitchen are one",
                           "open room; the front door opens into it.",
                           "Washer and dryer (24 in. each) under the", "kitchen's south counter, on bath 2's wall;",
-                          "the dryer is a ventless heat-pump dryer", "(owner, 20 Dec 2026): no dryer vent.",
+                          "the dryer ventless (owner, 20 Dec): no vent.", "That counter 2 in. deeper (owner, 21 Dec):",
+                          "the W/D fronts flush with the cabinets.",
                           "Bath 2: 24 in. vanity. The west recess is", "closed in. Kitchen: U-shaped, no island.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Mech. closet: AH-1, WH-1; the drain pipes", "rise exposed at the back (dashed), no chase.",
@@ -444,8 +447,8 @@ NOTES = {
                           "mech. closet sit over the first floor's.",
                           "Bath 1 (8'-0\" x 5'-0\") in bedroom 1's north-", "east corner, 9 in. short of its window.",
                           "The old bath 1 and the laundry room are", "out: one open living / dining / kitchen.",
-                          "Washer and dryer (24 in. each) under the", "kitchen's south counter; the dryer is",
-                          "ventless (heat pump, owner 20 Dec): no vent.",
+                          "Washer and dryer (24 in. each) under the", "kitchen's south counter (2 in. deeper, owner",
+                          "21 Dec: fronts flush); the dryer ventless", "(heat pump, owner 20 Dec): no vent.",
                           "Pipe chases (hatched), 6 in., behind each", "bath's toilet and sink (plumbing: PB set).",
                           "Entrance in the north wall, onto the deck.", "1-hr floor below: owner to confirm.",
                           "Mech. closet: AH-2, WH-2 (electric). No", "gas, no vents: all-electric (owner).",

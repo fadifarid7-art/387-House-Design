@@ -461,7 +461,7 @@ def plan_notes(fl):
                                 "floor closet and blows DOWN into a plenum", "here; every Apt A duct runs on this", "ceiling: up to two low registers and five",
                                 f"stacks, across to the basement. AH-1: {s1['tons']:g} ton,", f"{s1['cfm']} CFM, one zone; basement {s1['bsmt']} by BDs."]),
                 ("Registers (owner)", ["None in a floor (21 Dec 2026). The", "bedrooms' ducts turn UP INTO A JOIST BAY", "(dashed) and run in it to a LOW wall",
-                                       "register (bedroom 2: south wall; bedroom", "1: its entry). The baths' go HIGH, on", "stacks in their south walls."]),
+                                       "register on the south wall (bedroom 1's", "under its window). The baths' go HIGH,", "on stacks in their south walls."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage only",
                            "(6'-11\"). The solid ground stays clear.", "Storage: only DH-1, hung in the joists."]),
@@ -718,7 +718,7 @@ def keynotes(fl, L):
                  "model). All electric: solid doors. 30 x 30 in. of working space in the hall in front of each (dashed).", box(*mr.CLOSET), None),
                 ("The closets' back corner: only the 2 in. condensate / pan drain stack (Apt B's drains go down it), exposed, firestopped at the 1-hr floor. No vent, no gas "
                  "(all-electric, owner): nothing goes through the roof.", box(*mr.CHASE), (24.6, 18.6), BLUE),
-                ("Rooms over the basement: no floor registers (owner, 21 Dec 2026): A1-BR2 LOW on bedroom 2's south wall, A1-BR1 LOW on bedroom 1's entry wall (6 in. up); "
+                ("Rooms over the basement: no floor registers (owner, 21 Dec 2026): A1-BR2 LOW on bedroom 2's south wall, A1-BR1 LOW on bedroom 1's south wall under the window, in the desk's knee space (6 in. up; owner, 21 Dec 2026); "
                  "A1-BA1, A1-BA2 HIGH on the baths' south walls, each on a 3-1/4 in. stack, away from the tubs' water. Living "
                  "room and kitchen (over solid ground): registers high on the wall. A1-LIV and A1-LIV2 from two stacks in a 4 in. chase at bedroom 1's door end; A1-KIT from a "
                  "4 x 8 in. stack in the closet's corner, its grille on the closet's kitchen wall, blades set to throw north-west. "
@@ -804,7 +804,7 @@ def gen():
         "their size and spacing are still ASSUMED (2 x 10 at 16 in. o.c. on every level): measure them before any duct is cut. Every boot, stack, riser, drop and opening is set between two assumed "
         "joists; where they turn out elsewhere, shift it into the bay or head the joist off (structural).",
         "Supply. EVERY REGISTER: BESIDE A WALL, ITS LONG SIDE ALONG IT, NEVER OUT IN A ROOM OR WHERE A BED GOES (owner). Apt A from below: "
-        "NO FLOOR REGISTERS (owner, 21 Dec 2026). The first-floor bedrooms over the basement: LOW wall registers (bedroom 2's south wall, bedroom 1's entry wall), each fed "
+        "NO FLOOR REGISTERS (owner, 21 Dec 2026). The first-floor bedrooms over the basement: LOW wall registers on the south walls (bedroom 1's under its window, behind the desk's knee space: owner, 21 Dec 2026), each fed "
         "by a run up in one joist bay and a boot turned up into the stud bay; the baths: HIGH on their south walls, on 3-1/4 in. stacks; from the ducts on the basement ceiling. The living room and kitchen (over solid ground) by registers high on "
         "the wall from three stacks standing over the basement's edge: A1-LIV and A1-LIV2 in a 4 in. chase at bedroom 1's door end, A1-KIT in the closet's corner. No kitchen "
         "soffit. Basement: four registers from its own ceiling, each with a LEVER the tenant can close to save heat when the basement is empty: never more than two "

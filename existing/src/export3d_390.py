@@ -261,7 +261,9 @@ def fixtures(fl, walls_t):
             out.append(dict(t="wc", box=Rl(old), face=FD[face]))   # face = the way the bowl points (away from the wall the tank touches)
         elif k == "van":
             bx = Rl(f[1:5]); lng = (bx[2] - bx[0]) > (bx[3] - bx[1])
-            out.append(dict(t="van", box=bx, sinks=[rnd((bx[0] + bx[2]) / 2 if lng else (bx[1] + bx[3]) / 2)]))
+            sk = [P(*c) for c in b.van_bowls(f)]                       # bowl centres (the 48 in. double in Apt C bath 1: owner)
+            out.append(dict(t="van", box=bx, sinks=sorted(rnd(c[0] if lng else c[1]) for c in sk)))
+            if len(sk) > 1: out[-1]["mirror_w"] = rnd((max(bx[2] - bx[0], bx[3] - bx[1])))   # one LED mirror as wide as a double vanity (E sheets: one per vanity)
         elif k == "panel":
             out.append(dict(t="panel", box=Rl(f[1:5]), label="Panel " + {3: "A", 4: "B", 5: "C"}[fl], clear=Rl(b.panel_box(f))))
         elif k == "wh":

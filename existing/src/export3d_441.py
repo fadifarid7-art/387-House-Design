@@ -147,9 +147,11 @@ def kitchen_std(fl, fx):
     the run (x for a run on a north/south wall, y for one on an east/west wall); appliance slots are not listed. Tour only: the cabinet split; the
     basement's appliances are b441_draft.basement()'s (the approved layout).
     First/second floor: a lazy Susan does not fit at either corner while the washer/dryer stay in the south run (the east wall needs the
-    24 in. dishwasher and a 30 in. sink base between the corners, 54-1/2 in. of the 60-1/2 in. there; a 36 in. lazy Susan takes 12 in. more),
+    24 in. dishwasher and a 30 in. sink base between the corners, 54 in. of the 58-1/2 in. there; a 36 in. lazy Susan takes 12 in. more),
     so the north-east corner is a blind corner base (12 in. door, 3 in. filler) and the south-east corner is closed; if the washer/dryer leave
-    the kitchen, the dishwasher moves to the south run and a lazy Susan fits at the north-east corner."""
+    the kitchen, the dishwasher moves to the south run and a lazy Susan fits at the north-east corner.
+    The south run (the W/D's) is 2 in. deeper than the others (owner, 21 Dec 2026, "deeper": b441_draft.KSOUTH_Y): its cabinet faces and the
+    washer's and dryer's fronts in one line, its top 27 in.; the west run's corner filler beside it is 1-1/2 in. (was 3-1/2)."""
     keep = [f for f in fx if f["t"] not in KT]
     K = lambda t, b, back, **kw: dict(t=t, box=[rnd(v) for v in b], back=back, tag=kw.pop("tag", ""), **kw)
     if fl == "B":
@@ -168,12 +170,12 @@ def kitchen_std(fl, fx):
                K("counter", (22.35, 5.42, 30.61, 7.42), "y-", cabs=[[22.35, 24.85, "pair1"], [27.35, 28.35, "door"], [28.35, 28.61, "filler"], [28.61, 30.61, "hidden"]],
                  uppers=[[22.35, 24.85, "pair"], [27.35, 29.6, "pair"], [29.6, 30.61, "blind"]]),
                K("range", (24.85, 5.42, 27.35, 7.42), "y-"),
-               K("counter", (28.61, 7.42, 30.61, 14.46), "x+", cabs=[[7.42, 7.67, "filler"], [9.67, 12.17, "sink"], [12.17, 12.46, "filler"], [12.46, 14.46, "hidden"]],
+               K("counter", (28.61, 7.42, 30.61, 14.46), "x+", cabs=[[7.42, 7.67, "filler"], [9.67, 12.17, "sink"], [12.17, rnd(d.KSOUTH_Y), "filler"], [rnd(d.KSOUTH_Y), 14.46, "hidden"]],
                  uppers=[[6.47, 9.47, "pair"]] if two else [[6.47, 9.47, "pair"], [12.28, 13.41, "single", "b"]]),
                K("dw", (28.61, 7.67, 30.61, 9.67), "x+"), K("sink", (28.61, 9.67, 30.61, 12.17), "x+"),
-               K("counter", (23.11, 12.46, 28.61, 14.46), "y+", cabs=[[23.11, 24.36, "door"], [28.36, 28.61, "filler"]],
+               K("counter", (23.11, d.KSOUTH_Y, 28.61, 14.46), "y+", cabs=[[23.11, 24.36, "door"], [28.36, 28.61, "filler"]],
                  uppers=[[23.11, 25.11, "pair"], [25.11, 27.36, "pair"], [27.36, 29.36, "pair"]] + ([] if two else [[29.36, 29.56, "filler"], [29.56, 30.61, "blind"]])),
-               K("uw", (24.36, 12.46, 26.36, 14.46), "y+", tag="W"), K("uw", (26.36, 12.46, 28.36, 14.46), "y+", tag="D")]
+               K("uw", (24.36, d.KSOUTH_Y, 26.36, 14.46), "y+", tag="W"), K("uw", (26.36, d.KSOUTH_Y, 28.36, 14.46), "y+", tag="D")]
     return keep + new
 
 
@@ -247,7 +249,9 @@ def furniture(fl):
               F("night", 5.45, 28.1, 6.95, 29.55, "y-"), F("art", 1.33, 29.5, 4.33, 29.6, "y-", z0=4.1, z1=6.1, c=1),
               # the desk from bedroom 2. Floor 1 (owner, 20 Dec 2026): off the floor register under the south window (9.74, 29.12): a 36 in. desk on the
               # east wall, between the wardrobe's bifold (y 26; its folded leaves stand there) and the window corner, the chair in front of it (floor 2 has ceiling supplies: unchanged)
-              # owner, 21 Dec 2026: the desk against the window wall and larger: 54 x 24 in. (the most there is between the bed's 30 in. and the corner)
+              # owner, 21 Dec 2026: the desk against the window wall and larger: 54 x 24 in. (the most there is between the bed's 30 in. and the corner).
+              # A1-BR1 is back under this window as a LOW wall register (b441_mr.REGS) in the desk's knee space: the owner keeps the desk there
+              # ("the desk isn't going to be blocking it"); tour_checks.py lets this one desk stand in front of that grille
               F("desk", 7.88, 27.62, 12.38, 29.62, "y-") if one else F("desk", 8.0, 27.6, 12.0, 29.55, "y-"),
               F("chair", 9.53, 26.4, 10.73, 27.6, "y+") if one else F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]
         f += [F("rug", 15.2, 22.5, 23.75, 29.2, None, c="rug2"),                                  # bedroom 2: bed's long side on the window wall

@@ -515,7 +515,10 @@ def flat_devices(fl):
     for p in ((10.5, 19.2), (16.4, 22.3), (16.6, 17.0), (7.8, 7.2)): dev(fl, "SD", p, ckt=C(fl, "LT"))   # the hall's in its four lights' square (1.6 ft from each)
     # ---- receptacles
     for nm, ck in (("Bedroom 1", "BR1"), ("Bedroom 2", "BR2"), ("Living / dining", "LIV"), ("Hall", "LIV")):
-        r = room(fl, nm); place_general(fl, r, C(fl, ck))
+        r = room(fl, nm)
+        # first floor: a receptacle keeps out of the stud bay of a LOW wall register's boot (owner, 21 Dec 2026: A1-BR1 back under bedroom 1's window)
+        lows = [q for q in mr.REGS["1"] if q.get("low") and q["room"] == nm] if fl == "1" else []
+        place_general(fl, r, C(fl, ck), avoid=unary_union([Point(q["wall"]).buffer(.75) for q in lows]) if lows else None)
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
     # baths (owner, 21 Dec 2026): on the wall at the vanity's side, 48 in. to the centre (about 13 in. over the top), within 3 ft of the basin (210.52(D))
     dev(fl, "R", (8.33, 16.15), (-1, 0), C(fl, "BA1"), tag="GFCI", z=4.0)                    # bath 1: the vanity's west side wall
@@ -525,7 +528,7 @@ def flat_devices(fl):
     dev(fl, "J", (26.75, 6.4), (0, 0), C(fl, "HD"), tag="HOOD")                             # the hood, over the range
     dev(fl, "R", (25.85, 5.42 + .05), (0, 1), C(fl, "RNG"), tag="50A")                       # range: 50 A behind it, low
     dev(fl, "R", (25.0, 14.46), (0, -1), C(fl, "WSH"), tag="W")                              # washer, behind it
-    dev(fl, "R", (27.6, 14.46), (0, -1), C(fl, "DRY"), tag="30A")                            # dryer, behind it
+    dev(fl, "R", (27.6, 14.46), (0, -1), C(fl, "DRY"), tag="30A")                            # dryer, behind it: a RECESSED box (the 26 in. counter, owner 21 Dec 2026: the dryer tight to the wall, flush)
     dev(fl, "R", (20.6, 14.78), (0, 1), C(fl, "MECH"), tag="MECH", z=1.5)                    # mech. closet, north wall by its doors, clear of the heater (owner, 21 Dec 2026: was behind it): servicing (210.63), a leak alarm
     dev(fl, "J", mr.WH_JBOX, (0, 0), C(fl, "WH"), tag="WH")                                  # the water heater, hard-wired: 240 V junction box on its top
     dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "AH"), tag="AH")                               # the air handler: 240 V to its disconnect (built in / its heat kit's breaker)

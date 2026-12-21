@@ -67,7 +67,8 @@ ROWS = [
 
 # 441 Apt A (first floor) and Apt B (second floor): the 24 in. dryer under each kitchen's south counter (b441_draft.KDRY; fixture 'uw' tag D in the tour)
 # is a VENTLESS heat-pump dryer (owner, 20 Dec 2026). Not a ROWS entry: it is a cabinet-run appliance, drawn by the kitchen code at the cabinet's box,
-# so attach() only labels it (model, sizes) and gives it no equipment geometry. Its box stays the cabinet space (24 in.); the unit is a little shallower.
+# so attach() only labels it (model, sizes) and gives it no equipment geometry. Its box is the cabinet space: the south run is 26 in. deep (owner, 21 Dec 2026,
+# b441_draft.KSOUTH_Y), so the 25.8 in. dryer's front and the washer's (aligned to it) are flush with the cabinet faces.
 UW_DRYER_441 = dict(tag="D", sched="Ventless heat-pump dryer, 24 in., 240 V, 30 A receptacle, under the kitchen's south counter (owner, 20 Dec 2026) (e.g. Samsung DV25B6800HW)",
                     model="Samsung DV25B6800HW", W=23.6, D=25.8, H=33.5, src="Samsung DV25B6800HW ventless heat-pump dryer, 23.6 W x 25.8 D x 33.5 H in., 240 V (b441_draft.KDRY; E set 30 A circuit)", verify=True)
 
