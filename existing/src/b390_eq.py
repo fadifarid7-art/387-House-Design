@@ -264,7 +264,7 @@ STACK_BUS = 400                       # the 3-position meter stack's bus rating,
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
         "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15),       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
         "R6W": ("6 in. LED recessed downlight, wet-listed shower trim, 3000 K (over the tub)", 900, 12),   # render note 25: every bath was near half its target
-        "WL": ("LED wall light, 3000 K, opal diffuser, damp (stair wells)", 1600, 18)}     # surface wall bracket, light all round its front (half space)
+        "WL": ("LED wall light, 3000 K, opal diffuser, damp (stair wells)", 1800, 20)}     # surface wall bracket, light all round its front (half space); 1,800 lm since the 21 Dec stair walls (wider well: 1,600 lm gave 14.7 fc)
 
 # The attic stair (312, owner 20 Dec 2026: it had no light of its own). It climbs in a DOUBLE-HEIGHT WELL open to the attic's stair-hall wing (3D scan):
 # flight 1 (5 risers) under the attic's shelf bulkhead, a landing 3'-7" up across the outside wall, then flight 2 (8 risers) over the stair down.
