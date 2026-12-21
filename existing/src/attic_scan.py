@@ -22,6 +22,13 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATTIC_FLOOR_FIX = 1.21          # ft: the attic floor sits this much above the datum the cells were measured from (same value as draw_existing.ATTIC_FLOOR_FIX)
 DORMERS = [(5.05, 2.02, 11.45, 7.85), (19.57, 1.57, 26.03, 7.33), (16.72, 14.0, 23.98, 27.78)]   # bedroom 1 bay, bedroom 2 bay, the stair hall wing
 SPLIT = 17.0                    # the wall between the bedrooms (x 16.45 to 17.05)
+# The new ceilings (full gut) where the scan's planes would leave a needless step (render review, 21 Dec 2026), zone point -> rule:
+#   "flat2": bedroom 2's strip under the stair-hall wing (and its shelf nook) is framed level with the rest of bedroom 2's flat ceiling
+#            (the scan has it 1 in. lower; note 53);
+#   "main":  bath B's alcove under bedroom 2's dormer takes the roof slope, as bath A does (the dormer pocket is closed off; note 56).
+# A dormer whose flat is within 1 in. of its side's main flat is framed level with it (bedroom 1's bay: 1/4 in.; notes 57 to 59).
+ZONE_FIX = [((20.62, 14.0, 23.98, 23.47), "flat2"), ((19.57, 6.4, 22.215, 7.33), "main")]
+SNAP = 0.1
 
 
 def _R(a, p): return (p[0] * math.cos(a) - p[1] * math.sin(a), p[0] * math.sin(a) + p[1] * math.cos(a))
@@ -86,7 +93,11 @@ _FIT = None
 
 def params():
     global _FIT
-    if _FIT is None: _FIT = fit()
+    if _FIT is None:
+        _FIT = fit()
+        for d in _FIT["dormers"][:2]:                              # the bays (not the stair-hall wing): level with the main flat when within SNAP
+            F = _FIT["b1" if (d[0] + d[2]) / 2 < SPLIT else "b2"]["F"]
+            if abs(d[4] - F) < SNAP: d[4] = F
     return _FIT
 
 
@@ -94,7 +105,9 @@ def ceil_at(x, y, zx=None, zy=None):
     """Ceiling height at (x, y). (zx, zy), if given, picks the zone (a cell's centre) while the height is taken at (x, y)."""
     p = params()
     zx = x if zx is None else zx; zy = y if zy is None else zy
-    for *d, f in p["dormers"]:
+    fix = next((k for r, k in ZONE_FIX if r[0] <= zx <= r[2] and r[1] <= zy <= r[3]), None)
+    if fix == "flat2": return p["b2"]["F"]
+    for *d, f in ([] if fix == "main" else p["dormers"]):
         if d[0] <= zx <= d[2] and d[1] <= zy <= d[3]: return f
     s = p["b1"] if zx < SPLIT else p["b2"]
     if zy < s["y0e"]: return s["F"] - (s["y0e"] - y) * s["Ke"]
@@ -105,7 +118,8 @@ def ceil_at(x, y, zx=None, zy=None):
 def flat_at(x, y):
     """The flat height of the zone (x, y) is in: a point whose ceiling is below this is under a slope."""
     p = params()
-    for *d, f in p["dormers"]:
+    fix = next((k for r, k in ZONE_FIX if r[0] <= x <= r[2] and r[1] <= y <= r[3]), None)
+    for *d, f in ([] if fix else p["dormers"]):
         if d[0] <= x <= d[2] and d[1] <= y <= d[3]: return f
     return (p["b1"] if x < SPLIT else p["b2"])["F"]
 
@@ -119,8 +133,8 @@ def top():
 def breaks():
     """Lines where the ceiling changes plane: (xs, ys)."""
     p = params()
-    xs = {SPLIT} | {d[0] for d in p["dormers"]} | {d[2] for d in p["dormers"]}
-    ys = {p[s][k] for s in ("b1", "b2") for k in ("y0w", "y0e")} | {d[1] for d in p["dormers"]} | {d[3] for d in p["dormers"]}
+    xs = {SPLIT} | {d[0] for d in p["dormers"]} | {d[2] for d in p["dormers"]} | {r[0] for r, _k in ZONE_FIX} | {r[2] for r, _k in ZONE_FIX}
+    ys = {p[s][k] for s in ("b1", "b2") for k in ("y0w", "y0e")} | {d[1] for d in p["dormers"]} | {d[3] for d in p["dormers"]} | {r[1] for r, _k in ZONE_FIX} | {r[3] for r, _k in ZONE_FIX}
     return xs, ys
 
 

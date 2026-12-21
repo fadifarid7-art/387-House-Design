@@ -99,8 +99,11 @@ def build(lv, devices):
         path = [tuple(p) for p in it["path"]]
         pts = [(x, y, zc) for x, y in path]
         tag = it["tag"]; ends_up = False
-        if it["kind"] == "exhaust":                                    # out of the fan's housing in the bay above its grille
-            pts = [(path[0][0], path[0][1], h + 0.25)] + pts
+        if it["kind"] == "exhaust":                                    # the fan's housing up in its joist bay over the grille; the duct leaves its SIDE collar
+            fx_, fy_ = path[0]                                         # along the bay (b441_mr.EXH_PATH's first leg), turns down under the joists past the
+            sy_ = 1.0 if path[1][1] >= fy_ else -1.0                   # housing, then runs on (render review, 21 Dec 2026: not out of the grille's face)
+            svc.setdefault("boxes", []).append(dict(tag=tag + " housing", box=[fx_ - 0.375, fy_ - 0.375, h + 0.02, fx_ + 0.375, fy_ + 0.375, h + 0.55]))
+            pts = [(fx_, fy_ + sy_ * 0.375, h + 0.3), (fx_, path[1][1], h + 0.3)] + pts[1:]
         if tag in bay:                                                 # up into its joist bay, along it, up into the boot
             zb = top - 0.02 - r; bp = bay[tag]
             pts += [(bp[0][0], bp[0][1], zb)] + [(x, y, zb) for x, y in bp[1:]] + [(bp[-1][0], bp[-1][1], top + 0.05)]
@@ -175,7 +178,7 @@ def build(lv, devices):
         elif k in ("R", "G"):
             if not room_at(lv, x + nx * 0.3, y + ny * 0.3) or room_at(lv, x - nx * 0.15, y - ny * 0.15): continue   # off a wall (the E set's old basement): not drawn
             key = "R-" + rm
-            if k == "G": key = f"CT-{x:.1f}"
+            if k == "G" and rm != "Bath": key = f"CT-{x:.1f}"           # (the bath's GFCI over its vanity: the bath's own circuit)
             if rm == "Living / kitchen" and abs(y - 14.78) < 0.05 and k == "R": key = f"K-{x:.1f}"   # range, refrigerator: their own
             wire = "6" if (key.startswith("K-") and abs(x - 7.8) < 0.3) else "12"
             if d.get("tag") == "DH": continue                          # DH-1's plug is on P-1 (first floor): it comes down from above, not from SP-B

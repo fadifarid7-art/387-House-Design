@@ -190,8 +190,12 @@ def desk(B, w, d, rs):
 
 
 # ------------------------------------------------------------------------------------------------------------ lamp
+LAMPS = False          # owner, 21 Dec 2026 (render review, both houses): no table or floor lamps, so the renders show only the designed lighting
+
+
 def table_lamp(B, x, y, z, s=1.0, watts=7.0):
-    """Ceramic gourd base with a linen drum shade."""
+    """Ceramic gourd base with a linen drum shade (not drawn while LAMPS is False)."""
+    if not LAMPS: return
     B.ball("white", x, y, z + 0.36 * s, 0.22 * s, 0.22 * s, 0.3 * s, 24)
     B.cyl("white", x, y, z, z + 0.08 * s, 0.1 * s)
     B.cyl("brass", x, y, z + 0.64 * s, z + 0.98 * s, 0.018 * s)

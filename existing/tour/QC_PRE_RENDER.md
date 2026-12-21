@@ -166,3 +166,17 @@ entrance up to the attic rooms). The code official accepted the existing rise / 
 - **Checks:** tour_checks.check_stairs was mutation-tested (a bracket, a baluster or a newel moved 1 ft, a rail cut short, a bracket arm short, a stray part:
   each is reported).
 
+## 21 Dec 2026: 390 stairs, render notes 35-41 and 48-52 (test renders at 1024 px / 16 samples, scratch only)
+- **35** the landing window is real (video C, 0-6 s: high on the outside wall at the entrance landing): it stood 1'-2" into the landing; now sill 2'-2" over
+  the landing, head at the ceiling line under the floor above (ASSUMED size: verify). **36** flight B's skirt ran 4 in. past its bottom riser into the open landing
+  corner: skirts now stop at the riser unless the wall carries on. **37** one rail per stair on the inside of the turn, joined through the landing (L turn: a
+  2 in. radius corner; attic U turn: a half circle round the end of the wall between the flights, 1-1/2 in. clear). **38, 50** the LVP line was the edge strip
+  round the floor openings and the boards' cut ends: the edge is drywall now. **39, 48, 52** wall planes that differed by 2 to 6 in. between floors (and a knee
+  wall, a filler block under the attic flight, a furring end) are one plane each now (see RESUME). **40** the "baseboard" was the upper flat's base running along
+  the wall over the stair well: no base along stairs or openings. **41** the slot was the 2 in. between the skirt and the ceiling opening's edge (now flush).
+  **49** the bulkhead: a flat lid 2'-4" over the hall ceiling with a ring that hung a beam over the landing edge, and the attic wall's base inside it: now a solid
+  sloped soffit between the flight's walls (video C, 88-92 s: the ceiling rises over that flight). **51** no guard (code official): the flight is walled both
+  sides as drawn, rail on the wall; STAIRWAYS guard=False keeps any open side to a closed stringer. Balusters 13 -> 7 (only the entrance stair's foot keeps them), knee wall gone.
+- Measure (G-001 items 11-14): clear width, the bulkhead's real height, the attic landing's framing depth over flight B, the 6 in. plan mismatch.
+- Walk (viewer.html, Playwright): up and down both stairs, strafing on the first / last / middle treads and both landings, tap-to-walk both ways: no stalls, errors none.
+

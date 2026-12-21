@@ -263,6 +263,7 @@ STACK_BUS = 400                       # the 3-position meter stack's bus rating,
 # ---------------------------------------------------------------------------------------------- lighting: lumen method
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
         "FL": ("Bath fan / LED light combo, mid-ceiling", 900, 15),       # UL listed for tub / shower on a GFCI circuit; typical 700-1,150 lm
+        "R6W": ("6 in. LED recessed downlight, wet-listed shower trim, 3000 K (over the tub)", 900, 12),   # render note 25: every bath was near half its target
         "WL": ("LED wall light, 3000 K, opal diffuser, damp (stair wells)", 1600, 18)}     # surface wall bracket, light all round its front (half space)
 
 # The attic stair (312, owner 20 Dec 2026: it had no light of its own). It climbs in a DOUBLE-HEIGHT WELL open to the attic's stair-hall wing (3D scan):
@@ -271,10 +272,10 @@ FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, damp", 900, 12),
 # nothing to hang from. Its light: the downlight over flight 1 (flat ceiling) and three LED wall lights on the well's walls, each 7'-0" over the
 # treads or landing below it (6'-8" headroom kept, R311.7.2; relamped from the treads with a step stool). Calculated on the treads and landing at
 # their own heights. The well's walls above the attic floor line (9'-6 1/2" up) are the attic's: the lights' x / y are those faces.
-STAIR_WELL = {(5, "312"): dict(flight1=(21.0, 21.0, 23.75, 24.0), landing=(17.35, 24.0, 23.75, 27.1), flight2=(17.35, 18.8, 20.4, 24.0),
-                               land=3.58, top=9.55, ceil=9.55 + 7.68, mid_wall=(20.6, 20.2, 21.0, 24.0))}
-WALL_LT = {(5, "312"): [dict(tag="WL-1", x=22.7, y=27.45, n=(0.0, -1.0), z=10.58, above=7.0, on="the landing's end (outside) wall, east of the attic window, over the top of flight 1"),
-                        dict(tag="WL-2", x=17.05, y=23.2, n=(1.0, 0.0), z=11.5, above=7.0, on="the well's west wall, over the foot of flight 2"),
+STAIR_WELL = {(5, "312"): dict(flight1=(21.0, 21.0, 23.75, 24.0), landing=(16.85, 24.0, 23.75, 27.39), flight2=(16.85, 18.8, 20.4, 24.0),
+                               land=3.58, top=9.55, ceil=9.55 + 7.68, mid_wall=(20.4, 20.2, 21.0, 24.0))}   # walls flush (render notes 39, 48, 52: 21 Dec 2026)
+WALL_LT = {(5, "312"): [dict(tag="WL-1", x=22.7, y=27.39, n=(0.0, -1.0), z=10.58, above=7.0, on="the landing's end (outside) wall, east of the attic window, over the top of flight 1"),
+                        dict(tag="WL-2", x=16.85, y=23.2, n=(1.0, 0.0), z=11.5, above=7.0, on="the well's west wall, over the foot of flight 2"),
                         dict(tag="WL-3", x=20.4, y=21.0, n=(-1.0, 0.0), z=14.02, above=7.0, on="the well's east wall, over the upper half of flight 2")]}
 
 
@@ -710,7 +711,19 @@ def _layout(fl, no):
             else:
                 if abs(tub[2] - main[1]) < abs(main[3] - tub[4]): z[1] = tub[4]
                 else: z[3] = tub[2]
-        return (("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2),), mirror_lm(fl, r)[1] * MIRROR_CREDIT      # one fan / light mid-floor (owner)
+        items = [("FL", (z[0] + z[2]) / 2, (z[1] + z[3]) / 2)]; credit = mirror_lm(fl, r)[1] * MIRROR_CREDIT      # the fan / light mid-floor (owner)
+        # render note 25 (owner, 21 Dec 2026: "is this enough light?"): one fan / light and the mirror gave every bath about half its 20 fc. A wet-listed
+        # downlight over the tub, then a 6 in. downlight at the darkest point until the average reaches the target.
+        if tub: items.append(("R6W", (tub[1] + tub[3]) / 2, (tub[2] + tub[4]) / 2))
+        W = clear_of(fl); S = shape_of(fl, no); T = keepout_of(fl)
+        for _it in range(3):
+            pts, vals = pbp(fl, r, [(x_, y_, FIXT[t_][1], t_) for t_, x_, y_ in items], credit)
+            if round(stats(vals)["avg"], 1) >= round(E_ * .97, 1): break
+            for _v, p_ in sorted(zip(vals, pts)):
+                q_ = _push(W, S, p_, S.bounds, None, T)
+                if min(math.dist(q_, (x_, y_)) for _t, x_, y_ in items) >= 1.8: items.append(("R6", *q_)); break
+            else: break
+        return tuple(items), credit
     W = clear_of(fl); S = shape_of(fl, no); T = keepout_of(fl)
     if (fl, no) in LAYOUT_HAND: return tuple(((p_[2] if len(p_) > 2 else ft), p_[0], p_[1]) for p_ in LAYOUT_HAND[(fl, no)]), 0.0
     if k == "kitchen": return _kitchen(fl, r, W, S, ft, lm, T), 0.0
@@ -972,7 +985,7 @@ def light_sheet(pdf):
                 rows.append([f"   {r['no']} on the counters", "Illuminance", "Fc", "", "", f"{c['cmin']:.1f}", "", "", f"- / {c['Emin']}", "3 ft", "", "",
                              "meets" if c["cmin"] >= c["Emin"] else "check"])
     y = table(bg, .5, 9.98, [1.45, .62, .36, .42, .42, .42, .52, .52, .72, .55, .32, .95, .85], rows, fs=4.5, rh=.148, title="CALCULATION SUMMARY")
-    bg.text(.5, y - .14, "Baths: one fan / light combo in the middle by the owner's choice, plus the LED mirror (counted at half, as it faces the user): below the 20 fc target.",
+    bg.text(.5, y - .14, "Baths: the fan / light combo in the middle, a wet-listed downlight R6W over the tub and, where needed, one more downlight; LED mirror counted at half.",
             fontsize=4.9, color=INK, va="center")
     bg.text(.5, y - .27, "Targets (fc, average / never below): living rooms, bedrooms, halls and stairs 15 / 10; kitchens 30 / 20 on the counters; laundry 30 / 20; mechanical 20 / 10.",
             fontsize=4.9, color=INK, va="center")
@@ -982,6 +995,7 @@ def light_sheet(pdf):
     ws = sorted(set(mir)); mtxt = ", ".join(f"{w} in." for w in ws)
     sched = [["Label", "Qty", "Description", "Lumens", "LLF", "Watts"],
              ["R6", f"{qty.get('R6', 0)}", "6 in. LED recessed downlight, 3000 K, damp", f"{FIXT['R6'][1]}", f"{LLF:.2f}", f"{FIXT['R6'][2]}"],
+             ["R6W", f"{qty.get('R6W', 0)}", "6 in. LED downlight, wet-listed shower trim: over tubs", f"{FIXT['R6W'][1]}", f"{LLF:.2f}", f"{FIXT['R6W'][2]}"],
              ["FL", f"{qty.get('FL', 0)}", "Bath fan / LED light combo, mid-ceiling", f"{FIXT['FL'][1]}", f"{LLF:.2f}", f"{FIXT['FL'][2]}"],
              ["WL", f"{qty.get('WL', 0)}", "LED wall light, opal, 3000 K: stair wells, 7 ft up", f"{FIXT['WL'][1]:,}", f"{LLF:.2f}", f"{FIXT['WL'][2]}"],
              ["M", f"{nm}", f"LED mirror, front + back lit ({mtxt} wide)", "about 1,400-1,700", f"{LLF:.2f}", "about 40"]]

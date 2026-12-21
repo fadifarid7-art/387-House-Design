@@ -117,9 +117,11 @@ def cab_front(B, a, b, z0, z1, y, kind, side="r", mat="cab"):
         for (u, v) in hs: shaker(B, a, b, u, v, y, pull="h", mat=mat)
         return
     zd = z1
+    if kind == "pair1": kind = "pair"; one = True                   # one full-width drawer over two doors (441's 30 in. base: owner, 21 Dec 2026)
+    else: one = False
     if kind in ("door", "pair", "sink"):
         zd = z1 - DRW - g
-        if kind == "pair" and b - a > 2.45:
+        if kind == "pair" and b - a > 2.45 and not one:
             m = (a + b) / 2
             shaker(B, a, m - g / 2, z1 - DRW, z1, y, pull="h", mat=mat); shaker(B, m + g / 2, b, z1 - DRW, z1, y, pull="h", mat=mat)
         else:
@@ -150,6 +152,7 @@ def lay_cabs(B, a, b, z0, z1, y, mat, drawers, tag, edge=("end", "end"), stack=F
         elif stack and drawers and w_ <= 1.76 and i == len(ws) - 1 and len(ws) > 1: kind = "drawers"
         else: kind = "door" if drawers else "full"
         side = "r" if (i == 0 and len(ws) > 1) or (len(ws) == 1 and edge[0] == "corner") or (len(ws) == 1 and edge[1] != "corner") else "l"
+        if len(ws) == 1 and "stop" in edge and edge[0] != edge[1]: side = "l" if edge[1] == "stop" else "r"     # pull away from the run's end (hinge on it)
         cab_front(B, x, x + w_, z0, z1, y, kind, side, mat)
         B.rbox("cabd", x + w_ - 0.004, y - 0.004, z0, x + w_ + 0.004, y + 0.002, z1, r=0.001) if i < len(ws) - 1 else None
         desc.append("%.0f %s" % (w_ * 12, kind)); x += w_
@@ -185,7 +188,7 @@ def base_run(B, x0, x1, d, top=2.88, skip=(), drawers=True, mat="cab", hidden=()
         lay_cabs(B, sb, b, z0, z1, 0.07, mat, drawers, tag, ("appl", e1), stack=False)
 
 
-CABNAME = {"door": "drawer over door", "pair": "drawer(s) over two doors", "drawers": "three drawers", "sink": "sink base", "filler": "filler",
+CABNAME = {"door": "drawer over door", "pair": "drawer(s) over two doors", "pair1": "one drawer over two doors", "drawers": "three drawers", "sink": "sink base", "filler": "filler",
            "lsdoor": "lazy Susan corner door", "hidden": "blind corner (closed)", "full": "door", "fullpair": "two doors"}
 
 
@@ -413,7 +416,7 @@ def kitchen_run(B, lv, C, f):
         elif g["t"] == "range":
             skip.append((a, bb)); cuts.append((a, bb, None, None)); items.append(("range", a, bb))
         else:
-            skip.append((a, bb)); items.append((g["t"], a, bb, g.get("tag")))
+            skip.append((a, bb)); items.append((g["t"], a, bb, g.get("tag"), (g.get("size_in") or [None, None])[1]))
     top = f.get("top", 2.88)
     others = [g["box"] for g in lv["fx"] if g is not f and g["t"] in ("counter", "ref", "wd", "furn", "wh", "chase", "tub", "van")]
     def hit(x, y): return any(o[0] - 0.02 < x < o[2] + 0.02 and o[1] - 0.02 < y < o[3] + 0.02 for o in others) or C.is_wall(x, y, 0.0)
@@ -455,9 +458,12 @@ def kitchen_run(B, lv, C, f):
             # equipment.UW_DRYER_441; drawn at the earlier 33-1/2 x 26-3/8 in. box, within 5/8 in. of its 25.8 in. depth); the front sits at the cabinet face (a deeper machine stands proud of it)
             full = bb - a > 2.1; dry = len(it) > 3 and it[3] == "D"
             mh = 39.0 / 12 if full else 33.5 / 12
-            md = (32.25 if dry else 30.25) / 12 if full else (26.375 if dry else 22.25) / 12
+            mdf = lambda dr, sz=None: (sz / 12 if sz else ((32.25 if dr else 30.25) / 12 if full else (26.375 if dr else 22.25) / 12))
+            md = mdf(dry, it[4] if len(it) > 4 else None)
             mh = min(mh, top - 0.02)
-            B.push(T(a + 0.01, -max(0.0, md - (d - 0.02)), 0.0)); laundry_machine(B, bb - a - 0.02, md, mh); B.pop()
+            pair = [i_ for i_ in items if i_[0] == "uw"]                # 441 (owner, 21 Dec 2026: the dryer stood proud of the washer): a pair's fronts in one line,
+            fr_ = max(mdf(len(i_) > 3 and i_[3] == "D", i_[4] if len(i_) > 4 else None) for i_ in pair) if lv.get("align_uw") else md   # at the deeper machine's
+            B.push(T(a + 0.01, -max(0.0, fr_ - (d - 0.02)), 0.0)); laundry_machine(B, bb - a - 0.02, md, mh); B.pop()
             CABLOG.append(("%s kitchen base @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. under-counter front-load %s (data fixture 'uw')" % ((bb - a) * 12, "ventless heat-pump dryer" if dry else "washer")))
     # wall behind: painted (no backsplash tile), upper cabinets, hood; windows interrupt both
     back = OPP[fr]
@@ -514,6 +520,25 @@ def kitchen_run(B, lv, C, f):
         if wz0 < zt + 0.3:
             B.rbox("counter", wa - 0.27, d - 0.05, zt, wb + 0.27, d, zt + 0.36, r=0.008)
             B.rbox("counter", wa + 0.06, d - 0.02, wz0 + 0.05, wb - 0.06, d + 0.16, zt + 0.36, r=0.008)
+    if f.get("uppers"):                                             # 441 (owner's render review, 21 Dec 2026): the wall cabinets exactly as listed, along the run
+        vert = back[0] == "x"                                       # in drawn units: 'pair' two equal doors, 'single' one door, 'blind' the corner box behind
+        tagu = "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1])   # the other run's end, 'filler'; nothing over the sink, nothing against a window
+        Mi = np.linalg.inv(M)
+        for u in f["uppers"]:
+            ua_, ub_, k_ = u[:3]
+            la, lb, _, _ = local_span(M, [b[0], ua_, b[2], ub_] if vert else [ua_, b[1], ub_, b[3]])
+            B.rbox("cab", la, d - 1.05, ubot, lb, d, utop, r=0.006)
+            if k_ == "pair": cab_front(B, la, lb, ubot + 0.02, utop - 0.01, d - 1.05, "fullpair")
+            elif k_ == "single":                                    # u[3] = 'a' / 'b': the drawn end it hinges on (the corner side); the pull on the other
+                hb = (u[3] if len(u) > 3 else "a") == "b"; q = (b[0], ub_ if hb else ua_) if vert else (ub_ if hb else ua_, b[1])
+                lh = (Mi @ np.array([q[0], q[1], 0.0, 1.0]))[0]
+                cab_front(B, la, lb, ubot + 0.02, utop - 0.01, d - 1.05, "full", "r" if abs(lh - la) < abs(lh - lb) else "l")
+            else: cab_front(B, la, lb, ubot + 0.02, utop - 0.01, d - 1.05, "filler")
+            CABLOG.append((tagu, "%.1f in. %s" % ((lb - la) * 12, {"pair": "two equal doors", "single": "one door", "blind": "blind corner (closed)", "filler": "filler"}[k_])))
+        for (ra, rb) in ranges: otr_microwave(B, ra, rb, d, utop, tagu)
+        B.pop()
+        decor_counter(B, M, w, d, top, busy, lv, [tuple(sorted(local_span(M, [b[0], u[0], b[2], u[1]] if vert else [u[0], b[1], u[1], b[3]])[:2])) for u in f["uppers"]])
+        return
     for (a, bb) in spans:
         us = [(a, bb)]
         for (ra, rb) in ranges:
@@ -531,9 +556,11 @@ def kitchen_run(B, lv, C, f):
               cuts_ = [v for v in breaks if va0 + 0.7 < v < vb0 - 0.7]
               pcs = list(zip([va0] + cuts_, cuts_ + [vb0]))
               for (va, vb) in pcs:
-                upper_run(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]),
-                          ("corner" if (va == va0 and (va > ua + 0.05 or (va <= 0.02 and e0 < -0.05))) else "end",
-                           "corner" if (vb == vb0 and (vb < ub - 0.05 or (vb >= w - 0.02 and e1 > 0.05))) else "end"))
+                ed = ("corner" if (va == va0 and (va > ua + 0.05 or (va <= 0.02 and e0 < -0.05))) else "end",
+                      "corner" if (vb == vb0 and (vb < ub - 0.05 or (vb >= w - 0.02 and e1 > 0.05))) else "end")
+                if lv.get("bid") == "390" and len(pcs) > 1:                # 390 (render note 33): a lone door at the end of the uppers hinges on that end
+                    ed = (ed[0] if va > va0 + 0.05 else ("stop" if ed[0] == "end" else ed[0]), ed[1] if vb < vb0 - 0.05 else ("stop" if ed[1] == "end" else ed[1]))
+                upper_run(B, va, vb, ubot + 0.02, utop - 0.01, d - 1.05, "%s kitchen upper @%.1f,%.1f" % (lv["label"], b[0], b[1]), ed)
                 if vb < vb0: B.rbox("cabd", vb - 0.004, d - 1.055, ubot + 0.02, vb + 0.004, d - 1.0, utop - 0.01, r=0.001)
             B.rbox("undercab", ua + 0.15, d - 0.55, ubot - 0.012, ub - 0.15, d - 0.45, ubot + 0.002, r=0.004)
             B.lamps.append(tuple((B.M @ np.array([(ua + ub) / 2, d - 0.5, ubot - 0.15, 1.0]))[:3]) + (4.0 * (ub - ua) / 3.0, 0.3))
@@ -590,20 +617,27 @@ def fridge(B, lv, C, f):
     # owner's review: a standard 30 in. top-freezer refrigerator, freezer door over the fresh-food door. Real size (equipment sizes review):
     # Whirlpool WRT318FZDM, 29-3/4 W x 65-3/8 H case, 65-7/8 to the hinge cap, 28-7/8 case + 2-1/2 doors deep
     ht = 65.375 / 12; m = max(0.0, (w - 29.75 / 12) / 2)
+    hl = False                                                      # the hinges at local x = w (handles at x = 0) unless the data names the hinge side
+    if f.get("hinge"):                                              # 'x-' / 'x+' / 'y-' / 'y+': the drawn side the doors hinge on (441: owner, 21 Dec 2026)
+        ax_ = 0 if f["hinge"][0] == "x" else 1; p0 = (M @ np.array([0.0, 0.0, 0.0, 1.0]))[ax_]; p1 = (M @ np.array([w, 0.0, 0.0, 1.0]))[ax_]
+        hl = (p0 < p1) == (f["hinge"][1] == "-")                    # True: the hinge side is local x = 0
+    hx = (m + 0.05, m + 0.25) if hl else (w - m - 0.25, w - m - 0.05); px = w - 0.2 if hl else 0.2
+    if not f.get("hinge"): px = w - 0.2                             # (unchanged for a fridge with no hinge side given)
     B.rbox("steeld", m, 0.2, 0.03, w - m, d, ht, r=0.02)
-    B.rbox("steeld", w - m - 0.25, 0.04, ht, w - m - 0.05, 0.2, 65.875 / 12, r=0.01)                # hinge cap
+    B.rbox("steeld", hx[0], 0.04, ht, hx[1], 0.2, 65.875 / 12, r=0.01)                                # hinge cap
     g = 0.012
     zf = ht - 1.45                                                  # freezer door: the top 17-1/2 in.
     B.rbox("steel", m, 0.0, zf + g, w - m, 0.22, ht, r=0.02, seg=2)
     B.rbox("steel", m, 0.0, 0.22, w - m, 0.22, zf, r=0.02, seg=2)
-    bar(B, (w - 0.2, 0.0, zf + 0.25), (w - 0.2, 0.0, zf + 1.1), 0.14, 0.03, "steel")
-    bar(B, (w - 0.2, 0.0, zf - 1.6), (w - 0.2, 0.0, zf - 0.3), 0.14, 0.03, "steel")
+    bar(B, (px, 0.0, zf + 0.25), (px, 0.0, zf + 1.1), 0.14, 0.03, "steel")
+    bar(B, (px, 0.0, zf - 1.6), (px, 0.0, zf - 0.3), 0.14, 0.03, "steel")
     B.rbox("black", 0.08, 0.1, 0, w - 0.08, d - 0.1, 0.2, r=0.01)
     zc = C.ceil_z((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
     utop = upper_top(h)
     if utop - 5.75 > 0.7 and zc >= h - 0.05:                       # a 24 in. deep cabinet over the fridge, its top level with the uppers
-        B.rbox("cab", 0, 0.25, 5.75, w, d, utop, r=0.006)
-        cab_front(B, 0.0, w, 5.77, utop - 0.01, 0.25, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
+        fy = 0.065 if lv.get("bid") == "390" else 0.25             # 390 (render note 27): its doors flush with the tall panel beside the fridge
+        B.rbox("cab", 0, fy, 5.75, w, d, utop, r=0.006)
+        cab_front(B, 0.0, w, 5.77, utop - 0.01, fy, "fullpair"); CABLOG.append(("%s over-fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. two doors" % (w * 12)))
     CABLOG.append(("%s fridge @%.1f,%.1f" % (lv["label"], b[0], b[1]), "%.0f in. top-freezer refrigerator" % (w * 12)))
     B.pop()
 
@@ -1028,6 +1062,22 @@ def furn_item(B, lv, C, f):
         PM.chest(B, w, d, t, rs)
     elif t == "desk":
         PM.desk(B, w, d, rs)
+    elif t == "builtin":                                        # painted built-in open shelves wall to wall in a nook, on a base at z0 (390 attic: the stair bulkhead), to z1
+        z0, z1, th = f.get("z0", 0.0), f.get("z1", 6.5), 0.06; n = 4
+        B.rbox("trim", 0, 0.02, z0, w, d, z0 + 0.3, r=0.006)                                           # plinth / bottom shelf
+        B.rbox("trim", 0, 0.0, z0, th, d, z1, r=0.006); B.rbox("trim", w - th, 0.0, z0, w, d, z1, r=0.006)   # end panels against the nook's side walls
+        B.rbox("trim", th, 0.0, z1 - 0.12, w - th, d, z1, r=0.006)                                      # top with a face frame
+        for k in range(1, n):
+            zz = z0 + 0.3 + k * (z1 - 0.12 - z0 - 0.3) / n
+            B.rbox("trim", th, 0.0, zz - th / 2, w - th, d - 0.02, zz + th / 2, r=0.005)
+            xx = th + 0.1
+            while xx < w - th - 0.45 and k < n:                                                           # a few books and boxes, not full
+                run = 0.25 + rs.rand() * 0.45
+                if xx + run > w - th - 0.1: break
+                if rs.rand() > 0.35:
+                    nb = max(2, int(run / 0.08))
+                    for j in range(nb): B.rbox("book", xx + j * run / nb, 0.12, zz + th / 2, xx + (j + 0.88) * run / nb, d - 0.1, zz + th / 2 + 0.62 + 0.15 * rs.rand(), r=0.004, rnd=rs.rand())
+                xx += run + 0.2 + rs.rand() * 0.5
     elif t == "shelf":
         ns, pitch, ph = (5, 1.2, 5.35) if lv.get("exposed") else (5, 1.5, 6.5)     # open joists: kept under the ducts hung below them (6'-11")
         for s in range(ns): B.rbox("metal", 0, 0, 0.4 + s * pitch, w, d, 0.46 + s * pitch, r=0.006)
@@ -1059,6 +1109,7 @@ def furn_item(B, lv, C, f):
                     B.rbox("whitesat", xx, 0.12, zb, xx + run * 0.7, d - 0.14, zb + 0.4 + rs.rand() * 0.25, r=0.03)
                 xx += run + 0.12 + rs.rand() * 0.3
     elif t == "lamp":                                           # arc-less floor lamp: round weighted base, slim brass stem, linen drum shade
+        if not PM.LAMPS: B.pop(); return                        # owner, 21 Dec 2026: no lamps in either house (only the designed lighting)
         cx, cy = w / 2, d / 2
         B.cyl("black", cx, cy, 0.0, 0.05, 0.4 * min(w, d), seg=32)
         B.cyl("brass", cx, cy, 0.05, 4.7, 0.016)

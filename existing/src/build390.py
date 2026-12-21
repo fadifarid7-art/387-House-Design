@@ -100,7 +100,7 @@ LV = {
                    room("108", "Bath 2 (bedroom 2)", "bath", [(24.63, 4.64, 30.25, 12.78), (25.25, 2.14, 30.25, 4.64)], "5'-7\" x 8'-2\" + alcove", "6'-10\"", (28.65, 8.6), True, disp="BATH 2"),
                    room("109", "Closet (BR 2)", "closet", [(16.42, 13.12, 20.77, 15.97)], "", "", (18.75, 14.55), True),
                    room("112", "Closet (BR 1)", "closet", [(1.62, 10.6, 7.6, 12.78)], "", "", (4.6, 11.9), True)],
-            fx=[("tub", 12.41, 0.95, 17.41, 3.45, True), ("wc", 17.45, 5.0, "x-", True), ("van", 15.7, 6.4, 17.45, 8.4, True),
+            fx=[("tub", 12.41, 0.95, 17.41, 3.45, True), ("wc", 17.45, 5.0, "x-", True), ("van", 15.7, 6.4, 17.45, 9.38, True),      # 36 in. vanity to the hall wall (owner, render note 21)
                 ("tub", 25.25, 2.14, 30.25, 4.64, True), ("wc", 24.63, 6.4, "x+", True), ("van", 24.63, 8.3, 26.38, 11.3, True),
                 ("fridge", 18.27, 16.4, 20.77, 19.15), ("range", 18.6, 19.15, 20.77, 21.65), ("dw", 18.69, 21.65, 20.77, 23.65), ("sinkbase", 18.69, 23.65, 20.77, 26.65),
                 # mechanical: all three units along the south (wet) wall, fronts to a 3'-7" aisle (W/D 33 in. deep); panel on the outside (east) wall
@@ -109,7 +109,7 @@ LV = {
                   ("bed", 25.4, 26.07, "y-"), ("desk", 28.25, 16.0, 30.25, 20.0), ("dresser", 21.11, 16.5, 22.61, 19.5),
                   ("couch", 9.4, 19.5, 12.4, 26.5, "x+"), ("tv", 1.1, 21.8, 2.5, 26.3), ("ctable", 5.0, 22.3, 7.0, 25.7), ("table", 4.0, 13.6, 9.0, 16.6)],
             lead={3: (17.7, 2.2), 8: (30.42, 5.8), 15: (30.6, 2.4), 17: (16.25, 14.55)},
-            notes=[(1, (14.1, 2.2), "Bath 1, private to bedroom 1: 60 in. tub, toilet, 24 in. vanity. Built where two closets and the chimney base were. Door opens back against the hall wall."),
+            notes=[(1, (14.1, 2.2), "Bath 1, private to bedroom 1: 60 in. tub, toilet, 36 in. vanity running to the hall wall (no gap at its end). Built where two closets and the chimney base were. Door opens back against the hall wall."),
                    (2, (11.2, 7.75), "New wall 11 in. inside the old one; old wall out. Tub valve at this end; access panel AP on the bedroom side, kept clear of furniture."),
                    (3, (16.3, 2.2), "2x6 wet wall with drain stack S (circle). Chimney base removed; patch the floor."),
                    (4, (2.5, 11.7), "New closet for bedroom 1, 4'-7\" bifold."),
@@ -156,10 +156,12 @@ LV = {
             win=[Dg(32.2, 3.13, 33.8, 4.67, 0.3), (-0.29, 8.5, 0.05, 11.2), (5.83, 0.20, 7.91, 0.54), (4.0, 27.39, 6.4, 27.72)],
             mask=[[(31.4, -0.2), (35.6, -0.2), (35.6, 5.7), (34.9, 5.7), (31.35, 2.2)]],          # outside the bay: not floor
             demo=[(10.27, 4.12, 15.37, 4.52), (14.98, 0.56, 15.37, 4.52), (10.27, 7.78, 14.47, 8.12), (14.43, 8.08, 14.8, 9.5), (14.43, 9.5, 16.0, 9.87),
-                  (5.88, 14.38, 6.24, 19.09)],
+                  (5.88, 14.38, 6.24, 19.09),
+                  (15.5, 13.55, 16.0, 14.36), (19.5, 17.34, 19.87, 17.68)],          # render notes 31, 32: the jogs at the passage corners go (nothing runs in them)
             new=[Hh(5.79, 10.25, 18.74, T6), V(12.38, 6.04, 9.52, 0.25), Hh(9.685, 10.25, 12.95), Hh(9.685, 17.19, 18.74),   # V(12.38): closet 208's west wall (2x3), into BR 2's closet (24 in. deep)
                  V(16.583, 6.04, 8.733, 0.25), Hh(8.5667, 16.458, 18.74),                              # the new pipe chase's west (2x3) and north walls
-                 (9.65, 9.3, 10.25, 10.3), (12.27, 14.6, 13.0, 17.2), V(5.105, 14.36, 19.63), Hh(19.37, 4.94, 5.92, 0.52)],
+                 (9.65, 9.3, 10.25, 10.3), (12.27, 14.6, 13.0, 17.2), V(5.105, 14.36, 19.63), Hh(19.37, 4.94, 5.92, 0.52),
+                 (21.7, 13.64, 22.03, 14.51), (16.0, 14.3, 17.19, 14.51)],      # render notes 26, 30: the walls each side of the laundry pair end flush with its fronts
             fix=[V(31.23, 0.2, 2.35), Dg(31.2, 2.17, 34.79, 5.63), Hh(0.37, 15.3, 18.95), V(31.23, 16.1, 17.9), Hh(15.0, 29.4, 31.23), V(18.91, 9.7, 11.41)],
             doors=[("200", "v", 34.76, 6.49, 9.17, "lo", -1, "2'-8\" x 6'-8\"", "Flat entrance (existing: verify)"),
                    ("201", "v", 9.95, 10.3, 12.8, "hi", -1, "2'-6\" x 6'-8\"", "Bedroom 2, from the hall"),
@@ -207,7 +209,7 @@ LV = {
                    (11, (8.0, 20.4), "Access panel AP for the tub valve: keep clear of furniture."),
                    (12, (11.6, 20.6), "Bedroom 1 door: existing opening, 2'-4\" door (the most that fits)."),
                    (13, (16.6, 19.3), "Bedroom 1's closet, as today: about 2'-11\" x 3'-3\", under the top of the upper flat's stair (8 ft and up). Verify (scanned through the door). New 2'-6\" bifold."),
-                   (14, (19.45, 16.6), "Washer, ventless dryer: 33 in. deep. No doors: the 3'-4\" passage would drop under 36 in."),
+                   (14, (19.45, 16.6), "Washer, ventless dryer: 33 in. deep, flush with the wall ends each side (red). No doors: passage kept over 36 in."),
                    (15, (31.4, 7.8), "Flat entrance (existing: verify size and swing)."),
                    (16, (31.3, 5.7), "Shape from the 3D scan (the phone-scan plan missed it or drew it at an angle): verify. Angled bay, a window each side of the door."),
                    (16, (30.3, 12.6), ""), (16, (20.2, 10.4), ""),
@@ -228,21 +230,23 @@ LV = {
             # a landing 3'-7" up across the outside wall, then 8 risers south over the stair down. The windows the phone scan put on this wall are the
             # landing window of the stair below.
             rescan=dict(clear=[(-1.0, -1.0, 33.0, 29.0)],
-                        walls=[(-0.28, -0.13, 0.05, 27.43), (-0.28, -0.13, 31.53, 0.2), (31.2, -0.13, 31.53, 27.43), (-0.28, 27.1, 31.53, 27.43),                # outside walls
+                        walls=[(-0.28, -0.13, 0.05, 27.43), (-0.28, -0.13, 31.53, 0.2), (31.2, -0.13, 31.53, 27.43), (-0.28, 27.1, 16.85, 27.43), (23.75, 27.1, 31.53, 27.43),   # outside walls
+                               (16.85, 27.39, 23.75, 27.72),          # outside wall at the stair: in line with the floors below and above (this plan read it 3-1/2 in. in; render note 39)
                                (0.05, 13.3, 12.4, 13.75), (15.0, 13.3, 20.75, 13.75), (23.25, 13.3, 31.2, 13.75),                                              # centre wall of the house
                                (15.35, 0.2, 15.65, 1.35), (15.35, 3.35, 15.65, 5.3), (15.35, 8.9, 15.65, 13.3), (15.65, 3.5, 17.85, 3.8),                      # living room east wall; coat closet back wall
                                (17.85, 0.2, 18.15, 6.0), (17.85, 9.6, 18.15, 13.3),                                                                            # old Room A west wall
                                (9.94, 17.1, 10.4, 27.1), (7.7, 23.3, 7.95, 27.1), (7.7, 23.3, 9.94, 23.55), (7.95, 25.45, 9.94, 25.7),                         # kitchen / bath wall; pantry and the closed box
-                               (10.4, 17.1, 13.33, 17.8), (10.4, 19.3, 12.25, 19.6), (16.0, 17.1, 16.7, 27.1), (15.4, 24.6, 16.0, 27.1), (16.7, 22.5, 17.35, 27.1),   # bath walls; thick wall to the stair (furred out beside the attic flight)
-                               (20.6, 20.2, 21.0, 24.0), (20.0, 20.2, 20.6, 22.5), (23.75, 13.75, 24.1, 15.05), (23.75, 17.55, 24.1, 27.1)]),                                            # wall between the stair flights; Room B wall
+                               (10.4, 17.1, 13.33, 17.8), (10.4, 19.3, 12.25, 19.6), (16.0, 17.1, 16.7, 27.1), (15.4, 24.6, 16.0, 27.1), (16.7, 19.7, 16.85, 27.1),   # bath walls; thick wall to the stair, its stair face in one plane with the floor below (render note 39)
+                               (20.6, 19.7, 21.0, 24.0), (19.52, 19.7, 20.6, 24.0), (23.75, 13.75, 24.1, 15.05), (23.75, 17.55, 24.1, 27.1)]),                                            # wall between the stair flights; Room B wall
             floor=[(0.05, 0.2, 31.2, 27.1)],
             win=[(5.5, -0.13, 8.05, 0.2), (21.95, -0.13, 24.95, 0.2), (-0.28, 8.5, 0.05, 10.7), (-0.28, 16.15, 0.05, 18.65), (31.2, 5.0, 31.53, 7.6), (31.2, 19.4, 31.53, 21.6)],
             ap=[(9.94, 24.5, 9.94, 25.4, -1)],          # tub valve access: in the back of the kitchen base cabinet by the boxed chase (owner, 11 Dec 2026)
-            stairs=[(21.0, 21.0, 23.75, 24.0, "y+", "UP", 0.75), (17.35, 24.0, 23.75, 27.1, "x-", "", 0), (17.35, 22.5, 20.6, 24.0, "y-", "UP", 0.75), (16.7, 19.7, 20.0, 22.5, "y+", "DN", 0.64)],
-            above=[(17.35, 18.8, 20.6, 22.5, "attic stair\nabove")],
+            stairs=[(21.0, 21.0, 23.75, 24.0, "y+", "UP", 0.75), (16.85, 24.0, 23.75, 27.39, "x-", "", 0), (16.85, 22.5, 20.4, 24.0, "y-", "UP", 0.75), (16.85, 19.7, 19.52, 22.5, "y+", "DN", 0.64)],
+            above=[(16.85, 18.8, 20.4, 22.5, "attic stair\nabove")],
             demo=[(17.83, 0.75, 18.17, 5.75), (17.83, 9.6, 18.17, 13.3), (16.3, 13.28, 19.97, 13.77), (25.15, 13.28, 30.15, 13.77),
                   (2.9, 13.28, 12.4, 13.77), (15.63, 3.48, 17.87, 3.82),          # centre wall between kitchen and living room; coat closet back wall
-                  (7.68, 23.28, 7.97, 25.45), (7.97, 23.28, 9.94, 23.57)],         # the pantry closet's walls and door (owner, 11 Dec 2026: pantry removed)
+                  (7.68, 23.28, 7.97, 25.45), (7.97, 23.28, 9.94, 23.57),          # the pantry closet's walls and door (owner, 11 Dec 2026: pantry removed)
+                  (10.4, 19.28, 12.27, 19.62)],                                      # bath 1's stub wall (owner: "move the wall"; toilet beside the vanity)
             beams=[(2.9, 13.525, 15.0, 13.525, "NEW BEAM OVER")], posts=[(2.7, 13.525), (15.2, 13.525)],
             new=[Hh(8.765, 15.65, 20.57), V(20.4, 8.6, 13.3), Hh(11.135, 23.43, 31.2), V(23.6, 10.97, 13.3), Hh(6.035, 15.65, 17.85),      # the chase is the chimney's own place, y 6.2 to 8.6, under the attic shaft
                  V(18.0, 6.0, 8.6, 0.3), V(15.5, 5.3, 8.9, 0.3), (15.35, 1.35, 15.65, 3.35)],
@@ -256,21 +260,21 @@ LV = {
                    room("302", "Kitchen", "kitchen", [(0.05, 13.75, 9.94, 27.1)], "9'-11\" x 13'-4\" with laundry", "7'-2\"", (4.9, 21.4)),
                    room("303", "Bedroom 3", "bed", [(20.57, 0.2, 31.2, 10.97), (18.15, 0.2, 20.57, 8.6), (20.57, 10.97, 23.43, 13.3)], "13'-1\" x 10'-9\" + entry", "8'-1\"", (21.9, 6.6), True),
                    room("304", "Bedroom 4", "bed", [(24.1, 13.75, 31.2, 27.1)], "7'-1\" x 13'-4\"", "7'-2\"", (27.3, 19.0), True),
-                   room("305", "Bath 1", "bath", [(10.4, 17.8, 16.0, 27.1)], "5'-7\" x 9'-4\"", "8'-3\"", (12.05, 23.45)),
+                   room("305", "Bath 1", "bath", [(10.4, 17.8, 16.0, 27.1)], "5'-7\" x 9'-4\"", "8'-3\"", (13.6, 21.4)),
                    room("306", "Hall", "hall", [(15.0, 13.75, 23.75, 17.1), (16.7, 17.1, 23.75, 19.7), (20.0, 19.7, 23.75, 21.0)], "3'-4\" wide", "7'-5\"", (18.2, 16.2)),
                    room("312", "Stair", "stair", [(16.7, 19.7, 23.75, 27.1)], "", "", (20.5, 18.4)),
                    room("307", "Mechanical", "mech", [(15.65, 8.93, 20.23, 13.3)], "4'-7\" x 4'-4\"", "", (19.2, 12.75), True, disp="MECH.", compact=True, plansize=False),
                    room("309", "Closet (BR 3)", "closet", [(15.65, 0.2, 17.85, 5.87)], "", "", (16.75, 4.6), True),
                    room("314", "CHASE", "closet", [(15.65, 6.2, 17.85, 8.6)], "", "", (16.5, 6.6)),
                    room("310", "Closet (BR 4)", "closet", [(23.77, 11.3, 31.2, 13.3)], "", "", (25.6, 12.3), True)],
-            fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 20.3, 12.15, 22.3, True), ("wc", 16.0, 23.25, "x-", True),
+            fx=[("tub", 10.4, 24.6, 15.4, 27.1, True), ("van", 10.4, 17.8, 12.15, 21.9, True), ("wc", 10.4, 23.15, "x+", True),     # owner (tour review): toilet beside the vanity; render note 45: vanity to the door wall
                 ("base", 0.05, 25.02, 2.13, 27.1), ("dw", 2.13, 25.02, 4.13, 27.1), ("sinkbase", 4.13, 25.02, 7.13, 27.1), ("base", 7.13, 25.02, 7.7, 27.1),
                 ("base", 0.05, 23.02, 2.13, 25.02), ("range", 0.05, 20.52, 2.22, 23.02), ("base", 0.05, 16.3, 2.13, 20.52), ("fridge", 0.05, 13.8, 2.88, 16.3),
-                ("wdstack", 7.15, 18.4, 9.9, 20.7), ("base", 7.7, 20.75, 9.9, 25.45),          # W/D-C stacked (33 in. deep space: ventless dryer 32-1/4 in.), then one 36 in. top to the boxed chase
+                ("wdstack", 7.15, 18.4, 9.9, 20.7), ("base", 7.15, 20.75, 9.9, 25.45),          # W/D-C stacked (33 in. deep space: ventless dryer 32-1/4 in.), then one 36 in. top to the boxed chase
                 ("furnace", 15.9725, 9.3, 17.66, 11.72), ("wh", 19.0, 10.2),
                 ("panel", 15.35, 1.75, 15.35, 2.95, -1), ("xequip", 24.9, 24.9, 31.0, 26.9, "")],
             furn=[("couch", 0.25, 1.4, 3.25, 8.4, "x-"), ("tv", 13.95, 5.6, 15.35, 9.8), ("ctable", 6.0, 3.3, 8.0, 6.7), ("table", 5.5, 9.6, 10.5, 12.6),
-                  ("bed", 31.2, 5.6, "x-"), ("night", 29.7, 8.3, 31.2, 9.8), ("desk", 19.9, 0.2, 23.9, 2.2), ("dresser", 25.5, 0.2, 28.5, 1.7),
+                  ("bed", 31.2, 8.47, "x-"), ("night", 29.7, 4.4, 31.2, 5.9), ("desk", 20.6, 0.2, 25.6, 2.2), ("dresser", 26.1, 0.2, 29.1, 1.7),   # bedroom 3 (render note 47): bed against the west wall, a 60 x 24 in. desk
                   ("bed", 28.7, 27.1, "y-"), ("desk", 29.2, 16.2, 31.2, 20.2)],
             tagpos={"301": (25.2, 15.9)}, lead={2: (17.5, 7.0), 3: (16.0, 11.9), 15: (19.5, 25.6), 16: (16.35, 21.4), (7, 1): (25.5, 25.9), 19: (5.0, 13.9)},
             notes=[(1, (16.35, 7.5), "Chimney removed, roof to lower flat, with the mantels on both sides of it (video). Walls rebuilt flush (red). Patch floor, ceiling and roof."),
@@ -282,19 +286,19 @@ LV = {
                    (6, (19.6, 4.3), "Bedroom 3's closet: the old coat closet, 5'-8\" long, 5'-0\" bifold."),
                    (7, (25.25, 18.2), "Bedroom 4 (old Room B) is 7'-1\" wide: a queen fits with a 2'-1\" aisle. The furnace and water heater here today (dashed) go. Existing door opening."),
                    (7, (25.5, 23.4), ""),
-                   (8, (12.2, 18.55), "Bath 1 stays, all new: 60 in. tub, toilet and 21 in. vanity in today's positions. 2'-8\" door opens back against the wall."),
+                   (8, (14.6, 23.3), "Bath 1, all new: 60 in. tub in today's place. The stub wall goes (dashed); a 49 in. vanity on the kitchen wall runs to the door wall (no gap at its end), the toilet beside it (owner). 2'-8\" door opens back against the wall."),
                    (9, (11.3, 26.0), "Tub valve here, 28 in. up; access panel AP in the back of the kitchen base by the chase: open it from the kitchen."),
                    (10, (8.9, 26.4), "Closed-in box, not opened, over the boxed-out section in the middle flat's bedroom 1: likely a drain and vent stack or an old flue. Keep it."),
                    (11, (6.2, 24.1), "Pantry removed (owner): one 36 in. counter to the chase."),
-                   (12, (6.2, 21.9), "W/D-C stacked, ventless dryer: 33 in. deep space."),
+                   (12, (6.2, 21.9), "W/D-C stacked, ventless dryer: 33 in. deep space; the counter beside it is 33 in. deep too, flush with it."),
                    (13, (13.1, 2.35), "New panel on the living room wall; 30 x 36 in. kept clear, no furniture here. The meter corner is outside bedroom 3, about 16 ft along this side. Old panel not found in the video."),
                    (14, (22.4, 19.6), "Stairs, existing. Down to the entrance: 16 risers. Up to the attic: 5 risers, a landing 3'-7\" up, then 8 risers over the stair down; about 8 1/2 in. each."),
                    (15, (19.5, 28.35), "Attic stair landing. The window on this wall is at the landing below, under this floor."),
-                   (16, (15.2, 21.4), "Thick wall between bath and stairs, with a closed-in strip beside the landing (grille in the video): likely the duct to the attic. Verify."),
+                   (16, (15.2, 21.4), "Thick wall between bath and stairs: stair face rebuilt flush, one plane with the floor below; the boxed strip by the landing (old duct) goes."),
                    (17, (16.75, 1.6), "Coat closet removed: door walled up (red); its space joins bedroom 3's closet."),
                    (18, (3.6, 11.4), "Room sizes are from the 3D scan; good to about 2 in.: tape-check."),
                    (19, (5.0, 15.1), "Wall between kitchen and living room removed (dashed): 9'-6\" of it, a 12'-1\" clear span with the old opening. New beam overhead on a post at each end, carried down through both flats below to footings: engineer to design. 2'-10\" of wall stays beside the fridge. Ceilings today: kitchen 7'-2\", living room 8'-2\".")],
-            dims=[(10.4, 20.05, 16.0, 20.05, 0.2), (24.1, 20.31, 31.2, 20.31, 0.155), (24.55, 13.75, 24.55, 27.1, 0.42), (18.15, 2.75, 31.2, 2.75, 0.35), (24.22, 0.2, 24.22, 10.97, 0.85),
+            dims=[(10.4, 24.2, 16.0, 24.2, 0.6), (24.1, 20.31, 31.2, 20.31, 0.155), (24.55, 13.75, 24.55, 27.1, 0.42), (18.15, 2.75, 31.2, 2.75, 0.35), (24.22, 0.2, 24.22, 10.97, 0.85),
                   (24.1, 11.3, 24.1, 13.3, 0.5)]),
     6: dict(name="Attic (upper flat)", view=((-3.5, 36.1), (-0.5, 32.5)), inset="attic_section", chimney=(15.7, 5.96, 17.75, 8.4),
             # Drawn from the 3D scan, read ABOVE furniture height (5 ft and up), and checked against the owner's video. Below that the scan smooths over
@@ -307,29 +311,31 @@ LV = {
                         walls=[(-0.08, 4.97, 0.25, 21.28), (0.25, 7.52, 1.35, 7.85), (3.68, 7.52, 5.38, 7.85), (0.25, 4.97, 5.38, 5.3), (5.05, 2.02, 5.38, 7.85),          # bedroom 1: gable wall, east wall, closet
                                (5.05, 2.02, 11.45, 2.35), (11.12, 2.02, 11.45, 5.96), (0.25, 20.95, 16.45, 21.28),                                                    # its dormer and west wall
                                (15.4, 5.63, 15.7, 8.7), (15.4, 8.4, 16.45, 8.7), (17.05, 8.45, 18.05, 8.75), (17.75, 5.63, 18.05, 8.75), (15.4, 5.63, 18.05, 5.96),    # chimney shaft enclosure
-                               (16.45, 8.4, 17.05, 15.0), (16.45, 17.33, 17.05, 21.28), (16.72, 21.28, 17.05, 27.78),                                                 # wall between the bedrooms; hall west wall
-                               (16.72, 27.45, 23.98, 27.78), (23.65, 23.3, 23.98, 27.78), (20.4, 14.0, 20.85, 23.3), (20.4, 23.3, 23.98, 23.63), (23.65, 20.85, 23.98, 23.63),   # hall, stair well, shelf recess
+                               (16.45, 8.4, 17.05, 15.0), (16.45, 17.33, 16.85, 21.28), (16.52, 21.28, 16.85, 27.78),                                                 # wall between the bedrooms; hall west wall
+                               (16.52, 27.39, 23.98, 27.78), (23.75, 23.3, 23.98, 27.78), (20.4, 14.0, 20.85, 23.3), (20.4, 23.3, 23.98, 24.0), (23.65, 20.85, 23.98, 23.63),   # hall, stair well, shelf recess
+                               # (the stair well's walls are rebuilt plumb, each in one plane with the wall below it, and the wall at the head of the lower
+                               #  flight lines up with the bulkhead's end: render notes 39, 49, 50, 52; the scan has these faces 1 to 4 in. off)
                                (19.6, 14.0, 20.85, 14.5),                                                                                                             # hall south wall beside the old door
                                (23.65, 20.85, 31.48, 21.18), (31.15, 4.57, 31.48, 21.18), (25.7, 7.0, 27.7, 7.33), (30.2, 7.0, 31.48, 7.33),                           # bedroom 2: west, gable and east walls
                                (26.67, 4.57, 27.0, 7.0), (26.67, 4.57, 31.48, 4.9), (19.57, 1.57, 19.9, 5.75), (19.57, 1.57, 26.03, 1.9), (25.7, 1.57, 26.03, 7.33)]), # its closet and dormer
             floor=[(0.25, 7.85, 16.45, 20.95), (5.38, 2.35, 11.12, 7.85), (11.45, 6.57, 15.4, 8.7), (18.05, 6.57, 22.05, 6.9), (0.25, 5.3, 5.05, 7.52), (17.05, 6.9, 31.15, 20.85), (19.9, 1.9, 25.7, 7.33),
-                   (27.0, 4.9, 31.15, 7.0), (17.05, 20.85, 20.4, 27.45), (20.4, 23.63, 23.65, 27.45), (20.85, 20.85, 23.65, 23.3), (15.7, 5.96, 17.75, 8.45)],
-            win=[(-0.08, 12.68, 0.25, 15.03), (7.41, 2.02, 10.37, 2.35), (20.64, 1.57, 25.34, 1.9), (31.15, 10.5, 31.48, 15.87), (19.17, 27.45, 21.77, 27.78)],
+                   (27.0, 4.9, 31.15, 7.0), (16.85, 20.85, 20.4, 27.45), (20.4, 23.63, 23.75, 27.45), (20.85, 20.85, 23.65, 23.3), (15.7, 5.96, 17.75, 8.45)],
+            win=[(-0.08, 12.68, 0.25, 15.03), (7.41, 2.02, 10.37, 2.35), (20.64, 1.57, 25.34, 1.9), (31.15, 10.5, 31.48, 15.87), (19.17, 27.39, 21.77, 27.78)],
             cut=[(20.38, 14.6, 20.87, 17.1)], demo=[(20.38, 14.6, 20.87, 17.1)],                               # new doorway for bedroom 2 in the hall wall
-            ap=[(10.9, 12.2, 10.9, 13.4, -1), (22.6, 12.2, 22.6, 13.4, 1)],
-            stairs=[(17.05, 18.8, 20.4, 24.0, "y+", "DN", 0.743), (17.05, 24.0, 23.65, 27.45, "x-", "", 0)],
+            ap=[(11.07, 12.2, 11.07, 13.4, -1), (22.43, 12.2, 22.43, 13.4, 1)],
+            stairs=[(16.85, 18.8, 20.4, 24.0, "y+", "DN", 0.743), (16.85, 24.0, 23.75, 27.39, "x-", "", 0)],
             above=[(17.3, 24.25, 23.4, 27.2, "open to the stair below"), (21.05, 21.0, 23.65, 23.3, "shelves over\nstair bulkhead")],
             slopes=[(0.25, 20.2, 16.45, 20.2, "ceiling 6'-8\" on this line, 5'-10\" at the wall", (5.6, 20.57)), (23.98, 19.85, 31.15, 19.85, "", (0, 0))],
-            new=[(11.12, 5.96, 11.45, 8.8), (10.95, 11.3, 11.45, 14.33), (11.45, 6.24, 15.4, 6.57), (10.95, 14.0, 16.45, 14.33),                    # bath A: south wall, valve wall, knee wall, west wall
-                 (18.05, 6.24, 22.38, 6.57), (19.57, 5.75, 19.9, 6.24), (22.05, 6.24, 22.38, 8.8), (22.05, 11.3, 22.55, 14.33),                    # bath B: knee wall, return, north wall, valve wall
-                 (17.05, 14.0, 19.6, 14.5), (20.85, 14.0, 22.55, 14.33)],                                                                          # old doorway walled up; west wall carried on
+            new=[(11.12, 5.96, 11.45, 8.8), (11.12, 11.3, 11.45, 14.33), (11.45, 6.24, 15.4, 6.57), (11.12, 14.0, 16.45, 14.33),     # valve walls 2x4, flush (render note 60)                    # bath A: south wall, valve wall, knee wall, west wall
+                 (18.05, 6.24, 22.38, 6.57), (19.57, 5.75, 19.9, 6.24), (22.05, 6.24, 22.38, 8.8), (22.05, 11.3, 22.38, 14.33),                    # bath B: knee wall, return, north wall, valve wall
+                 (17.05, 14.0, 19.6, 14.5), (20.85, 14.0, 22.38, 14.33)],                                                                          # old doorway walled up; west wall carried on
             fix=[],
             doors=[("401", "v", 11.285, 8.8, 11.3, "hi", 1, "2'-6\" x 6'-8\"", "Bath A, from bedroom 1"), ("402", "v", 22.215, 8.8, 11.3, "hi", -1, "2'-6\" x 6'-8\"", "Bath B, from bedroom 2"),
                    ("403", "v", 20.625, 14.6, 17.1, "lo", 1, "2'-6\" x 6'-8\"", "Bedroom 2 (new opening)"), ("404", "v", 16.75, 15.0, 17.33, "lo", -1, "2'-4\" x 6'-8\"", "Bedroom 1 (existing opening)"),
                    ("405", "h", 7.685, 1.35, 3.68, "lo", 1, "2'-4\" x 6'-8\"", "Closet, bedroom 1 (existing)"), ("406", "h", 7.165, 27.7, 30.2, "lo", 1, "2'-6\" x 6'-8\"", "Closet, bedroom 2 (existing)")],
             bifolds=[],
-            rooms=[room("401", "Bedroom 1", "bed", [(0.25, 7.85, 10.95, 20.95), (10.95, 14.33, 16.45, 20.95), (5.38, 2.35, 11.12, 7.85)], "10'-8\" x 13'-1\" + 5'-6\" x 6'-7\" + bay", "7'-9\"", (5.6, 9.8), True),
-                   room("402", "Bedroom 2", "bed", [(20.85, 14.33, 31.15, 20.85), (22.55, 7.33, 31.15, 14.33), (19.9, 1.9, 25.7, 6.24)], "10'-4\" x 6'-6\" + 8'-7\" x 7'-0\" + bay", "7'-9\"", (27.0, 11.6), True),
+            rooms=[room("401", "Bedroom 1", "bed", [(0.25, 7.85, 11.12, 20.95), (11.12, 14.33, 16.45, 20.95), (5.38, 2.35, 11.12, 7.85)], "10'-10\" x 13'-1\" + 5'-6\" x 6'-7\" + bay", "7'-9\"", (5.6, 9.8), True),
+                   room("402", "Bedroom 2", "bed", [(20.85, 14.33, 31.15, 20.85), (22.38, 7.33, 31.15, 14.33), (19.9, 1.9, 25.7, 6.24)], "10'-4\" x 6'-6\" + 8'-9\" x 7'-0\" + bay", "7'-9\"", (27.0, 11.6), True),
                    room("403", "Bath A (bedroom 1)", "bath", [(11.45, 8.7, 16.45, 14.0), (11.45, 6.57, 15.4, 8.7)], "5'-0\" x 5'-4\" + vanity alcove", "7'-9\"", (14.2, 10.25), True, disp="BATH A", oneline=True, labrot=90),
                    room("404", "Bath B (bedroom 2)", "bath", [(17.05, 8.75, 22.05, 14.0), (18.05, 6.57, 22.05, 8.75)], "5'-0\" x 5'-3\" + vanity alcove", "7'-9\"", (19.3, 10.25), True, disp="BATH B", oneline=True, labrot=90),
                    room("405", "Stair hall", "stair", [(17.05, 14.5, 20.4, 18.8)], "", "7'-6\"", (18.7, 17.3)),
@@ -347,18 +353,18 @@ LV = {
                    (2, (13.0, 12.3), "Baths A and B are mirror images, back to back on the wall between the bedrooms. 30 in. vanity and mirror on that wall, straight ahead as you walk in, under the full-height ceiling. Toilet in the alcove beside the chase, out of the sight line; its front stops 1 in. short of the vanity end. Use a round-front toilet, 12 in. rough-in: an elongated bowl would stick out past the vanity. 60 in. tub at the west end: hold 60 in. between studs."),
                    (2, (20.5, 12.3), ""),
                    (3, (13.45, 5.7), "New 2x4 knee wall, one straight line on both sides of the chase, where the ceiling is 6'-5\" (see the section). The toilets back onto it. The old knee wall and the cold eave stay behind it. Tubs, vanities and doors are under the flat 7'-9\" ceiling. No dormer is added."),
-                   (4, (21.0, 5.7), "The north half of bath B's alcove is under bedroom 2's existing dormer. The new knee wall crosses the dormer's mouth; a 6 in. return closes the pocket behind it."),
-                   (5, (8.8, 12.8), "Tub valve at this end; access panel AP on the bedroom side: keep clear of furniture."), (5, (23.8, 12.8), ""),
+                   (4, (21.0, 5.7), "The north half of bath B's alcove is under bedroom 2's existing dormer. The new knee wall crosses the dormer's mouth; a 6 in. return closes the pocket behind it. Over the alcove the ceiling follows the roof slope, as in bath A."),
+                   (5, (8.8, 12.8), "Tub valve at this end, in a 2x4 wall flush with the rest of the wall (valve body for 3-1/2 in. studs): no jut beside the door. Access panel AP on the bedroom side: keep clear of furniture."), (5, (23.8, 12.8), ""),
                    (6, (18.3, 15.3), "Old bedroom 2 doorway walled up (red)."),
                    (7, (22.7, 17.1), "New 2'-6\" door for bedroom 2, cut into the hall wall; it opens back against the bath wall. Move the handrail end if it is in the way."),
                    (8, (13.3, 17.2), "Bedroom 1 door: existing opening, about 2'-4\"; new door hung to open back against the bath wall."),
                    (9, (4.0, 6.4), "Existing closet under the eave, sloping ceiling; new door. Its depth is not fully seen in the scan: verify."), (9, (30.3, 5.95), ""),
-                   (10, (22.6, 20.0), "Built-in shelves over the stair bulkhead (video): keep."),
-                   (11, (15.4, 22.7), "Stair down, existing: 8 risers to the landing, then 5 more. Open well beside it: check the guard is 36 in. high. Floor grille at the stair head today: keep a return-air path."),
+                   (10, (22.6, 20.0), "Built-in shelves over the stair bulkhead (video), rebuilt: painted, the full width of the nook, 12 in. deep, 4 shelves."),
+                   (11, (15.4, 22.7), "Stair down, existing: 8 risers to the landing, then 5 more. Walls both sides, rail on the wall: no guard needed (code official). Floor grille at the stair head today: keep a return-air path."),
                    (12, (4.0, 19.3), "Ceiling is flat at 7'-9\". Along this wall it slopes down in the last 1'-6\" (dash-dot line = 6'-8\")."), (12, (24.75, 18.4), ""),
                    (13, (6.5, 17.6), "Sizes are from the 3D scan, read above furniture height; good to about 2 in.: tape-check. The wall between the bedrooms is an ordinary 7 in. wall. Eave spaces beyond the knee walls are not drawn.")],
             dims=[(11.45, 13.4, 16.45, 13.4, 0.5), (17.05, 13.4, 22.05, 13.4, 0.5), (0.25, 11.0, 10.95, 11.0, 0.75), (9.6, 7.85, 9.6, 20.95, 0.7),
-                  (22.55, 13.45, 31.15, 13.45, 0.5), (23.32, 14.33, 23.32, 20.85, 0.72)]),
+                  (22.38, 13.45, 31.15, 13.45, 0.5), (23.32, 14.33, 23.32, 20.85, 0.72)]),
 }
 
 # ---------------------------------------------------------------------------------------------- geometry

@@ -24,6 +24,23 @@ def valve(B, x, y, z, ax, handle):
     B.rbox(handle, x - 0.02, y - 0.26, z + 0.05, x + 0.02, y - 0.02, z + 0.08, r=0.008)
 
 
+def ball_valve(B, x, y, z, grip="redh", out=(0.0, -1.0)):
+    """A real 3/4 in. full-port ball valve on a vertical copper pipe (441, owner's render review 21 Dec 2026): sweat ends and hex shoulders, a
+    round forged body, the stem with its packing nut, and a flat steel lever with a vinyl grip, set across the pipe (open), out toward 'out'."""
+    ox, oy = out
+    for zz, sgn in ((z - 0.13, -1), (z + 0.13, 1)):                                   # sweat ends (a little fatter than the pipe)
+        B.cyl("brass", x, y, min(zz, zz + sgn * 0.05), max(zz, zz + sgn * 0.05), 0.045, seg=16)
+    for zz in (z - 0.095, z + 0.095): B.cyl("brass", x, y, zz - 0.03, zz + 0.03, 0.066, seg=6, bev=0.004)   # hex shoulders
+    B.ball("brass", x, y, z, 0.085, 0.085, 0.075, 20)                                 # the body
+    sx, sy = x + ox * 0.08, y + oy * 0.08
+    B.tube("brass", [(x + ox * 0.06, y + oy * 0.06, z), (sx + ox * 0.05, sy + oy * 0.05, z)], 0.028, 12)    # stem boss
+    B.tube("steel", [(sx + ox * 0.05, sy + oy * 0.05, z), (sx + ox * 0.075, sy + oy * 0.075, z)], 0.022, 6)  # packing nut
+    lx, ly = sx + ox * 0.085, sy + oy * 0.085                                         # the lever: across the pipe's axis (vertical pipe -> lever horizontal, open),
+    px_, py_ = -oy, ox                                                                # flat 3/8 x 1/8 in. steel, 4-1/2 in. long, the outer 3 in. in a vinyl grip
+    B.tube("steel", [(lx, ly, z), (lx + px_ * 0.12, ly + py_ * 0.12, z - 0.004)], 0.012, 8)
+    B.tube(grip, [(lx + px_ * 0.12, ly + py_ * 0.12, z - 0.004), (lx + px_ * 0.37, ly + py_ * 0.37, z - 0.012)], 0.022, 12)
+
+
 def _targets(lv, f, p):
     """Where a unit's drains end: the nearest funnel floor drain (FD) in its closet, else the nearest chase (the drain stack's wall). Returns (kind, box) or None."""
     import numpy as np
@@ -236,6 +253,12 @@ def water_heater(B, lv, C, f, e):
     B.lathe("metal", [(R + 0.004, st + 0.02), (R + 0.004, st + 0.16)], c[0], c[1], 48)                               # base trim band
     if elec:                                                                         # electric: the two elements' access covers at the front
         for z_ in (0.75, top - 1.55): B.rbox("metal", c[0] - 0.15, c[1] - R - 0.02, z_, c[0] + 0.15, c[1] - R + 0.06, z_ + 0.32, r=0.01)
+    if e.get("bid") == "441":                                                        # its drain valve (hose thread) low on the front, to flush the tank into the pan's drain
+        dvx = c[0] + R * 0.5; dvy = c[1] - R * 0.87                                  # (owner, 21 Dec 2026: "a drain to flush it"): the hose's end goes into the pan
+        B.tube("brass", [(dvx, dvy + 0.04, 0.42), (dvx, dvy - 0.1, 0.42)], 0.035, 12)
+        B.tube("brass", [(dvx, dvy - 0.1, 0.42), (dvx, dvy - 0.1, 0.32)], 0.035, 12)
+        B.cyl("brass", dvx, dvy - 0.1, 0.26, 0.32, 0.045, seg=6, bev=0.004)            # the hose thread
+        B.cyl("blackgloss", dvx, dvy - 0.1, 0.42 + 0.03, 0.42 + 0.09, 0.03, seg=12)  # its cap / knob
     else:                                                                            # gas control valve and burner cover at the front
         B.rbox("blackgloss", c[0] - 0.17, c[1] - R - 0.15, 0.9, c[0] + 0.17, c[1] - R + 0.08, 1.32, r=0.02)
         B.rbox("redh", c[0] - 0.04, c[1] - R - 0.16, 1.18, c[0] + 0.04, c[1] - R - 0.145, 1.24, r=0.006)
@@ -258,7 +281,8 @@ def water_heater(B, lv, C, f, e):
         B.cyl("brass", p[0], p[1], top - 0.02, top + 0.12, 0.06, seg=12)
         B.tube("copper", [(p[0], p[1], top + 0.1), (p[0], p[1], zc)], PIPE["cu"], 10)
     zv = min(top + 0.95, zc - 0.5)
-    valve(B, cw[0], cw[1], zv, "z", "redh")
+    if e.get("bid") == "441": ball_valve(B, cw[0], cw[1], zv, "redh")                 # the heater's cold shutoff: a real ball valve (owner, 21 Dec 2026)
+    else: valve(B, cw[0], cw[1], zv, "z", "redh")
     if not e.get("leak_builtin") and e.get("leak_valve", True): B.rbox("black", cw[0] - 0.07, cw[1] - 0.07, zv - 0.45, cw[0] + 0.07, cw[1] + 0.07, zv - 0.25, r=0.01)   # the leak shutoff's motor valve (none where the heater has it built in)
     ez1 = zc - 0.12; ez0 = max(zv + 0.15, ez1 - 1.05)                                                                       # 2 gal expansion tank, beside the cold
     et = (c[0], c[1] + R * 0.6)                                                                                             # over the tank's back, clear of the vents
@@ -287,8 +311,8 @@ def stacked_wd(B, lv, C, f, e, laundry_machine):
     M, w, d = orient(f["box"], e.get("front") or "y-")
     W, D = min(e["W"], w), min(e["D"], d); hh = e.get("H1") or e["H"] / 2
     D2 = e.get("D2") or D                                                           # 390 (owner, 20 Dec 2026): a deeper ventless heat-pump dryer on top
-    ox, oy = (w - W) / 2, (d - D) / 2
-    oy2 = oy + D - D2                                                               # backs in line: the deeper dryer stands proud of the washer (and of the box, if it must)
+    ox = (w - W) / 2
+    oy = oy2 = 0.0 if d >= D2 else d - D2                                           # fronts flush at the box's front (render notes 22, 46); the deeper dryer's extra depth is at the back
     B.push(M)
     B.push(T(ox, oy, 0)); laundry_machine(B, W, D, hh - 0.01); B.pop()                 # washer below
     B.push(T(ox, oy2, hh)); laundry_machine(B, W, D2, e["H"] - hh - 0.01); B.pop()     # dryer above, on the stacking kit (ventless: no duct)
@@ -322,10 +346,12 @@ def dehumidifier(B, lv, C, f, e):
     yd = yt + 0.35                                                                                              # over the trunk, then a 90 down into its top
     B.tube("galv", [(cx, ys + 0.3, zc), (cx, yd - 0.25, zc), (cx, yd, zc - 0.25), (cx, yd, h - 0.01)], 0.25, 24)
     B.cyl("galv", cx, yd, h - 0.03, h + 0.02, 0.29, seg=24)                                                      # take-off collar on the trunk
-    dr = 0.045                                                                                                  # condensate: 3/4 in. PVC, sloped to the wall, down it, ending over FD-B
-    wall = 14.84
+    dr = 0.045                                                                                                  # condensate: 3/4 in. PVC, sloped to the wall, down it, then INTO FD-B's
+    wall = 14.84                                                                                                # funnel: it ends 1 in. inside, below the rim (air break; owner, 21 Dec 2026)
+    fd = next((g for g in lv["fx"] if g["t"] == "fd"), None)
+    fx_, fy_ = ((fd["box"][0] + fd["box"][2]) / 2, (fd["box"][1] + fd["box"][3]) / 2) if fd else (cx, wall + 0.3)
     pts = [(cx, yn - 0.01, zb + 0.12), (cx, yn - 0.2, zb + 0.10), (cx, wall + 0.2, zb + 0.04), (cx, wall + 0.02, zb + 0.0), (cx, wall, zb - 0.06),
-           (cx, wall, 0.75), (cx, wall + 0.03, 0.62), (cx, wall + 0.16, 0.52), (cx, wall + 0.3, 0.46)]
+           (cx, wall, 0.62), (cx, wall + 0.03, 0.5), (fx_, fy_ - 0.12, 0.42), (fx_, fy_, 0.33), (fx_, fy_, 0.09)]
     B.tube("pvc", pts, dr, 10)
     for zz in (2.2, 4.4, 6.3): B.rbox("metal", cx - 0.07, wall - 0.07, zz, cx + 0.07, wall - 0.02, zz + 0.05, r=0.004)   # pipe clips
 
@@ -333,8 +359,14 @@ def dehumidifier(B, lv, C, f, e):
 def floor_drain(B, lv, C, f, e):
     x0, y0, x1, y1 = f["box"]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     if e.get("funnel"):                                         # funnel (indirect-waste) drain: a 2 in. hub with a cone rim 2 in. above the floor (IPC 802)
-        B.lathe("whitesat", [(0.07, 0.0), (0.07, 0.03), (0.22, 0.17), (0.24, 0.17), (0.24, 0.185), (0.2, 0.185), (0.06, 0.05), (0.06, 0.0)], cx, cy, 28)
-        B.lathe("steel", [(0.0, 0.0), (0.26, 0.0), (0.27, 0.004)], cx, cy, 28)
+        # render notes 23, 29, 42: a real fitting (e.g. a floor drain with its funnel top): a 7 in. round nickel-bronze top flush with the floor and a
+        # straight-sided 4-1/2 in. funnel on it, rim 2 in. up, dished to a slotted outlet; no flared skirt (it threw a black band on the floor)
+        B.lathe("steel", [(0.0, 0.0), (0.29, 0.0), (0.29, 0.005), (0.27, 0.008), (0.0, 0.008)], cx, cy, 36)
+        for k in range(12):                                                                             # the top's ring of slots round the funnel
+            a_ = 2 * math.pi * k / 12; ux_, uy_ = math.cos(a_), math.sin(a_)
+            B.rbox("black", cx + ux_ * 0.235 - 0.012, cy + uy_ * 0.235 - 0.012, 0.004, cx + ux_ * 0.235 + 0.012, cy + uy_ * 0.235 + 0.012, 0.009, r=0.004)
+        B.lathe("chrome", [(0.0, 0.05), (0.06, 0.05), (0.07, 0.07), (0.165, 0.155), (0.17, 0.17), (0.19, 0.175), (0.19, 0.008), (0.0, 0.008)], cx, cy, 36, smooth=True)
+        B.cyl("black", cx, cy, 0.049, 0.056, 0.055, seg=20)                                         # the outlet's grate
         return
     B.lathe("steel", [(0.0, 0.004), (0.25, 0.004), (0.26, 0.0)], cx, cy, 28)
     for k in range(-3, 4): B.rbox("black", cx - 0.17, cy + k * 0.05 - 0.012, 0.0, cx + 0.17, cy + k * 0.05 + 0.012, 0.006, r=0.002)

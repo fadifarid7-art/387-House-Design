@@ -685,7 +685,7 @@ def sym(a, d, s=1.0, z=12):
         a.text(*(d.get("lab_at") or P(.62)), lab, fontsize=4.6, color=K, ha="center", va="center", zorder=z + 1, bbox=dict(fc="white", ec="none", pad=.3))
     elif k in ("R6", "R6W"):
         a.add_patch(Circle((x, y), .25 * s, fc="white", ec=K, lw=lw, zorder=z))
-        if k == "R6W": _lab(a, x + .55 * s, y + .3 * s, "WL", 2.6, z + 1)
+        if k == "R6W": _lab(a, x + .55 * s, y + .3 * s, "WET", 2.6, z + 1)          # wet-listed trim over a tub ("WL" is the wall light)
     elif k == "C":
         r_ = .34 * s; a.add_patch(Circle((x, y), r_, fc="white", ec=K, lw=lw, zorder=z))
         for sg in (1, -1): a.plot([x - r_ * .71, x + r_ * .71], [y - sg * r_ * .71, y + sg * r_ * .71], color=K, lw=.5, zorder=z + .1)
@@ -757,7 +757,7 @@ LEG = [("R", "Duplex receptacle, 20 A"), ("G", "GFCI-protected receptacle (GFCI 
        ("X", "Disconnect switch"), ("P", "Panelboard, flush: 200 A, 40 sp."), ("H", "Electric wall heater EWH-1, 240 V"),
        ("N", "Structured media (network) box"), ("TEL", "Telecom entry box, outdoors"), ("T", "Data / TV outlet (Cat 6 + RG6)"),
        ("PB", "Doorbell button, outside the entrance"), ("CH", "Doorbell chime, in the hall"), ("TR", "Doorbell transformer, 16 V, 30 VA, on the\ncommon lighting circuit, beside the panel"),
-       ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer, GF GFCI dead-front"), ("R6", "Recessed LED downlight, 6 in."),
+       ("S", "Switches: S single pole, S3 3-way,\nST bath fan boost timer, GF GFCI dead-front"), ("R6", "Recessed LED downlight, 6 in.; WET = wet-\nlisted shower trim, over a tub (on the bath light)"),
        ("F", "Bath fan / LED light combo, ceiling center"), ("M", "LED mirror, anti-fog, hardwired, own switch"),
        ("EX", "Exterior wall light, dusk to dawn"), ("WL", "LED wall light, stair well (E-102, E-103)"), ("SC", "Smoke / CO alarm, hardwired, interconnected"),
        ("ckt", "Wiring in ceiling or wall"), ("fd", "Feeder, meter to panel (heavy dashed)"), ("fdu", "Feeder conduit turning up into the pipe\nchase (old chimney)"),

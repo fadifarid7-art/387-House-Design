@@ -120,7 +120,7 @@ def level(fl, h, label, entrance):
     wlights = wall_lights(fl, interior)
     walls_nav = walls.difference(unary_union([opening_box(o["axis"], o["w"], o["a0"], o["a1"]) for o in door_ops]))   # windows stay solid, doors are open
     return dict(id=fl, label=label, h=h, shell=rings(shell)[0], floor=rings(interior)[0], pieces=pieces, windows=win_ops,
-                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans, wlights=wlights, exposed=(fl == "B"),
+                doors=door_ops, rooms=rooms, fx=fx, furn=furn, entrance=entrance, base=base, cans=cans, wlights=wlights, exposed=(fl == "B"), align_uw=True,
                 ground=None if fl == "B" else (-4.5 if fl == "1" else -13.5)), walls_nav, interior
 
 
@@ -155,27 +155,37 @@ def kitchen_std(fl, fx):
     if fl == "B":
         new = [K("counter", (0.4, 14.793, 9.898, 16.78), "y-", cabs=[[2.398, 5.398, "sink"], [5.398, 7.398, "drawers"]]),
                K("uw", (0.4, 14.793, 2.398, 16.78), "y-", tag="W"), K("sink", (2.398, 14.793, 5.398, 16.78), "y-"),
-               K("range", (7.398, 14.793, 9.898, 16.78), "y-"), K("ref", (9.898, 14.793, 12.398, 17.4), "y-", tag="topfreezer")]
+               K("range", (7.398, 14.793, 9.898, 16.78), "y-"), K("ref", (9.898, 14.793, 12.398, 17.4), "y-", tag="topfreezer", hinge="x+")]
+        new[0]["uppers"] = [[0.4, 2.4, "pair"], [5.398, 7.398, "pair"]]                    # owner, 21 Dec 2026: no wall cabinet over the sink
     else:
-        new = [K("ref", (19.85, 5.42, 22.35, 8.0), "y-", tag="topfreezer"),
-               K("counter", (22.35, 5.42, 30.61, 7.42), "y-", cabs=[[22.35, 24.85, "drawers"], [27.35, 28.35, "door"], [28.35, 28.61, "filler"], [28.61, 30.61, "hidden"]]),
+        two = fl == "2"
+        # owner's render review, 21 Dec 2026: the fridge hinges on the open (living-room) side, its handles toward the counter; under the 30 in. top
+        # drawer one pair of doors (was two more drawers); the wall cabinets as explicit pairs, equal doors, no bar between them, none over a sink,
+        # none against a window (Apt A's west window 9.76-11.97 is over its sink; Apt B's 11.71-14.47 is at the south-west corner, so its south
+        # run stops 15 in. short of that wall and its west run has only the pair north of the sink). 'uppers' = [a, b, kind] along the run
+        # (pair = two equal doors, single, blind = the corner box behind the other run's end, filler); the microwave and its cabinet stay over the range.
+        new = [K("ref", (19.85, 5.42, 22.35, 8.0), "y-", tag="topfreezer", hinge="x-"),
+               K("counter", (22.35, 5.42, 30.61, 7.42), "y-", cabs=[[22.35, 24.85, "pair1"], [27.35, 28.35, "door"], [28.35, 28.61, "filler"], [28.61, 30.61, "hidden"]],
+                 uppers=[[22.35, 24.85, "pair"], [27.35, 29.6, "pair"], [29.6, 30.61, "blind"]]),
                K("range", (24.85, 5.42, 27.35, 7.42), "y-"),
-               K("counter", (28.61, 7.42, 30.61, 14.46), "x+", cabs=[[7.42, 7.67, "filler"], [9.67, 12.17, "sink"], [12.17, 12.46, "filler"], [12.46, 14.46, "hidden"]]),
+               K("counter", (28.61, 7.42, 30.61, 14.46), "x+", cabs=[[7.42, 7.67, "filler"], [9.67, 12.17, "sink"], [12.17, 12.46, "filler"], [12.46, 14.46, "hidden"]],
+                 uppers=[[6.47, 9.47, "pair"]] if two else [[6.47, 9.47, "pair"], [12.28, 13.41, "single", "b"]]),
                K("dw", (28.61, 7.67, 30.61, 9.67), "x+"), K("sink", (28.61, 9.67, 30.61, 12.17), "x+"),
-               K("counter", (23.11, 12.46, 28.61, 14.46), "y+", cabs=[[23.11, 24.36, "door"], [28.36, 28.61, "filler"]]),
+               K("counter", (23.11, 12.46, 28.61, 14.46), "y+", cabs=[[23.11, 24.36, "door"], [28.36, 28.61, "filler"]],
+                 uppers=[[23.11, 25.11, "pair"], [25.11, 27.36, "pair"], [27.36, 29.36, "pair"]] + ([] if two else [[29.36, 29.56, "filler"], [29.56, 30.61, "blind"]])),
                K("uw", (24.36, 12.46, 26.36, 14.46), "y+", tag="W"), K("uw", (26.36, 12.46, 28.36, 14.46), "y+", tag="D")]
     return keep + new
 
 
 def lights(fl, interior):
     """The recessed downlights of the electrical set (b441_ed: lumen-method layout, E-1xx lighting plans), as drawn: [x, y, kind]
-    with kind R6 (6 in.), R4 (4 in.) or FL (bath fan / light combo: its light here, its grille drawn as the FAN device by
+    with kind R6 (6 in.), R6H (6 in., high output: the kitchens), R6W (6 in. wet wafer: over the tubs), R4 (4 in.) or FL (bath fan / light combo: its light here, its grille drawn as the FAN device by
     export_devices.py / pano_devices.py). The mirrors and the entrance light are fixtures of their own. A light outside the tour's interior is reported, never moved."""
     import b441_ed as ed
     if not any(ed.DEV.values()): ed.build()
     out = []
     for x in ed.DEV[fl]:
-        if x["k"] not in ("R6", "R4", "FL"): continue
+        if x["k"] not in ("R6", "R4", "R6H", "R6W", "FL"): continue
         p = (float(x["p"][0]), float(x["p"][1]))
         if not interior.contains(Point(p)): FINDINGS.append(f"441 {fl} LIGHT: {x['k']} at {[rnd(v, 2) for v in p]} is outside the interior"); continue
         out.append([rnd(p[0], 2), rnd(p[1], 2), x["k"]])
@@ -210,35 +220,36 @@ def furniture(fl):
     f = []
     if fl in ("1", "2"):                                            # owner's tour review: no armchairs; round 4 ft dining table; beds 30 in. clear; desk moved to bedroom 1
         one = fl == "1"
-        sx = (6.2, 12.2) if one else (1.0, 7.0)                      # sofa, back to the bath wall
+        sx = (5.7, 12.7) if one else (0.5, 7.5)                      # sofa, back to the bath wall: a real 3-seat sofa, 84 x 36 in. (owner, 21 Dec 2026)
         tx = (7.0, 11.5) if one else (2.0, 6.5)                      # the television, on the north wall
         cx = (sx[0] + sx[1]) / 2
         tl = cx - 1.3 if one else 3.6                                # floor 2: panel P-2's working space is on the east wall
-        dy = 7.4                                                     # dining centre: 1 ft north of the old one, so the way south of it to the kitchen stays 36 in. with the chairs out
+        dcx, dcy = 16.2, 3.35                                        # dining centre (owner, 21 Dec 2026): pushed into the north-west corner, so the way into the kitchen is open
         # owner, 20 Dec 2026 (registers stay where the M set puts them): on floor 1 the sofa stands 14 in. off the bath wall, so its two high
         # wall supplies (x 9.74 and 11.07) blow over its back; the coffee table, rug and lamp move with it (sy = how far north)
         sy = 1.05 if one else 0.0
-        f += [F("rug", sx[0] - .5, 5.8 - sy, sx[1] + .5, 11.4 - sy, None, c="rug1") if one else F("rug", 3.5, 5.8, sx[1] + .5, 11.4, None, c="rug1"),
-              F("sofa", sx[0], 11.7 - sy, sx[1], 14.35 - sy, "y-"),
-              F("table", tl, 8.9 - sy, tl + 2.6, 10.4 - sy, None, h=1.4, c="wood"),   # coffee table 16 in. off the sofa front
+        f += [F("rug", sx[0] - .5, 5.45 - sy, sx[1] + .5, 11.05 - sy, None, c="rug1") if one else F("rug", 3.5, 5.45, sx[1] + .5, 11.05, None, c="rug1"),
+              F("sofa", sx[0], 11.35 - sy, sx[1], 14.35 - sy, "y-"),
+              F("table", tl, 8.5 - sy, tl + 2.6, 10.0 - sy, None, h=1.4, c="wood"),   # coffee table 16 in. off the sofa front
               F("tv", tx[0], .34, tx[1], 1.2, "y+"),
               F("plant", .6, .6, 1.7, 1.7, None, h=4.2),
-              F("table", 13.8, dy - 2.0, 17.8, dy + 2.0, None, h=2.45, c="wood", dining=True, round=True),
-              F("chair", 12.75, dy - .55, 13.7, dy + .55, "x+"), F("chair", 17.9, dy - .55, 18.85, dy + .55, "x-"),
-              F("chair", 15.25, dy - 3.1, 16.35, dy - 2.15, "y+"), F("chair", 15.25, dy + 2.15, 16.35, dy + 3.1, "y-"),
-              F("pendant", 15.8, dy, 15.8, dy, None),
+              F("table", dcx - 2.0, dcy - 2.0, dcx + 2.0, dcy + 2.0, None, h=2.45, c="wood", dining=True, round=True),
+              F("chair", dcx - 3.05, dcy - .55, dcx - 2.1, dcy + .55, "x+"), F("chair", dcx + 2.1, dcy - .55, dcx + 3.05, dcy + .55, "x-"),
+              F("chair", dcx - .55, 0.38, dcx + .55, 1.33, "y+"), F("chair", dcx - .55, dcy + 2.05, dcx + .55, dcy + 3.0, "y-"),   # (no pendant: owner, 21 Dec 2026)
               F("art", cx - 1.7, 14.4, cx + 1.7, 14.5, "y-", z0=3.9, z1=6.0, c=0)]
         # R5 (owner): the living room looked empty. A bookcase on the north wall, a lounge chair facing the sofa across the coffee table, a floor lamp at the sofa's end;
         # kept 3 ft clear of the entry door (floor 1: west wall, north end; floor 2: south wall at x 9.3 to 11.7)
-        if one: f += [F("bookcase", 3.4, 13.4, 6.0, 14.4, "y-"), F("chair", 4.0, 7.4, 5.3, 8.7, "x+", arm=True, accent=True), F("lamp", 12.3, 13.4 - sy, 13.0, 14.1 - sy, None)]
-        else: f += [F("bookcase", 7.9, 13.4, 10.7, 14.4, "y-"), F("chair", 8.4, 7.6, 9.7, 8.9, "x-", arm=True, accent=True), F("lamp", 7.1, 13.4, 7.8, 14.1, None)]
+        # owner, 21 Dec 2026: a real-sized armchair (32 W x 34 D in.); no floor lamps (the designed lighting only)
+        if one: f += [F("bookcase", 3.4, 13.4, 6.0, 14.4, "y-"), F("chair", 4.15, 6.95, 6.98, 9.62, "x+", arm=True, accent=True)]
+        else: f += [F("bookcase", 7.9, 13.4, 10.7, 14.4, "y-"), F("chair", 8.25, 7.25, 11.08, 9.92, "x-", arm=True, accent=True)]
         f += [F("rug", .5, 21.0, 7.4, 29.4, None, c="rug2"),                                       # bedroom 1: bed on the west wall; no dresser (no 30 in. at the bed foot or room
                                                                                             # beside Bath 1's door: the 5 ft wardrobe takes its place)
               F("night", 5.45, 28.1, 6.95, 29.55, "y-"), F("art", 1.33, 29.5, 4.33, 29.6, "y-", z0=4.1, z1=6.1, c=1),
               # the desk from bedroom 2. Floor 1 (owner, 20 Dec 2026): off the floor register under the south window (9.74, 29.12): a 36 in. desk on the
               # east wall, between the wardrobe's bifold (y 26; its folded leaves stand there) and the window corner, the chair in front of it (floor 2 has ceiling supplies: unchanged)
-              F("desk", 10.39, 26.45, 12.39, 29.45, "x-") if one else F("desk", 8.0, 27.6, 12.0, 29.55, "y-"),
-              F("chair", 9.05, 27.35, 10.25, 28.55, "x+") if one else F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]
+              # owner, 21 Dec 2026: the desk against the window wall and larger: 54 x 24 in. (the most there is between the bed's 30 in. and the corner)
+              F("desk", 7.88, 27.62, 12.38, 29.62, "y-") if one else F("desk", 8.0, 27.6, 12.0, 29.55, "y-"),
+              F("chair", 9.53, 26.4, 10.73, 27.6, "y+") if one else F("chair", 9.4, 26.3, 10.6, 27.5, "y+")]
         f += [F("rug", 15.2, 22.5, 23.75, 29.2, None, c="rug2"),                                  # bedroom 2: bed's long side on the window wall
                                                                                             # (20 Dec 2026: the rug stops short of the floor register at x 23.9)
               F("night", 15.12, 23.0, 16.57, 24.5, "x+"), F("art", 15.03, 25.7, 15.13, 28.5, "x+", z0=4.1, z1=6.0, c=2),

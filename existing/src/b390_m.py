@@ -469,7 +469,7 @@ def notes_sheet(pdf):
              ["ZP-C, BP-C", "Upper flat", f"Zone panel for a heat pump + backup heat, leaving-air sensor (e.g. Honeywell HZ322); bypass {BYP['d']} in. barometric to return", "2 zones",
               f"bypass {BYP['cfm']} CFM", "24 V from AH-C", "on AH-C, mech. 307"],
              ["MD-1..3", "Upper flat", "Motorized dampers, 24 V, the type ZP-C's maker lists: MD-1 14 x 8 trunk (zone 1); MD-2, MD-3 8 in. round (zone 2)", "", "", "24 V from ZP-C", "mech. 307 ceiling"],
-             ["T", "Each flat", "Heat pump thermostats (heat pump + auxiliary heat, emergency heat): T-A, T-B; upper flat T1 main-floor hall, T2 attic stair hall", "", "", "thermostat cable", "M-101 to M-104"]]
+             ["T", "Each flat", "Heat pump thermostats (heat pump + auxiliary heat, emergency heat): T-A hall, T-B; upper flat T1 main-floor hall, T2 attic stair hall", "", "", "thermostat cable", "M-101 to M-104"]]
     y = table(bg, .5, y, [.6, 1.1, 4.75, 1.45, .7, 1.75, 1.05], rows, fs=4.8, rh=.138) - .18
     bg.text(.5, y, "FAN AND HOOD SCHEDULE (from the plans; dryers ventless: none)", fontsize=7, fontweight="bold", color=INK, va="center"); y -= .2
     rows = [["Tag", "Flat: room", "Type", "Airflow CFM", "Duct", "Outside", "Control"]] + exhaust_rows()
@@ -2339,7 +2339,7 @@ def lineset_sheet(pdf):
     bg.text(sx + .15, sy - .2, "sleeve to the west pocket", fontsize=3.9, color=LS, ha="left", va="center", path_effects=HALO)
     bg.text(*P2(ch[2] + .6, ch[3] + .9), "chase: LS-B and LS-C come down", fontsize=3.9, color=INK, ha="left", va="center", path_effects=HALO)
     mid = ((pth[2][0] + pth[3][0]) / 2, (pth[2][1] + pth[3][1]) / 2)
-    bg.text(*P2(mid[0] + .6, mid[1] - 2.6), f"LS-A, B, C together, {sum(math.dist(a, c) for a, c in zip(pth[:-1], pth[1:])):.0f} ft:\nin the joist bays, under the floor above",
+    bg.text(*P2(pth[3][0] + .6, pth[3][1] - 3.84), f"LS-A, B, C together, {sum(math.dist(a, c) for a, c in zip(pth[:-1], pth[1:])):.0f} ft:\nin the joist bays, under the floor above",
             fontsize=3.9, color=LS, ha="left", va="center", linespacing=1.1, path_effects=HALO)
     _north(bg, 12.85, 4.45, PK["S"]) if False else None
     bg.annotate("", xy=(13.05, 4.45), xytext=(12.75, 4.45), arrowprops=dict(arrowstyle="-|>,head_length=0.28,head_width=0.13", color=INK, lw=.9))

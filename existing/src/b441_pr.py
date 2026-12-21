@@ -353,6 +353,7 @@ def hookups():
                 drawn, "MB-401, 402"))
     out.append(("", "Pan and its drain", f"{mr.PAN_R * 24:.0f} in. pan; 1 in. drain to the 2 in. drain stack at the back", st(lambda f: reach("CD", f, mr.WH_PAN_OUT, cd_r)), "MB-401, 402; PB-201 to 203"))
     out.append(("", "Power", "240 V, 4,500 W, own 30 A 2-pole breaker; WH-1's leak shutoff built in (WH-2: none)", {"1": "elec. set", "2": "elec. set"}, "EB-008, 112, 113"))
+    out.append(("", "Flushing", "the tank's hose-thread drain valve: a hose to bath 2's tub (10 ft); the pan's drain is for leaks", drawn, "MB-401, 402"))   # owner, 21 Dec 2026
     return out
 
 

@@ -47,7 +47,7 @@ SLEEVE_LS = (1.15, 25.9)            # inside face of the lower flat's south wall
 # Vertical shafts: the old chimney becomes the chase; on the middle level it is new framing just east of closet 208 (build390.CHASE_BOX).
 CHASE = {3: (17.4, 6.4, 18.0, 9.38), 4: (16.708, 6.04, 18.74, 8.4), 5: (15.65, 6.2, 17.85, 8.6), 6: (15.7, 5.96, 17.75, 8.4)}
 TSTAT2 = {6: (19.95, 14.5, (0, 1))}            # upper flat zone 2 (attic) thermostat, stair hall wall beside the return
-TSTAT = {3: (3.0, 13.12, (0, 1)), 4: (11.3, 13.55, (0, -1)), 5: (23.75, 18.6, (-1, 0))}
+TSTAT = {3: (17.6, 12.78, (0, -1)), 4: (11.3, 13.55, (0, -1)), 5: (23.75, 18.6, (-1, 0))}
 # Exhaust caps: which outside walls may take one, with a cost (ft of extra duct it is worth to avoid). None = never.
 # West: small caps are fine (owner); nothing big on that side. East: the wood stair and the property line.
 # Lower flat north end: below grade. Lower flat south: the rear deck and the condensers under it.
@@ -56,7 +56,7 @@ BELOW_GRADE = {3: lambda p, s: s in ("N", "W") and p[0] > 21.0}     # lower flat
 HOST = {(4, "202"): "201", (5, "302"): "301"}
 # owner, 11 Dec 2026: the upper flat's pantry closet is removed. Its wall carried the kitchen's high-wall register; the kitchen has no free wall left
 # (counters, the stacked W/D, windows, the open side), so its supply is a CEILING register over the same spot, fed in the attic floor framing above.
-CEIL_REG = {(5, "302"): (6.8, 23.9)}
+CEIL_REG = {(5, "302"): (6.8, 23.9), (5, "305"): (14.6, 23.0), (3, "106"): (13.3, 4.6)}      # 305: its kitchen wall is all vanity now (render note 45); 106: its hall wall too (note 21), and the wet wall takes the line sets
 CHASE_ROOMS = {4: ("214",), 5: ("314",), 6: ("408",)}
 # attic: where the ceiling is too low for a high wall register (the slopes): the bath alcoves under the east slope, and the west slope
 ATTIC_LOW = unary_union([box(11.0, 5.5, 22.7, 9.0), box(-1.0, 19.8, 32.0, 22.0)])         # pipe chases: no grille boots in their walls  # kitchens with every wall taken by cabinets, windows or openings: fed from the open living room
@@ -331,6 +331,7 @@ WALL_BAD = ("fridge", "base", "sinkbase", "dw", "range", "wdstack", "washer", "d
 def wall_blockers(fl):
     L = b.LV[fl]; shp = [b._fx_geom(f) for f in L["fx"] if (f[0] in WALL_BAD or (fl == 6 and f[0] == "wc")) and f[0] != "panel"]
     shp += [box(*b.panel_box(f)) for f in L["fx"] if f[0] == "panel"]
+    shp += [b._furn_geom(f) for f in L["furn"] if f[0] == "bed"]          # no supply blowing onto a bed (render note 47 put bedroom 3's bed on its west wall)
     return unary_union(shp)
 
 
@@ -351,6 +352,8 @@ def wall_place(fl, r, w, backs=("interior", "exterior", "none")):
             if fl == 6 and ATTIC_LOW.contains(Point(rw["p"])): continue
             idx = np.nonzero(np.abs(ts - ts[i]) <= half)[0]
             if len(idx) < int(2 * half / .25) or (len(idx) > 1 and np.max(np.diff(ts[idx])) > .32): continue
+            if any(e.solid(fl).contains(Point(rw["p"][0] + s_ * rw["u"][0] * (w / 2 + .08) + rw["n"][0] * .15, rw["p"][1] + s_ * rw["u"][1] * (w / 2 + .08) + rw["n"][1] * .15))
+                   for s_ in (-1, 1)): continue                     # the grille's ends (+1 in.) clear of a side wall (render note 20: a grille ran into the corner)
             span = [rs[j] for j in idx]
             if any(sp["back"] != rw["back"] or sp["bno"] != rw["bno"] for sp in span): continue
             if any(gp.contains(Point(sp["p"])) for sp in span): continue

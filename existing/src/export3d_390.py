@@ -73,7 +73,8 @@ def attic_pieces(g, z0, h, cell=.5):
             for p in polys(c):
                 pts = list(p.exterior.coords)[:-1] + [(p.centroid.x, p.centroid.y)]
                 top = max(top, max(ceil_new(x, y) for x, y in pts))
-            z1 = round(min(top, h), 2)                              # never above the ceiling (or above the cap h: a window's sill height)
+            z1 = round(min(top + .03, h), 2)                        # up to the ceiling and a hair past it, so no crack shows where two ceiling planes meet
+                                                                    # over a wall (render notes 58, 59); never above the cap h (a window's sill height)
             if z1 < 1.5 or z1 <= z0 + .05: continue
             out.setdefault(z1, []).append(c)
     pieces = []
@@ -144,33 +145,38 @@ GRADE = -3.0                                                                    
 # The stairwell from the middle flat up to the upper flat: flight A (7 risers), landing, flight B (9 risers) passing over bedroom 1's closet. Its
 # footprint is open to the floor above (the attic stair is built over it). The opening over flight A starts at the upper flat's bedroom wall over its
 # first tread (x 23.75 here; was 24.5, which left a 5 in. slot in bedroom 4's floor along that wall: headroom there is 7 ft under the wall's header).
-SW1_FOOT = [(19.9, 24.7, 23.75, 27.39), (16.85, 24.7, 19.9, 27.39), (16.7, 19.7, 20.0, 24.7)]
+SW1_FOOT = [(19.9, 24.7, 23.75, 27.39), (16.85, 24.7, 19.9, 27.39), (16.85, 19.7, 19.52, 24.7)]   # (render notes 39, 48: the opening's edges in the planes of the walls below)
+# The stair walls are rebuilt flush (owner, render notes 39, 48, 50, 52: "since we are gutting we can make this wall as flush as we need"): each wall of the
+# well is one plane from the floor it starts on up to the attic: south x 16.85 (both stairs), north of the entrance stair's upper flight x 19.52, the attic
+# stair's upper flight x 20.4, the attic landing x 23.75, outside wall y 27.39.
 # The attic stair's lower flight climbs under the attic floor; the drawings show a "stair bulkhead" with shelves on it over this flight in the attic
-# (A-104 keynote 10) but give no height. The tour opens the ceiling over the flight to an ASSUMED lid 6'-8" over the top nosing (the least headroom
-# allowed): measure the real bulkhead (tour_checks reports the drawn condition, 4'-4" under a flat ceiling).
+# (A-104 keynote 10) but give no height. The video shows a sloped ceiling rising over the flight from the hall ceiling. The tour draws it as a sloped,
+# drywalled soffit between the flight's two walls, 6'-9" over the nosing line (no more than 6'-8" over the top nosing), ASSUMED: measure it (G-001).
 L5_BULK = (21.0, 21.0, 23.75, 24.0)
 # One definition per stairway (building frame, absolute heights): the walk viewer draws and walks these; each level's own "stairs" stay for the renderer.
+# A flight's optional dict: rail = the side the handrail is on going up ("left": the inside of the turn, so one rail runs on through the landing, render
+# note 37); guard=False: no guard on an open side (the code official, for the attic stair's upper flight: owner, 21 Dec 2026, render note 51).
 STAIRWAYS = [
     dict(name="Stair to the upper flat", lo=4, hi=5,
-         flights=[((19.9, 24.7, 24.5, 27.39), "x-", ELEV[4], ELEV[4] + S4_1, 7),
-                  ((16.85, 19.7, 19.52, 24.7), "y-", ELEV[4] + S4_1, ELEV[5], 9)],
+         flights=[((19.9, 24.7, 24.5, 27.39), "x-", ELEV[4], ELEV[4] + S4_1, 7, dict(rail="left")),
+                  ((16.85, 19.7, 19.52, 24.7), "y-", ELEV[4] + S4_1, ELEV[5], 9, dict(rail="left"))],
          landings=[((16.85, 24.7, 19.9, 27.39), ELEV[4] + S4_1)]),
     dict(name="Stair to the attic", lo=5, hi=6,
-         flights=[((21.0, 21.0, 23.75, 24.0), "y+", ELEV[5], ELEV[5] + L5_LAND, 5),
-                  ((17.35, 18.8, 20.4, 24.0), "y-", ELEV[5] + L5_LAND, ELEV[6], 8)],
-         landings=[((17.35, 24.0, 23.75, 27.1), ELEV[5] + L5_LAND)]),
+         flights=[((21.0, 21.0, 23.75, 24.0), "y+", ELEV[5], ELEV[5] + L5_LAND, 5, dict(rail="left")),
+                  ((16.85, 18.8, 20.4, 24.0), "y-", ELEV[5] + L5_LAND, ELEV[6], 8, dict(rail="left", guard=False))],
+         landings=[((16.85, 24.0, 23.75, 27.39), ELEV[5] + L5_LAND)]),
 ]
 STAIRS = {
     3: dict(flights=[], landings=[], holes=[], ceil_holes=[]),
     4: dict(flights=[((19.9, 24.7, 24.5, 27.39), "x-", True, 0.0, S4_1, "Up to the upper flat"),
                      ((16.85, 21.63, 19.52, 24.7), "y-", True, S4_1, S4_2_BOX, "")],
             landings=[((16.85, 24.7, 19.9, 27.39), S4_1, "")], holes=[], ceil_holes=SW1_FOOT),
-    5: dict(flights=[((16.7, 19.7, 20.0, 22.5), "y-", False, 0.0, L5_DN_DEPTH, "Down to the entrance"),
+    5: dict(flights=[((16.85, 19.7, 19.52, 22.5), "y-", False, 0.0, L5_DN_DEPTH, "Down to the entrance"),
                      ((21.0, 21.0, 23.75, 24.0), "y+", True, 0.0, L5_LAND, "Up to the attic"),
-                     ((17.35, 18.8, 20.6, 24.0), "y-", True, L5_LAND, L5_C_RISE, "")],
-            landings=[((17.35, 24.0, 23.75, 27.1), L5_LAND, "")], holes=SW1_FOOT, ceil_holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.1), L5_BULK]),
-    6: dict(flights=[((17.05, 18.8, 20.4, 24.0), "y-", False, 0.0, L5_C_RISE, "Down to the upper flat")],
-            landings=[], holes=[(17.05, 18.8, 20.4, 24.0), (17.05, 24.0, 23.65, 27.45)], ceil_holes=[]),
+                     ((16.85, 18.8, 20.4, 24.0), "y-", True, L5_LAND, L5_C_RISE, "")],
+            landings=[((16.85, 24.0, 23.75, 27.39), L5_LAND, "")], holes=SW1_FOOT, ceil_holes=[(16.85, 18.8, 20.4, 24.0), (16.85, 24.0, 23.75, 27.39), L5_BULK]),
+    6: dict(flights=[((16.85, 18.8, 20.4, 24.0), "y-", False, 0.0, L5_C_RISE, "Down to the upper flat")],
+            landings=[], holes=[(16.85, 18.8, 20.4, 24.0), (16.85, 24.0, 23.75, 27.39)], ceil_holes=[]),
 }
 
 
@@ -223,6 +229,8 @@ def classify_windows(fl):
         z0, z1 = SILL, HEAD
         cx, cy = p.centroid.x, p.centroid.y
         if fl == 3 and cx > 20: z0, z1 = 4.6, 6.2                  # bedroom 2's "small high basement window" (note 13): ASSUMED heights
+        if fl == 4 and 16.85 < cx < 19.9 and cy > 27.3: z0, z1 = 6.0, 7.95    # the window at the entrance stair's landing (video): high on the wall, sill 2'-2" over the
+                                                                    # landing, head at the ceiling line under the floor above (render note 35; it stood 1'-2" into the landing): verify size
         if fl == 5 and cx < 1 and 16 < cy < 19: z0 = 3.2             # kitchen window over the counter run: sill 3'-2" (ASSUMED)
         co = list(p.exterior.coords)[:-1]
         axisal = all(abs(co[i][0] - co[(i + 1) % len(co)][0]) < .05 or abs(co[i][1] - co[(i + 1) % len(co)][1]) < .05 for i in range(len(co)))
@@ -309,7 +317,7 @@ def lights(fl, interior, attic):
     D = E.level_devices(fl); D = D if isinstance(D, list) else D[0]
     out = []
     for x in D:
-        if x["k"] not in ("R6", "R4", "F"): continue
+        if x["k"] not in ("R6", "R4", "F", "R6W"): continue                      # R6W: wet-listed downlight over a tub (render note 25)
         u, v = P(x["x"], x["y"])
         if not interior.contains(Point(u, v)): FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is outside the interior"); continue
         if attic and ceil_new(u, v) < flat_at(OFF - v, u) - .05: FINDINGS.append(f"390 {fl} LIGHT: {x['k']} at {[rnd(u, 2), rnd(v, 2)]} is on a slope"); continue
@@ -378,9 +386,8 @@ def furn3(W, f):
     f += [F("rug", (3.0, 20.8, 9.2, 26.5), None, c="rug1"),                                            # living room
           F("chair", (1.4, 16.0, 3.6, 18.2), "y+", arm=True), F("plant", (1.3, 13.5, 2.3, 14.5), None, h=4.2),
           F("chair", (2.9, 14.6, 3.9, 15.7), "x+"), F("chair", (9.1, 14.6, 10.1, 15.7), "x-"),         # dining table (4 to 9 x, 13.6 to 16.6 y)
-          F("chair", (4.8, 16.75, 5.9, 17.85), "y-"), F("chair", (7.1, 16.75, 8.2, 17.85), "y-"),
-          F("pendant", (6.5, 15.1, 6.5, 15.1)), F("art", (4.7, 13.13, 7.9, 13.23), "y+", z0=3.8, z1=5.7, c=0),
-          F("table", (14.0, 21.0, 16.4, 23.4), None, h=2.45, c="wood", round=True), F("pendant", (15.2, 22.2, 15.2, 22.2)),   # kitchen
+          F("chair", (4.8, 16.75, 5.9, 17.85), "y-"), F("chair", (7.1, 16.75, 8.2, 17.85), "y-"), F("art", (4.7, 13.13, 7.9, 13.23), "y+", z0=3.8, z1=5.7, c=0),
+          F("table", (14.0, 21.0, 16.4, 23.4), None, h=2.45, c="wood", round=True),   # kitchen
           F("chair", (12.9, 21.7, 13.8, 22.7), "x+"), F("chair", (16.6, 21.7, 17.5, 22.7), "x-"),
           F("chair", (14.7, 20.0, 15.7, 20.9), "y+"), F("chair", (14.7, 23.5, 15.7, 24.4), "y-"),
           F("rug", (2.2, 3.0, 8.8, 9.4), None, c="rug2"), F("art", (3.1, 0.96, 6.1, 1.06), "y+", z0=3.9, z1=5.5, c=1),   # bedroom 1
@@ -395,10 +402,10 @@ def furn4(W, f):
     """Middle flat (ceilings 7'-4" to 8'-10")."""
     f += [F("rug", (22.6, 2.6, 28.0, 9.0), None, c="rug1"), F("chair", (27.5, 8.2, 29.7, 10.4), "x-", arm=True),   # living room
           F("plant", (19.5, 10.2, 20.5, 11.2), None, h=4.2), F("art", (19.08, 3.0, 19.18, 7.0), "x+", z0=4.0, z1=6.0, c=0),
-          F("chair", (27.0, 1.5, 28.1, 3.0), "x+"), F("chair", (29.0, 3.7, 30.2, 4.8), "y-"), F("pendant", (29.5, 2.3, 29.5, 2.3)),
-          F("table", (24.8, 15.2, 27.0, 17.4), None, h=2.45, c="wood", round=True), F("pendant", (25.9, 16.3, 25.9, 16.3)),   # kitchen eating
+          F("chair", (27.0, 1.5, 28.1, 3.0), "x+"), F("chair", (29.0, 3.7, 30.2, 4.8), "y-"),                                  # (its pendant went: render note 34; not in the E set)
+          F("table", (24.8, 15.2, 27.0, 17.4), None, h=2.45, c="wood", round=True),   # kitchen eating
           F("chair", (23.6, 15.75, 24.6, 16.85), "x+"), F("chair", (27.2, 15.75, 28.2, 16.85), "x-"), F("chair", (25.35, 14.1, 26.45, 15.1), "y+"),
-          F("rug", (2.8, 4.0, 8.4, 10.6), None, c="rug2"), F("art", (0.06, 5.7, 0.16, 8.4), "x+", z0=4.0, z1=6.0, c=1),   # bedroom 2
+          F("rug", (2.8, 4.0, 8.4, 10.6), None, c="rug2"), F("art", (0.06, 6.45, 0.16, 7.95), "x+", z0=4.0, z1=5.6, c=1),   # bedroom 2 (art centred over the bed, clear of the window casing: render note 28)
           F("chair", (2.2, 10.3, 3.5, 11.7), "y+"), F("plant", (8.4, 0.65, 9.45, 1.7), None, h=3.8),
           F("rug", (2.8, 20.2, 8.6, 26.0), None, c="rug2"), F("art", (0.06, 23.4, 0.16, 26.4), "x+", z0=4.2, z1=6.2, c=2),   # bedroom 1
           F("chair", (12.4, 23.7, 13.7, 25.2), "y+"), F("plant", (3.6, 14.6, 4.6, 15.6), None, h=3.8),
@@ -410,11 +417,11 @@ def furn5(W, f):
     """Upper flat (ceilings 7'-2" to 8'-3")."""
     f += [F("rug", (3.4, 2.0, 9.4, 8.2), None, c="rug1"), F("art", (0.06, 3.0, 0.16, 6.4), "x+", z0=4.1, z1=6.1, c=0),   # living room
           F("chair", (6.2, 8.5, 7.3, 9.5), "y+"), F("chair", (8.5, 8.5, 9.6, 9.5), "y+"), F("chair", (4.4, 10.5, 5.4, 11.7), "x+"),
-          F("chair", (10.6, 10.5, 11.6, 11.7), "x-"), F("pendant", (8.0, 11.1, 8.0, 11.1)), F("plant", (13.8, 11.8, 14.9, 12.9), None, h=4.2),
-          F("table", (3.7, 19.4, 5.9, 21.6), None, h=2.45, c="wood", round=True), F("pendant", (4.8, 20.5, 4.8, 20.5)),      # kitchen eating
+          F("chair", (10.6, 10.5, 11.6, 11.7), "x-"), F("plant", (13.8, 11.8, 14.9, 12.9), None, h=4.2),   # (its pendant went: render note 44; not in the E set)
+          F("table", (3.7, 19.4, 5.9, 21.6), None, h=2.45, c="wood", round=True),      # kitchen eating
           F("chair", (4.3, 18.3, 5.3, 19.3), "y+"), F("chair", (4.3, 21.7, 5.3, 22.7), "y-"),
-          F("rug", (22.6, 2.4, 28.0, 9.6), None, c="rug2"), F("night", (29.7, 1.6, 31.2, 3.1), "x-"),                         # bedroom 3
-          F("chair", (21.0, 2.4, 22.4, 3.6), "y-"), F("plant", (29.9, 9.9, 31.0, 10.9), None, h=3.8),
+          F("rug", (21.2, 2.6, 27.6, 5.8), None, c="rug2"),                                                                   # bedroom 3 (render note 47: bed on the west wall, 60 x 24 in. desk)
+          F("chair", (22.5, 2.35, 23.7, 3.55), "y-"), F("plant", (29.4, 0.3, 30.3, 1.2), None, h=3.8),
           F("art", (25.8, 0.21, 28.2, 0.31), "y+", z0=4.2, z1=6.0, c=1),
           F("night", (24.7, 25.5, 26.2, 27.1), "y-"), F("dresser", (24.1, 19.0, 25.6, 22.0), "x+"),                          # bedroom 4
           F("chair", (27.7, 17.3, 28.9, 18.7), "x+"), F("rug", (25.2, 17.8, 28.6, 23.0), None, c="rug2"),
@@ -425,7 +432,8 @@ def furn5(W, f):
 def furn6(W, f):
     """Attic: flat 7'-9" ceiling in the middle, 11 in 12 slopes on both long sides, flat dormers."""
     f = [x for x in f if not (x["t"] == "dresser" and x["box"][0] > 5 and x["box"][1] < 4)]               # (the sheet's bedroom 2 dresser sits in the closet door's swing: moved below)
-    f += [F("dresser", (29.6, 10.1, 31.1, 13.1), "x-"),
+    f += [F("builtin", (20.85, 22.3, 23.65, 23.3), "y-", z0=rnd(ELEV[5] + L5_LAND + 81 / 12 + .35 - ELEV[6], 2), z1=6.6),   # bedroom 2's nook: built-in shelves on the stair bulkhead (A-104 keynote 10; render note 55)
+          F("dresser", (29.6, 10.1, 31.1, 13.1), "x-"),
           F("rug", (3.5, 9.5, 9.8, 18.5), None, c="rug1"), F("chair", (7.5, 4.6, 8.8, 5.8), "y-"),                         # bedroom 1
           F("chair", (8.0, 18.0, 10.2, 20.2), "x-", arm=True), F("plant", (9.5, 8.3, 10.5, 9.3), None, h=3.8),
           F("art", (0.26, 8.3, 0.36, 10.8), "x+", z0=4.0, z1=5.6, c=0),
@@ -530,6 +538,10 @@ def level(fl):
     full = walls.difference(unary_union(door_cuts + win_cuts))
     emit = (lambda g, z0: attic_pieces(g, z0, h)) if attic else (lambda g, z0: [dict(z0=z0, z1=h, r=r) for r in rings(g)])
     pieces = emit(full, 0)
+    for (x0, y0, x1, y1, _l) in L.get("beams", []):               # a new beam overhead (A-103 keynote 19): dropped 10 in. below the ceiling, 6 in. wide,
+        hz = abs(x1 - x0) >= abs(y1 - y0)                          # drywalled (render note 43); the engineer's size sets the real drop
+        g = tg(box(min(x0, x1), y0 - .25, max(x0, x1), y0 + .25) if hz else box(x0 - .25, min(y0, y1), x0 + .25, max(y0, y1))).difference(walls)
+        pieces += [dict(z0=rnd(h - 10 / 12, 2), z1=h, r=r) for r in rings(g) if Polygon(r[0]).area > .05]
     for o, c in zip(door_ops, door_cuts):                          # head over each door (whether or not the scan drew wall there)
         g = c.intersection(shell)
         pieces += emit_range(g, DOOR_H, h, attic)
@@ -540,7 +552,9 @@ def level(fl):
         sill_parts.append(g)
         pieces += emit_range(g, 0, w["z0"], attic) + emit_range(g, w["z1"], h, attic)
     sill_g = unary_union(sill_parts) if sill_parts else Polygon()
-    base = rings(unary_union([full, sill_g]).buffer(.035, join_style=2))
+    no_base = unary_union([tg(box(*r)) for r in STAIRS[fl]["holes"]] + [tg(box(*f_[0])) for sw in STAIRWAYS for f_ in sw["flights"] + sw["landings"]])
+    base = rings(unary_union([full, sill_g]).buffer(.035, join_style=2).difference(no_base.buffer(.015, join_style=2)))   # no base along a stair or over an opening: the stair's
+                                                                    # skirt boards replace it there (render notes 36, 40)
     rooms = rooms_of(fl)
     if fl == 5: rooms = [r for r in rooms if r["name"] != "Pantry"]          # the pantry closet is now kitchen (owner, 11 Dec 2026)
     fx = fixtures(fl, walls)
@@ -672,7 +686,7 @@ def kitchen_std(fl, fx):
                # owner, 11 Dec 2026: the pantry closet goes; full-size washer and dryer stacked at the west end (W/D-C), one 36 in. top from there
                # to the boxed chase, joining the sink run (an L). The base by the chase has the tub's access panel in its back. The stack itself ('wd')
                # now comes from the drawings (build390 'wdstack', 33 in. deep space, 20 Dec 2026), so it is not added here.
-               K("counter", (20.75, 21.1, 25.45, 23.3), "y-", cabs=[[20.75, 20.8, "filler"], [20.8, 22.3, "drawers"], [22.3, 23.52, "door"],
+               K("counter", (20.75, 21.1, 25.45, 23.85), "y-", cabs=[[20.75, 20.8, "filler"], [20.8, 22.3, "drawers"], [22.3, 23.52, "door"],
                                                                    [23.52, 25.02, "pair"], [25.02, 25.45, "hidden"]])]
 
 
@@ -681,7 +695,7 @@ def review_edits(fl, fx, furn, walls):
     def move(bx, nb, **kw): it = _find(furn, bx); it["box"] = [rnd(v) for v in nb]; it.update(kw)
     if fl == 3:                                                    # lower flat (Apt A)
         for bx in ([16.0, 27.4, 18.2, 29.6],                       # armchair (no armchairs anywhere)
-                   [21.0, 14.6, 23.4, 17.0], [22.2, 15.8, 22.2, 15.8], [21.7, 17.2, 22.7, 18.1], [21.7, 13.5, 22.7, 14.4],
+                   [21.0, 14.6, 23.4, 17.0], [21.7, 17.2, 22.7, 18.1], [21.7, 13.5, 22.7, 14.4],
                    [20.0, 15.3, 20.9, 16.3], [23.5, 15.3, 24.4, 16.3],   # kitchen dinette (no tables in kitchens)
                    [7.9, 28.3, 8.8, 29.3], [13.6, 0.8, 14.5, 1.7]):     # plants at a bed foot / a doorway
             drop(bx)
@@ -708,7 +722,7 @@ def review_edits(fl, fx, furn, walls):
         ar = near(furn, "art", 18.0, 9.8); ar.update(box=[17.9, 9.78, 20.3, 9.88])
     if fl == 4:                                                    # middle flat (Apt B)
         for bx in ([8.2, 1.3, 10.4, 3.5], [21.5, 19.4, 23.7, 21.6],
-                   [15.2, 4.0, 17.4, 6.2], [16.3, 5.1, 16.3, 5.1], [15.75, 6.4, 16.85, 7.4], [15.75, 2.8, 16.85, 3.8], [14.1, 4.55, 15.1, 5.65],
+                   [15.2, 4.0, 17.4, 6.2], [15.75, 6.4, 16.85, 7.4], [15.75, 2.8, 16.85, 3.8], [14.1, 4.55, 15.1, 5.65],
                    [0.65, 21.55, 1.7, 22.6]):                      # bedroom 2 plant: in the bath doorway, and no room beside the window once the bed has 30 in.
             drop(bx)
         # living room (owner, 20 Dec 2026: registers stay where the M set puts them): the sofa stands 14 in. off the south wall so the high wall
@@ -723,7 +737,7 @@ def review_edits(fl, fx, furn, walls):
         # bedroom 1: the bed has 30 in. past its foot except the 16 in. beside the closet's corner, a dead corner off the walkway
         _find(fx, [22.39, 24.28, 27.39, 30.95])["ok"] = ["BED"]
     if fl == 5:                                                    # upper flat (Apt C)
-        for bx in ([19.4, 25.1, 21.6, 27.3], [20.5, 26.2, 20.5, 26.2], [18.3, 25.7, 19.3, 26.7], [21.7, 25.7, 22.7, 26.7],
+        for bx in ([19.4, 25.1, 21.6, 27.3], [18.3, 25.7, 19.3, 26.7], [21.7, 25.7, 22.7, 26.7],
                    [19.0, 5.4, 22.0, 6.9], [23.2, 5.8, 24.2, 6.8], [16.2, -0.2, 20.2, 1.8], [17.3, 2.1, 18.7, 3.3]):   # bedroom 4: dresser, plant, desk at the bed foot
             drop(bx)
         move([3.3, 23.0, 6.7, 25.0], [3.3, 24.45, 6.7, 26.45])
@@ -732,11 +746,7 @@ def review_edits(fl, fx, furn, walls):
         # R5 (owner): bedroom 4 had no desk (student flat). A 33 x 18 in. desk on the north wall at the data outlet, clear of the closet's bifold (2 ft) and the bed foot
         furn.append(dict(t="desk", box=[15.6, -0.2, 18.35, 1.3], face="y+")); furn.append(dict(t="chair", box=[16.2, 1.45, 17.3, 2.65], face="y-"))
         move([27.0, 0.9, 27.09, 3.7], [27.0, .65, 27.09, 3.45])
-        it = _find(furn, [0.2, 2.5, 1.7, 5.5]); it.update(face="y-", box=flush([5.9, 10.5, 8.3, 11.95], "y+", walls))   # bedroom 3: dresser off the bed's side, onto the south wall
-        move([0.2, 7.1, 2.2, 11.1], [0.2, 8.9, 2.2, 10.9])
-        move([2.4, 8.6, 3.6, 10.0], [2.3, 9.3, 3.4, 10.5])
-        van = _find(fx, [20.3, 18.85, 22.3, 20.6]); van["box"] = [19.9, 18.85, 21.9, 20.6]; van["sinks"] = [20.9]   # Bath 1: toilet beside the vanity
-        wc = _find(fx, [22.5, 15.0, 24.0, 17.3]); wc.update(box=[22.4, 18.3, 23.9, 20.6], face="y-", back="y+")
+        # bedroom 3 (render note 47) and Bath 1 (toilet beside the vanity, render note 45): the drawings (build390 LV[5]) now carry both layouts
     if fl == 6:                                                    # attic (Apt C attic)
         for bx in ([18.0, 20.8, 20.2, 23.0], [8.3, 20.5, 9.3, 21.5], [17.6, 6.6, 18.6, 7.6]): drop(bx)
         bed = _find(fx, [14.18, 0.4, 20.85, 5.4]); bed["box"] = flush(bed["box"], "y-", walls)   # bedroom 2: long side on the knee wall, 30 in. on the other
@@ -788,17 +798,19 @@ def build():
             for w_ in out["levels"][-1].get("wlights", []):
                 if w_.get("well") and edge.distance(Point(*w_["p"])) < .1 and w_["z"] - dz > -1.0:
                     lv.setdefault("wlights", []).append(dict(w_, z=rnd(w_["z"] - dz, 2), well=False, below=True))
+        lv["bid"] = "390"                                           # the renderer scopes a few 390-only details by it (pano_furnish, pano_equipment)
         out["levels"].append(lv); problems += pr
         FINDINGS.extend(tour_checks.check_level("390", lv, LAST["walls"], LAST["interior"], DEVICES[i] if i < len(DEVICES) else None))
     out["flats"] = [dict(name="Apt A", level=0, at=out["levels"][0]["entrance"]), dict(name="Apt B", level=1, at=out["levels"][1]["entrance"]),
                     dict(name="Apt C", level=1, at=out["levels"][1]["entrance_extra"][0])]     # Apt C's front door (208) is on the middle floor, at the foot of its stair
     out["stairways"] = []
     for sw in STAIRWAYS:                                            # drawn frame; z absolute (ft above the lower flat's floor)
-        fl = [dict(box=Rl(bx), dir=FD[d], z0=rnd(z0, 2), z1=rnd(z1, 2), risers=n) for bx, d, z0, z1, n in sw["flights"]]
+        fl = [dict(box=Rl(f_[0]), dir=FD[f_[1]], z0=rnd(f_[2], 2), z1=rnd(f_[3], 2), risers=f_[4], **(f_[5] if len(f_) > 5 else {})) for f_ in sw["flights"]]
         ld = [dict(box=Rl(bx), z=rnd(z, 2)) for bx, z in sw["landings"]]
         out["stairways"].append(dict(name=sw["name"], lo=[3, 4, 5, 6].index(sw["lo"]), hi=[3, 4, 5, 6].index(sw["hi"]), flights=fl, landings=ld))
-    lid = ELEV[5] + L5_LAND + 81 / 12                               # the attic stair bulkhead: ASSUMED lid 6'-8" over the lower flight's top nosing (6'-9" over the landing; see L5_BULK)
-    out["bulkheads"] = [dict(box=Rl(L5_BULK), z=rnd(lid, 2), top=rnd(lid + 0.35, 2), assumed=True, note="attic stair bulkhead (shelves on it in the attic): height assumed, measure")]
+    lid = ELEV[5] + L5_LAND + 81 / 12                               # the attic stair bulkhead: ASSUMED, its soffit sloped 6'-9" over the nosing line (zc: the hall ceiling it rises
+    out["bulkheads"] = [dict(box=Rl(L5_BULK), z=rnd(lid, 2), top=rnd(lid + 0.35, 2), zc=rnd(ELEV[5] + SPEC[5]["h"], 2), over=[1, 0], clear=rnd(81 / 12, 4),   # from), no higher than
+                             assumed=True, note="attic stair bulkhead (shelves on it in the attic): sloped soffit, height assumed, measure")]          # lid (6'-8" over the top nosing)
     import pano_stairs                                              # the stairs' parts (treads, nosings, skirts, rails, brackets, guards) for the viewer and the checks
     lay = pano_stairs.layout(out)
     out["stair_parts"] = [pano_stairs.rounded(p) for p in lay["parts"]]

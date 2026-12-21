@@ -361,7 +361,7 @@ REG_SAY = {"floor": "floor register", "ceil": "ceiling register", "soffit": "sof
 
 def reg_text(r, fl):
     """A register's label: its tag and CFM, then what it is and its size, so the plan reads without the schedule."""
-    what = "over the storage door" if r.get("over_door") else REG_SAY[r["kind"]]
+    what = "over the storage door" if r.get("over_door") else "LOW wall register" if r.get("low") else REG_SAY[r["kind"]]
     return f"{r['tag']} · {r['cfm']:.0f} CFM\n{what} {r['g'].replace('x', ' x ')}" + (", lever" if fl == "B" else "")
 
 
@@ -369,7 +369,7 @@ LEG = [("trunk", "Supply trunk and plenum, to scale; size on the run"), ("br", "
        ("ownbr", "Duct to a basement register (tinted)"), ("thru", "Duct passing through to a first-floor register (lighter)"),
        ("bay", "The same, UP IN A JOIST BAY, above the ceiling line"),
        ("reg", "Supply register HIGH on a wall or soffit face, top 6 in.\nbelow the ceiling; arrow = throw. Tag = apartment-room"),
-       ("freg", "Floor register, beside a wall, in one joist bay (assumed)"), ("creg", "Ceiling register, beside a wall, between two joists"),
+       ("freg", "LOW wall register, 6 in. up (owner: none in the floor): its boot\nin one joist bay at the wall, turned up into the stud bay"), ("creg", "Ceiling register, beside a wall, between two joists"),
        ("stack", "Stack up from the basement ceiling, to scale"),
        ("ret", "Return grille; arrow = air in"),
        ("tg", "TG transfer grilles through the wall"), ("jump", "Jump duct in the attic, a ceiling grille each end"),
@@ -458,10 +458,10 @@ def plan_notes(fl):
     s1, s2 = SYS["1"], SYS["2"]
     if fl == "B":
         return [("This sheet", ["The basement ceiling (open, owner): the", "scanned south half only; the north half", "is solid ground. AH-1 stands in the first-",
-                                "floor closet and blows DOWN into a plenum", "here; every Apt A duct runs on this", "ceiling: up to floor registers and three",
+                                "floor closet and blows DOWN into a plenum", "here; every Apt A duct runs on this", "ceiling: up to two low registers and five",
                                 f"stacks, across to the basement. AH-1: {s1['tons']:g} ton,", f"{s1['cfm']} CFM, one zone; basement {s1['bsmt']} by BDs."]),
-                ("Registers (owner)", ["Each beside a wall, long side along it,", "never where a bed goes. The bedrooms'", "ducts turn UP INTO A JOIST BAY (dashed)",
-                                       "and run south in it to a register under", "the south window: nothing new hangs", "across the living room or bedroom."]),
+                ("Registers (owner)", ["None in a floor (21 Dec 2026). The", "bedrooms' ducts turn UP INTO A JOIST BAY", "(dashed) and run in it to a LOW wall",
+                                       "register (bedroom 2: south wall; bedroom", "1: its entry). The baths' go HIGH, on", "stacks in their south walls."]),
                 ("Rules", ["Everything to scale. Ducts 8 in. or more", "between centres, every run 1/2 in. clear,", "no crossings. Living room and bedroom:",
                            "nothing deeper than 7 in. below the", "joists (7'-0\"); the trunk, plenum and", "8 in. branches over the storage only",
                            "(6'-11\"). The solid ground stays clear.", "Storage: only DH-1, hung in the joists."]),
@@ -469,8 +469,8 @@ def plan_notes(fl):
                             "wall caps (1'-6\" above it); lot lines."])]
     if fl == "1":
         return [("This sheet", ["Apt A (one zone, T-1 here). AH-1 and", "WH-1 in the mech. closet (the old W/D", "and linen spot), doors to the hall. Rooms",
-                                "over the basement: FLOOR registers", "beside a wall, long side along it, never", "at a bed (owner). Living room and kitchen", "(over solid ground): wall registers from",
-                                "three stacks standing over the basement's", "edge. Dryer: ventless, no duct."]),
+                                "over the basement: no floor registers", "(owner): LOW wall ones in the bedrooms,", "HIGH ones in the baths. Living room and", "kitchen: wall registers from three stacks",
+                                "standing over the basement's edge.", "Dryer: ventless, no duct."]),
                 ("1-hr ceiling", ["The floor above is the 1-hr separation", "(IRC R302.3). No duct and no fan crosses", "it: the two bath fans hang in DROPPED",
                                   "ceilings under it. Pipes cross it in the", "closet (chase and corner) and in the", "bath pipe chases, each firestopped:", "the full list is on MB-003."]),
                 ("Verify", ["Ceiling 8'-0\" (TG over the bedroom 1", "door; A1-RET over the closet doors); the", "joists (assumed north-south, 16 in. o.c.);",
@@ -596,7 +596,7 @@ def plan_sheet(pdf, fl):
         R_ = mr.reg_shape(fl, r["room"]).buffer(.15)
         if P.label(a_, reg_text(r, fl), SUP, r0=.5, lead=ld, region=R_, fallback=False) is None: P.label(a_, reg_text(r, fl), SUP, r0=.5, lead=ld)
     if fl == "B":
-        for r in L["stacks"]: P.label(r["p"] if r["kind"] == "floor" else r["wallc"], f"to 1st floor: {ROOM_SAY[r['room']]}\n({r['tag']}" + (", stack up the wall)" if r["kind"] != "floor" else ", floor register)"), THRU_T, r0=.6, fs=3.3, bold=False, lead=1.2)
+        for r in L["stacks"]: P.label(r["p"] if r["kind"] == "floor" else r["wallc"], f"to 1st floor: {ROOM_SAY[r['room']]}\n({r['tag']}" + (", stack up the wall)" if r["kind"] != "floor" else ", low wall register)" if r.get("low") else ", floor register)"), THRU_T, r0=.6, fs=3.3, bold=False, lead=1.2)
         for b_ in L["bd"]: P.label(b_["p"], "damper", SUP, r0=.4, fs=3.2, bold=False, lead=.5)
     for r in L["branches"]:
         pth = r.get("path", [])
@@ -683,8 +683,8 @@ def keynotes(fl, L):
                  f"({D['fpm']['AH-1' + chr(39) + 's supply opening']:.0f} fpm) into a plenum 8 in. deep on the storage's ceiling; the {mr.TRUNK_SIZE['1']} trunk "
                  f"runs east over the storage ({D['fpm']['trunk 1']:.0f} fpm). Line the plenum and the trunk's first 6 ft. If the joists are not where assumed: "
                  "shift the opening or head it off (structural).", box(*mr.PLEN1), None),
-                ("First floor from below (owner): round branches on this ceiling to the four FLOOR registers of the bedrooms and baths (a boot up between two joists; the bedrooms' last stretch up IN a joist bay, dashed, to the south wall) and to three "
-                 "stacks (A1-LIV, A1-LIV2, A1-KIT) standing just inside the basement's north edge. Basement: AL-LIV and AL-BR through the storage's walls, AL-KIT over the storage door from the trunk's end, AL-BA off the plenum "
+                ("First floor from below (owner): round branches on this ceiling to the bedrooms' two LOW wall registers (the last stretch up IN a joist bay, dashed) and to five "
+                 "stacks (A1-LIV, A1-LIV2, A1-KIT; A1-BA1, A1-BA2 in the baths' walls). Basement: AL-LIV and AL-BR through the storage's walls, AL-KIT over the storage door from the trunk's end, AL-BA off the plenum "
                  f"to the bath's south wall; each of the four has a LEVER (close no more than two fully at once). A manual balancing damper (BD) on every branch: the basement's {s1['bsmt']} CFM and the main floor's are set by them (one zone, T-1 "
                  "upstairs).", None, (6.5, 24.5)),
                 ("Living room and bedroom: nothing deeper than 7 in. below the joists (7'-0\", R305.1). The trunk, the plenum and the 8 in. branches run "
@@ -708,7 +708,7 @@ def keynotes(fl, L):
                  "between two assumed joists. Measure them in the basement before ordering.", None, (4.0, 20.0), AMB),
                 (f"DH-1, dehumidifier ({mr.DH['pints']} pints a day): HUNG in one joist bay (owner, 6 Dec), 12 x 12 x 21 in., 3 in. below the joists; humidistat 50 %. Air in at its "
                  "north end (louvered door); out its south end through an 8 x 6 in. reducer and back-draft damper into the trunk, so the registers along it deliver it; "
-                 "it calls AH-1's blower on low (EB-111). Condensate down the north wall to an air gap over FD-B (PB-201), no pump. Its receptacle on the joist, P-1 (on when the basement is off).",
+                 "it calls AH-1's blower on low (EB-111). Condensate down the north wall INTO FD-B's funnel (air break, PB-201), no pump. Its receptacle on the joist, P-1 (on when the basement is off).",
                  box(*mr.DH["box"]), None, "#3f7fbf")]
     if fl == "1":
         e1 = next(f for f in D["fans"] if f["tag"] == "EF-1A"); e1b = next(f for f in D["fans"] if f["tag"] == "EF-1B"); r1 = next(r for r in D["rets"] if r["name"] == "A1-RET")
@@ -718,8 +718,8 @@ def keynotes(fl, L):
                  "model). All electric: solid doors. 30 x 30 in. of working space in the hall in front of each (dashed).", box(*mr.CLOSET), None),
                 ("The closets' back corner: only the 2 in. condensate / pan drain stack (Apt B's drains go down it), exposed, firestopped at the 1-hr floor. No vent, no gas "
                  "(all-electric, owner): nothing goes through the roof.", box(*mr.CHASE), (24.6, 18.6), BLUE),
-                ("Rooms over the basement: FLOOR registers beside a wall, long side along it, never at a bed (owner): A1-BR1, A1-BR2 "
-                 "under the south windows; A1-BA1, A1-BA2 at the baths' south walls. Living "
+                ("Rooms over the basement: no floor registers (owner, 21 Dec 2026): A1-BR2 LOW on bedroom 2's south wall, A1-BR1 LOW on bedroom 1's entry wall (6 in. up); "
+                 "A1-BA1, A1-BA2 HIGH on the baths' south walls, each on a 3-1/4 in. stack, away from the tubs' water. Living "
                  "room and kitchen (over solid ground): registers high on the wall. A1-LIV and A1-LIV2 from two stacks in a 4 in. chase at bedroom 1's door end; A1-KIT from a "
                  "4 x 8 in. stack in the closet's corner, its grille on the closet's kitchen wall, blades set to throw north-west. "
                  "One zone: T-1 here.", None, (8.0, 3.2)),
@@ -804,8 +804,8 @@ def gen():
         "their size and spacing are still ASSUMED (2 x 10 at 16 in. o.c. on every level): measure them before any duct is cut. Every boot, stack, riser, drop and opening is set between two assumed "
         "joists; where they turn out elsewhere, shift it into the bay or head the joist off (structural).",
         "Supply. EVERY REGISTER: BESIDE A WALL, ITS LONG SIDE ALONG IT, NEVER OUT IN A ROOM OR WHERE A BED GOES (owner). Apt A from below: "
-        "FLOOR registers in the first-floor rooms over the basement, clear of door swings, tubs, toilets and cabinets: the bedrooms' under the south windows, each fed "
-        "by a run up in one joist bay; the baths' along their south walls; from the ducts on the basement ceiling. The living room and kitchen (over solid ground) by registers high on "
+        "NO FLOOR REGISTERS (owner, 21 Dec 2026). The first-floor bedrooms over the basement: LOW wall registers (bedroom 2's south wall, bedroom 1's entry wall), each fed "
+        "by a run up in one joist bay and a boot turned up into the stud bay; the baths: HIGH on their south walls, on 3-1/4 in. stacks; from the ducts on the basement ceiling. The living room and kitchen (over solid ground) by registers high on "
         "the wall from three stacks standing over the basement's edge: A1-LIV and A1-LIV2 in a 4 in. chase at bedroom 1's door end, A1-KIT in the closet's corner. No kitchen "
         "soffit. Basement: four registers from its own ceiling, each with a LEVER the tenant can close to save heat when the basement is empty: never more than two "
         "fully closed at once (installer to confirm at start-up). AL-KIT sits over the storage door and needs the 7'-7\" "
@@ -1044,7 +1044,7 @@ def dist_sheet(pdf):
             fed = r["feed"] + (f", {r['stack'].replace(' ', '')}" if r["kind"] == "chase" and r["tag"] != "A1-KIT" else "")
             if r["unit"] == "1" and len(r.get("path", [])) > 1: fed += "; BD"
             th = throw(r)
-            rows.append([r["tag"], f"{lvn[r['fl']]} {r['room']}", f"{r['cfm']:.0f}", f"{r['g']} {how[r['kind']]}", f"{r['d']} in. Ø" if len(r.get("path", [])) > 1 else "-", fed,
+            rows.append([r["tag"], f"{lvn[r['fl']]} {r['room']}", f"{r['cfm']:.0f}", f"{r['g']} {'low wall' if r.get('low') else how[r['kind']]}", f"{r['d']} in. Ø" if len(r.get("path", [])) > 1 else "-", fed,
                          f"{th:.0f} ft" if th > 0 else "-"])
         for rt in [rt for rt in D["rets"] if rt["unit"] == k]:
             rows.append([rt["name"], f"{lvn[rt['fl']]} {rt['room']}", f"{rt['cfm']:.0f}", f"{rt['size']}" + (" filter" if rt["name"] != "A1-RET" else "") + f", {'high' if rt['high'] else 'low'}",

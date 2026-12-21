@@ -173,7 +173,7 @@ def flat(fl):
     bifolds = [("v", 12.565, 21.0, 28.0), ("v", 27.545, 23.8, 28.6),                          # wardrobe; closet
                ("v", 20.065, MDOOR[0], MDOOR[1])]                                              # the mech. closet, from the hall (M8)
     if one:
-        doors += [("v", 0.165, 11.34, 13.82, "lo", 1)]          # the flat's entrance (existing opening, east wall: the outside stair)
+        doors += [("v", 0.165, 11.34, 13.82, "hi", 1)]          # the flat's entrance (existing opening, east wall: the outside stair); hinged on its south jamb (owner, 21 Dec 2026: right-hand seen from inside)
     else:
         doors += [("h", 0.165, 9.3, 11.7, "lo", 1)]             # the flat's entrance (existing opening, north wall: onto the deck, owner)
     fx = [("tub", B1[0], B1[1], B1[0] + 2.5, B1[3]), ("chase", *PC1), ("wc", 4.25, PC1[3], "y+"), ("van", 5.6, PC1[3], B1[2], PC1[3] + 1.75),   # bath 1: all on its north (wet) wall

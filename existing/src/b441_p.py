@@ -299,7 +299,7 @@ def drains(pdf, lvl):
                  ((29.3, 15.6), (30.3, 13.2)[::1], "", None)]
         items = items[:-1] + [((1.4, 16.2), (2.6, 23.0), "Washer box (the combo's): 2 in.\nstandpipe (top about 30 in.) and its\ntrap 6 in. over the floor (IPC 802.4.3),\nin the RECESSED box behind it;\nunder the slab into S-1's line", "SAN"),
                               ((22.3, 17.5), (17.9, 19.75), "Condensate and pan drains: a 2 in. PVC line, oversized on\npurpose (owner: never a clog). Down the closets' back corner\n(exposed), hung under the storage's joists 1/8 in. per ft or more,\na cleanout at each turn (circles), down to CR", "CD"),
-                              (mr.FD_B, (7.6, 25.6), "FD-B: DH-1's floor drain, 2 in., between the north shelves:\nits arm to the north wall (vent), then under the slab into the\nbuilding drain (no pump). DH-1's condensate line ends open\n1 in. or more over the grate (air gap). A trap-seal device\n(the trap dries when DH-1 is off). Vented up the north wall (PB-301).\nIf the sewer is too high, FD-B drains to the ejector's sealed basin instead", "SAN"),
+                              (mr.FD_B, (7.6, 25.6), "FD-B: DH-1's FUNNEL floor drain, 2 in., between the north shelves:\nits arm to the north wall (vent), then under the slab into the\nbuilding drain (no pump). DH-1's condensate line runs down INTO\nthe funnel, ending 1 in. below its rim (air break). A trap-seal device\n(the trap dries when DH-1 is off). Vented up the north wall (PB-301).\nIf the sewer is too high, FD-B drains to the ejector's sealed basin instead", "SAN"),
                               (pr.CR, (29.6, 12.75), "CR: the condensate line's OWN\nreceptor, a 2 in. standpipe with a\ntrap and a vent, in the storage's\nnorth-west corner, exposed. The line\nends open over it (air gap)", "CD")]
         side = [("This sheet", ["The drains under the basement slab", "(dashed), the basement's own fixtures,", "and where the stacks from the two", "floors above land."]),
                 ("Not known", ["The existing building drain: where", "it is, its size, its state, where it", "leaves and the sewer's depth. Camera", "it before pricing. A backwater valve",
@@ -450,7 +450,7 @@ def combined(pdf, lvl):
 FX = [("Toilet, 1.28 gpf tank", 3, 2, "1/2", "-", "3", "2", 3, 2.2), ("Lavatory", 3, 2, "1/2", "1/2", "1-1/2 (2 in. drain)", "1-1/2", 1, .7), ("Tub / shower: P-B valve, trim kit with head", 3, 2, "1/2", "1/2", "1-1/2", "1-1/2", 2, 1.4),
       ("Kitchen sink", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4), ("Dishwasher (through the sink)", 1, 1, "-", "1/2", "-", "-", 0, 1.4), ("Washer box, 2 in. standpipe", 2, 1, "1/2", "1/2", "2", "1-1/2", 2, 1.4),
       ("Hose bibb, frost-proof", 1, 0, "1/2", "-", "-", "-", 0, 2.5),
-      ("Floor drain FD-B, DH-1's condensate (air gap)", 1, 0, "-", "-", "2", "1-1/2", 2, 0)]
+      ("Floor drain FD-B (funnel), DH-1's condensate (air break)", 1, 0, "-", "-", "2", "1-1/2", 2, 0)]
 GPM = [(1, 3.0), (2, 5.0), (3, 6.5), (4, 8.0), (5, 9.4), (6, 10.7), (7, 11.8), (8, 12.8), (9, 13.7), (10, 14.6), (12, 16.0), (14, 17.0), (16, 18.0), (18, 18.8), (20, 19.6), (25, 21.5), (30, 23.3)]
 
 

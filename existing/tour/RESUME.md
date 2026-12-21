@@ -1,5 +1,17 @@
 # Panorama tour: how to resume
 
+21 Dec 2026 (stairs, render notes 35-41, 48-52): the 390 stair walls are rebuilt flush, one plane per wall from the floor each starts on up to the attic
+(owner: "since we are gutting we can make this wall as flush as we need"), in build390 (plans) and so in the render data: the south wall at x 16.85 on the
+middle and upper floors and the attic (the upper-flat plan's 6 in. furring and the attic's 2-1/2 in. offset go), the entrance stair's upper flight closed by a
+full wall at x 19.52 up to the attic stair (no knee wall), the attic stair's upper flight against walls on both sides (its box widened to 16.85, the attic
+landing to the outside wall at y 27.39; the code official needs no guard there: STAIRWAYS guard=False), the outside wall at the stair in line with the floors
+below and above, the attic wall at the head of the lower flight furred to the bulkhead's end. The bulkhead over the attic stair's lower flight is one solid
+drywalled box between the flight's walls with a SLOPED soffit 6'-9" over the nosings (ASSUMED, G-001 item 12; pano_stairs.bulkhead_soffit, World.bulk_z), no lid
+ring or beam. One continuous handrail per stair on the inside of the turn, carried through the landing by a rail fitting (pano_stairs.rail_links; checked in
+check_stairs). Skirts stop at the riser where no wall carries on; level skirt boards on the landings; no baseboard along a stair or over a floor opening
+(export3d_390 base). The opening edges are drywall to the finished floor (no LVP strip: notes 38, 50). Landing window raised (sill 2'-2" over the landing, head
+at the ceiling line: verify). Bracket arms re-drawn without 1/4 in. kinks (the dark spots). Gates: PROBLEMS 0, FINDINGS 1 (WH-B). Re-render the 390 stair views.
+
 20 Dec 2026 (stairs): the 390 stairs, from Apt C's front door to the attic, are rebuilt in the render data as a gut rebuild on the EXISTING geometry
 (the code official accepted the existing rise / run; owner). One definition per stair (export3d_390.STAIRWAYS, absolute heights) now drives everything:
 `src/pano_stairs.py` lays out the parts once (LVP treads, risers and landings with a flush stair nose on every tread, landing and floor edge; painted skirt

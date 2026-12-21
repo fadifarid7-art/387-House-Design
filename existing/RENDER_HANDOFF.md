@@ -1,6 +1,6 @@
-# Render handoff — final tour render (126 panoramas)
+# Render handoff — final tour render (125 panoramas)
 
-**Updated 21 Dec 2026.** This zip renders the current design: the approved 441 basement (one storage room, bath moved east, L-shaped bedroom, 24 in. ventless washer/dryer under the kitchen counter), all-electric equipment, one LVP floor everywhere (no tile), white direct-to-stud tub walls, painted walls behind the counters (no backsplash tile), and the owner's black-frame LED mirrors over every vanity (no separate vanity light), curved shower rods with curtains, ventless dryers, and the 390 stairs rebuilt from Apt C's front door to the attic: LVP treads with a matching nose, skirt boards, oak handrails on black brackets, balusters and newels, the stairwell open through all three floors, and five viewpoints along the climb. The render data (`existing/walk3d/`, `existing/tour/tour.json`) was regenerated from the drawing model on 21 Dec 2026; test panoramas of the 441 basement kitchen and bath and of every 390 stair viewpoint were checked. Every older image is out of date: render the full set.
+**Updated 21 Dec 2026.** This zip renders the current design: the approved 441 basement (one storage room, bath moved east, L-shaped bedroom, 24 in. ventless washer/dryer under the kitchen counter), all-electric equipment, one LVP floor everywhere (no tile), white direct-to-stud tub walls, painted walls behind the counters (no backsplash tile), and the owner's black-frame LED mirrors over every vanity (no separate vanity light), curved shower rods with curtains, ventless dryers, and the 390 stairs rebuilt from Apt C's front door to the attic: LVP treads with a matching nose, skirt boards, oak handrails on black brackets, balusters and newels, the stairwell open through all three floors, and five viewpoints along the climb. The render data (`existing/walk3d/`, `existing/tour/tour.json`) was regenerated from the drawing model on 21 Dec 2026; test panoramas of the 441 basement kitchen and bath and of every 390 stair viewpoint were checked. **Second pass, 21 Dec 2026 (the owner's 71 render notes):** no table or floor lamps and no pendants anywhere (only the designed lighting), four high-output cans in each 441 kitchen, a wet-rated light over every tub, re-done 441 wall cabinets, larger sofas and chairs, the 390 stair walls flush with one continuous handrail and no spindles on the attic upper flight, the 390 attic ceilings levelled, and the other fixes in the notes. Node ids moved (441_1_17 is gone; 390_2_06 to 390_2_16 were renumbered), so old images do not match their ids. Every older image is out of date: render the full set.
 
 Paste the block below the line into the Claude Code chat that runs **on the Mac** (M1 Pro, Metal), opened in the folder where you unzipped
 `387-House-Design-render.zip`. `existing/SETUP_MAC.md` in the zip has the full environment setup; this file is the run sheet. `existing/tour/QC_PRE_RENDER.md` lists what the pre-render QC fixed and what is left for the owner (nothing in it needs action on the Mac).
@@ -16,10 +16,10 @@ You are rendering the final photoreal tour for this project on this Mac with Ble
 - `cd existing/src && ~/venv_bpy/bin/python -I fetch_assets.py` must end with `assets ready`, and `... fetch_assets.py --check` must show every texture set `ok`.
 - `~/venv_bpy/bin/python -c "import bpy, blender_scene as bs; print(bs.use_gpu())"` must print `METAL`.
 
-**2. Rebuild the node list.** The zip already has `existing/tour/tour.json` with 126 nodes. Regenerate it to confirm, then clear the old images (they belong to the earlier 52-node set and use other ids):
+**2. Rebuild the node list.** The zip already has `existing/tour/tour.json` with 125 nodes. Regenerate it to confirm, then clear the old images (they belong to the earlier 52-node set and use other ids):
 ```
 cd existing/src
-~/venv_bpy/bin/python -I tour_nodes.py        # must end with: nodes 126
+~/venv_bpy/bin/python -I tour_nodes.py        # must end with: nodes 125
 rm -f ../tour/img/*.jpg
 ```
 
@@ -33,9 +33,9 @@ time ~/venv_bpy/bin/python render_panos.py --only 441_1_09 390_1_19 390_1_21 --r
 ```
 caffeinate -i ~/venv_bpy/bin/python render_panos.py --res 4096 --samples 64 --force
 ```
-Writes `existing/tour/img/<id>.jpg` and `<id>_s.jpg` for all 126 nodes (441: 47, 390: 79). The 34 viewpoints that look into a stairwell build two or three floors at once and take about twice as long as the others. A finished image is skipped on re-run without `--force`, so it can resume if interrupted.
+Writes `existing/tour/img/<id>.jpg` and `<id>_s.jpg` for all 125 nodes (441: 46, 390: 79). The 34 viewpoints that look into a stairwell build two or three floors at once and take about twice as long as the others. A finished image is skipped on re-run without `--force`, so it can resume if interrupted.
 
-**5. Check.** `ls existing/tour/img/*_s.jpg | wc -l` must print 126, and no `.jpg` may be under 50 KB. Open the spot-test panos in the viewer and look straight behind the start view (heading 180): there should be no vertical line where the image wraps. List any node ids that failed.
+**5. Check.** `ls existing/tour/img/*_s.jpg | wc -l` must print 125, and no `.jpg` may be under 50 KB. Open the spot-test panos in the viewer and look straight behind the start view (heading 180): there should be no vertical line where the image wraps. List any node ids that failed.
 
 **6. Publish as a separate artifact** (not over the existing one). Upload `existing/tour/tour.html`, `existing/tour/tour.json` and the whole `existing/tour/img/` folder together, keeping the relative paths, as one new artifact. If the image set is too big for a single publish, split it over several publishes to the same artifact URL (each later publish adds files). Give me the link.
 

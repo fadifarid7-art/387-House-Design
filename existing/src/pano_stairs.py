@@ -64,6 +64,9 @@ class Flight:
         # underside below the nosing line: 10 in., or deeper on a steep flight so the back of every tread stays above the soffit
         self.soffit = max(S["soffit"], self.r + S["tread_t"] + S["nose"] * self.r / self.g + 0.12)
         self.poly = box(x0, y0, x1, y1)
+        self.rail_pref = f.get("rail")          # "left" / "right" going up: the handrail's side (else chosen from the walls and open sides)
+        self.guard = f.get("guard", True)        # False: no guard on an open side (the code official's acceptance): a closed stringer only
+        self.join_bottom = self.join_top = False  # the rail runs on from / into the next flight's rail through the landing turn
 
     def P(self, s, c): return self.O + self.u * s + self.v * c
 
@@ -160,6 +163,15 @@ class World:
             if b[0] <= x <= b[2] and b[1] <= y <= b[3]: return bk
         return None
 
+    def bulk_z(self, bk, x, y):
+        """Underside of the bulkhead at (x, y): a sloped soffit clear+ over the nosing line of the flight under it, from the ceiling it rises out of
+        up to its lid (bk['over'] = [stairway, flight]); a flat lid at bk['z'] if it names no flight."""
+        if "over" not in bk: return bk["z"]
+        F = next((f for f in self.flights if [f.sw, f.k] == list(bk["over"])), None)
+        if F is None: return bk["z"]
+        s, _ = F.sc(x, y)
+        return min(bk["z"], max(bk["zc"] + 0.003, F.nose(min(max(s, 0.0), F.L)) + bk["clear"]))
+
     def through(self, x, y, za, zb):
         """True where a flight passes up through the slab za..zb at (x, y) (the renderer opens that slab over the flight)."""
         for F in self.flights:
@@ -198,7 +210,7 @@ class World:
             if not self.shell[li].contains(pt): continue
             if "ceil_quads" in lv: take(e + ceil_z(lv, x, y)); continue
             bk = self.bulk_at(x, y)
-            if bk and e < bk["z"] < e + lv["h"] + 4: take(bk["z"]); continue
+            if bk and e < bk["z"] < e + lv["h"] + 4: take(self.bulk_z(bk, x, y)); continue
             if li + 1 < len(self.L):
                 if self.through(x, y, e + lv["h"], self.elev(li + 1)): continue
                 if not (self.chole[li] and self.chole[li].contains(pt)): take(e + lv["h"])
@@ -264,6 +276,8 @@ def layout(data):
     out = dict(flights=[], landings=[], guards=[], parts=[], notes=[])
     if not Wd.flights: return out
     parts = out["parts"]
+    for a, b in zip(Wd.flights, Wd.flights[1:]):                    # one rail through a landing turn: both flights' rails on the same (inside) side
+        if a.sw == b.sw and a.rail_pref and a.rail_pref == b.rail_pref: a.join_top = b.join_bottom = True
     for F in Wd.flights:
         out["flights"].append(flight_layout(Wd, F, parts))
         if any(abs(F.z1 - Wd.elev(li)) < 0.02 for li in range(len(Wd.L))):          # a flight arriving at a floor: the floor's edge gets the same flush stair nose
@@ -273,8 +287,57 @@ def layout(data):
         out["landings"].append(landing_layout(Wd, q, parts))
     for li in range(len(Wd.L)):
         out["guards"] += well_guards(Wd, li, parts, out)
+    out["links"] = rail_links(Wd, out, parts)
+    for bk in data.get("bulkheads", []):
+        bulkhead_soffit(Wd, bk, parts)
     out["_world"] = Wd
     return out
+
+
+def rail_links(Wd, out, parts):
+    """The rail piece that carries one flight's handrail on into the next one's through the landing turn (render note 37): level-to-raked, round
+    the inside corner of an L turn or round the end of the wall between the flights of a U turn, at least 1-1/2 in. clear of that wall."""
+    res = []
+    FL = {(fl["sw"], fl["k"]): fl for fl in out["flights"]}
+    for a, b in zip(Wd.flights, Wd.flights[1:]):
+        if not (a.join_top and b.join_bottom): continue
+        ra, rb = FL[(a.sw, a.k)].get("rail"), FL[(b.sw, b.k)].get("rail")
+        if not (ra and rb): continue
+        A = np.array(ra["pts"][-1], float); Bp = np.array(rb["pts"][0], float)
+        ua, ub = a.u, b.u
+        plan = []
+        if abs(float(ua @ ub)) < 0.5:                                # L turn: the corner where the two rail lines meet, eased with a 2 in. radius
+            M = np.array([ua, -ub]).T
+            t = np.linalg.solve(M, Bp[:2] - A[:2])
+            C = A[:2] + ua * t[0]; rad = 0.16
+            p0 = C - ua * rad; p1 = C + ub * rad
+            plan = [A[:2], p0] + [(1 - w) ** 2 * p0 + 2 * (1 - w) * w * C + w ** 2 * p1 for w in np.linspace(0, 1, 7)[1:-1]] + [p1, Bp[:2]]
+        else:                                                        # U turn: a half circle round the end of the wall between the flights
+            sa, sb = float(A[:2] @ ua), float(Bp[:2] @ ua)
+            sc = max(sa, sb) + 0.2
+            pa = A[:2] + ua * (sc - sa); pb = Bp[:2] + ua * (sc - sb)
+            ctr = (pa + pb) / 2; rad = float(np.linalg.norm(pb - pa)) / 2; e0 = (pa - ctr) / max(rad, 1e-9)
+            plan = [A[:2], pa] + [ctr + rad * (e0 * math.cos(t_) + ua * math.sin(t_)) for t_ in np.linspace(0, math.pi, 13)[1:-1]] + [pb, Bp[:2]]
+        L = np.concatenate([[0.0], np.cumsum([np.linalg.norm(q - p) for p, q in zip(plan, plan[1:])])])
+        pts = [[float(q[0]), float(q[1]), float(A[2] + (Bp[2] - A[2]) * (l_ / max(L[-1], 1e-9)))] for q, l_ in zip(plan, L)]
+        pts = [p for i_, p in enumerate(pts) if i_ == 0 or np.linalg.norm(np.array(p) - np.array(pts[i_ - 1])) > 1e-4]
+        parts.append(dict(t="tube", m="woodl", pts=pts, r=RAIL_R, tag="rail"))
+        res.append(dict(sw=a.sw, a=a.k, b=b.k, pts=pts))
+    return res
+
+
+def bulkhead_soffit(Wd, bk, parts):
+    """The attic stair bulkhead (render note 49): one solid, drywalled box between the flight's two walls, its underside a sloped soffit
+    (World.bulk_z) from the hall ceiling up to its lid, its top the attic's bulkhead top; no ledges, no lid ring."""
+    if "over" not in bk: return
+    F = next((f for f in Wd.flights if [f.sw, f.k] == list(bk["over"])), None)
+    if F is None: return
+    x0, y0, x1, y1 = bk["box"]
+    ss = [F.sc(x, y)[0] for x, y in ((x0, y0), (x1, y1))]
+    s0, s1 = max(min(ss), 0.0) + 0.005, min(max(ss), F.L)
+    zs = [(s, Wd.bulk_z(bk, *F.P(s, F.W / 2))) for s in np.linspace(s0, s1, 25)]
+    top = bk["top"] - 0.004
+    prism(parts, "wall", F, [(s1, top), (s0, top)] + zs, 0.006, F.W - 0.006, tag="bulkhead")
 
 
 def side_samples(Wd, F, side):
@@ -323,7 +386,9 @@ def flight_layout(Wd, F, parts):
     order = sorted(sides, key=lambda sd: (0 if any(r_["kind"] == "open" for r_ in sd["rows"]) else 1,
                                           sum(r_["kind"] in ("knee", "low") for r_ in sd["rows"]), 0 if sd["side"] == right else 1))
     rail_side = None
+    if F.rail_pref in ("left", "right"): rail_side = (1 - right) if F.rail_pref == "left" else right
     for sd in order:
+        if rail_side is not None: break
         if rail_clear(Wd, F, sd): rail_side = sd["side"]; break
     if rail_side is None: rail_side = order[0]["side"]
     FL = dict(sw=F.sw, k=F.k, box=list(F.box), dir=F.dir, risers=F.n, riser=F.r, going=F.g, z0=F.z0, z1=F.z1, width=F.W, rail_side=rail_side, sides=[], rail=None)
@@ -407,9 +472,12 @@ def draw_side(Wd, F, sd, is_rail, parts, FL):
     zf_lo = F.z0
     # skirt boards (wall) and closed stringers (open), run by run
     for (a, b, kind) in sd["runs"]:
-        a = max(a, 0.0) if a > 0.05 else -0.35; b = min(b, F.L) if b < F.L - 0.05 else F.L + 0.35
-        gaps = [r_["gap"] for r_ in rows if a <= r_["s"] <= b and r_["gap"] is not None]
+        gaps = [r_["gap"] for r_ in rows if a - 0.06 <= r_["s"] <= b + 0.06 and r_["gap"] is not None]
         g = max(gaps) if gaps else 0.0
+        def beyond(s_, z_):                             # a wall beside the floor / landing past the flight's end (else the skirt stops at the riser: render note 36)
+            return kind not in ("wall", "knee") or Wd.wall_at(*F.P(s_, c - inward * (g + 0.06)), z_ + 0.4, skip_stairs=False, slabs=False)
+        a = max(a, 0.0) if a > 0.05 else (-0.35 if beyond(-0.3, F.z0) else -S["nose"])
+        b = min(b, F.L) if b < F.L - 0.05 else (F.L + 0.35 if beyond(F.L + 0.3, F.z1) else F.L)
         if kind in ("wall", "knee"):
             c0, c1 = (c - inward * (g + 0.03), c + inward * S["skirt_t"])
             mat, top, bot = "trim", S["skirt_up"], 0.95
@@ -436,6 +504,8 @@ def draw_side(Wd, F, sd, is_rail, parts, FL):
     for e, kind in ((0, end_kind[0]), (1, end_kind[1])):
         s_e = 0.0 if e == 0 else F.L; cc = c_r[0] if e == 0 else c_r[-1]
         z_e = rail_z(F, s_e)
+        if (F.join_bottom if e == 0 else F.join_top):              # carried on through the landing turn into the next flight's rail (rail_links)
+            continue
         if kind in ("wall", "knee"):
             g = rows[0 if e == 0 else -1]["gap"] or 0.0
             wall_c = c - inward * g
@@ -495,14 +565,18 @@ def draw_side(Wd, F, sd, is_rail, parts, FL):
             if not (Wd.wall_at(*F.P(s, wall_c - inward * 0.03), zp) or any(ka <= s <= kb for ka, kb, _ in knees)): continue
             plate = (s, wall_c, zp)
             wbox(parts, "black", F, s - 0.1, s + 0.1, wall_c, wall_c + inward * 0.03, zp - 0.1, zp + 0.1, tag="bracket", r=0.02)
-            arm = [W3(F, s, wall_c + inward * 0.03, zp), W3(F, s, cc - inward * 0.02, zp), W3(F, s, cc, zp + 0.06), W3(F, s, cc, zr - RAIL_R + 0.005)]
-            parts.append(dict(t="tube", m="black", pts=[list(p) for p in arm], r=0.022, tag="bracket"))
+            # the arm: out from the plate, a round bend, up to the rail. No segment shorter than the rod is thick: the old 1/4 in. kinks folded the
+            # tube inside out and rendered as dark spots near the camera (render QC 20 Dec)
+            arm = [W3(F, s, wall_c + inward * 0.03, zp), W3(F, s, cc - inward * 0.08, zp), W3(F, s, cc - inward * 0.023, zp + 0.023), W3(F, s, cc, zp + 0.08),
+                   W3(F, s, cc, zr - RAIL_R + 0.005)]
+            if abs(cc - wall_c) < 0.14: arm = [arm[0], W3(F, s, cc, zp), arm[-1]]
+            parts.append(dict(t="tube", m="black", pts=[list(p) for p in arm], r=0.018, tag="bracket"))
             br.append(dict(p=list(W3(F, *plate)), rail=list(W3(F, s, cc, zr)), top=list(arm[-1]), wall=list(map(float, F.P(s, wall_c))), n=[float(-n[0]), float(-n[1])]))
     FL["brackets"] = br
     # balusters on the open runs: on the treads, at most bal_clear apart
     bal = []
     for (a, b, kind) in sd["runs"]:
-        if kind != "open": continue
+        if kind != "open" or not F.guard: continue
         a_, b_ = max(a, 0.0), min(b, F.L)
         for i in range(F.n - 1):
             t0, t1 = i * F.g, (i + 1) * F.g
@@ -638,6 +712,30 @@ def landing_layout(Wd, q, parts):
         for b in rects(ring_polys(lv).intersection(deck)):
             if (b[2] - b[0]) * (b[3] - b[1]) < 0.02: continue
             parts.append(dict(t="box", m="wall", b=[b[0], b[1], e - 0.07, b[2], b[3], z - S["landing_t"] + 0.01], tag="landing_frame", r=0.004))   # (down over the floor boards' cut edge)
+    # a level skirt board along the landing's walls, joining the flights' skirts (no base on stair walls, render notes 36, 40)
+    strips = []
+    for k in range(4):
+        hz = k in (1, 3)
+        a0, a1 = (bx[0], bx[2]) if hz else (bx[1], bx[3])
+        w = bx[k]; o = -1 if k in (0, 1) else 1                          # the edge's coordinate and the way out of the deck
+        on = []
+        for t in np.arange(a0 + 0.05, a1 - 0.0499, 0.1):
+            qq = (t, w + o * 0.05) if hz else (w + o * 0.05, t)
+            on.append(bool(Wd.wall_at(qq[0], qq[1], z + 0.15, skip_stairs=False, slabs=False)))
+        for (t0, t1, f_) in runs(on, list(np.arange(a0 + 0.05, a1 - 0.0499, 0.1)), minlen=0.15):
+            if not f_: continue
+            t0, t1 = max(t0, a0), min(t1, a1)
+            d0, d1 = sorted((w, w - o * S["skirt_t"]))
+            strips.append(box(t0, d0, t1, d1) if hz else box(d0, t0, d1, t1))
+    if strips:
+        g = unary_union(strips)
+        for F in Wd.flights:                                             # where a flight's own skirt runs on over the landing, it carries on from there
+            for s_e, sg in ((F.L, 1), (0.0, -1)):
+                if abs((F.z1 if sg > 0 else F.z0) - z) > 0.05: continue
+                pa, pb = F.P(s_e - sg * 0.05, -0.6), F.P(s_e + sg * 0.36, F.W + 0.6)
+                g = g.difference(box(min(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[0], pb[0]), max(pa[1], pb[1])))
+        for r in rects(g, minw=0.03):
+            parts.append(dict(t="box", m="trim", b=[r[0], r[1], z - 0.002, r[2], r[3], z + 0.27], tag="skirt", r=0.004))
     # nosing where a flight goes down from this landing
     for F in Wd.flights:
         if abs(F.z1 - z) < 0.05:

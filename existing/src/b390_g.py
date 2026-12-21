@@ -56,7 +56,7 @@ def cover(pdf):
         "G  Lower flat bedroom windows: existing, accepted as they are by the code official (owner, Dec 2026).",
         "H  Bedroom windows must open at least 5.7 sf clear, 24 in. high and 20 in. wide, sill no more than 44 in. up. Sizes were not readable in the scan.",
         "I  Fire separation between the flats (walls, floors, and around the new stack and ducts) is to be kept or restored: 5/8 in. type X board, firestop every penetration."], fs=6.4, lh=0.165)
-    b.text_block(bg, 0.6, y - 0.05, "General notes", [
+    y = b.text_block(bg, 0.6, y - 0.05, "General notes", [
         "Dimensions are clear, finish face to finish face, in feet and inches. New partitions: 2x4 at 16 in. o.c.; 2x6 where a tub valve, toilet or a stack is in the wall.",
         "With the walls open: insulate outside walls and the attic slopes, air-seal, and fire-block balloon-framed stud bays at each floor.",
         "Between flats: 5/8 in. type X board on ceilings and on walls shared with the stair, sound batts in the floor, firestop every pipe, duct and cable hole.",
@@ -66,8 +66,18 @@ def cover(pdf):
         "mech. closets included. Continuous floor, no transitions; follow the maker's max run / expansion gap rules, undercut door casings,",
         "quarter round or base covers the gap. Toilets set on the finished LVP. Kitchens: no backsplash tile, washable satin paint.",
         "Stairs (owner): the same LVP on treads, risers and landings, with a matching flush stair nose on every tread and landing edge.",
+        "Stair rails: 1-3/4 in. round oak handrail 36 in. over the nosings (34-38 in.), one continuous rail per stair through the landing turn, returned",
+        "to the wall or a newel at its ends; black brackets 1-1/2 in. off the wall, 4 ft o.c. max. Painted skirt boards on stair walls, no base there.",
+        "Guards: the entrance stair keeps 36 in. balusters (under 4 in. apart) and a newel on its open side at the foot. Attic stair, upper flight:",
+        "walls both sides as drawn, rail on the wall; no guard needed on it (code official, owner). Stair walls rebuilt flush, one plane per wall.",
         "Closets: one shelf and rod. Doors 6'-8\" high as scheduled. Have the cut and separating attic rafters (inspection report) repaired while the attic is open.",
         "Furniture (queen beds 5'-0\" x 6'-8\", desks, couches) is drawn to show that it fits; it is not part of the work."], fs=6.4, lh=0.165)
+    b.text_block(bg, 0.6, y - 0.05, "Open items: stairs, to measure before work starts", [
+        "11 Clear width past the skirts and the rail is about 27-28 in. (31-1/2 in. for new work): confirm the code official's OK covers it (A-102, A-103).",
+        "12 Attic stair bulkhead over its lower flight: height not known. Drawn as a sloped soffit 6'-9\" over the nosings, 6'-8\" at the top nosing: measure.",
+        "13 Headroom under the attic stair's landing at the entrance stair's first upper treads: 6'-8\" needs that landing's framing 8-1/2 in. deep or less.",
+        "14 The upper-flat plan put the stair's south wall about 6 in. over the middle floor's landing and its outside wall 3-1/2 in. in: drawn flush",
+        "   with the floor below (one plane per stair wall); measure both floors (A-102, A-103)."], fs=6.4, lh=0.165)
     bg.text(8.9, 9.45, "SHEET INDEX", fontsize=6.6, fontweight="bold", color=INK, va="center")
     ye = table(bg, 8.9, 9.3, [0.7, 3.5], [["Sheet", "Title"]] + [[a, t] for a, t in INDEX], fs=5.4, rh=0.14)
     b.text_block(bg, 8.9, ye - 0.3, "Open items the trade checks raised", [
@@ -84,7 +94,8 @@ def cover(pdf):
         "8  Upper kitchen drain runs 14 ft to stack S2: 3 1/2 in. of fall (P-103).",
         "9  Stacks S2 to S4 offset 2 to 6 in. between floors: set out on site (P-001).",
         "10 Lower bath 2 tub valve has no access from behind: use a valve",
-        "   serviced from the front (P-101)."], fs=5.9, lh=0.15)
+        "   serviced from the front (P-101).",
+        "11-14 Stairs: see the list under the general notes."], fs=5.9, lh=0.15)
     b.save(fig, "G-001", pdf)
 
 

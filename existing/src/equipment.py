@@ -33,7 +33,8 @@ ROWS = [
          W=26, D=26, H=58.875, tank=20.25, stand=0, top=58.875, xtank=True, src="b441_mr.WH_R / PAN_R / WH_XTANK; Rheem Performance XE50T06ST45U1: 20-1/4 in. dia., 58-7/8 in. high, 4,500 W, 240 V (Home Depot); standing in its 26 in. pan, no stand, no vent", verify=False),
     dict(tag="DH-1", bid="441", lv="B", kind="dh", sched="Dehumidifier, ducted, 70 pints/day (e.g. Santa Fe Compact70, 12 W x 12 H x 21 L in., 8 in. collars, hanging kit 4036695), HUNG in a joist bay (owner, 6 Dec 2026), 8 in. discharge collar reduced to 6 in. into AH-1's trunk, exposed 3/4 in. condensate line down the wall to FD-B",
          W=12, D=21, H=12, stand=0, hung=True, collar=8, src="Santa Fe Compact70 data sheet: 12 x 12 x 21 in., 55 lb, 8 in. collars (https://www.domyown.com/msds/SF-Compact70-Data-Sheet.pdf); place: b441_mr.DH (MB-001, MB-101)", verify=False),
-    dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Floor drain beside DH-1 (trapped, under the slab)", W=6, D=6, H=0, src="b441_mr.FD_B (PB-201)", verify=False),
+    dict(tag="FD-B", bid="441", lv="B", kind="fd", sched="Funnel floor drain beside DH-1 (trapped, under the slab): DH-1's condensate line ends INSIDE its funnel, below the rim (air break, IPC 802.2)",
+         W=6, D=6, H=0, funnel=True, src="b441_mr.FD_B (PB-201); owner, 21 Dec 2026: the line into the drain, not spraying at it", verify=False),
     dict(tag="P-1", bid="441", lv="1", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40,
          src="b441_eq.PANELS / b441_e (40 spaces); box: Square D HOM4080M200PC: 14.25 W x 39.37 H x 3.75 D in. (https://www.homedepot.com/p/204836375)", verify=False),
     dict(tag="P-2", bid="441", lv="2", kind="panel", sched="200 A, 40-space main-breaker load center, flush", W=14.25, D=3.75, H=39.37, spaces=40, src="as P-1", verify=False),
@@ -52,7 +53,7 @@ ROWS = [
     dict(tag="WH-C", bid="390", lv="5", kind="wh", fuel="electric", leak_builtin=True, sched="Electric water heater 55 gal tall, 4,500 W, 240 V, 22-1/4 in. dia., on a 6 in. stand in a 26 in. pan, leak detection and shutoff built in (e.g. Rheem Gladiator XE55T12CS45U0 or equal); serves the upper flat and the attic",
          W=26, D=26, H=63.0, tank=22.25, stand=6, top=63.0, xtank=True, src="P-001; Rheem Gladiator XE55T12CS45U0: 22-1/4 in. dia., 57 in. high, 4,500 W, 240 V, 74 gal first hour (Home Depot), on the 6 in. stand; no vent, no gas", verify=False),
     # owner, 20 Dec 2026: every 390 dryer is a VENTLESS heat-pump dryer (LG DLHC5502W, 27 W x 32-1/4 D x 39 H in.): no dryer duct, no wall cap.
-    # D = the washer's depth, D2 = the dryer's (backs in line on the stacking kit, so the dryer stands 2 in. proud of the washer), H1 = the washer's height
+    # D = the washer's depth, D2 = the dryer's (fronts flush on the stacking kit, the dryer's extra 2 in. at the back: render notes 22, 46), H1 = the washer's height
     dict(tag="W/D-A", bid="390", lv="3", kind="wdstack", sched="Stacked front-load washer / ventless heat-pump dryer, 27 in. (owner: stacked is fine; 20 Dec 2026: ventless, no dryer vent) (e.g. LG WM3400CW + DLHC5502W)",
          W=27, D=30.25, D2=32.25, H1=39.0, H=78.0, src="LG WM3400CW washer 27 x 39 x 30-1/4 in. (https://www.lg.com/us/support/products/documents/WM3400CW_Spec_Sheet.pdf) + DLHC5502W ventless heat-pump dryer 27 x 39 x 32-1/4 in. (owner, 20 Dec 2026) on the stacking kit", verify=False),
     dict(tag="W/D-C", bid="390", lv="5", kind="wdstack", sched="Stacked front-load washer / ventless heat-pump dryer, 27 in., at the west end of the kitchen's north run (owner, 11 Dec 2026: pantry out, one 36 in. top; 20 Dec 2026: ventless)",

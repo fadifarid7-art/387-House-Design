@@ -205,8 +205,9 @@ def build_shell(B, lv, C):
     for hr in holes_f:                                       # stair well below a floor opening
         hp = Polygon(hr)
         if below:                                            # the level below is built: only the floor structure's edge at the opening, down to its ceiling
-            for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp.buffer(0.004, join_style=2))): B.poly("wall", r, -below["gap"] + 0.004, -0.06, top=False)   # (never coplanar with the ceiling's edge below: Cycles renders coincident faces black)
-            for r in rect_rings(hp.buffer(0.035, join_style=2).difference(hp.buffer(0.002, join_style=2))): B.poly("oak", r, -0.075, 0.002)   # an LVP edge strip over the floor boards' cut ends
+            for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp.buffer(0.004, join_style=2))): B.poly("wall", r, -below["gap"] + 0.004, -0.003, top=True)   # (never coplanar with the ceiling's edge below: Cycles renders coincident faces black)
+            # the floor's edge at the opening is drywall up to the finished floor (it covers the boards' cut ends: no LVP line on the well's walls, render
+            # notes 38, 50); where a flight arrives the stair's own flush nose caps it (pano_stairs)
             continue
         deep = max([s["rise"] for s in lv.get("stairs", []) if s.get("up") is False] or [3.0])
         for r in rect_rings(hp.buffer(0.3, join_style=2).difference(hp)): B.poly("wall", r, -deep - 1.0, -1.0, top=False)
@@ -680,7 +681,9 @@ def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
         if key in seen: continue
         seen.add(key)
         z = C.ceil_z(c[0], c[1])
-        if z < h - 0.05: continue
+        if C.attic:                                                # attic: its flats differ (7.68 to 7.91 ft); skip a can only on a slope (render note 54: the
+            if max(abs(C.ceil_z(c[0] + dx_, c[1] + dy_) - z) for dx_, dy_ in ((.1, 0), (-.1, 0), (0, .1), (0, -.1))) > .03: continue   # 7.77 flat dropped them)
+        elif z < h - 0.05: continue
         if any(Polygon(hr).buffer(0.4).contains(Point(c[0], c[1])) for hr in (lv.get("ceil") or [])[1:]): continue
         if C.is_wall(c[0], c[1], 0.35): continue
         kind = c[2] if len(c) > 2 else "R6"
@@ -699,7 +702,7 @@ def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
             B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
             B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
         B.pop()
-        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0
+        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0) * {"R6H": 2.0, "R6W": 1.33}.get(kind, 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0   # 441: high-output 1,800 lm; wafer 1,200 lm
         li.shadow_soft_size = 0.09; li.color = (1.0, 0.965, 0.92)
         ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06 + dz) * F)
         scene.collection.objects.link(ob); n += 1
@@ -1112,9 +1115,13 @@ def build_level(bid, li, opts=None):
             if zc is None and not any(data["levels"][k].get("elev", 0.0) < bk["top"] < data["levels"][k].get("elev", 0.0) + 3 for k in stack): continue
             zc = zc if zc is not None else bk["z"] - 2.25
             ring_ = sbox(x0, y0, x1, y1).buffer(0.25, join_style=2).difference(sbox(x0 + 0.004, y0 + 0.004, x1 - 0.004, y1 - 0.004))   # (faces just in front of the ceiling's and floor's cut edges: never coincident)
+            Fo = next((f for f in lay["_world"].flights if [f.sw, f.k] == list(bk.get("over", []))), None)
+            if Fo is not None:                               # open at its head: the sloped soffit (pano_stairs.bulkhead_soffit) meets the well over the landing there, no beam
+                hp_ = [Fo.P(Fo.L - 0.002, -0.4), Fo.P(Fo.L + 0.4, Fo.W + 0.4)]
+                ring_ = ring_.difference(sbox(min(hp_[0][0], hp_[1][0]), min(hp_[0][1], hp_[1][1]), max(hp_[0][0], hp_[1][0]), max(hp_[0][1], hp_[1][1])))
             B.tag = "bulkhead"
             for r in rect_rings(ring_): B.poly("wall", r, zc - e0 + 0.02, bk["top"] - e0)      # (its foot 1/4 in. up inside the ceiling it rises from: closed, never in the ceiling's plane)
-            B.rbox("wall", x0 - 0.246, y0 - 0.246, bk["z"] - e0, x1 + 0.246, y1 + 0.246, bk["top"] - e0 - 0.004, r=0.01)   # (the lid sits just inside the ring's faces: coplanar faces render black)
+            if Fo is None: B.rbox("wall", x0 - 0.246, y0 - 0.246, bk["z"] - e0, x1 + 0.246, y1 + 0.246, bk["top"] - e0 - 0.004, r=0.01)   # (a flat lid: inside the ring's faces)
     build_outdoors(B, lv, C)
     B.build(mats)
     for (lx, ly, lz, wt, rad) in B.lamps:

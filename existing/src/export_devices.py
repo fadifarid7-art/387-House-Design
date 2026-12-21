@@ -5,7 +5,7 @@
 One list per tour level: {k, p:[x,y], n:[nx,ny]} plus w/hgt (ft) for grilles. Kinds:
   R duplex receptacle, G GFCI receptacle (counters, baths), S switch (gang), T thermostat, SD smoke detector,
   DATA data jack, NET network plate, DB door chime, FAN bath fan/light grille (ceiling),
-  REG supply register on a wall (top 6 in. below the ceiling), REGF floor register, REGC ceiling register,
+  REG supply register on a wall (top 6 in. below the ceiling), REGL low wall register (6 in. up), REGF floor register, REGC ceiling register,
   RETH return grille high (over the doors), RETL return grille low.
 The sets' frame is the tour's frame (+x west, +y south, feet), so positions are used as drawn.
 """
@@ -35,6 +35,8 @@ def export_441():
             if x.get("tag") == "DH": continue                                    # DH-1's receptacle: on the joist beside the hung unit, drawn with it (not a wall device)
             if k in ("R", "G", "S", "T", "SD", "DATA", "NET", "DB"):
                 d = dict(k=k, p=r3(x["p"]), n=r3(x["n"]), room=x.get("room", ""))
+                if x.get("z"): d["z"] = round(float(x["z"]), 3)                          # a device at its own height (baths' over the vanity top, the closet's)
+                if k == "R" and x.get("tag") == "GFCI" and x.get("z"): d["k"] = "G"     # the baths': GFCI receptacles over the vanity top
                 if k == "S": d["gang"] = int(x.get("gang", 1))
                 d["p"] = SW_441.get((fl, tuple(d["p"])), d["p"]) if k == "S" else d["p"]
                 ds.append(d)
@@ -43,7 +45,8 @@ def export_441():
         for r in L["regs"]:
             if r["fl"] != fl: continue
             a, b = [int(v) / 12 for v in r["g"].split("x")]
-            if r["kind"] == "floor": ds.append(dict(k="REGF", p=r3(r["p"]), n=[0, 0], ax=r.get("ax", "y"), w=max(a, b), hgt=min(a, b), room=r["room"]))
+            if r.get("low"): ds.append(dict(k="REGL", p=r3(r["wface"]), n=r3(r["wn"]), w=max(a, b), hgt=min(a, b), room=r["room"]))     # a low wall register over its floor boot
+            elif r["kind"] == "floor": ds.append(dict(k="REGF", p=r3(r["p"]), n=[0, 0], ax=r.get("ax", "y"), w=max(a, b), hgt=min(a, b), room=r["room"]))
             elif r["kind"] == "ceil": ds.append(dict(k="REGC", p=r3(r["p"]), n=[0, 0], ax=r.get("ax", "y"), w=max(a, b), hgt=min(a, b), room=r["room"]))
             else: ds.append(dict(k="REG", p=r3(r["p"]), n=r3(r["n"]), w=a, hgt=b, room=r["room"]))
         for r in L["rets"]:
@@ -105,9 +108,10 @@ def export_390():
     return out
 
 
-def main():
+def main(only=None):
     from collections import Counter
     for bid, fn in (("441", export_441), ("390", export_390)):
+        if only and bid != only: continue
         levels = fn()
         path = os.path.join(HERE, "..", "walk3d", "devices_%s.json" % bid)
         json.dump(dict(id=bid, levels=levels), open(path, "w"), separators=(",", ":"))
@@ -115,4 +119,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)          # python3 export_devices.py 441: that building only

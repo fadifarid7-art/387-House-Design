@@ -79,6 +79,7 @@ def grille(B, w, h, z0, out=0.02, slat=0.045, lip=0.07):
 # plan half-width (ft) and height range (ft) of each wall device, for the clearance test
 def _extent(d, zc, bid):
     k = d["k"]
+    if k in ("R", "G") and d.get("z"): return 0.13, d["z"] - 0.2, d["z"] + 0.2          # a device at its own height (441's baths, mech. closets)
     if k in ("R", "DATA", "NET"): return 0.13, 1.33 - 0.2, 1.33 + 0.2
     if k == "G": return 0.13, 3.67 - 0.2, 3.67 + 0.2
     if k == "S":
@@ -88,6 +89,7 @@ def _extent(d, zc, bid):
     if k == "DB": return 0.34, 6.68, 7.12
     if k == "REG": return d["w"] / 2 + 0.08, zc - 0.5 - d["hgt"] - 0.08, zc - 0.42
     if k == "RETH": return d["w"] / 2 + 0.08, zc - 0.1 - d["hgt"] - 0.07, zc - 0.03
+    if k == "REGL": return d["w"] / 2 + 0.08, 0.5 - 0.08, 0.5 + d["hgt"] + 0.08
     return d["w"] / 2 + 0.08, 0.54, 0.62 + d["hgt"] + 0.08          # RETL
 
 
@@ -176,8 +178,8 @@ def build_devices(B, lv, C, bid, li):
         if M is None:
             (hidden if wall_frame(C, p, n, zd) is not None else skipped).append(d); continue
         B.push(M)
-        if k == "R": duplex(B, PLATE_Z["R"])
-        elif k == "G": gfci(B, 3.67, out=0.03)
+        if k == "R": duplex(B, d.get("z") or PLATE_Z["R"])
+        elif k == "G": gfci(B, d.get("z") or 3.67, out=0.03)
         elif k == "S": switch(B, d.get("gang", 1), 4.0 if str(bid) == "390" else 4.0 - 0.1875)      # 390: 48 in. to the centre; 441: 48 in. to the top
         elif k == "T":
             B.rbox("whitesat", -0.19, -0.07, 5.0 - 0.14, 0.19, 0.004, 5.0 + 0.14, r=0.02, seg=2)
@@ -190,9 +192,11 @@ def build_devices(B, lv, C, bid, li):
         elif k == "REG": grille(B, d["w"], d["hgt"], zc - 0.5 - d["hgt"])
         elif k == "RETH": grille(B, d["w"], d["hgt"], zc - 0.1 - d["hgt"], slat=0.06)
         elif k == "RETL": grille(B, d["w"], d["hgt"], 0.62, slat=0.06)
+        elif k == "REGL": grille(B, d["w"], d["hgt"], 0.5)                                        # low wall supply register: 6 in. over the floor
         B.pop()
     f = lambda L: [(s_["k"], s_["p"], s_.get("room")) for s_ in L]
     print("devices %s L%d: %d placed (%d moved clear), %d hidden behind furniture / fixtures %s, %d with no wall face %s"
           % (bid, li, len(devs) - len(skipped) - len(hidden), moved, len(hidden), sorted(set(s_["k"] for s_ in hidden)), len(skipped), f(skipped)), flush=True)
+    if os.environ.get("DEV_HIDDEN"): print("  hidden:", f(hidden), flush=True)
     if slid: print("  slid off a door casing or leaf (kind, drawn spot, ft along the wall, room, what it touched there):", slid, flush=True)
     return True

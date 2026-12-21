@@ -225,7 +225,7 @@ def fault_study():
 
 
 # ---------------------------------------------------------------------------------------------- circuit loads from the devices, and the panel layouts
-DEV_VA = {"R": 180, "G": 180, "R6": 12, "R4": 9, "FL": 15 + 50, "M": 60, "EX": 10, "SD": 2, "DB": 10, "BTN": 0, "J": 0, "S": 0, "DATA": 0, "NET": 0, "T": 0}
+DEV_VA = {"R": 180, "G": 180, "R6": 12, "R4": 9, "R6H": 22, "R6W": 15, "FL": 15 + 50, "M": 60, "EX": 10, "SD": 2, "DB": 10, "BTN": 0, "J": 0, "S": 0, "DATA": 0, "NET": 0, "T": 0}
 PANELS = {"P-1": dict(bus=200, main=None, spaces=40, apt="A", fed="FA"), "SP-B": dict(bus=100, main=100, spaces=20, apt="A", fed="FS"),
           "P-2": dict(bus=200, main=None, spaces=40, apt="B", fed="FB")}
 

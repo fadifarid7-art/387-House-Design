@@ -209,11 +209,13 @@ def check_level(bid, lv, walls, interior, devices=None):
 
     # REG
     for d in (devices or []):
-        if d["k"] not in ("REG", "REGF"): continue
+        if d["k"] not in ("REG", "REGF", "REGL"): continue
         p = Point(*d["p"])
         for f in lv["fx"]:
-            if f["t"] == "bed" and B(f["box"], 1.0 if d["k"] == "REG" else 0.0).contains(p):
+            if f["t"] == "bed" and B(f["box"], 1.0 if d["k"] in ("REG", "REGL") else 0.0).contains(p):
                 add("REG", f"{d['k']} at {d['p']} ({d.get('room', '')}) is at the bed {f['box']}")
+            if f["t"] == "tub" and d["k"] in ("REGF", "REGL") and B(f["box"], 1.5).contains(p):     # owner, 21 Dec 2026: nothing low where you step out of a tub
+                add("REG", f"{d['k']} at {d['p']} ({d.get('room', '')}) is where you step out of the tub {f['box']}")
         if d["k"] == "REGF":
             for f in furn:
                 if B(f["box"]).contains(p): add("REG", f"floor register at {d['p']} ({d.get('room', '')}) is under the {f['t']} {f['box']}")
@@ -276,7 +278,7 @@ def check_level(bid, lv, walls, interior, devices=None):
         p = Point(c[0], c[1])
         if walls.distance(p) < .33: add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is within 4 in. of a wall ({room_of(lv, c[:2])})")
         if any(q.contains(p) for q in tall): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over a refrigerator, range or tall cabinet ({room_of(lv, c[:2])})")
-        if (len(c) < 3 or c[2] != "FL") and any(B(f["box"], -.05).contains(p) for f in lv["fx"] if f["t"] in ("tub", "shower")):
+        if (len(c) < 3 or c[2] not in ("FL", "R6W")) and any(B(f["box"], -.05).contains(p) for f in lv["fx"] if f["t"] in ("tub", "shower")):
             add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is over the tub / shower: a wet-listed trim, or move it ({room_of(lv, c[:2])})")
         rn = room_of(lv, c[:2]) or ""
         if any(w in rn for w in ("Closet", "closet", "Pantry", "CHASE", "Chase")): add("LIGHT", f"{c[2] if len(c) > 2 else 'can'} at {c[:2]} is in {rn} (no closet lights)")
@@ -383,7 +385,9 @@ def check_stairs(bid, data, lay=None):
             on_knee = any(ka <= f.sc(*w)[0] <= kb and abs(f.sc(*w)[1] - (0 if fl["rail_side"] == 0 else f.W)) < 0.05 for ka, kb, _ in fl.get("knees", []))
             if not (Wd.wall_at(behind[0], behind[1], b["p"][2]) or on_knee): add(f"{tag}: bracket at {w.round(2).tolist()} is not on a wall"); continue
             if to_rail(b["top"]) > PS.RAIL_R + 0.03: add(f"{tag}: bracket at {w.round(2).tolist()} does not reach the rail ({to_rail(b['top']) * 12:.1f} in. off)")
-        for e_, q in (("bottom", pts[0]), ("top", pts[-1])):              # the rail's ends: returned into a wall or onto a newel
+        for e_, q in (("bottom", pts[0]), ("top", pts[-1])):              # the rail's ends: returned into a wall, onto a newel, or on into the next flight's rail
+            if any(np.linalg.norm(np.array(lk["pts"][-1 if e_ == "bottom" else 0]) - q) < 0.02 and (lk["sw"], lk["b" if e_ == "bottom" else "a"]) == (f.sw, f.k)
+                   for lk in lay.get("links", [])): continue
             on_wall = any(Wd.wall_at(q[0] + dx, q[1] + dy, q[2]) for dx, dy in ((0.06, 0), (-0.06, 0), (0, 0.06), (0, -0.06)))
             sq, cq = f.sc(q[0], q[1])
             on_wall = on_wall or any(ka - 0.05 <= sq <= kb + 0.05 and abs(cq - (0 if fl["rail_side"] == 0 else f.W)) < 0.05 for ka, kb, _ in fl.get("knees", []))
@@ -401,6 +405,19 @@ def check_stairs(bid, data, lay=None):
         for q1, q2 in zip(bal, bal[1:]):
             gap = math.hypot(q2[0] - q1[0], q2[1] - q1[1]) - SP["bal"]
             if 4 / 12 < gap < 1.0: add(f"{tag}: {gap * 12:.1f} in. between balusters at {[round(v, 2) for v in q1[:2]]}")
+        if not f.guard:                                                    # the code official's acceptance (owner, 21 Dec 2026): reported, not a finding
+            op = [(a_, b_) for sd in fl["sides"] for a_, b_, k_ in sd["runs"] if k_ == "open"]
+            note(f"{tag}: no guard on an open side, per the code official (owner, Dec 2026); " + (f"open along s {', '.join(f'{a_:.1f}-{b_:.1f}' for a_, b_ in op)} ft: closed stringer, no balusters"
+                 if op else "both sides of this flight are walls in the drawings, so nothing is open; the handrail is on the wall"))
+    for lk in lay.get("links", []):                                       # the rail carried through a landing turn: clear of walls, 34 to 38 in. over the landing at its ends
+        nm = data["stairways"][lk["sw"]]["name"]
+        for q in lk["pts"][1:-1]:
+            if any(Wd.wall_at(q[0] + dx, q[1] + dy, q[2]) for dx, dy in ((0, 0), (PS.RAIL_R + 0.02, 0), (-PS.RAIL_R - 0.02, 0), (0, PS.RAIL_R + 0.02), (0, -PS.RAIL_R - 0.02))):
+                add(f"{nm}: the rail through the landing turn runs into a wall at {[round(v, 2) for v in q]}"); break
+        fa = next(x for x in Wd.flights if x.sw == lk["sw"] and x.k == lk["a"]); fb = next(x for x in Wd.flights if x.sw == lk["sw"] and x.k == lk["b"])
+        for q, ff, s_ in ((lk["pts"][0], fa, fa.L), (lk["pts"][-1], fb, 0.0)):
+            top = q[2] + PS.RAIL_R - ff.nose(s_)
+            if not (34 / 12 - 1e-6 <= top <= 38 / 12 + 1e-6): add(f"{nm}: the rail through the landing turn is {top * 12:.1f} in. over the nosing at {[round(v, 2) for v in q[:2]]}")
     for g in lay["guards"]:
         if g["h"] < 36 / 12 - 1e-6: add(f"level {g['level']}: guard {g['h'] * 12:.0f} in. high at {g['a']}")
     for g in lay.get("guard_log", []):                                    # every floor opening's edge: closed by a wall, a stair's arrival / knee wall, or guarded
@@ -465,8 +482,9 @@ def check_stairs(bid, data, lay=None):
             li = max(i for i, e_ in enumerate(ev) if e_ <= F.z0 + 0.01); zc = ev[li] + data["levels"][li]["h"]
             worst = min(zc - F.nose(s_) for s_ in ss)
             note(f"{tag}: under the drawn flat ceiling ({ftin(data['levels'][li]['h'])} over the floor) the headroom drops to {ftin(worst)} at the top; the drawings "
-                 f"mention a stair bulkhead with shelves on it in the attic but give no height: the tour ASSUMES its lid {ftin(bk['z'] - F.z1)} over the landing "
-                 f"(6'-8\" over the top nosing): measure it")
+                 f"mention a stair bulkhead with shelves on it in the attic but give no height: the tour ASSUMES "
+                 + (f"a sloped soffit {ftin(bk['clear'])} over the nosing line, from the hall ceiling up to {ftin(bk['z'] - F.z1)} over the landing (6'-8\" over the top nosing)"
+                    if "over" in bk else f"its lid {ftin(bk['z'] - F.z1)} over the landing (6'-8\" over the top nosing)") + ": measure it")
     for q in Wd.landings:
         hm = PS.landing_headroom(Wd, q)
         if hm and hm[0] < SP["headroom"] - 1e-6: note(f"{data['stairways'][q['sw']]['name']}: landing headroom {ftin(hm[0])} at {[round(v, 2) for v in hm[1]]} (6'-8\" min); to verify on site")

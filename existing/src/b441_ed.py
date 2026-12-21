@@ -243,6 +243,8 @@ def place_counters(fl, ckts):
 # ---------------------------------------------------------------------------------------------- lighting
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, IC airtight, damp", 900, 12),
         "R4": ("4 in. LED recessed downlight, 3000 K, IC airtight, damp", 650, 9),
+        "R6H": ("6 in. LED recessed downlight, HIGH OUTPUT, 3000 K, IC airtight, damp, deep baffle trim", 1800, 22),   # the kitchens' four (owner, 21 Dec 2026)
+        "R6W": ("6 in. LED canless wafer downlight, WET location (over a tub), 3000 K, remote box", 1200, 15),          # over each tub (owner, 21 Dec 2026)
         "FL": ("Bath fan / LED light combo (EF on the MB sheets)", 900, 15),
         "EX": ("LED wall light at the entrance, wet location, dusk-to-dawn", 800, 10)}
 MIRROR = (1600, 0.5)                    # LED mirror light; half counted (it faces the user, not the floor)
@@ -357,17 +359,20 @@ def light_room(fl, r):
     tall = fx_union(fl, TALL + ("counter",)) if k not in ("kitchen", "livkit") else fx_union(fl, ("ref", "range", "furn", "wh"))
     out = []
     if k in ("closet",): return []
-    if k == "bath":
+    if k == "bath":                                                                        # owner, 21 Dec 2026 ("dark, especially in the tub"): the fan / light
         f = next(f for f in mr.layout()["fans"] if f["fl"] == fl and f["room"].startswith(nm.split()[0]) and (f["room"] == nm or (fl == "B" and f["room"] == "Bath")))
-        L_ = [(f["p"][0], f["p"][1], FIXT["FL"][1])]
-        pts, v = pbp(fl, r, S, L_, credit=MIRROR[0] * MIRROR[1]); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=L_, note="one fan / light combo + the mirror (owner)")
-        return [(f["p"][0], f["p"][1], "FL", f["tag"])]
-    if k == "kitchen":                                                                     # cans over the counters + an even row down the aisle
-        cans = kitchen_cans(fl); z = (17.0, 7.6, 28.4, 12.2)                               # the aisle and the open part toward the hall
-        minpts = fx_union(fl, ("counter",)).buffer(.01)
-        Lx, pts, v = grid_search(fl, r, z, keep_out=fx_union(fl, ("ref", "range")).buffer(.6), fixed=tuple(cans), minpts=minpts, two_rows=False)
+        tubs = [t for t in fx_shapes(fl).get("tub", []) if t.intersection(S).area > 1.0]  # combo centred in the dry part, a wet-rated wafer centred over the tub
+        wet = [t.centroid for t in tubs]                                                   # (where the combo is over the tub, Apt B's bath 2: the wafer centred in the dry part)
+        if tubs and any(t.buffer(.1).contains(Point(f["p"])) for t in tubs): wet = [S.difference(unary_union(tubs)).centroid]
+        L_ = [(f["p"][0], f["p"][1], FIXT["FL"][1])] + [(round(c.x, 2), round(c.y, 2), FIXT["R6W"][1]) for c in wet]
+        pts, v = pbp(fl, r, S, L_, credit=MIRROR[0] * MIRROR[1]); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=L_, note="fan / light + wafer over the tub + mirror")
+        return [(f["p"][0], f["p"][1], "FL", f["tag"])] + [(x, y, "R6W", "WET") for x, y, _l in L_[1:]]
+    if k == "kitchen":                                                                     # owner, 21 Dec 2026: four, in a square, centred on the U's aisle.
+        minpts = fx_union(fl, ("counter",)).buffer(.01)                                    # Four 900 lm cans give the counters about 15 fc (target 30), so
+        cx, cy, s_ = 25.5, 9.94, 3.8                                                       # they are high-output (1,800 lm): counters about 31 avg, 23 min
+        Lx = [(cx + a * s_ / 2, cy + b * s_ / 2, FIXT["R6H"][1]) for b in (-1, 1) for a in (-1, 1)]
         pts, v = pbp(fl, r, S, Lx); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=Lx, minpts=minpts)
-        return [(x, y, "R6", "") for x, y, _l in Lx]
+        return [(x, y, "R6H", "") for x, y, _l in Lx]
     if k == "livkit":                                                                      # the basement: kitchen strip on the north wall + living
         rk = dict(r, kind="kitchen"); zk = (0.33, 14.78, 12.4, 20.4); cans = [(x, y, l) for x, y, l in kitchen_cans(fl)]
         minpts = fx_union(fl, ("counter",)).buffer(.01)
@@ -401,6 +406,10 @@ def light_room(fl, r):
         pts, v = pbp(fl, r, S, Lx); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=Lx)
         return [(x, y, "R4" if k == "laundry" else "R6", "") for x, y, _l in Lx]
     keep = tall.buffer(.3)
+    if k == "hall":                                                                        # owner, 21 Dec 2026: four in a square, not three in a row
+        Lx = [(16.6 + a * 1.3, 17.4 + b * 1.3, FIXT["R6"][1]) for b in (-1, 1) for a in (-1, 1)]
+        pts, v = pbp(fl, r, S, Lx); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=Lx)
+        return [(x, y, "R6", "") for x, y, _l in Lx]
     Lx, pts, v = grid_search(fl, r, zone, keep_out=keep, two_rows=k != "hall")
     pts, v = pbp(fl, r, S, Lx)
     for q in r["rects"][1:]:                                                            # the bedroom's leg / corner: a light of its own if dark
@@ -503,20 +512,21 @@ def flat_devices(fl):
     for p, n, keys, ck, tag in sw: dev(fl, "S", p, n, C(fl, ck), tag=tag, gang=len(keys), ctl=keys)
     # ---- alarms: each bedroom just inside its door (owner, 11 Dec 2026: 1-1/2 ft or more from a light, 3 ft from a register or a bath door),
     #      the hall outside them, the living room (each level)
-    for p in ((10.5, 19.2), (16.4, 22.3), (15.2, 18.8), (7.8, 7.2)): dev(fl, "SD", p, ckt=C(fl, "LT"))
+    for p in ((10.5, 19.2), (16.4, 22.3), (16.6, 17.0), (7.8, 7.2)): dev(fl, "SD", p, ckt=C(fl, "LT"))   # the hall's in its four lights' square (1.6 ft from each)
     # ---- receptacles
     for nm, ck in (("Bedroom 1", "BR1"), ("Bedroom 2", "BR2"), ("Living / dining", "LIV"), ("Hall", "LIV")):
         r = room(fl, nm); place_general(fl, r, C(fl, ck))
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
-    dev(fl, "R", (8.0, d.PC1[3]), (0, 1), C(fl, "BA1"), tag="GFCI")                          # bath 1: beside the basin, on the chase face
-    dev(fl, "R", (25.9, d.PC2[3]), (0, 1), C(fl, "BA2"), tag="GFCI")                         # bath 2: between the vanity and the toilet
+    # baths (owner, 21 Dec 2026): on the wall at the vanity's side, 48 in. to the centre (about 13 in. over the top), within 3 ft of the basin (210.52(D))
+    dev(fl, "R", (8.33, 16.15), (-1, 0), C(fl, "BA1"), tag="GFCI", z=4.0)                    # bath 1: the vanity's west side wall
+    dev(fl, "R", (23.52, 16.15), (1, 0), C(fl, "BA2"), tag="GFCI", z=4.0)                    # bath 2: right of the vanity, its east side wall
     dev(fl, "R", (21.3, 5.42), (0, 1), C(fl, "FR"), tag="REF")                               # behind the fridge, high
     dev(fl, "R", (29.4, 9.15), (-1, 0), C(fl, "DW"), tag="DW")                               # dishwasher: in the sink base beside it
     dev(fl, "J", (26.75, 6.4), (0, 0), C(fl, "HD"), tag="HOOD")                             # the hood, over the range
     dev(fl, "R", (25.85, 5.42 + .05), (0, 1), C(fl, "RNG"), tag="50A")                       # range: 50 A behind it, low
     dev(fl, "R", (25.0, 14.46), (0, -1), C(fl, "WSH"), tag="W")                              # washer, behind it
     dev(fl, "R", (27.6, 14.46), (0, -1), C(fl, "DRY"), tag="30A")                            # dryer, behind it
-    dev(fl, "R", (22.4, 14.78), (0, 1), C(fl, "MECH"), tag="MECH")                           # mech. closet, north wall by the heater: servicing (210.63)
+    dev(fl, "R", (20.6, 14.78), (0, 1), C(fl, "MECH"), tag="MECH", z=1.5)                    # mech. closet, north wall by its doors, clear of the heater (owner, 21 Dec 2026: was behind it): servicing (210.63), a leak alarm
     dev(fl, "J", mr.WH_JBOX, (0, 0), C(fl, "WH"), tag="WH")                                  # the water heater, hard-wired: 240 V junction box on its top
     dev(fl, "J", (20.38, 18.9), (1, 0), C(fl, "AH"), tag="AH")                               # the air handler: 240 V to its disconnect (built in / its heat kit's breaker)
     # ---- outdoors (NEC 210.52(E); the back one also serves the heat pumps, 210.63)
@@ -526,7 +536,7 @@ def flat_devices(fl):
         dev(fl, "WP", (5.0, -0.1), (0, -1), C(fl, "EXT"), tag="WP")                            # on the deck
     # ---- low voltage
     dev(fl, "DB", (18.65, 19.78), (0, -1), C(fl, "LT"), tag="CH")                            # chime: hall's north wall
-    dev(fl, "BTN", (-0.1, 14.05) if one else (12.0, -0.1), (-1, 0) if one else (0, -1), C(fl, "LT"))
+    dev(fl, "BTN", (-0.1, 11.28) if one else (12.0, -0.1), (-1, 0) if one else (0, -1), C(fl, "LT"))                # the bell button outside, on the latch-side casing (clear of B-3's post)
     for p, n in (((6.3, 29.62), (0, -1)), ((21.0, 29.62), (0, -1)), ((0.33, 1.6), (1, 0))):
         dev(fl, "DATA", p, n)
     dev(fl, "NET", (19.45, 19.78) if one else (0.33, 6.6), (0, -1) if one else (1, 0))       # network box near the panel
@@ -539,7 +549,9 @@ SWITCHES = {
     # entrance 3-gang (tour QC 20 Dec 2026: at 0.33 ft from the jamb its plate hit the 2-1/4 in. casing): only 5-1/4 in. of wall between the casing and
     # bath 1's wall, too little for a 3-gang plate (5-3/4 in.), so it goes round the corner on bath 1's living-room face, just past the tub valve's
     # 14 in. access panel (plate 1-1/2 in. clear of its frame), 2.3 ft from the latch jamb, outside the door's swing
-    "1": [((2.6, 14.453), (0, -1), ["living", "dining", "EX"], "LT", ""),                    # at the entrance, latch side (the door hinges south)
+    # owner, 21 Dec 2026: the entrance door now hinges on its south jamb, so its 3-gang moves to the latch (north) side on the east wall, 12 in. off the
+    # jamb: past the casing and clear of beam B-3's post in that wall (y 10.8)
+    "1": [((0.33, 10.25), (1, 0), ["living", "dining", "EX"], "LT", ""),                    # at the entrance, latch side (the door hinges south)
           ((19.31, 4.4), (-1, 0), ["kitchen"], "LT", ""),                                  # the fridge wall's living-room face, at the kitchen
           ((11.85, 14.45), (0, -1), ["hall"], "LT", ""),                                   # living-room face beside the hall's mouth, clear of B-1's post
           ((12.4, 16.4), (-1, 0), ["bedroom 1"], "LT1", ""),                                # inside bedroom 1, latch side of its door
@@ -568,7 +580,7 @@ def basement_devices(fl):
     place_general(fl, room(fl, "Living / kitchen"), C(fl, "LIV"))
     place_general(fl, room(fl, "Bedroom"), C(fl, "BR"))
     place_counters(fl, [C(fl, "CT1"), C(fl, "CT2")])
-    dev(fl, "R", (25.82, 14.793), (0, 1), C(fl, "BA"), tag="GFCI")                           # bath: between the vanity and the toilet
+    dev(fl, "R", (23.1, 16.05), (1, 0), C(fl, "BA"), tag="GFCI", z=4.0)                      # bath: right of the vanity, its east side wall, 48 in. up (owner, 21 Dec 2026)
     dev(fl, "R", (12.73, 23.45), (1, 0), C(fl, "LIV"))                                        # storage: one on its east wall, south of the door (not a habitable room: 210.52(A) does not ask more)
     dev(fl, "R", (11.0, 14.793), (0, 1), C(fl, "FR"), tag="REF")
     dev(fl, "R", (8.65, 14.793), (0, 1), C(fl, "RNG"), tag="50A")

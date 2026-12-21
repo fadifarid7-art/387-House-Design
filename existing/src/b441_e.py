@@ -74,7 +74,8 @@ def symd(x):
         elif x["tag"] in ("50A", "30A"): s.update(k="Q", lab=x["tag"])
         else: s.update(k="R")
     elif k in ("G", "WP", "J", "EX", "M"): s.update(k=k)
-    elif k in ("R6", "R4"): s.update(k="R6")
+    elif k in ("R6", "R4", "R6H"): s.update(k="R6")
+    elif k == "R6W": s.update(k="R6W")                                                    # the wafer over a tub: "WET" beside it
     elif k == "FL": s.update(k="F")
     elif k == "SD": s.update(k="SC")
     elif k == "DB": s.update(k="CH")
@@ -93,7 +94,7 @@ def symd(x):
     return s
 
 
-LIGHT_K = {"R6", "R4", "FL", "M", "EX", "SD", "FAN", "S"}
+LIGHT_K = {"R6", "R4", "R6H", "R6W", "FL", "M", "EX", "SD", "FAN", "S"}
 POWER_K = {"R", "G", "WP", "J", "DATA", "NET", "DB", "BTN"}
 
 
@@ -190,7 +191,7 @@ def legs(ax, fl):
             "1": {"living": "Living / dining", "dining": "Living / dining", "kitchen": "Kitchen", "hall": "Hall", "bedroom 1": "Bedroom 1", "bath 1": "Bath 1",
                   "bedroom 2": "Bedroom 2", "bath 2": "Bath 2", "mech": "Mech. closet"}}
     word["2"] = word["1"]; shapes = []
-    lights = [x for x in ed.DEV[fl] if x["k"] in ("R6", "R4", "FL", "EX")]
+    lights = [x for x in ed.DEV[fl] if x["k"] in ("R6", "R4", "R6H", "R6W", "FL", "EX")]
     for s in [x for x in ed.DEV[fl] if x["k"] == "S"]:
         a = (s["p"][0] + s["n"][0] * .55, s["p"][1] + s["n"][1] * .55); done = set()
         for w in s["ctl"]:
@@ -229,7 +230,7 @@ def legend_block(bg, keys, x=9.85, y=9.85, title="LEGEND", over=None):
 LEG = list(e3.LEG)
 OVER = {"R": "Duplex receptacle, 15 or 20 A, tamper-resistant", "D": "Dedicated receptacle: REF, DW, W; MC = mech. closet", "P": "Panelboard (EB-005 to 007)",
         "T": "Data / TV outlet (Cat 6 + RG6)", "N": "Network box beside each panel", "CH": "Doorbell chime", "PB": "Doorbell button, outside the entrance",
-        "TR": "Doorbell transformer, 16 V, beside the panel", "S": "Switch (two gangs in a bath: light, fan)", "R6": "Recessed LED downlight, 4 or 6 in.",
+        "TR": "Doorbell transformer, 16 V, beside the panel", "S": "Switch (two gangs in a bath: light, fan)", "R6": "Recessed LED downlight, 4 or 6 in.\n(kitchens: four high-output, 1,800 lm)", "R6W": "Wafer downlight, wet location, over each tub",
         "F": "Bath fan / LED light combo (EF on the MB sheets)", "M": "LED mirror, anti-fog, on the bath's lighting", "EX": "Outdoor wall light at the entrance",
         "SC": "Smoke / CO alarm, hardwired, interconnected\nwithin the apartment", "hr": "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral",
         "fd": "Feeder (EB-004, EB-008), on the ceiling", "fdu": "Feeder turning up (old chimney's place)", "WP": "Outdoor receptacle, GFCI, in-use cover",
@@ -337,18 +338,18 @@ def calc_sheet(pdf, fl):
     number = "EB-30" + {"B": "1", "1": "2", "2": "3"}[fl]; title = LVNAME[fl] + ": lighting calculation"
     notes = [("Method", ["Point by point on a 2 ft grid (1 ft in", "small rooms), 6 in. in from the walls,", "at the work plane: 2.5 ft living and", "bedrooms, 3.0 ft kitchens, the floor in",
                          "halls. Direct light (inverse square, cos)", "+ the room's interreflected light.", f"LLF {ed.LLF:g}; reflectances {ed.REFL['ceiling']:g} / {ed.REFL['wall']:g} / {ed.REFL['floor']:g}."]),
-             ("Targets (fc)", ["Living, bedrooms, halls: 15 avg, 10 min.", "Kitchens: 30 avg on the counters, 20", "min. Baths: one fan / light + mirror", "(owner). Avg / min no more than 3."])]
+             ("Targets (fc)", ["Living, bedrooms, halls: 15 avg, 10 min.", "Kitchens: 30 avg on the counters, 20", "min. Baths: 20 avg (fan / light, wafer", "over the tub, mirror). Avg / min 3 max."])]
     fig, bg, ax, hard = plan_frame(fl, number, title, notes)
     for t in [t for t in ax.texts if t.get_text().endswith(" beam")]: t.remove()      # the beams' lines stay; their tags are on EB-10x (the values need the room)
     m.head(bg, title, "Footcandles at each calculation point (maintained). Circles: the lights of EB-10x. Statistics by room.")
     for x in ed.DEV[fl]:
-        if x["k"] in ("R6", "R4", "FL"): ax.add_patch(Circle(x["p"], .25, fc="white", ec=FD, lw=.6, zorder=12))
+        if x["k"] in ("R6", "R4", "R6H", "R6W", "FL"): ax.add_patch(Circle(x["p"], .25, fc="white", ec=FD, lw=.6, zorder=12))
     texts = []
     for (lv, nm), r in ed.LIGHT_RESULTS.items():
         if lv != fl: continue
         for (px, py), v in zip(r["pts"], r["v"]):
             ax.text(px, py, f"{v:.0f}", fontsize=2.9, color="#444", ha="center", va="center", zorder=11); texts.append(box(px - .35, py - .2, px + .35, py + .2))
-    P = m.Placer(fig, ax, hard + [Point(x["p"]).buffer(.35) for x in ed.DEV[fl] if x["k"] in ("R6", "R4", "FL")])
+    P = m.Placer(fig, ax, hard + [Point(x["p"]).buffer(.35) for x in ed.DEV[fl] if x["k"] in ("R6", "R4", "R6H", "R6W", "FL")])
     for (lv, nm), r in ed.LIGHT_RESULTS.items():
         if lv != fl: continue
         s = ed.stats(r["v"]); rr = ed.room(fl, nm); S = ed.shape(rr)
@@ -379,8 +380,8 @@ GEN = ["Scope: full gut. Every panel, circuit, box, device, fixture and the serv
        "near mid-depth, 2 in. or more from the joist's top, bottom and any other hole, no bigger than 1/3 of its depth (IRC R502.8.1; 300.4(A)(1)'s 1-1/4 in. "
        "follows), a few cables per hole; never on the joists' bottom edges. Measure the joists first: the limits scale with the depth. Lights and alarms on boxes in "
        "flat 2x blocking between the joists. Everything sprayed with the ceiling (finishes CL-3).",
-       "Lighting: recessed LED downlights only, plain switches, no closet lights, one fan / light combo per bath plus an LED mirror (the owner's choices at 390, carried over: the 441 "
-       "owner to confirm). Every room checked point by point (EB-003, EB-301 to 303).",
+       "Lighting: recessed LED downlights only, plain switches, no closet lights, one fan / light combo per bath, centred in its dry part, a wet-rated wafer over each tub and an LED mirror (owner, 21 Dec 2026); "
+       "the kitchens' four cans high-output. Every room checked point by point (EB-003, EB-301 to 303).",
        "Switches on the latch side of the door, never in a swing or behind an open door (checked against every door). Receptacles placed by the 6 ft rule along each wall space and "
        "every 4 ft along the counters (checked).",
        "Outdoors: GFCI receptacles in in-use covers, front and back of Apt A at grade and on Apt B's deck (210.52(E)); the back one also serves the heat pumps (210.63). 390 had these "
@@ -402,7 +403,7 @@ def notes_sheet(pdf):
     sw_ok = switch_check()
     notes = [("Read with", ["EB-002 loads, EB-004 riser, EB-005 to", "007 panels, EB-008 feeders. Plans:", "EB-101 to 113. Layout D-101 to D-103;", "mechanical MB set; plumbing PB set."]),
              ("Owner's decisions", ["2 units (IRC). Electric ranges, dryers", "and water heaters. SP-B: the basement's", "own panel. All-electric: heat pumps in", "the notch, air handlers in the closets."]),
-             ("Owner to confirm", ["390's choices carried over: recessed", "lights only, no closet lights, plain", "switches, one fan / light per bath."]),
+             ("Owner to confirm", ["Recessed lights only, no closet lights,", "plain switches; kitchens: four high-", "output cans; baths: fan / light + a wet", "wafer over the tub (21 Dec 2026)."]),
              ("Utility and city", ["The new meter socket where the old one", "is (the utility). The available fault current", "(EB-008). Outdoor receptacles drawn", "as code requires (390's waiver does", "not carry over)."])]
     fig, bg = sheet("EB-001", "Electrical notes and legend", "Front building · both apartments", notes, scale="Not to scale · on 11 x 17")
     m.head(bg, "Electrical general notes, legend and checks")
@@ -413,7 +414,7 @@ def notes_sheet(pdf):
         y -= .125 * len(m.wrap(t, 190)) + .06
     y -= .1
     yl = legend_block(bg, None, x=.85, y=y, title="SYMBOLS", over=OVER) if False else None
-    keys = ["R", "G", "WP", "D", "Q", "J", "X", "P", "N", "T", "PB", "CH", "S", "R6", "F", "M", "EX", "SC", "ckt", "leg", "hr", "fd", "fdu", "ac"]
+    keys = ["R", "G", "WP", "D", "Q", "J", "X", "P", "N", "T", "PB", "CH", "S", "R6", "R6W", "F", "M", "EX", "SC", "ckt", "leg", "hr", "fd", "fdu", "ac"]
     half = keys[:13], keys[13:]
     bg.text(.72, y, "SYMBOLS", fontsize=6.6, fontweight="bold", color=INK, va="center")
     for j, ks in enumerate(half): e3.legend(bg, .85 + j * 4.3, y - .3, fs=5.0, rh=.17, keys=set(ks), gf=False, over=OVER)
@@ -529,14 +530,15 @@ def loads_sheet(pdf):
 # ---------------------------------------------------------------------------------------------- EB-003 lighting summary
 def lighting_sheet(pdf):
     notes = [("Fixtures", [f"R6: {ed.FIXT['R6'][0]},", f"{ed.FIXT['R6'][1]} lm, {ed.FIXT['R6'][2]} W. R4: {ed.FIXT['R4'][1]} lm, {ed.FIXT['R4'][2]} W.",
+                           f"Kitchens: four R6 HIGH OUTPUT, {ed.FIXT['R6H'][1]:,} lm,", f"{ed.FIXT['R6H'][2]} W. Over each tub: a wet-rated", f"wafer, {ed.FIXT['R6W'][1]:,} lm, {ed.FIXT['R6W'][2]} W.",
                            f"Bath fan / light: {ed.FIXT['FL'][1]} lm. Mirror:", f"{ed.MIRROR[0]:,} lm, half counted."]),
-             ("Targets", ["As 390 (IES residential): living,", "bedrooms, halls 15 fc avg, 10 min;", "kitchens 30 avg on the counters,", "20 min; baths: owner's one fan / light."])]
+             ("Targets", ["As 390 (IES residential): living,", "bedrooms, halls 15 fc avg, 10 min;", "kitchens 30 avg on the counters,", "20 min; baths 20 avg (owner, 21 Dec)."])]
     fig, bg = sheet("EB-003", "Lighting summary", "Front building · every room", notes, scale="Not to scale · on 11 x 17")
     m.head(bg, "Lighting summary: every room, point by point (EB-301 to 303)")
     rows = [["Level", "Room", "Lights", "Lumens", "Area sf", "Target avg / min", "Avg", "Min", "Max", "Avg / min", "Watts", "W / sf", "Note"]]
     for (fl, nm), r in ed.LIGHT_RESULTS.items():
         rr = ed.room(fl, nm); k = rr["kind"]; E, mn, _ = ed.TARGET[k]; s = ed.stats(r["v"]); A = ed.shape(rr).area
-        lm = sum(l for _x, _y, l in r["lights"]); W = sum({900: 12, 650: 9}.get(l, 15) for _x, _y, l in r["lights"])
+        lm = sum(l for _x, _y, l in r["lights"]); W = sum({900: 12, 650: 9, 1800: 22, 1200: 15}.get(l, 15) for _x, _y, l in r["lights"])
         note = r.get("note", "")
         if r.get("minpts") is not None:
             cv = [v for p, v in zip(r["pts"], r["v"]) if r["minpts"].contains(Point(p))]; note = f"counters avg {np.mean(cv):.0f}, min {min(cv):.0f}"
@@ -544,8 +546,8 @@ def lighting_sheet(pdf):
                      f"{s['avgmin']:.1f}", f"{W}", f"{W / A:.2f}", note])
     y = rtable(bg, .7, 9.85, [1.1, 1.4, .5, .65, .6, 1.0, .5, .5, .5, .65, .55, .55, 2.6], rows, fs=5.0, rh=.16, title="LIGHTING BY ROOM (maintained footcandles)") - .2
     for t in ["Footcandles maintained (LLF 0.80). The grid and method are on EB-301 to 303; the light positions on EB-101 to 103.",
-              "Kitchens: cans 2 ft out from the wall over each counter's front edge (in front of the wall cabinets), 4.5 ft apart or less, plus the aisle.",
-              "Baths: one fan / light combo and the mirror (the owner's choice at 390): about 10 fc. Add a second can if the owner wants 20 fc."]:
+              "Kitchens (owner, 21 Dec 2026): four high-output cans in a square on the aisle; four standard 900 lm cans would give the counters only about 15 fc.",
+              "Baths (owner, 21 Dec 2026: too dark): the fan / light centred in the dry part, a wet-rated wafer centred over the tub, and the mirror: about 20 fc."]:
         bg.text(.7, y, t, fontsize=5.2, color=INK, va="center"); y -= .15
     save(fig, "EB-003", pdf)
 
