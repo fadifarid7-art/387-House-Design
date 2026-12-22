@@ -8,3 +8,12 @@ existing/drawings/_a_test.pdf
 
 # downloaded scanned textures (CC0, re-fetch with existing/src/fetch_assets.py)
 existing/tour/assets/tex/
+
+# lighting-check pictures and depth / normal maps (render_panos.py --lighting / photo mode); the photos in the same folder stay tracked
+existing/tour/img/*_night.jpg
+existing/tour/img/*_night_s.jpg
+existing/tour/img/*_fc.jpg
+existing/tour/img/*_fc_s.jpg
+existing/tour/img/*_depth.png
+existing/tour/img/*_normal.png
+existing/tour/img/lighting.json

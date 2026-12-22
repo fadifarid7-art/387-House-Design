@@ -30,28 +30,19 @@ def points_441():
     if not any(ed.DEV.values()): ed.build()
     out = []
     for (fl, nm), res in sorted(ed.LIGHT_RESULTS.items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
-        r = next((r_ for r_ in ed.rooms(fl) if r_["name"] == nm), None) if hasattr(ed, "rooms") else None
-        kind = (r or {}).get("kind")
-        if kind is None:
-            for r_ in _rooms441(ed, fl):
-                if r_["name"] == nm: kind = r_["kind"]
+        r = next((r_ for r_ in ed.ROOMS[fl] if r_["name"] == nm), {}); kind = r.get("kind")
         wp = ed.TARGET[kind][2] if kind in ed.TARGET else 2.5
         mp = res.get("minpts")
         pts = [dict(x=round(p[0], 3), y=round(p[1], 3), v=round(float(v), 2), counter=bool(mp is not None and mp.contains(Point(p)))) for p, v in zip(res["pts"], res["v"])]
+        if kind == "livkit":                         # the basement's kitchen strip: its counter points at counter height (3.0 ft), not the room's 2.5
+            for q in pts:
+                if q["counter"]: q["wp"] = 3.0
         out.append(dict(b="441", level=LVL441[str(fl)], fl=str(fl), room=nm, kind=kind, wp=wp, target=list(ed.TARGET.get(kind, (0, 0, 0))[:2]), pts=pts,
                         lights=[[round(x, 3), round(y, 3), l] for x, y, l in res["lights"]]))
     cans = {}
     for fl in ("B", "1", "2"):
         cans[str(LVL441[fl])] = [[round(float(x["p"][0]), 2), round(float(x["p"][1]), 2), x["k"]] for x in ed.DEV[fl] if x["k"] in ("R6", "R4", "R6H", "R6W", "FL")]
     return out, cans
-
-
-def _rooms441(ed, fl):
-    for name in ("ROOMS", "rooms_of"):
-        o = getattr(ed, name, None)
-        if callable(o): return o(fl)
-    import b441_mq as mq
-    return mq.layout(fl)["rooms"]
 
 
 def points_390():
@@ -235,17 +226,17 @@ def cmd_measure(a):
         for r in rs:
             for i, p in enumerate(r["pts"]):
                 x, y = p["x"], p["y"]; why = None
-                z = r["wp"] + (p.get("zs") or 0.0)
-                if r.get("stair") or r["wp"] == 0:
-                    zh, ob = _ray_down(scene, dg, x, y, z + 6.0 if r.get("stair") else 4.0, -12.0)
+                wp = p.get("wp", r["wp"]); z = wp + (p.get("zs") or 0.0)
+                if r.get("stair") or wp == 0:
+                    zh, ob = _ray_down(scene, dg, x, y, z + 1.0 if r.get("stair") else 4.0, -12.0)
                     if zh is None: why = "no floor"
-                    else: z = zh + r["wp"] + 0.01
+                    else: z = zh + wp + 0.01
                 else:
                     ins, nm = _inside(scene, dg, x, y, z)
                     if ins:
                         zt, ob = _ray_down(scene, dg, x, y, z + 0.45, z - 0.05)
-                        top_ok = zt is not None and zt > z and not _inside(scene, dg, x, y, zt + 0.01)[0]
-                        if top_ok and zt - z < 0.4: z = zt + 0.01
+                        top_ok = zt is not None and zt >= z - 0.05 and not _inside(scene, dg, x, y, zt + 0.01)[0]
+                        if top_ok and zt - z < 0.4: z = max(z, zt) + 0.01             # on a counter top (at or just over the work plane)
                         else: why = "inside %s" % (nm or "?")
                     if why is None and any(b[0] < x < b[2] and b[1] < y < b[3] for b in ranges): why = "on the cooktop under the microwave"
                 probes.append(dict(room=_rid(r), i=i, x=x, y=y, z=round(z, 3), sheet=p["v"], counter=p.get("counter", False), skip=why))
@@ -268,6 +259,7 @@ def cmd_measure(a):
         scene.render.resolution_x, scene.render.resolution_y = W, H; scene.cycles.filter_width = 0.01
         t1 = time.time(); im = pl.render_exr(scene, os.path.join(SCR, "measure_%s_%d.exr" % (bid, li)))
         fcm = pl.to_fc(pl.luminance(im[..., :3]))
+        lights = [(ob.matrix_world.translation / F, -ob.matrix_world.col[2].xyz.normalized(), ob.data) for ob in scene.objects if ob.type == "LIGHT"]
         S = max(x1 - x0, y1 - y0)
         for p in probes:
             if p["skip"]: continue
@@ -278,11 +270,33 @@ def cmd_measure(a):
             ii, jj = int(round(cx)), int(round(cy)); k = max(1, int(rpx))
             win = fcm[max(0, jj - k):jj + k + 1, max(0, ii - k):ii + k + 1]
             p["cycles"] = round(float(win.mean()), 2) if win.size else None
+            if a.direct: p["model_direct"] = round(_direct(lights, p, scene, dg), 2)
         prev["%s_%d" % (bid, li)] = dict(probes=probes, seconds=round(time.time() - t1, 1), build=round(t1 - t0, 1), samples=a.samples, stack=stack,
                                           cans=("sheet" if "cans_override" in opts else "data"))
         json.dump(prev, open(out, "w"), indent=0)
         print("level %s_%d: %d probes (%d left out), render %.0fs" % (bid, li, len(probes), sum(1 for p in probes if p["skip"]), time.time() - t1), flush=True)
         _table(prev, rooms)
+
+
+def _direct(lights, p, scene=None, dg=None):
+    """The sheets' direct term from the scene's own lights (no shadows): Lambertian disks / squares / panels lm / pi cos(e) cos(i) / d^2,
+    the wall spot lm / 2 pi cos(i) / d^2 on its front half; maintained (x LLF)."""
+    import numpy as np
+    import pano_light as pl
+    P = np.array([p["x"], p["y"], p["z"]]); e = 0.0
+    for c, n, li in lights:
+        v = P - np.array(c[:]); d = float(np.linalg.norm(v)); v /= d; n = np.array(n[:])
+        ce = float(v @ n); ci = float(-v[2])                         # emission angle; incidence on the level probe (normal +z)
+        if ce <= 0 or ci <= 0: continue
+        if scene is not None:                                          # a clear line of sight to the light's centre
+            from mathutils import Vector
+            o = Vector((p["x"], p["y"], p["z"] + 0.02)) * F; dv = (Vector(c[:]) * F - o)
+            hit, loc, *_r = scene.ray_cast(dg, o, dv.normalized(), distance=dv.length - 0.01)
+            if hit: continue
+        if li.type == "AREA": e += li.energy * pl.LM_PER_W / math.pi * ce * ci / (d * F) ** 2
+        elif li.type == "SPOT": e += li.energy * pl.LM_PER_W / (4 * math.pi) * ci / (d * F) ** 2
+        elif li.type == "POINT": e += li.energy * pl.LM_PER_W / (4 * math.pi) * ci / (d * F) ** 2
+    return e / pl.LUX_PER_FC * pl.LLF
 
 
 def _stack_for(tour, bid, li):
@@ -311,6 +325,10 @@ def _table(M, rooms=None):
         cs = ("%5.1f / %5.1f" % (np.mean([p["sheet"] for p in cn]), min(p["sheet"] for p in cn))) if cn else ""
         cc = ("%5.1f / %5.1f" % (np.mean([p["cycles"] for p in cn]), min(p["cycles"] for p in cn))) if cn else ""
         t = tg.get(k, {}).get("target")
+        dm = [p for p in ok if p.get("model_direct")]
+        if dm:
+            rt = np.array([p["cycles"] / p["model_direct"] for p in dm])
+            print("   direct: cycles / unshadowed model  median %.3f  p90 %.3f  max %.3f" % (np.median(rt), np.percentile(rt, 90), rt.max()))
         print("%-26s %4d  %5.1f / %5.1f  %5.1f / %5.1f  %13s  %13s  %d %s" % (k, len(ok), sv.mean(), sv.min(), cv.mean(), cv.min(), cs, cc, len(ps) - len(ok), ("target %s" % t) if t else ""))
 
 

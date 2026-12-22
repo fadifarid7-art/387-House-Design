@@ -44,6 +44,13 @@ canvas{display:block}
 #info p,#info li{margin:6px 0}
 #info ul{padding-left:18px;margin:6px 0}
 #info .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+#modes{display:none;align-self:center;max-width:100%}
+#modes button[disabled]{opacity:.4;cursor:default}
+#fcleg{display:none;align-self:center;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:var(--shadow);font-size:12px;max-width:100%;box-sizing:border-box;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#fcleg .t{color:var(--mut);margin-bottom:4px;text-align:center}
+#fcleg .b{display:flex;gap:2px}
+#fcleg .b span{flex:1;min-width:38px;text-align:center;white-space:nowrap}
+#fcleg .b i{display:block;height:10px;border-radius:3px;margin-bottom:2px}
 #info button{margin-top:10px;font:inherit;min-height:42px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-fg);font-weight:600;cursor:pointer}
 </style>
 <div id="app"></div>
@@ -55,6 +62,8 @@ canvas{display:block}
 <div class="ui" id="bot">
   <div id="hint">Drag to look around &middot; tap a white circle to move</div>
   <div id="where" aria-live="polite"></div>
+  <div id="fcleg" aria-label="Light level colours"></div>
+  <div class="seg" id="modes" role="group" aria-label="Picture"><button data-m="photo" aria-pressed="true">Photo</button><button data-m="night" aria-pressed="false">Night</button><button data-m="fc" aria-pressed="false">Light levels</button></div>
   <div id="rooms" aria-label="Rooms on this floor"></div>
 </div>
 <div id="info"><div class="card" role="dialog" aria-label="About this tour"><h2>About this tour</h2>
@@ -64,6 +73,7 @@ canvas{display:block}
 <li><span class="sw" style="background:#7f858c"></span>Grey cabinets with <span class="sw" style="background:#fafaf8"></span>white counters.</li></ul>
 <p><b>Drawn from the plans:</b> wall positions, door and window openings, door swings, fixtures, counters, appliances, beds, stairs.</p>
 <p><b>Assumed for looks:</b> furniture, rugs, art, lamps, window shades and curtains, switch and outlet positions, cabinet box sizes and door splits, trim and door styles, hardware, and everything outside the windows (neighbouring houses, trees, hedges, street).</p>
+<p id="iLight" hidden><b>Night and Light levels</b> (where offered): the same view lit only by the light fixtures on the electrical drawings, at the lumens of their schedule (recessed cans, bath fan / lights, LED mirrors, wall lights; no lamps, no daylight), path-traced from measured photometry. <b>Night</b> shows how it looks; <b>Light levels</b> colours every surface by the light falling on it in maintained foot-candles (lumens &times; 0.80, as the lighting sheets): floors and counters show the light on them, walls the light on the wall. The targets on the sheets are about 15&ndash;20 fc in living rooms, bedrooms and halls, 30 on kitchen counters.</p>
 <p>Inside doors are shown open, outside doors closed. Pick a house and a floor with the buttons at the top, a room with the row at the bottom, or tap the small plan. On the plan, the top of the picture is south, the same way round as the drawing sheets.</p>
 <button id="iClose">Close</button></div></div>
 <div id="load"><div style="font-weight:600;color:var(--fg)">Loading the tour&hellip;</div><div id="lmsg">Getting the first room</div></div>
@@ -72,7 +82,7 @@ canvas{display:block}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 function el(t,a,txt){var e=document.createElement(t);for(var k in (a||{}))e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
-var TOUR=null,NODE={},S={node:null,yaw:0,pitch:-.2,fov:78,busy:false,gyro:false};
+var TOUR=null,NODE={},S={node:null,yaw:0,pitch:-.2,fov:78,busy:false,gyro:false,mode:"photo"},LIGHT=null;
 var renderer,scene,camera,sphA,sphB,texCache={},EYE=5.4;
 var D2R=Math.PI/180;
 
@@ -90,7 +100,21 @@ function loadTex(url){ // promise of a texture; cached
   if(texCache[url])return texCache[url];
   texCache[url]=new Promise(function(res,rej){new THREE.TextureLoader().load(url,function(t){t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;res(t)},undefined,function(){delete texCache[url];rej(new Error("could not load "+url))})});
   return texCache[url]}
-function preload(n){n.links.forEach(function(id){var m=NODE[id];if(m)loadTex(m.preview).catch(function(){})})}
+// ---- picture modes: photo, or the lighting check's night / light-level pictures (img/lighting.json lists the views that have them)
+function hasLight(n,m){return !!(LIGHT&&LIGHT.nodes&&LIGHT.nodes[n.id]&&LIGHT.nodes[n.id][m])}
+function modeOf(n){return S.mode!=="photo"&&hasLight(n,S.mode)?S.mode:"photo"}
+function imgOf(n){var m=modeOf(n);return m==="photo"?n.img:LIGHT.nodes[n.id][m]}
+function previewOf(n){var m=modeOf(n);return m==="photo"?n.preview:LIGHT.nodes[n.id][m].replace(/\.jpg$/,"_s.jpg")}
+function setMode(m){if(m===S.mode)return;S.mode=m;if(S.node)go(S.node.id,{face:false,keep:true})}
+function modeUI(){
+  var box=$("#modes");if(!LIGHT){box.style.display="none";$("#fcleg").style.display="none";return}
+  box.style.display="flex";var n=S.node,eff=modeOf(n);
+  Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){var m=b.getAttribute("data-m"),ok=m==="photo"||hasLight(n,m);
+    b.disabled=!ok;b.title=ok?"":"No lighting pictures for this view yet";b.setAttribute("aria-pressed",m===eff?"true":"false")});
+  $("#fcleg").style.display=eff==="fc"?"block":"none"}
+function buildLegend(L){var g=$("#fcleg"),b=el("div",{"class":"b"});g.textContent="";g.appendChild(el("div",{"class":"t"},"Foot-candles, maintained (\u00d70.80)"));
+  L.bands.forEach(function(v,i){var s=el("span"),c=el("i");c.style.background=L.colors[i];s.appendChild(c);s.appendChild(document.createTextNode(i<L.bands.length-1?v+"\u2013"+L.bands[i+1]:v+"+"));b.appendChild(s)});g.appendChild(b)}
+function preload(n){n.links.forEach(function(id){var m=NODE[id];if(m)loadTex(previewOf(m)).catch(function(){})})}
 
 function init(){
   renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
@@ -108,10 +132,11 @@ var seq=0;
 function go(id,opt){
   var n=NODE[id];if(!n)return;opt=opt||{};
   var from=S.node,my=++seq;S.busy=true;
-  if(opt.face===false&&n.view!=null){S.yaw=n.view*D2R;S.yawTarget=null}
+  if(opt.face===false&&n.view!=null&&!opt.keep){S.yaw=n.view*D2R;S.yawTarget=null}
   if(from&&opt.face!==false&&from.building===n.building&&from.level===n.level){ // keep walking direction: face the way we moved
     var dx=n.pos[0]-from.pos[0],dy=n.pos[1]-from.pos[1];if(opt.turn)S.yawTarget=Math.atan2(dx,dy)}
-  loadTex(n.preview).then(function(t){
+  var pv=previewOf(n),full=imgOf(n);
+  loadTex(pv).then(function(t){
     if(my!==seq)return;
     sphB.material.map=t;sphB.material.opacity=0;sphB.material.needsUpdate=true;sphB.visible=true;
     var t0=performance.now(),dur=from?420:1,f0=S.fov;
@@ -123,7 +148,7 @@ function go(id,opt){
       if(k<1){requestAnimationFrame(step);return}
       var tmp=sphA;sphA=sphB;sphB=tmp;sphA.renderOrder=1;sphB.renderOrder=2;sphB.visible=false;sphA.material.opacity=1;S.fovFx=0;S.busy=false;dirty=true;
       $("#load").classList.add("off");
-      loadTex(n.img).then(function(full){if(S.node===n&&my===seq){sphA.material.map=full;sphA.material.needsUpdate=true;dirty=true}}).catch(function(){});
+      loadTex(full).then(function(ft){if(S.node===n&&my===seq){sphA.material.map=ft;sphA.material.needsUpdate=true;dirty=true}}).catch(function(){});
       preload(n);
     })();
   }).catch(function(e){if(my!==seq)return;S.busy=false;$("#lmsg").textContent="This picture is not ready yet: "+n.name;setTimeout(function(){$("#load").classList.add("off")},1400);if(!S.node){S.node=n;buildUI()}});
@@ -138,6 +163,7 @@ function buildUI(){
   var ll=$("#lvl");ll.textContent="";b.levels.forEach(function(L){var q=el("button",{"aria-pressed":L.index===n.level?"true":"false","title":L.sub||""},L.label);q.onclick=function(){if(L.index!==S.node.level)go(L.start,{face:false})};ll.appendChild(q)});
   var rr=$("#rooms");rr.textContent="";lv.nodes.forEach(function(id){var m=NODE[id],c=el("button",{"class":"chip"+(id===n.id?" on":"")},m.name);c.onclick=function(){if(id!==S.node.id)go(id,{face:false})};rr.appendChild(c);if(id===n.id)setTimeout(function(){try{c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},30)});
   $("#where").textContent=n.name;
+  modeUI();
   buildSpots();drawMap();dirty=true}
 var spots=[];
 function buildSpots(){
@@ -205,6 +231,7 @@ function bindInput(){
   $("#bInfo").onclick=function(){$("#info").classList.add("on")};$("#iClose").onclick=function(){$("#info").classList.remove("on")};
   $("#info").addEventListener("click",function(e){if(e.target===e.currentTarget)e.currentTarget.classList.remove("on")});
   $("#bGyro").onclick=toggleGyro;
+  Array.prototype.forEach.call($("#modes").querySelectorAll("button"),function(b){b.onclick=function(ev){ev.stopPropagation();if(!b.disabled)setMode(b.getAttribute("data-m"))}});
 }
 function setFov(f){S.fov=Math.max(35,Math.min(100,f));dirty=true}
 function hideHint(){var h=$("#hint");if(h){h.style.opacity="0";setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},700)}}
@@ -241,4 +268,6 @@ function start(t){
   window.TOURAPI={state:S,go:go,nodes:NODE,project:function(x,y,z){var v=new THREE.Vector3(x-S.node.pos[0],(z||0)-EYE,-(y-S.node.pos[1])).project(camera);return[(v.x*.5+.5)*window.innerWidth,(-v.y*.5+.5)*window.innerHeight,v.z]}};
 }
 fetch("tour.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(function(e){$("#lmsg").textContent="The tour data could not be loaded."});
+fetch("img/lighting.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(L){   // optional: render_panos.py --lighting writes it
+  if(!L||!L.nodes||!Object.keys(L.nodes).length)return;LIGHT=L;if(L.legend)buildLegend(L.legend);$("#iLight").hidden=false;if(S.node)modeUI()}).catch(function(){LIGHT=null});
 </script>
