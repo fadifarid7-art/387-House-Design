@@ -219,9 +219,21 @@ def host_of(walls, poly):
         if a < .05 or walls[j]["z1"] != host["z1"] and abs(walls[j]["z1"] - host["z1"]) > .3: continue
         u = clean(unary_union([host["poly"], walls[j]["poly"]]))
         if u.geom_type != "Polygon": continue
-        host["poly"] = u; host["z1"] = max(host["z1"], walls[j]["z1"]); walls[j]["dead"] = True
+        host["poly"] = u; host["z1"] = max(host["z1"], walls[j]["z1"]); walls[j]["dead"] = True; walls[j]["into"] = hi
     a, b, t = axis_of(host["poly"], host["d"]); host.update(a=a, b=b, t=t)
     return hi
+
+
+def final_host(walls, i):
+    """Follow the merges: the wall an opening's host became part of."""
+    seen = set()
+    while i is not None and walls[i].get("into") is not None and i not in seen:
+        seen.add(i); i = walls[i]["into"]
+    return i
+
+
+def resolve_hosts(L):
+    for x in L["doors"] + L["windows"]: x["host"] = final_host(L["walls"], x["host"])
 
 
 def opening_poly(A, B, host, margin=.06):
@@ -853,6 +865,7 @@ def write_ifc(M, path):
                                            Source="export_bim.py from the layout models, the 3D tour data and the E / M sets",
                                            Accuracy="walls from phone / 3D scans, about 2 to 6 in.; verify on site"))
     furn_all = []
+    for L in M["levels"]: resolve_hosts(L)
     storeys = [w.storey(L) for L in M["levels"]]
     w.rel_agg(w.bldg, storeys, "building")
     for L in M["levels"]:
@@ -1022,8 +1035,9 @@ def write_ifc(M, path):
             pts = [(0.0, 0.0)]
             for j in range(1, n):
                 pts += [((j - 1) * g_, j * r), (j * g_, j * r)]
-            xs = max(0.0, (.7 - r) * g_ / r)
-            pts += [(L_, (n - 1) * r + r - .7), (xs, 0.0)]
+            D_ = r + .5                                               # the soffit: parallel to the nosing line, 6 in. under the treads' back corners
+            xs = (D_ - r) * g_ / r
+            pts += [(L_, n * r - D_), (min(xs, L_ * .5), 0.0)]
             prof = c("IfcArbitraryClosedProfileDef", "AREA", None, c("IfcPolyline", [w.p2(p) for p in pts] + [w.p2(pts[0])]))
             nvec = (dv[1], -dv[0], 0.0)                               # d x up: the extrusion across the flight
             org = (start[0] - nvec[0] * W_ / 2, start[1] - nvec[1] * W_ / 2, f_["z0"] - base)
