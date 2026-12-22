@@ -69,9 +69,15 @@ Rebuild commands (from `existing/src`, Python 3.13 with matplotlib, shapely, num
 - 441 basement: the all-in-one W/D stands about 1-1/4 in. proud of the counter (owner deciding whether to deepen that counter too).
 
 ## Scans and videos
-The raw Polycam scans (GLB / LAZ / floor-plan exports) and the site videos are the owner's originals; they are not in this repository and the
-cloud machine that used them was reset. Export them again from Polycam (and copy the videos) into a folder on the computer, e.g.
-`existing/scans/` (keep it out of git: add `existing/scans/` to `.gitignore`). `src/scan_survey.py` explains how scan points were used
+The raw Polycam scans are not in this repository (about 430 MB; keep them out of git). They are in the owner's Google Drive as one zip,
+**Polycam_Revit_2025_Source_Package.zip** (the owner has the link; it needs their Google sign-in). It holds both houses:
+- scan of **5 Oct 2026, 9:52 AM: three apartments = 390 Forest Ave**
+- scan of **5 Oct 2026, 10:23 AM: two apartments and basement = 441 Baird St**
+
+with the original 3D models and textures, point-cloud exports, numeric floor-plan data, DXF tracing references, a START_HERE.txt and a Word
+modeling guide in 01_Instructions (written for Revit 2025; the same files serve BIMCraft). Download it, unzip it into `existing/scans/`
+(add `existing/scans/` to `.gitignore`), and read START_HERE.txt. The site videos (390 Apt A, B, C walk-throughs) are separate: copy them into
+`existing/scans/video/` if the owner has them. `src/scan_survey.py` explains how scan points were used
 (points in each level's plan frame, feet; height above that level's floor).
 
 ## House rules for this project
