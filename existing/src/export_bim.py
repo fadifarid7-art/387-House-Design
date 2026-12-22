@@ -31,6 +31,7 @@ import uuid
 
 import numpy as np
 import shapely
+import shapely.affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -882,8 +883,8 @@ class IFC:
     def place(self, sid, rel=None):
         return self.c("IfcLocalPlacement", rel or self.storeys[sid][1], self.c("IfcAxis2Placement3D", self.o3, None, None))
 
-    def product(self, cls, sid, name, items, contain=True, axis_pts=None, layer=None, rtype="SweptSolid", desc=None, **attrs):
-        e = self.c(cls, GlobalId=self.gid(cls), Name=name, Description=desc, ObjectPlacement=self.place(sid),
+    def product(self, cls, sid, name, items, contain=True, axis_pts=None, layer=None, rtype="SweptSolid", desc=None, placement=None, **attrs):
+        e = self.c(cls, GlobalId=self.gid(cls), Name=name, Description=desc, ObjectPlacement=placement or self.place(sid),
                    Representation=self.shape(items, rtype, axis_pts, layer), **attrs)
         if contain: self.contained[sid].append(e)
         return e
@@ -932,10 +933,10 @@ PHASE = {"Existing": ("Existing", None), "New": ("New Construction", None), "Dem
 WLAYER = {"Existing": "WALL-EXIST", "New": "WALL-NEW", "Demolish": "WALL-DEMO"}
 
 
-def status_psets(w, objs, status, cls_common=None, extra=None):
+def status_psets(w, objs, status, cls_common=None, extra=None, common=None):
     """Renovation status three ways: the project's own pset, IFC4's Pset_<X>Common.Status, and BIMCraft's phases (Phase Created / Phase Demolished)."""
     w.pset(objs, "Renovation", dict(Status=status, **(extra or {})))
-    if cls_common: w.pset(objs, cls_common, dict(Status={"Existing": "EXISTING", "New": "NEW", "Demolish": "DEMOLISH"}[status]))
+    if cls_common: w.pset(objs, cls_common, dict(Status={"Existing": "EXISTING", "New": "NEW", "Demolish": "DEMOLISH"}[status], **(common or {})))
     pc, pd = PHASE[status]
     w.pset(objs, "BIMCraft_Phasing", {"Phase Created": ("IfcText", pc), "Phase Demolished": ("IfcText", pd) if pd else None})
 
@@ -980,8 +981,7 @@ def write_ifc(M, path, demo=False):
             e = w.product("IfcWall", sid, nm, items, axis_pts=[x["a"], x["b"]], layer=WLAYER[x["status"]], PredefinedType="SOLIDWALL" if x["status"] != "New" or "chase" not in x["name"].lower() else "PARTITIONING",
                           desc=f"{x['status']}; {ftin(x['t'])} thick, {ftin(x['z1'] - x['z0'])} high")
             wall_e[i] = e
-            status_psets(w, [e], x["status"], "Pset_WallCommon")
-            w.pset([e], "Pset_WallCommon", dict(IsExternal=bool(x["ext"])))
+            status_psets(w, [e], x["status"], "Pset_WallCommon", common=dict(IsExternal=bool(x["ext"])))
             bump(f"IfcWall ({x['status']})")
         # doors
         for j, x in enumerate(L["doors"]):
@@ -991,21 +991,27 @@ def write_ifc(M, path, demo=False):
                            PredefinedType="OPENING")
             c("IfcRelVoidsElement", w.gid("void"), None, None, None, host, op)
             d = unit((x["L"][0] - x["H"][0], x["L"][1] - x["H"][1])); s = x["s"]
-            leaf = rect_poly(((x["A"][0] + x["B"][0]) / 2, (x["A"][1] + x["B"][1]) / 2), d, x["width"] - .05, .146, -.073)
-            items = w.extrude(leaf, 0.0, x["height"])
+            # the door's own frame: origin mid-opening, local +y the side the leaf swings to (IFC's hand is read against it), +x = y turned clockwise
+            O = ((x["A"][0] + x["B"][0]) / 2, (x["A"][1] + x["B"][1]) / 2)
+            sv = unit(s) if math.hypot(*s) > .1 else (-d[1], d[0])
+            xl = (sv[1], -sv[0])
+            dpl = c("IfcLocalPlacement", w.storeys[sid][1], c("IfcAxis2Placement3D", w.p3((O[0], O[1], 0.0)), w.zx[0], w.d3((xl[0], xl[1], 0.0))))
+            loc = lambda g: shapely.affinity.affine_transform(g, [xl[0], xl[1], sv[0], sv[1], -(O[0] * xl[0] + O[1] * xl[1]), -(O[0] * sv[0] + O[1] * sv[1])])
+            leaf = rect_poly(O, d, x["width"] - .05, .146, -.073)
+            items = w.extrude(loc(leaf), 0.0, x["height"])
             if x["kind"] == "barn" and x.get("panel"):
-                items = w.extrude(bpoly(x["panel"]), 0.0, x["height"] + .1)
+                items = w.extrude(loc(bpoly(x["panel"])), 0.0, x["height"] + .1)
+            hloc = loc(Point(x["H"])); assert abs(hloc.y) < .5, "hinge off the door line"
             if x["kind"] == "bifold":
                 optype = "DOUBLE_DOOR_FOLDING" if x["width"] > 3.2 else "FOLDING_TO_LEFT"
             elif x["kind"] == "barn":
                 optype = "SLIDING_TO_LEFT" if x.get("slide") == "lo" else "SLIDING_TO_RIGHT"
             else:
                 # IFC: the hinges on the left as seen looking the way the door swings
-                left = (-s[1], s[0]); hv = (x["H"][0] - x["L"][0], x["H"][1] - x["L"][1])
-                optype = "SINGLE_SWING_LEFT" if hv[0] * left[0] + hv[1] * left[1] > 0 else "SINGLE_SWING_RIGHT"
+                optype = "SINGLE_SWING_LEFT" if hloc.x < 0 else "SINGLE_SWING_RIGHT"          # hinge at local -x: on the left looking along +y
             kindname = {"entry": "Entrance door", "door": "Door", "bifold": "Bifold closet door", "barn": "Barn door (sliding)"}[x["kind"]]
             nm = f"{kindname} {ftin(x['width'])} x {ftin(x['height'])}"
-            e = w.product("IfcDoor", sid, nm, items, layer="DOOR", Tag=x["tag"] or None, OverallHeight=rnd(x["height"]), OverallWidth=rnd(x["width"]),
+            e = w.product("IfcDoor", sid, nm, items, layer="DOOR", placement=dpl, Tag=x["tag"] or None, OverallHeight=rnd(x["height"]), OverallWidth=rnd(x["width"]),
                           PredefinedType="DOOR", OperationType=optype, desc=x.get("desc") or None)
             c("IfcRelFillsElement", w.gid("fill"), None, None, None, op, e)
             status_psets(w, [e], x["status"], "Pset_DoorCommon")

@@ -71,7 +71,8 @@ Each storey holds the following. A custom property set is named in brackets.
   - `Pset_WallCommon.IsExternal` marks the walls on the outside.
 - **Doors** (`IfcDoor` filling an opening in its wall).
   - Width, height (6'-8"), Tag (390: the door numbers of the A sheets).
-  - OperationType: `SINGLE_SWING_LEFT/RIGHT` (the hinge side as seen looking the way the door swings), `FOLDING_*` for bifolds, `SLIDING_*` for the attic's barn doors.
+  - OperationType: `SINGLE_SWING_LEFT/RIGHT`, `FOLDING_*` for bifolds, `SLIDING_*` for the attic's barn doors. Each door is placed with its local +y toward the side its leaf swings to. LEFT means the hinge is on the left looking along +y, as IFC defines it.
+  - BIMCraft's importer (per its source) takes the hand from the operation type but not which side of the wall the door swings to. After import, check each swing against the DXF's arcs or `Project_Door`, and flip it where needed.
   - `Project_Door`: the hinge point and the direction the leaf swings toward, in plan coordinates. The entrance doors are Existing; every other door is New.
 - **Windows** (`IfcWindow` in an opening). Width from the scans. **Sill and head heights are ASSUMED** (2'-7" and 6'-6"; a few noted ones differ): measure them.
 - **Floors** (`IfcSlab` FLOOR, the shell's outline, with the stair openings at 390) and **ceilings** (`IfcCovering` CEILING, one per room at its height).
@@ -108,7 +109,7 @@ Each storey holds the following. A custom property set is named in brackets.
 - **Furniture (for scale only).** `IfcFurniture` named "… (for scale only)", `Project_Furniture.ForScaleOnly` = true, in the group **"Furniture (for scale only)"** and the presentation layer FURNITURE. Hide or delete it. The 390 attic's built-in shelves are the one piece that is real (New).
 - **Presentation layers** match the DXF layers (WALL-EXIST, WALL-NEW, DOOR, WINDOW, FIXTURE, CABINET, EQUIP, FURNITURE, DEVICE-ELEC, DEVICE-HVAC, STAIR, BEAM, SLAB, CEILING, ROOM), so whole categories can be switched off.
 
-### Counts per storey (this run; `summary.json` has the full list)
+### Counts per storey (a snapshot from 22 Dec 2026: every run rewrites `summary.json`, which has the current list)
 
 In the walls column, Existing / New are in the main IFC and Demolish is in `*_demolition.ifc`.
 
@@ -148,17 +149,24 @@ The DXFs are clean plans to trace over or underlay, in the PDF plans' frame and 
 
 ## Bringing it into BIMCraft
 
-1. **Open the IFC.** File > Open (or Import IFC) `441/441-Baird.ifc` or `390/390-Forest.ifc`.
-   - BIMCraft turns storeys into levels, `IfcWall` into walls, doors and windows into openings in those walls, and `IfcSpace` into rooms (number + name).
-   - Slabs become floors, coverings become ceilings, the 390 stair flights and landings become stairs, the handrails become railings, and beams and columns come in as beams and columns.
-   - Everything else (fixtures, appliances, devices, furniture) comes in as generic components with its IFC class.
-   - The phases come in as Existing and New Construction.
+1. **Open the IFC** with BIMCraft's IFC open / import command: `441/441-Baird.ifc` or `390/390-Forest.ifc`.
+   - Expected, per BIMCraft's importer source (not yet run on these files):
+     - storeys become levels;
+     - `IfcWall` become walls;
+     - doors and windows become openings in those walls;
+     - `IfcSpace` become rooms (number + name);
+     - slabs become floors and coverings become ceilings;
+     - the 390 stair flights and landings become stairs, and the handrails become railings;
+     - beams and columns come in as beams and columns;
+     - everything else (fixtures, appliances, devices, furniture) comes in as generic components with its IFC class;
+     - the phases come in as Existing and New Construction.
+   - The devices sit at their storey's origin with their geometry in place. It is not known whether BIMCraft shares one family among identical boxes or makes one each.
    - From the CLI: `bimcraft-cli info 390/390-Forest.ifc`, and `bimcraft-cli convert 390/390-Forest.ifc 390-Forest.bimc` to make a BIMCraft project.
 2. **To see the demolition,** import `*_demolition.ifc` into the same project (same coordinates, same storey elevations).
 3. **Or redraw.** Insert the level's DXF as an underlay on its level (units: feet), and trace walls, doors and windows with BIMCraft's own tools. This takes longer, but every wall then joins the way BIMCraft wants.
 4. **Not yet tested in BIMCraft itself.**
    - The release download and a source build of `bimcraft-cli` were not allowed in the session that made these files, so the import was never run.
-   - Instead the files were checked against BIMCraft's importer source (`crates/core/src/import.rs`). It reads the FOOT unit through its conversion factor, reads walls as an axis plus the body's span across it (hence one straight `IfcWall` per wall here), and takes doors and windows from `IfcRelFillsElement` / `IfcRelVoidsElement`, rooms from `IfcSpace` Name / LongName, and phases from the `BIMCraft_Phasing` set.
+   - Instead the files were checked against BIMCraft's importer source (`crates/core/src/import.rs`, version 1.0.0-pre.1 from its repository, Dec 2026). An older release (e.g. 0.12) may not read the FOOT unit or the `BIMCraft_Phasing` set the same way. It reads the FOOT unit through its conversion factor, reads walls as an axis plus the body's span across it (hence one straight `IfcWall` per wall here), and takes doors and windows from `IfcRelFillsElement` / `IfcRelVoidsElement`, rooms from `IfcSpace` Name / LongName, and phases from the `BIMCraft_Phasing` set.
    - The files were also opened with IfcOpenShell: schema-valid, every product builds, every opening cuts its wall by width x thickness x height.
    - **If the feet unit gives trouble, tell the exporter** (change the unit to metres: one place, `IFC.__init__`).
 
@@ -182,7 +190,9 @@ The DXFs are clean plans to trace over or underlay, in the PDF plans' frame and 
   - Beam and post sizes (engineer).
   - Every window's height.
 - **Where the tour and the D sheets differ, the model follows the tour** (the owner's later reviews). At 441 that is bedroom 1's door hinged on its north jamb, the wardrobe's 5 ft bifold, and the kitchen cabinet split.
-- **A few walls are not one simple rectangle.** 390's stepped bay corner in the middle flat is one wall with a diagonal face, and the thick 3D-scanned stair walls are about 1 ft. They come in as they are.
+- **A few walls are not one simple rectangle.**
+  - 390 middle flat, the stepped corner at the bay (A-102 keynote 23): one wall with a diagonal face. BIMCraft would read it as a wall about 2'-3" thick. Redraw it, or split it, in BIMCraft.
+  - The 3D-scanned stair walls are about 1 ft thick. They come in as they are.
 
 ## Re-running
 
