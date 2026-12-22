@@ -243,7 +243,7 @@ def place_counters(fl, ckts):
 # ---------------------------------------------------------------------------------------------- lighting
 FIXT = {"R6": ("6 in. LED recessed downlight, 3000 K, IC airtight, damp", 900, 12),
         "R4": ("4 in. LED recessed downlight, 3000 K, IC airtight, damp", 650, 9),
-        "R6H": ("6 in. LED recessed downlight, HIGH OUTPUT, 3000 K, IC airtight, damp, deep baffle trim", 1800, 22),   # the kitchens' four (owner, 21 Dec 2026)
+        "R6H": ("6 in. LED recessed downlight, HIGH OUTPUT, selectable lumens set at 2,200 (or the next step up, not below 2,000), 3000 K, IC airtight, damp, deep baffle trim", 2200, 24),   # the kitchens' four (owner, 21 Dec 2026)
         "R6W": ("6 in. LED canless wafer downlight, WET location (over a tub), 3000 K, remote box", 1200, 15),          # over each tub (owner, 21 Dec 2026)
         "FL": ("Bath fan / LED light combo (EF on the MB sheets)", 900, 15),
         "EX": ("LED wall light at the entrance, wet location, dusk-to-dawn", 800, 10)}
@@ -369,7 +369,10 @@ def light_room(fl, r):
         return [(f["p"][0], f["p"][1], "FL", f["tag"])] + [(x, y, "R6W", "WET") for x, y, _l in L_[1:]]
     if k == "kitchen":                                                                     # owner, 21 Dec 2026: four, in a square, centred on the U's aisle.
         minpts = fx_union(fl, ("counter",)).buffer(.01)                                    # Four 900 lm cans give the counters about 15 fc (target 30), so
-        cx, cy, s_ = 25.5, 9.94, 3.8                                                       # they are high-output (1,800 lm): counters about 31 avg, 23 min
+        cx, cy, s_ = 26.4, 9.95, 3.5                                                       # they are high-output. Rendered check with the wall cabinets (22 Dec 2026):
+        # a 3'-6" square, cans 2.5-2.8 ft off the walls (2 ft off is worse: the 13 in. uppers shade the counter); each in a joist bay (N-S joists at
+        # 16 in. o.c. from x 1.07, assumed). At 1,800 lm Apt A's inside corner under the uppers read 18.9 fc; at 2,200 lm: counters 38.9 / 22.8
+        # (Apt A), 40.6 / 27.4 (Apt B) against 30 / 20.
         Lx = [(cx + a * s_ / 2, cy + b * s_ / 2, FIXT["R6H"][1]) for b in (-1, 1) for a in (-1, 1)]
         pts, v = pbp(fl, r, S, Lx); LIGHT_RESULTS[key] = dict(pts=pts, v=v, zone=S, lights=Lx, minpts=minpts)
         return [(x, y, "R6H", "") for x, y, _l in Lx]

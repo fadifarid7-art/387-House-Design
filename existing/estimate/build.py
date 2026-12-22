@@ -89,7 +89,7 @@ ALLOW = {
  "P02P": (35, "26 in. drain pan with fitting, about $30-40 (estimate)."),
  "D01": (20, "4 x 12 x 1/2 in. lightweight board on the Lowe's Pro quote, about $19-22 a sheet (estimate: confirm on the quote)."),
  "F05": (85, "Lowe's Pro tier contractor paint, about $80-90 per 5 gal (estimate: confirm on the quote)."),
- "E20H": (28, "6 in. high-output (about 1,800 lm) canless downlight, about $22-35 each at the stores (estimate: confirm lumens on the box)."),
+ "E20H": (45, "6 in. selectable-lumen downlight set at about 2,200 lm, about $35-60 each at the stores, more for spec grade with a housing (estimate: confirm the lumen setting on the box)."),
  "E20W": (18, "6 in. canless wafer downlight listed for wet locations, about $12-25 each (estimate; many 6 in. wafers are wet-rated: check the box)."),
  "P09L": (750, "48 in. double-sink vanity with top, about $550-1,000 at the stores (estimate)."),
  "F26": (850, "Estimate: oak handrail 1-3/4 in. ~$6/ft x 28 ft + 2 turn fittings ~$60 + ~10 brackets ~$120 + 7 spindles ~$70 + 13 primed 1x10 x 8 ft ~$330 + returns, glue, fasteners."),

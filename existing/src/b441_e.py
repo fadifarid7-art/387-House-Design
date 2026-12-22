@@ -230,7 +230,7 @@ def legend_block(bg, keys, x=9.85, y=9.85, title="LEGEND", over=None):
 LEG = list(e3.LEG)
 OVER = {"R": "Duplex receptacle, 15 or 20 A, tamper-resistant", "D": "Dedicated receptacle: REF, DW, W; MC = mech. closet", "P": "Panelboard (EB-005 to 007)",
         "T": "Data / TV outlet (Cat 6 + RG6)", "N": "Network box beside each panel", "CH": "Doorbell chime", "PB": "Doorbell button, outside the entrance",
-        "TR": "Doorbell transformer, 16 V, beside the panel", "S": "Switch (two gangs in a bath: light, fan)", "R6": "Recessed LED downlight, 4 or 6 in.\n(kitchens: four high-output, 1,800 lm)", "R6W": "Wafer downlight, wet location, over each tub",
+        "TR": "Doorbell transformer, 16 V, beside the panel", "S": "Switch (two gangs in a bath: light, fan)", "R6": "Recessed LED downlight, 4 or 6 in.\n(kitchens: four high-output, 2,200 lm)", "R6W": "Wafer downlight, wet location, over each tub",
         "F": "Bath fan / LED light combo (EF on the MB sheets)", "M": "LED mirror, anti-fog, on the bath's lighting", "EX": "Outdoor wall light at the entrance",
         "SC": "Smoke / CO alarm, hardwired, interconnected\nwithin the apartment", "hr": "Home run to the panel: tag = panel-circuit;\nticks: short = hot, long = neutral",
         "fd": "Feeder (EB-004, EB-008), on the ceiling", "fdu": "Feeder turning up (old chimney's place)", "WP": "Outdoor receptacle, GFCI, in-use cover",
@@ -538,7 +538,7 @@ def lighting_sheet(pdf):
     rows = [["Level", "Room", "Lights", "Lumens", "Area sf", "Target avg / min", "Avg", "Min", "Max", "Avg / min", "Watts", "W / sf", "Note"]]
     for (fl, nm), r in ed.LIGHT_RESULTS.items():
         rr = ed.room(fl, nm); k = rr["kind"]; E, mn, _ = ed.TARGET[k]; s = ed.stats(r["v"]); A = ed.shape(rr).area
-        lm = sum(l for _x, _y, l in r["lights"]); W = sum({900: 12, 650: 9, 1800: 22, 1200: 15}.get(l, 15) for _x, _y, l in r["lights"])
+        lm = sum(l for _x, _y, l in r["lights"]); W = sum({900: 12, 650: 9, 1800: 22, 2200: 24, 1200: 15}.get(l, 15) for _x, _y, l in r["lights"])
         note = r.get("note", "")
         if r.get("minpts") is not None:
             cv = [v for p, v in zip(r["pts"], r["v"]) if r["minpts"].contains(Point(p))]; note = f"counters avg {np.mean(cv):.0f}, min {min(cv):.0f}"
@@ -546,7 +546,7 @@ def lighting_sheet(pdf):
                      f"{s['avgmin']:.1f}", f"{W}", f"{W / A:.2f}", note])
     y = rtable(bg, .7, 9.85, [1.1, 1.4, .5, .65, .6, 1.0, .5, .5, .5, .65, .55, .55, 2.6], rows, fs=5.0, rh=.16, title="LIGHTING BY ROOM (maintained footcandles)") - .2
     for t in ["Footcandles maintained (LLF 0.80). The grid and method are on EB-301 to 303; the light positions on EB-101 to 103.",
-              "Kitchens (owner, 21 Dec 2026): four high-output cans in a square on the aisle; four standard 900 lm cans would give the counters only about 15 fc.",
+              "Kitchens (owner, 21 Dec 2026): four high-output 2,200 lm cans in a 3'-6\" square; rendered check with the wall cabinets: counters about 39 avg, 23 min (Apt A's corner under the uppers; 19 at 1,800 lm). Four standard 900 lm cans would give only about 15 fc.",
               "Baths (owner, 21 Dec 2026: too dark): the fan / light centred in the dry part, a wet-rated wafer centred over the tub, and the mirror: about 20 fc."]:
         bg.text(.7, y, t, fontsize=5.2, color=INK, va="center"); y -= .15
     save(fig, "EB-003", pdf)
