@@ -20,10 +20,8 @@
  },
  "counts": {
   "Lower flat (Apt A)": {
-   "IfcWall (New)": 20,
-   "IfcWall (Existing)": 33,
-   "IfcWall (Demolish)": 4,
-   "chimney (Demolish)": 1,
+   "IfcWall (New)": 19,
+   "IfcWall (Existing)": 36,
    "IfcDoor": 8,
    "IfcWindow": 3,
    "IfcSlab": 1,
@@ -45,13 +43,13 @@
    "IfcOutlet dataoutlet": 3,
    "IfcUnitaryControlElement": 1,
    "IfcAirTerminal register": 7,
-   "IfcAirTerminal grille": 1
+   "IfcAirTerminal grille": 1,
+   "demolition file: IfcWall (Demolish)": 4,
+   "demolition file: chimney (Demolish)": 1
   },
   "Middle flat (Apt B)": {
    "IfcWall (New)": 12,
-   "IfcWall (Existing)": 45,
-   "IfcWall (Demolish)": 6,
-   "chimney (Demolish)": 1,
+   "IfcWall (Existing)": 47,
    "IfcDoor": 10,
    "IfcWindow": 7,
    "IfcSlab": 1,
@@ -74,13 +72,13 @@
    "IfcUnitaryControlElement": 1,
    "IfcAirTerminal register": 7,
    "IfcAirTerminal grille": 1,
-   "IfcStair": 1
+   "IfcStair": 1,
+   "demolition file: IfcWall (Demolish)": 6,
+   "demolition file: chimney (Demolish)": 1
   },
   "Upper flat (Apt C)": {
    "IfcWall (New)": 8,
-   "IfcWall (Existing)": 25,
-   "IfcWall (Demolish)": 6,
-   "chimney (Demolish)": 1,
+   "IfcWall (Existing)": 29,
    "IfcDoor": 7,
    "IfcWindow": 6,
    "IfcSlab": 1,
@@ -105,12 +103,13 @@
    "IfcAirTerminal grille": 1,
    "IfcBeam": 1,
    "IfcColumn": 2,
-   "IfcStair": 1
+   "IfcStair": 1,
+   "demolition file: IfcWall (Demolish)": 6,
+   "demolition file: chimney (Demolish)": 1
   },
   "Attic (Apt C)": {
-   "IfcWall (New)": 18,
-   "IfcWall (Existing)": 82,
-   "chimney (Demolish)": 1,
+   "IfcWall (New)": 17,
+   "IfcWall (Existing)": 43,
    "IfcDoor": 6,
    "IfcWindow": 5,
    "IfcSlab": 1,
@@ -126,7 +125,8 @@
    "IfcOutlet dataoutlet": 2,
    "IfcUnitaryControlElement": 1,
    "IfcAirTerminal register": 2,
-   "IfcAirTerminal grille": 1
+   "IfcAirTerminal grille": 1,
+   "demolition file: chimney (Demolish)": 1
   }
  },
  "notes": [

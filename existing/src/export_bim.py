@@ -174,34 +174,107 @@ def bands(lv, X, top):
     return out
 
 
-def split_walls(bnds, cands, default_status, shell_line, label):
-    """Cut the footprint into wall elements by the plan model's walls (cands: dicts shape/status/name/d, first come first served);
-    what no candidate covers (door heads where the scan breaks a wall, 3D-only walls) joins the wall it shares the longest edge with,
-    else stands as its own wall with default_status."""
+def rectness(g, d):
+    """How close a wall shape is to one straight rectangle along d: area / (length x thickness), and its thickness."""
+    a, b, t = axis_of(g, d)
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    return (g.area / (L * t) if L * t > 1e-9 else 0.0), t
+
+
+def can_join(w, p, tol=.9):
+    """w's shape with p added, if that is still one straight wall no thicker than w (else None)."""
+    u = clean(unary_union([w["poly"], p]))
+    if u.geom_type != "Polygon": return None
+    r, t = rectness(u, w["d"])
+    return u if (r >= tol and t <= w["t"] + .05) else None
+
+
+def opened(g, e=.01):
+    """Morphological opening: drops slivers under 1/4 in. wide (they come back as leftovers)."""
+    return clean(g.buffer(-e, join_style=2).buffer(e, join_style=2))
+
+
+def rect_pieces(g):
+    """A rectilinear shape cut into rectangles: strips one way, merged across the other; the cut (along x or along y) that gives fewer pieces.
+    None when g has an edge off the axes."""
+    co = list(g.exterior.coords) + [q for r in g.interiors for q in r.coords]
+    ring = list(g.exterior.coords)
+    if any(abs(a[0] - b[0]) > .01 and abs(a[1] - b[1]) > .01 for a, b in zip(ring[:-1], ring[1:])): return None
+    best = None
+    for ax in (0, 1):
+        cuts = sorted(set(round(q[ax], 3) for q in co))
+        strips = []
+        for lo, hi in zip(cuts[:-1], cuts[1:]):
+            if hi - lo < .005: continue
+            band = box(-1e4, lo, 1e4, hi) if ax == 1 else box(lo, -1e4, hi, 1e4)
+            for p in polys(clean(g.intersection(band))):
+                strips.append(list(p.bounds))
+        merged = True
+        while merged:                                                # join strips that line up end to end
+            merged = False
+            for i in range(len(strips)):
+                for j in range(len(strips)):
+                    a, b = strips[i], strips[j]
+                    if i == j: continue
+                    o = 1 - ax
+                    if abs(a[o] - b[o]) < .005 and abs(a[o + 2] - b[o + 2]) < .005 and abs(a[ax + 2] - b[ax]) < .005:
+                        strips[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]; strips.pop(j); merged = True; break
+                if merged: break
+        if best is None or len(strips) < len(best): best = strips
+    return [box(*b) for b in best if (b[2] - b[0]) * (b[3] - b[1]) > .005]
+
+
+def split_walls(bnds, cands, default_status, shell_line, label, collapse=False):
+    """Cut the footprint into wall elements by the plan model's walls (cands: dicts shape/status/name, first come first served; each wall's
+    direction is its candidate's). What no candidate covers (door heads where the scan breaks a wall, 3D-only walls) joins a neighbour if the
+    result is still one straight wall, else stands as its own wall with its neighbour's status (default_status when it has none).
+    collapse (the attic): a candidate's pieces of different heights become one wall at the tallest (the ceiling mesh carries the slope)."""
+    for c in cands:
+        c.setdefault("d", wall_dir(c["shape"]))
     walls = []
     for g, z1 in bnds:
         rem = g; here = []
-        for c in cands:
+        for ci, c in enumerate(cands):
             if not c["shape"].intersects(rem): continue
-            piece = clean(rem.intersection(c["shape"]))
+            piece = opened(rem.intersection(c["shape"]))
             if piece.area < .02: continue
             rem = clean(rem.difference(piece))
             for p in polys(piece):
                 if p.area < .01: continue
-                here.append(dict(poly=p, z0=0.0, z1=z1, status=c["status"], name=c["name"], d=c.get("d") or wall_dir(p), src=c.get("src", "")))
-        left = sorted(polys(rem), key=lambda p: -p.area)
-        for p in left:
+                w = dict(poly=p, z0=0.0, z1=z1, status=c["status"], name=c["name"], d=c["d"], src=c.get("src", ""), ci=ci)
+                w["t"] = axis_of(p, w["d"])[2]
+                here.append(w)
+        for p in sorted(polys(opened(rem)), key=lambda p: -p.area):
             if p.area < .003: continue
-            best, bl = None, 0.0
-            for w in here:
-                L = w["poly"].buffer(.004).intersection(p.boundary).length
-                if L > bl: best, bl = w, L
-            if best is not None and bl > .05:
-                u = clean(unary_union([best["poly"], p]))
-                if u.geom_type == "Polygon": best["poly"] = u; continue
-            if p.area < .05: continue
-            here.append(dict(poly=p, z0=0.0, z1=z1, status=default_status, name=f"{label} wall (3D model only: verify)", d=wall_dir(p), src="3d"))
+            nb = sorted(((w["poly"].buffer(.004).intersection(p.boundary).length, k) for k, w in enumerate(here)), reverse=True)
+            nb = [k for L, k in nb if L > .05]
+            done = False
+            for k in nb:
+                u = can_join(here[k], p)
+                if u is not None: here[k]["poly"] = u; done = True; break
+            if done or p.area < .05: continue
+            st = here[nb[0]]["status"] if nb else default_status
+            nm = (here[nb[0]]["name"] + " (junction piece)") if nb else f"{label} wall (3D model only: verify)"
+            w = dict(poly=p, z0=0.0, z1=z1, status=st, name=nm, d=wall_dir(p), src="3d", ci=None); w["t"] = axis_of(p, w["d"])[2]
+            here.append(w)
         walls += here
+    if collapse:
+        out = []
+        for w in sorted(walls, key=lambda w: -w["z1"]):
+            for o in out:
+                if o["ci"] is not None and o["ci"] == w["ci"] and o["poly"].buffer(.004).intersects(w["poly"]):
+                    u = can_join(o, w["poly"])
+                    if u is not None: o["poly"] = u; o["z1"] = max(o["z1"], w["z1"]); break
+            else:
+                out.append(w)
+        walls = out
+    out = []
+    for w in walls:                                                   # a jogged piece (a box-out, a stepped corner): one wall per straight part
+        r_, t_ = rectness(w["poly"], w["d"])
+        parts = rect_pieces(w["poly"]) if r_ < .85 else None
+        if not parts or len(parts) < 2: out.append(w); continue
+        for q in parts: out.append(dict(w, poly=q, d=wall_dir(q)))
+    walls = out
     for w in walls:
         a, b, t = axis_of(w["poly"], w["d"])
         w.update(a=a, b=b, t=t, ext=bool(shell_line is not None and w["poly"].buffer(.06).intersects(shell_line)))
@@ -210,41 +283,50 @@ def split_walls(bnds, cands, default_status, shell_line, label):
 
 # ------------------------------------------------------------------------------------------------ openings (doors, windows)
 def host_of(walls, poly):
-    """The wall an opening sits in: the one it overlaps most. Others it overlaps too are merged into it (so one opening cuts the whole jamb-to-jamb gap)."""
+    """The wall an opening sits in: the one it overlaps most."""
     hits = [(w["poly"].intersection(poly).area, i) for i, w in enumerate(walls) if w["status"] != "Demolish" and w["poly"].intersects(poly)]
     hits = [h for h in hits if h[0] > .01]
     if not hits: return None
-    hits.sort(reverse=True); hi = hits[0][1]; host = walls[hi]
-    for a, j in hits[1:]:
-        if a < .05 or walls[j]["z1"] != host["z1"] and abs(walls[j]["z1"] - host["z1"]) > .3: continue
-        u = clean(unary_union([host["poly"], walls[j]["poly"]]))
-        if u.geom_type != "Polygon": continue
-        host["poly"] = u; host["z1"] = max(host["z1"], walls[j]["z1"]); walls[j]["dead"] = True; walls[j]["into"] = hi
-    a, b, t = axis_of(host["poly"], host["d"]); host.update(a=a, b=b, t=t)
-    return hi
+    return max(hits)[1]
 
 
-def final_host(walls, i):
-    """Follow the merges: the wall an opening's host became part of."""
-    seen = set()
-    while i is not None and walls[i].get("into") is not None and i not in seen:
-        seen.add(i); i = walls[i]["into"]
-    return i
+def claim_gap(walls, hi, op):
+    """Another wall reaching into this opening (the scan broke the wall at the door) gives the gap to the host where the host stays one
+    straight wall; otherwise the gap is cut out of it. Either way one opening clears the whole gap."""
+    host = walls[hi]; grab = op.buffer(.02, join_style=2)
+    for j, w in enumerate(list(walls)):
+        if j == hi or w["status"] == "Demolish" or not w["poly"].intersects(grab): continue
+        piece = clean(w["poly"].intersection(grab))
+        if piece.area < .005: continue
+        u = can_join(host, piece, tol=.85)
+        if u is not None: host["poly"] = u; host["z1"] = max(host["z1"], w["z1"])
+        rest = sorted(polys(opened(w["poly"].difference(grab))), key=lambda q: -q.area)
+        if not rest: w["poly"] = Polygon(); w["dead"] = True; continue
+        w["poly"] = rest[0]
+        for q in rest[1:]:
+            if q.area > .02: walls.append(dict(w, poly=q))
+    for w in walls:
+        if w.get("dead") or w["poly"].is_empty: w["dead"] = True; continue
+        a, b, t = axis_of(w["poly"], w["d"]); w.update(a=a, b=b, t=t)
 
 
 def resolve_hosts(L):
-    for x in L["doors"] + L["windows"]: x["host"] = final_host(L["walls"], x["host"])
+    """After every gap is claimed: each opening's host is the wall it overlaps most now."""
+    for x in L["doors"] + L["windows"]:
+        x["host"] = host_of([w if not w.get("dead") else dict(w, status="Demolish") for w in L["walls"]], x["opening"])
 
 
 def opening_poly(A, B, host, margin=.06):
-    """The cut through the host wall from A to B: full wall thickness plus a margin each side."""
+    """The cut through the host wall from A to B: the wall's thickness there (measured in a band round the opening) plus a margin each side."""
     d = unit((B[0] - A[0], B[1] - A[1])); n = (-d[1], d[0]); L = math.hypot(B[0] - A[0], B[1] - A[1])
     mid = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
     if host is not None:
-        pts = [q for p in polys(host["poly"]) for q in p.exterior.coords]
-        c = [(x - mid[0]) * n[0] + (y - mid[1]) * n[1] for x, y in pts]
-        c0, c1 = max(min(c), -1.2), min(max(c), 1.2)
-        return rect_poly(mid, d, L, (c1 - c0) + 2 * margin, c0 - margin)
+        near = host["poly"].intersection(rect_poly(mid, d, max(L - .1, .1), 2.4, -1.2))
+        pts = [q for p in polys(near) for q in p.exterior.coords]
+        if pts:
+            c = [(x - mid[0]) * n[0] + (y - mid[1]) * n[1] for x, y in pts]
+            c0, c1 = min(c), max(c)
+            return rect_poly(mid, d, L, (c1 - c0) + 2 * margin, c0 - margin)
     return rect_poly(mid, d, L, .6, -.3)
 
 
@@ -259,8 +341,9 @@ def door_records(lv, X, walls, tags):
         band = rect_poly(((A[0] + B[0]) / 2, (A[1] + B[1]) / 2), unit((B[0] - A[0], B[1] - A[1])), math.hypot(B[0] - A[0], B[1] - A[1]) - .1, 1.0, -.5)
         hi = host_of(walls, band)
         if hi is None: note(f"{lv['id']}: a {o['kind']} at {[rnd(v, 2) for v in A]} is in no wall: left out"); continue
+        op = opening_poly(A, B, walls[hi]); claim_gap(walls, hi, op); op = opening_poly(A, B, walls[hi])
         rec = dict(kind=o["kind"], A=A, B=B, H=H, L=Lt, s=s, width=math.hypot(B[0] - A[0], B[1] - A[1]), height=DOOR_H, host=hi,
-                   opening=opening_poly(A, B, walls[hi]), status="Existing" if o["kind"] == "entry" else "New", tag="", desc="")
+                   opening=op, status="Existing" if o["kind"] == "entry" else "New", tag="", desc="")
         if o.get("panel"): rec["panel"] = X.box(o["panel"]); rec["slide"] = o.get("slide")
         t = tags(rec)
         if t: rec["tag"], rec["desc"], rec["size"] = t
@@ -282,7 +365,8 @@ def window_records(lv, X, walls):
         mid = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
         hi = host_of(walls, rect_poly(mid, d, max(L - .1, .1), 1.0, -.5))
         if hi is None: note(f"{lv['id']}: a window at {[rnd(v, 2) for v in A]} is in no wall: left out"); continue
-        out.append(dict(A=A, B=B, z0=z0, z1=z1, width=L, height=z1 - z0, host=hi, opening=opening_poly(A, B, walls[hi]), status="Existing"))
+        op = opening_poly(A, B, walls[hi]); claim_gap(walls, hi, op); op = opening_poly(A, B, walls[hi])
+        out.append(dict(A=A, B=B, z0=z0, z1=z1, width=L, height=z1 - z0, host=hi, opening=op, status="Existing"))
     return out
 
 
@@ -556,6 +640,9 @@ def model_441():
             nm2 = " ".join(nm.replace("\n", " ").split()).split(" (")[0].strip().rstrip(",") or "Closet"
             if nm2.startswith("Mech."): nm2 = "Mech. closet"
             g = unary_union([bpoly(r) for r in d.room_rects((nm, rect, kind, lab))])
+            if nm2.startswith("Living / dining") and fl != "B":           # the open room as D-102 / D-103 measure it (d.LIVING), less the kitchen
+                kit = next(bpoly(q[1]) for q in L["rooms"] if q[0] == "Kitchen")
+                g = clean(unary_union([bpoly(q) for q in d.LIVING]).difference(kit))
             no = f"{'B' if fl == 'B' else fl}{i + 1:02d}"
             rooms.append(dict(no=no, name=nm2, poly=g, ceil=h, ceil_src="assumed (8'-0\" flats)" if fl != "B" else "scan, to the joists (7'-7\")", kind=kind or "room"))
         top = h
@@ -637,7 +724,7 @@ def model_390():
         cands += [dict(shape=box(*r), status="New", name="Infill (old opening closed)") for r in e3.SPEC[fl]["fill"]]
         cands += chase_walls(lv, X)
         bnd = bands(lv, X, top)
-        walls = split_walls(bnd, cands, "New", shell.exterior, "390")
+        walls = split_walls(bnd, cands, "New", shell.exterior, "390", collapse=attic)
         rem = b.removed_shape(fl)
         demo = []
         for p in polys(rem):
@@ -707,10 +794,10 @@ def model_390():
 class IFC:
     """A thin IFC4 writer on ifcopenshell: feet, every product placed in its storey's frame with its geometry in plan coordinates."""
 
-    def __init__(self, M):
+    def __init__(self, M, part=""):
         import ifcopenshell
         import ifcopenshell.guid
-        self.M = M; self.ns = uuid.uuid5(uuid.NAMESPACE_URL, "bim-export/" + M["house"]); self.G = ifcopenshell.guid
+        self.M = M; self.ns = uuid.uuid5(uuid.NAMESPACE_URL, "bim-export/" + M["house"] + part); self.G = ifcopenshell.guid
         f = self.f = ifcopenshell.file(schema="IFC4")
         c = f.create_entity
         self.c = c
@@ -732,7 +819,7 @@ class IFC:
                  c("IfcMeasureWithUnit", f.create_entity("IfcVolumeMeasure", 0.028316846592), m3))
         rad = c("IfcSIUnit", None, "PLANEANGLEUNIT", None, "RADIAN")
         units = c("IfcUnitAssignment", [foot, sqft, cuft, rad])
-        self.project = c("IfcProject", self.guid("project"), None, M["name"], "Proposed layout after the gut: walls with their renovation status, doors, windows, "
+        self.project = c("IfcProject", self.guid("project"), None, M["name"] + (" - " + part if part else ""), "Proposed layout after the gut: walls with their renovation status, doors, windows, "
                          "rooms, fixtures, equipment and devices. Feet.", None, None, "Design", [self.ctx], units)
         self.site_pl = c("IfcLocalPlacement", None, self.wcs)
         self.site = c("IfcSite", self.guid("site"), None, "Site", None, None, self.site_pl, None, None, "ELEMENT", None, None, None, None, None)
@@ -850,17 +937,18 @@ def status_psets(w, objs, status, cls_common=None, extra=None):
     w.pset(objs, "Renovation", dict(Status=status, **(extra or {})))
     if cls_common: w.pset(objs, cls_common, dict(Status={"Existing": "EXISTING", "New": "NEW", "Demolish": "DEMOLISH"}[status]))
     pc, pd = PHASE[status]
-    w.pset(objs, "BIMCraft_Phasing", {"Phase Created": pc, "Phase Demolished": pd})
+    w.pset(objs, "BIMCraft_Phasing", {"Phase Created": ("IfcText", pc), "Phase Demolished": ("IfcText", pd) if pd else None})
 
 
 def box_items(w, poly, z0, z1):
     return w.extrude(poly, z0, z1)
 
 
-def write_ifc(M, path):
-    w = IFC(M); counts = {}
+def write_ifc(M, path, demo=False):
+    """demo=False: the model without what comes out; demo=True: only what comes out (walls to remove, old chimneys), same storeys."""
+    w = IFC(M, "demolition" if demo else ""); counts = {}
     c = w.c
-    w.pset([w.project], "BIMCraft_Phasing", {"Phases": ["Existing", "New Construction"]})
+    w.pset([w.project], "BIMCraft_Phasing", {"Phases": [("IfcText", "Existing"), ("IfcText", "New Construction")]})
     w.pset([w.bldg], "Project_Notes", dict(Units="feet (IfcConversionBasedUnit FOOT = 0.3048 m)", Frame=M["frame"],
                                            Source="export_bim.py from the layout models, the 3D tour data and the E / M sets",
                                            Accuracy="walls from phone / 3D scans, about 2 to 6 in.; verify on site"))
@@ -872,7 +960,17 @@ def write_ifc(M, path):
         sid = L["id"]; cnt = counts.setdefault(L["name"], {})
         bump = lambda k, n=1: cnt.__setitem__(k, cnt.get(k, 0) + n)
         # walls
-        live = [x for x in L["walls"] if not x.get("dead")]
+        if demo:
+            for x in L["demo"]:
+                items = w.extrude(x["poly"], x["z0"], x["z1"])
+                if not items: continue
+                e = w.product("IfcWall", sid, x["name"], items, axis_pts=[x["a"], x["b"]], layer="WALL-DEMO", desc="Demolish (dashed on the plans)")
+                status_psets(w, [e], "Demolish", "Pset_WallCommon"); bump("IfcWall (Demolish)")
+            for x in L["chim"]:
+                e = w.product("IfcBuildingElementProxy", sid, x["name"], w.extrude(x["poly"], x["z0"], x["z1"]), layer="WALL-DEMO", PredefinedType="USERDEFINED",
+                              ObjectType="CHIMNEY")
+                status_psets(w, [e], "Demolish"); bump("chimney (Demolish)")
+            continue
         wall_e = {}
         for i, x in enumerate(L["walls"]):
             if x.get("dead"): continue
@@ -885,14 +983,6 @@ def write_ifc(M, path):
             status_psets(w, [e], x["status"], "Pset_WallCommon")
             w.pset([e], "Pset_WallCommon", dict(IsExternal=bool(x["ext"])))
             bump(f"IfcWall ({x['status']})")
-        for x in L["demo"]:
-            items = w.extrude(x["poly"], x["z0"], x["z1"])
-            if not items: continue
-            e = w.product("IfcWall", sid, x["name"], items, axis_pts=[x["a"], x["b"]], layer="WALL-DEMO", desc="Demolish (dashed on the plans)")
-            status_psets(w, [e], "Demolish", "Pset_WallCommon"); bump("IfcWall (Demolish)")
-        for x in L["chim"]:
-            e = w.product("IfcBuildingElementProxy", sid, x["name"], w.extrude(x["poly"], x["z0"], x["z1"]), layer="WALL-DEMO", PredefinedType="USERDEFINED", ObjectType="CHIMNEY")
-            status_psets(w, [e], "Demolish"); bump("chimney (Demolish)")
         # doors
         for j, x in enumerate(L["doors"]):
             host = wall_e.get(x["host"])
@@ -1023,7 +1113,7 @@ def write_ifc(M, path):
             status_psets(w, [e], "New"); bump("IfcColumn")
     # stairs (390)
     sid_of = {L["key"]: L["id"] for L in M["levels"]}; el = {L["key"]: L["elev"] for L in M["levels"]}
-    for k, sw in enumerate(M["stairs"]):
+    for k, sw in enumerate([] if demo else M["stairs"]):
         sid = sid_of[sw["lo"]]; base = el[sw["lo"]]; parts = []
         stair = w.product("IfcStair", sid, sw["name"], [], PredefinedType="HALF_TURN_STAIR" if len(sw["flights"]) == 2 else "STRAIGHT_RUN_STAIR")
         stair.Representation = None
@@ -1243,10 +1333,14 @@ def run(house):
     d = os.path.join(OUT, house); os.makedirs(os.path.join(d, "dxf"), exist_ok=True)
     ifc_path = os.path.join(d, ("441-Baird" if house == "441" else "390-Forest") + ".ifc")
     counts = write_ifc(M, ifc_path)
+    demo_path = ifc_path[:-4] + "_demolition.ifc"
+    dcounts = write_ifc(M, demo_path, demo=True)
+    for k, v in dcounts.items(): counts.setdefault(k, {}).update({f"demolition file: {a}": b for a, b in v.items()})
     dx = []
     for L in M["levels"]:
         p = os.path.join(d, "dxf", f"{house}_{L['file']}.dxf"); write_dxf(M, L, p); dx.append(p)
     print(f"wrote {os.path.relpath(ifc_path, ROOT)} ({os.path.getsize(ifc_path) / 1e6:.2f} MB)")
+    print(f"wrote {os.path.relpath(demo_path, ROOT)} ({os.path.getsize(demo_path) / 1e3:.0f} kB)")
     for p in dx: print(f"wrote {os.path.relpath(p, ROOT)} ({os.path.getsize(p) / 1e3:.0f} kB)")
     for k, v in counts.items(): print(f"  {k}: " + ", ".join(f"{a} {b}" for a, b in sorted(v.items())))
     json.dump(dict(house=house, levels={L["name"]: dict(elevation_ft=L["elev"], wall_top_ft=round(L["top"], 2)) for L in M["levels"]}, counts=counts, notes=NOTES),
