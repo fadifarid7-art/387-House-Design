@@ -672,7 +672,11 @@ def guard(B, pa, pb, ht=3.0):
 
 
 # =============================================================================================== lights
-def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
+def build_cans(B, lv, C, scene, watts=9.0, dz=0.0, lm=None, photometric=False):
+    """Ceiling lights. Photo mode: a soft spot per light, watts x lumens / 900 (lumens from the building's FIXT: pano_light.fixtures).
+    photometric (the lighting check): pano_light's calibrated disk / square area lights at the schedule lumens."""
+    import pano_light
+    lm = lm or pano_light.DEFAULT_LM
     h = lv["h"]; n = 0
     B.tag = "cans"
     seen = set()
@@ -688,8 +692,12 @@ def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
         if C.is_wall(c[0], c[1], 0.35): continue
         kind = c[2] if len(c) > 2 else "R6"
         k = 0.72 if kind == "R4" else 1.0                          # R4: 4 in. downlight (trim ~5.6 in.); R6: 6 in. (trim ~7.8 in.), per the electrical set
+        if kind == "FL" and photometric:
+            pano_light.fan_light(scene, c[0], c[1], z + dz, lm.get("FL", 900)); n += 1
+            continue
         if kind == "FL":                                           # bath fan / light combo: the light only; its grille and lens are the FAN device (pano_devices)
             li = bpy.data.lights.new("can", "SPOT"); li.energy = watts; li.spot_size = math.radians(150); li.spot_blend = 1.0
+            li.energy = watts * lm.get("FL", 900) / 900.0
             li.shadow_soft_size = 0.2; li.color = (1.0, 0.965, 0.92)
             ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.07 + dz) * F)
             scene.collection.objects.link(ob); n += 1
@@ -702,14 +710,17 @@ def build_cans(B, lv, C, scene, watts=9.0, dz=0.0):
             B.lathe("whitesat", [(0.2 * k, z - 0.004), (0.215 * k, z - 0.03), (0.31 * k, z - 0.03), (0.325 * k, z - 0.012), (0.325 * k, z)], c[0], c[1], 28)
             B.lathe("can", [(0.0, z - 0.008), (0.212 * k, z - 0.008)], c[0], c[1], 28)
         B.pop()
-        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * (0.72 if k < 1 else 1.0) * {"R6H": 2.0, "R6W": 1.33}.get(kind, 1.0); li.spot_size = math.radians(150); li.spot_blend = 1.0   # 441: high-output 1,800 lm; wafer 1,200 lm
+        if photometric:
+            pano_light.can_light(scene, c[0], c[1], z + dz, lm.get(kind, 900), k, exposed=bool(lv.get("exposed"))); n += 1
+            continue
+        li = bpy.data.lights.new("can", "SPOT"); li.energy = watts * lm.get(kind, 900) / 900.0; li.spot_size = math.radians(150); li.spot_blend = 1.0   # in proportion to the schedule lumens (R6 900 = watts)
         li.shadow_soft_size = 0.09; li.color = (1.0, 0.965, 0.92)
         ob = bpy.data.objects.new("can", li); ob.location = (c[0] * F, c[1] * F, (z - 0.06 + dz) * F)
         scene.collection.objects.link(ob); n += 1
     return n
 
 
-def build_wall_lights(B, lv, C, scene, watts=9.0, dz=0.0, world=None, e=0.0):
+def build_wall_lights(B, lv, C, scene, watts=9.0, dz=0.0, world=None, e=0.0, lm=None, photometric=False):
     """Wall-mounted lights of the electrical set (lv['wlights'], from the exporters' wall_lights()): a small flush LED wall fixture on the wall
     face at its height, its opal lens lit, with a soft point light just in front of it. Drawn from the device's own p / n / z (a stair-shaft
     wall is not in the level's pieces). Kinds R6 / R4 / FL are build_cans' and are not touched here."""
@@ -735,7 +746,12 @@ def build_wall_lights(B, lv, C, scene, watts=9.0, dz=0.0, world=None, e=0.0):
         B.rbox("whitesat", -0.17, -0.13, z - 0.17, 0.17, -0.02, z + 0.17, r=0.04, seg=2)        # the body
         B.rbox("can", -0.14, -0.137, z - 0.14, 0.14, -0.12, z + 0.14, r=0.03, seg=2)            # opal lens, lit
         B.pop()
-        li = bpy.data.lights.new("wlight", "POINT"); li.energy = watts * 0.4; li.shadow_soft_size = 0.12 * F; li.color = (1.0, 0.965, 0.92)   # half-space light (tested in the 390 stair well)
+        wlm = (lm or {}).get("WL", 1800)
+        if photometric:
+            import pano_light
+            pano_light.wall_light(scene, x, y, z + dz, (nx, ny), wlm); n_ += 1
+            continue
+        li = bpy.data.lights.new("wlight", "POINT"); li.energy = watts * 0.4 * wlm / 1800.0; li.shadow_soft_size = 0.12 * F; li.color = (1.0, 0.965, 0.92)   # half-space light (tested in the 390 stair well)
         ob = bpy.data.objects.new("wlight", li); ob.location = ((x + nx * 0.3) * F, (y + ny * 0.3) * F, (z + dz) * F)
         ob.visible_glossy = False
         scene.collection.objects.link(ob); n_ += 1
@@ -1068,23 +1084,33 @@ def pano_stairs_S():
 
 def build_level(bid, li, opts=None):
     """Build one level (opts['stack']: other levels of the same house to build with it, at their own heights: the stair viewpoints see
-    up and down the well). Returns (scene, level dict, context, builder) of level li."""
+    up and down the well). Returns (scene, level dict, context, builder) of level li.
+    Other options: lighting (the lighting check: the designed fixtures only, photometric (pano_light), black sky, no sun, portals, lamps or
+    shaft light; every material hooked for the night / fc pictures), no_furniture (fixtures and cabinets stay), no_mirrors (no LED mirror
+    lights), cans_override ({level index: [[x, y, kind], ...]} in place of the data's ceiling lights)."""
     import pano_furnish
     import pano_devices
     import pano_stairs
+    import pano_light
     opts = opts or {}
+    lit = bool(opts.get("lighting"))
+    LM = pano_light.fixtures(bid)
     data = load(bid)
     stack = sorted(set([li] + [int(k) for k in (opts.get("stack") or [])]))
     lay = pano_stairs.layout(data) if data.get("stairways") else None
     e0 = data["levels"][li].get("elev", 0.0)
     lv0 = prep_level(data, li, lay, stack)
+    ovr = {int(k): v for k, v in (opts.get("cans_override") or {}).items()}
+    if li in ovr: lv0["cans"] = [list(c) for c in ovr[li]]
     scene = reset()
     dark = lv0.get("ground") is None or not lv0["windows"]
     mats = pano_mats.make_materials(can_strength=opts.get("can_emit", 60.0 if dark else 40.0), lamp_strength=opts.get("lamp_emit", 12.0))
+    mats["mirrorled"] = mats["undercab"].copy(); mats["mirrorled"].name = "mirrorled"      # the LED mirrors' lit border (a designed light; under-cabinet strips are not)
     B = Builder(seed=int(bid) * 10 + li)
     wins = []; C0 = None
     for lj in stack:
         lv = lv0 if lj == li else prep_level(data, lj, lay, stack)
+        if lj != li and lj in ovr: lv["cans"] = [list(c) for c in ovr[lj]]
         C = Ctx(lv); dz = lv.get("elev", 0.0) - e0
         C.devs = pano_devices.load(bid, lj) is not None      # devices from the E / M sets replace the door-side switch and the generic alarms
         if lj == li: C0 = C
@@ -1096,11 +1122,11 @@ def build_level(bid, li, opts=None):
         if lay is None: build_stairs(B, lv, C)
         if not opts.get("bare"):
             pano_furnish.build_fixtures(B, lv, C)
-            pano_furnish.build_furniture(B, lv, C)
+            if not opts.get("no_furniture"): pano_furnish.build_furniture(B, lv, C)
         if C.devs and not opts.get("bare"): pano_devices.build_devices(B, lv, C, bid, lj)
         B.pop()
-        build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz)
-        build_wall_lights(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz, world=lay and lay["_world"], e=lv.get("elev", 0.0))
+        build_cans(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz, lm=LM, photometric=lit)
+        build_wall_lights(B, lv, C, scene, watts=opts.get("can_watts", 60.0 if dark else 29.0), dz=dz, world=lay and lay["_world"], e=lv.get("elev", 0.0), lm=LM, photometric=lit)
     lv, C = lv0, C0
     if lay is not None:                                    # the stairs: one definition per stair, absolute heights (pano_stairs)
         lo_z = min(data["levels"][k].get("elev", 0.0) for k in stack) - (1.5 if len(stack) == 1 else 0.5)
@@ -1124,6 +1150,13 @@ def build_level(bid, li, opts=None):
             if Fo is None: B.rbox("wall", x0 - 0.246, y0 - 0.246, bk["z"] - e0, x1 + 0.246, y1 + 0.246, bk["top"] - e0 - 0.004, r=0.01)   # (a flat lid: inside the ring's faces)
     build_outdoors(B, lv, C)
     B.build(mats)
+    if lit:                                                # the lighting check: designed fixtures only
+        pano_light.hook_materials()
+        pano_light.black_world(scene)
+        if not opts.get("no_mirrors"):
+            for m_ in B.mirrors: pano_light.mirror_light(scene, m_["c"], m_["n"], m_["w"], m_["h"], pano_light.mirror_lm(bid, m_["vanity_w"]))
+        scene["lighting"] = 1
+        return scene, lv, C, B
     for (lx, ly, lz, wt, rad) in B.lamps:
         la = bpy.data.lights.new("lamp", "POINT"); la.energy = wt * opts.get("lamp_gain", 3.0); la.shadow_soft_size = rad * F; la.color = (1.0, 0.82, 0.62)
         ob = bpy.data.objects.new("lamp", la); ob.location = (lx * F, ly * F, lz * F); scene.collection.objects.link(ob)
@@ -1142,3 +1175,75 @@ def render_at(scene, cam, pos, path, z=EYE):
     cam.location = (pos[0] * F, pos[1] * F, z * F)
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+# =============================================================================================== depth / normal maps (tour/DEPTH_MAPS.md)
+def _map_material(kind):
+    """Emission-only override: 'depth' = the camera ray's length (m), 'normal' = the true normal turned towards the eye, as N * 0.5 + 0.5."""
+    m = bpy.data.materials.new("map_" + kind); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL": nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.0
+    if kind == "depth":
+        lp = nt.nodes.new("ShaderNodeLightPath"); cc = nt.nodes.new("ShaderNodeCombineXYZ")
+        for i in range(3): nt.links.new(lp.outputs["Ray Length"], cc.inputs[i])
+        nt.links.new(cc.outputs[0], em.inputs["Color"])
+    else:
+        g = nt.nodes.new("ShaderNodeNewGeometry")
+        dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+        nt.links.new(g.outputs["True Normal"], dot.inputs[0]); nt.links.new(g.outputs["Incoming"], dot.inputs[1])
+        gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.0; nt.links.new(dot.outputs["Value"], gt.inputs[0])
+        sg = nt.nodes.new("ShaderNodeMath"); sg.operation = "MULTIPLY_ADD"; sg.inputs[1].default_value = 2.0; sg.inputs[2].default_value = -1.0; nt.links.new(gt.outputs[0], sg.inputs[0])
+        sc = nt.nodes.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; nt.links.new(g.outputs["True Normal"], sc.inputs[0]); nt.links.new(sg.outputs[0], sc.inputs["Scale"])
+        ma = nt.nodes.new("ShaderNodeVectorMath"); ma.operation = "MULTIPLY_ADD"
+        nt.links.new(sc.outputs[0], ma.inputs[0]); ma.inputs[1].default_value = (0.5, 0.5, 0.5); ma.inputs[2].default_value = (0.5, 0.5, 0.5)
+        nt.links.new(ma.outputs[0], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def render_maps(scene, cam, pos, z, depth_png, normal_png, res=2048):
+    """Depth and normal maps of one viewpoint (photo mode), the same equirectangular layout as its picture: two one-sample renders with an
+    emission override (sky, lights and materials neutralised). depth_png: 16-bit grey, radial ray length from the eye in 1/1000 ft (0 = no hit,
+    65535 = 65.535 ft or more). normal_png: 8-bit RGB, world (= plan) frame normal turned towards the eye, N * 0.5 + 0.5 (0,0,0 = no hit).
+    Every render setting it touches is put back afterwards."""
+    from PIL import Image
+    import pano_light
+    r, cy, vs, ims = scene.render, scene.cycles, scene.view_settings, scene.render.image_settings
+    keep = dict(rx=r.resolution_x, ry=r.resolution_y, rp=r.resolution_percentage, fp=r.filepath, ft=r.film_transparent,
+                smp=cy.samples, ada=cy.use_adaptive_sampling, den=cy.use_denoising, fw=cy.filter_width, mb=cy.max_bounces,
+                vt=vs.view_transform, lk=vs.look, ex=vs.exposure, gm=vs.gamma, wb=getattr(vs, "use_white_balance", None),
+                ff=ims.file_format, cm=ims.color_mode, cd=ims.color_depth, world=scene.world, ovr=bpy.context.view_layer.material_override,
+                loc=tuple(cam.location))
+    hidden = [(ob, ob.hide_render) for ob in scene.objects if ob.type == "LIGHT"]
+    mats = {k: (bpy.data.materials.get("map_" + k) or _map_material(k)) for k in ("depth", "normal")}
+    try:
+        for ob, _h in hidden: ob.hide_render = True
+        scene.world = None
+        r.resolution_x, r.resolution_y, r.resolution_percentage = res, res // 2, 100; r.film_transparent = False
+        cy.samples = 1; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.filter_width = 0.01; cy.max_bounces = 0
+        vs.view_transform = "Standard"; vs.look = "None"; vs.exposure = 0.0; vs.gamma = 1.0
+        if keep["wb"] is not None: vs.use_white_balance = False
+        cam.location = (pos[0] * F, pos[1] * F, z * F)
+        out = {}
+        for k in ("depth", "normal"):
+            bpy.context.view_layer.material_override = mats[k]
+            out[k] = pano_light.render_exr(scene, (depth_png if k == "depth" else normal_png) + ".exr")[..., :3]
+            os.remove((depth_png if k == "depth" else normal_png) + ".exr")
+    finally:
+        for ob, h in hidden: ob.hide_render = h
+        scene.world = keep["world"]; bpy.context.view_layer.material_override = keep["ovr"]
+        r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath, r.film_transparent = keep["rx"], keep["ry"], keep["rp"], keep["fp"], keep["ft"]
+        cy.samples, cy.use_adaptive_sampling, cy.use_denoising, cy.filter_width, cy.max_bounces = keep["smp"], keep["ada"], keep["den"], keep["fw"], keep["mb"]
+        vs.view_transform = keep["vt"]; vs.look = keep["lk"]; vs.exposure = keep["ex"]; vs.gamma = keep["gm"]
+        if keep["wb"] is not None: vs.use_white_balance = keep["wb"]
+        ims.file_format, ims.color_mode, ims.color_depth = keep["ff"], keep["cm"], keep["cd"]
+        cam.location = keep["loc"]
+    d = out["depth"][..., 0] / F * 1000.0
+    d = np.where(d > 0.5, np.clip(np.round(d), 1, 65535), 0).astype(np.uint16)
+    Image.fromarray(d).save(depth_png, optimize=True)
+    hit = d > 0
+    n = np.where(hit[..., None], np.clip(np.round(out["normal"] * 255.0), 0, 255), 0).astype(np.uint8)
+    Image.fromarray(n, "RGB").save(normal_png, optimize=True)
+    return d, n

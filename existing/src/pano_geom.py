@@ -40,6 +40,7 @@ class Builder:
         self.log = []            # (material, bbox) of every primitive, for the contact audit
         self.tag = ""
         self.lamps = []          # (x, y, z feet, watts, radius ft): point lights created by build_level
+        self.mirrors = []        # LED mirrors: {c: face centre (x, y, z ft), n: into the room, w, h (ft), vanity_w (ft)}, for the lighting check
 
     # ---- transform stack (rigid transforms only)
     def push(self, m):

@@ -678,6 +678,12 @@ def decor_counter(B, M, w, d, top, busy, lv, spans):
 
 
 # ----------------------------------------------------------------------------------------------- bath
+
+def _mirror_rec(B, sx, d, mw, mz0, mz1, vw):
+    """Record an LED mirror for the lighting check (pano_light.mirror_light): its face in world feet, facing the room (local -y)."""
+    c = B.M @ np.array([sx, d - 0.095, (mz0 + mz1) / 2, 1.0]); n = -B.M[:3, 1]
+    B.mirrors.append(dict(c=tuple(float(v) for v in c[:3]), n=tuple(float(v) for v in n), w=2 * mw, h=mz1 - mz0, vanity_w=float(vw)))
+
 def vanity(B, lv, C, f):
     h = lv["h"]; b = f["box"]
     fr = C.front(b, f.get("back")); M, w, d = orient(b, fr)
@@ -710,18 +716,20 @@ def vanity(B, lv, C, f):
         mz0 = zt + 0.55; mz1 = min(mz0 + mh, zc - 0.4)
         if mz1 - mz0 > 1.2:
             B.rbox("black", sx - mw - 0.04, d - 0.07, mz0 - 0.04, sx + mw + 0.04, d, mz1 + 0.04, r=0.012)
-            B.rbox("undercab", sx - mw, d - 0.08, mz0, sx + mw, d - 0.068, mz1, r=0.004)        # the frosted lit border
+            B.rbox("mirrorled", sx - mw, d - 0.08, mz0, sx + mw, d - 0.068, mz1, r=0.004)        # the frosted lit border
             B.rbox("mirror", sx - mw + 0.08, d - 0.09, mz0 + 0.08, sx + mw - 0.08, d - 0.076, mz1 - 0.08, r=0.002)
             B.lamps.append(tuple((B.M @ np.array([sx, d - 0.45, (mz0 + mz1) / 2, 1.0]))[:3]) + (4.0, 0.6))
+            _mirror_rec(B, sx, d, mw, mz0, mz1, span)
     if wall and f.get("mirror_w"):
         # opt-in (f["mirror_w"], ft): ONE LED mirror centred over a double vanity, as wide as it, 32 in. tall (390 Apt C bath 1, owner: 48 in. double)
         mw = min(f["mirror_w"], w) / 2 - 0.04; cx = w / 2
         mz0 = zt + 0.55; mz1 = min(mz0 + 2.667, zc - 0.4)
         if mz1 - mz0 > 1.2:
             B.rbox("black", cx - mw - 0.04, d - 0.07, mz0 - 0.04, cx + mw + 0.04, d, mz1 + 0.04, r=0.012)
-            B.rbox("undercab", cx - mw, d - 0.08, mz0, cx + mw, d - 0.068, mz1, r=0.004)        # the frosted lit border
+            B.rbox("mirrorled", cx - mw, d - 0.08, mz0, cx + mw, d - 0.068, mz1, r=0.004)        # the frosted lit border
             B.rbox("mirror", cx - mw + 0.08, d - 0.09, mz0 + 0.08, cx + mw - 0.08, d - 0.076, mz1 - 0.08, r=0.002)
             for sx in sinks: B.lamps.append(tuple((B.M @ np.array([sx, d - 0.45, (mz0 + mz1) / 2, 1.0]))[:3]) + (4.0, 0.6))
+            _mirror_rec(B, cx, d, mw, mz0, mz1, w)
     # staged: folded towels and a soap bottle
     tx = 0.42 if sinks[0] > w / 2 - 0.05 and w > 2.4 else None
     if tx is None and w - max(sinks) > 1.0: tx = w - 0.42
