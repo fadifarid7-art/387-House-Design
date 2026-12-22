@@ -110,6 +110,7 @@ def _door_boxes(fl, m=0.3):
             x0, y0, x1, y1 = f[1:5]; out.append((min(x0, x1) - 1.0, min(y0, y1) - 1.0, max(x0, x1) + 1.0, max(y0, y1) + 1.0))
     for c in L.get("cut", []):
         out.append((c[0] - .2, c[1] - .2, c[2] + .2, c[3] + .2))
+    out += [tuple(c) for c in L.get("nodev", [])]               # wall faces that take no box at all (a post or a chase: build390 "nodev")
     return out
 
 
@@ -209,6 +210,10 @@ SW = {3: {"101": [("door", "100", ("EX",))], "102": [((16.75, 16.5), ())], "107"
 THREE_WAY = {(3, "107"), (4, "207"), (4, "210"), (5, "306"), (4, "213"), (5, "312"), (6, "405")}
 GROUP = {(4, "210"): (4, "207"), (5, "302"): (5, "301")}          # (the upper flat's laundry 308 is now in kitchen 302: owner, 11 Dec 2026)          # lights switched from another room's switch
 EXT = {3: [("100", "EX"), ("100", "WP")], 4: [("200", "EX"), ("200", "WP"), ("208", "EX"), ("208", "WP")]}
+# Door 200 has only about 3 in. of wall past its latch before the bay's angled wall (photo, 3D scan): its outside light goes on the hinge side,
+# this far (ft) past the jamb, and its doorbell button just round the corner on the angled wall's outside face (point, outward normal).
+EXT_HINGE = {(4, "200", "EX"): .45}
+PB_AT = {(4, "200"): ((34.56, 9.88), (.572, .82))}
 SMOKE = {3: [("SC", "103"), ("SC", "104"), ("SC", "107")], 4: [("SC", "203"), ("SC", "204"), ("SC", "207"), ("SC", "210"), ("SC", "213")],
          5: [("SC", "303"), ("SC", "304"), ("SC", "306")], 6: [("SC", "401"), ("SC", "402"), ("SC", "405")]}          # smoke + CO everywhere
 # Each bedroom's alarm just inside its entrance door (owner, 11 Dec 2026): 1-1/2 to 2-1/2 ft in, 1-1/2 ft or more from a light, 3 ft or more from the
@@ -269,6 +274,24 @@ def snap_in(fl, no, x, y):
         sc = (2 if inn else 0) + (1 if wall else 0)
         if best is None or sc > best[0]: best = (sc, d)
     return (p.x, p.y), best[1]
+
+
+def face_normal(fl, x, y, n):
+    """The wall face's own normal at (x, y) when that face is angled (a bay), on the same side as n; else n unchanged."""
+    B = solid(fl).boundary; segs = getattr(B, "geoms", [B]); best = None
+    for ln in segs:
+        c = list(ln.coords)
+        for (x0, y0), (x1, y1) in zip(c[:-1], c[1:]):
+            d_ = LineString([(x0, y0), (x1, y1)]).distance(Point(x, y))
+            if best is None or d_ < best[0]: best = (d_, x0, y0, x1, y1)
+    if best is None or best[0] > .05: return n
+    _d, x0, y0, x1, y1 = best; L_ = math.hypot(x1 - x0, y1 - y0)
+    if L_ < .3: return n
+    ux, uy = (x1 - x0) / L_, (y1 - y0) / L_
+    if min(abs(ux), abs(uy)) < .1: return n
+    nx, ny = -uy, ux
+    if nx * n[0] + ny * n[1] < 0: nx, ny = -nx, -ny
+    return (round(nx, 4), round(ny, 4))
 
 
 def door_switch(fl, tag, no=None):
@@ -377,6 +400,7 @@ def level_devices(fl):
                 (px, py), n = snap(fl, *spec[0]); extra = spec[1]
                 if bad_spot(fl, px, py): (px, py), n = clear_spot(fl, no, px, py)
             px, py = settle(fl, (px, py), n, avoid=[(d_["x"], d_["y"]) for d_ in D if d_["k"] in ("S", "G", "R", "D")])
+            n = face_normal(fl, px, py, n)
             gang = ["S3" if three else "S"]                                   # no dimmers (owner)
             if r["kind"] == "bath": gang = ["S", "S", "FT"] + (["GF"] if lt_key(fl, r) == "LTC" else [])     # shared bath on the common circuit: + GFCI dead-front
             gang += [{"EX": "S", "LD": "S", "KT": "S", "ST": "S3"}[e] for e in extra]
@@ -489,6 +513,7 @@ def level_devices(fl):
         d = next(d_ for d_ in L["doors"] if d_[0] == tag); _t, axis, w, a0, a1, hinge, swing = d[:7]
         fa = "C" if (fl == 4 and tag == "208") else FLAT_OF[fl]
         along = (a1 + .7 if hinge == "lo" else a0 - .7) if k == "EX" else (a0 - 1.3 if hinge == "lo" else a1 + 1.3)
+        if (fl, tag, k) in EXT_HINGE: along = a0 - EXT_HINGE[(fl, tag, k)] if hinge == "lo" else a1 + EXT_HINGE[(fl, tag, k)]
         x, y = (w - swing * 1.2, along) if axis == "v" else (along, w - swing * 1.2)
         (px, py), n = snap(fl, x, y)
         if k != "EX": continue                                           # no outdoor receptacles (owner, with Code Enforcement)
@@ -507,7 +532,11 @@ def level_devices(fl):
         else: tx, ty = r["lab"]
         (px, py), n = snap(fl, tx, ty)
         px += (n[1] * .9); py += (n[0] * .9)
-        px, py = settle(fl, (px, py), n, .35, avoid=[(d_["x"], d_["y"]) for d_ in D if d_["k"] in ("R", "G", "D", "Q", "S", "T", "WP")], gap=1.2, reach=1.8)
+        av = [(d_["x"], d_["y"]) for d_ in D if d_["k"] in ("R", "G", "D", "Q", "S", "T", "WP")]
+        p0 = settle(fl, (px, py), n, .35, avoid=av, gap=1.2, reach=1.8)
+        if not wall_ok(fl, *p0, n, .35) or any(math.dist(p0, a_) < 1.2 for a_ in av):        # a short wall (the 201 switch wall): 0.6 ft off the next box will do
+            p0 = settle(fl, (px, py), n, .35, avoid=av, gap=.6, reach=1.8)
+        px, py = p0
         D.append(dev("T", px, py, n=n, flat=fa, ckt="", room=no))
     return D, legs
 
@@ -963,7 +992,9 @@ def level_extras(fl):
     for tag in DOORBELL.get(fl, {}).get("button", []):                                       # push button outside each entrance, latch side
         d = next(d_ for d_ in b.LV[fl]["doors"] if d_[0] == tag); _t, axis, w, a0, a1, hinge, swing = d[:7]
         along = a1 + 1.2 if hinge == "lo" else a0 - 1.2; x, y = (w - swing * 1.2, along) if axis == "v" else (along, w - swing * 1.2)
-        (px, py), n = snap(fl, x, y); px, py = settle(fl, (px, py), n, .45); out.append(dev("PB", px, py, n=n, flat="C" if (fl == 4 and tag == "208") else FLAT_OF[fl], ckt="", room="ext"))
+        if (fl, tag) in PB_AT: (px, py), n = PB_AT[(fl, tag)]
+        else: (px, py), n = snap(fl, x, y); px, py = settle(fl, (px, py), n, .45)
+        out.append(dev("PB", px, py, n=n, flat="C" if (fl == 4 and tag == "208") else FLAT_OF[fl], ckt="", room="ext"))
     if fl == 3:
         pm = [tuple(map(float, p_)) for p_ in mr.layout(3)["ls_main"]["path"]]            # chase drop -> ceiling -> sleeve in the south wall
         jx, jy = pm[-2][0], pm[-2][1] - .9                                                   # J in the ceiling 0.9 ft in from the sleeve's wall

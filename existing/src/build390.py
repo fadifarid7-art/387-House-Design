@@ -135,7 +135,8 @@ LV = {
             # The bedroom side (x < 17) is drawn from wall faces measured in the straightened 3D scan, not from the phone-scan floor plan: that plan
             # assumed 4 in. walls everywhere, but several walls here are 7 to 12 in. thick, and it drew the bedroom side about 1'-6" too narrow.
             # House inside width 26'-10" on both sides; the outside walls are straight (aerial photo); the front is an angled bay with a window each side.
-            rescan=dict(clear=[(-0.6, -0.2, 17.19, 28.0), (17.19, 17.3, 19.51, 17.75), (17.19, 21.25, 19.51, 21.7)],
+            rescan=dict(clear=[(-0.6, -0.2, 17.19, 28.0), (17.19, 17.3, 19.51, 17.75), (17.19, 21.25, 19.51, 21.7),
+                               (27.4, 11.0, 31.8, 15.3), (31.4, 9.3, 36.0, 14.0)],          # the switch wall, its steps and the bay's angled wall (redrawn below)
                         walls=[(-0.29, 0.20, 0.05, 27.72), (-0.29, 0.20, 15.35, 0.54), (-0.29, 27.39, 17.19, 27.72),                      # outside walls
                                (7.40, 26.04, 10.45, 26.37), (7.40, 26.04, 7.73, 27.39), (10.12, 26.04, 10.45, 27.39),                      # boxed projection in bedroom 1
                                (9.65, 0.54, 10.25, 13.81), (0.05, 13.81, 10.25, 14.36), (10.25, 13.55, 12.95, 14.36),                      # bedroom 2 right wall; its top wall; hall north wall
@@ -143,18 +144,27 @@ LV = {
                                (10.25, 4.14, 15.35, 4.50), (15.0, 0.54, 15.35, 4.50), (10.25, 7.80, 14.45, 8.10),                          # bedroom 2's old closet; louvered closet front
                                (14.45, 8.10, 14.78, 9.85), (14.45, 9.52, 16.0, 9.85), (16.0, 9.52, 17.19, 14.30), (15.5, 13.55, 16.0, 14.36),   # chimney enclosure; thick wall hall / laundry
                                (13.0, 17.68, 19.52, 18.01), (15.5, 18.01, 15.9, 21.63), (15.5, 21.30, 19.52, 21.63), (18.8, 18.01, 19.52, 21.30),   # passage north wall; bedroom 1's closet
-                               (15.9, 21.63, 16.85, 27.39)]),                                                                              # thick wall between bedroom 1 and the stair
+                               (15.9, 21.63, 16.85, 27.39),                                                                               # thick wall between bedroom 1 and the stair
+                               # Living room, from the switch wall to the bay (owner's photo, 3D scan above furniture height; +-3 in.): the switch wall, 10 in.
+                               # thick, then the wall steps out twice (jog 1: 15 in. side, 8 in. front; jog 2: 15 in. side, 19 in. front) to the bay's angled
+                               # wall, which starts at (32.15, 11.16) and runs about 35 deg to the bay front at (34.6, 9.45). Likely a post where the bay header
+                               # and the centre bearing wall land, or an old chase (the upper flat has a box-out over it): keynote 23.
+                               (27.95, 13.64, 31.4, 14.45), (31.06, 14.45, 31.4, 15.4),                                                    # switch wall; outside wall up to the scan's
+                               [(29.87, 13.64), (29.87, 12.39), (30.54, 12.39), (30.54, 11.16), (32.15, 11.16), (34.6, 9.45), (34.6, 9.2), (34.93, 9.2),
+                                (34.93, 9.623), (31.4, 12.086), (31.4, 13.64)]]),                                                         # the two jogs and the bay's angled wall
             floor=[(0.05, 0.54, 9.65, 13.81), (0.05, 14.36, 5.9, 19.63), (0.05, 19.63, 15.9, 27.39), (6.22, 14.36, 12.27, 19.11), (10.25, 0.54, 18.74, 9.52), (10.25, 9.85, 16.0, 13.55),
                    (13.0, 14.36, 17.2, 17.68), (13.0, 18.01, 15.5, 19.63), (15.9, 18.01, 18.8, 21.3)],
             cut=[(12.27, 14.6, 13.0, 17.2), (9.65, 8.05, 10.25, 10.4),                                    # old bath door; old bedroom 2 door (walled up: drawn as new wall)
-                 (16.86, 10.4, 18.3, 11.4), (18.72, 9.71, 19.9, 11.4), (29.0, 13.42, 31.05, 14.84),          # diagonals drawn by the phone-scan plan that the 3D scan does not show
+                 (16.86, 10.4, 18.3, 11.4), (18.72, 9.71, 19.9, 11.4),                                       # diagonals drawn by the phone-scan plan that the 3D scan does not show
                  (31.41, 0.1, 33.7, 3.9)],                                                                   # its attempt at the south-east corner (replaced by the bay wall below)
             ap=[(5.9, 19.68, 7.1, 19.68, 1), (16.69, 8.733, 18.52, 8.733, 1)],          # bath 1's (bedroom side); bath 2's on the chase's face in closet 208's recess (owner, 20 Dec 2026)
             # stair to the upper flat, from the 3D scan: 7 risers west along the north wall, landing, 9 risers south; the top of it passes over the closet
             stairs=[(19.9, 24.7, 24.5, 27.39, "x-", "UP", 0.767), (16.85, 24.7, 19.9, 27.39, "x-", "", 0), (16.85, 21.63, 19.52, 24.7, "y-", "UP", 0.64)],
             above=[(16.85, 19.6, 19.52, 21.3, "stair\nabove")],
-            win=[Dg(32.2, 3.13, 33.8, 4.67, 0.3), (-0.29, 8.5, 0.05, 11.2), (5.83, 0.20, 7.91, 0.54), (4.0, 27.39, 6.4, 27.72)],
-            mask=[[(31.4, -0.2), (35.6, -0.2), (35.6, 5.7), (34.9, 5.7), (31.35, 2.2)]],          # outside the bay: not floor
+            win=[Dg(32.2, 3.13, 33.8, 4.67, 0.3), (-0.29, 8.5, 0.05, 11.2), (5.83, 0.20, 7.91, 0.54), (4.0, 27.39, 6.4, 27.72),
+                 Dg(34.01, 10.06, 32.44, 11.16, 0.3)],          # bay, door side: about 1'-11" wide, about 1 ft off the corner by the door (photo; outside face)
+            mask=[[(31.4, -0.2), (35.6, -0.2), (35.6, 5.7), (34.9, 5.7), (31.35, 2.2)],          # outside the bay: not floor
+                  [(31.4, 12.086), (34.93, 9.623), (35.6, 9.623), (35.6, 14.6), (31.4, 14.6)]],
             demo=[(10.27, 4.12, 15.37, 4.52), (14.98, 0.56, 15.37, 4.52), (10.27, 7.78, 14.47, 8.12), (14.43, 8.08, 14.8, 9.5), (14.43, 9.5, 16.0, 9.87),
                   (5.88, 14.38, 6.24, 19.09),
                   (15.5, 13.55, 16.0, 14.36), (19.5, 17.34, 19.87, 17.68)],          # render notes 31, 32: the jogs at the passage corners go (nothing runs in them)
@@ -162,7 +172,7 @@ LV = {
                  V(16.583, 6.04, 8.733, 0.25), Hh(8.5667, 16.458, 18.74),                              # the new pipe chase's west (2x3) and north walls
                  (9.65, 9.3, 10.25, 10.3), (12.27, 14.6, 13.0, 17.2), V(5.105, 14.36, 19.63), Hh(19.37, 4.94, 5.92, 0.52),
                  (21.7, 13.64, 22.03, 14.51), (16.0, 14.3, 17.19, 14.51)],      # render notes 26, 30: the walls each side of the laundry pair end flush with its fronts
-            fix=[V(31.23, 0.2, 2.35), Dg(31.2, 2.17, 34.79, 5.63), Hh(0.37, 15.3, 18.95), V(31.23, 16.1, 17.9), Hh(15.0, 29.4, 31.23), V(18.91, 9.7, 11.41)],
+            fix=[V(31.23, 0.2, 2.35), Dg(31.2, 2.17, 34.79, 5.63), Hh(0.37, 15.3, 18.95), V(31.23, 16.1, 17.9), V(18.91, 9.7, 11.41)],
             doors=[("200", "v", 34.76, 6.49, 9.17, "lo", -1, "2'-8\" x 6'-8\"", "Flat entrance (existing: verify)"),
                    ("201", "v", 9.95, 10.3, 12.8, "hi", -1, "2'-6\" x 6'-8\"", "Bedroom 2, from the hall"),
                    ("202", "v", 9.95, 0.9, 3.4, "lo", 1, "2'-6\" x 6'-8\"", "Bath 2, from bedroom 2"),
@@ -188,14 +198,15 @@ LV = {
             fx=[("tub", 16.24, 0.54, 18.74, 5.54, True), ("wc", 14.95, 5.54, "y-", True), ("van", 10.6, 3.79, 13.6, 5.54, True),
                 ("tub", 5.27, 14.36, 7.77, 19.11, True), ("wc", 9.02, 14.36, "y+", True), ("van", 10.27, 14.36, 12.27, 16.11, True),
                 ("fridge", 19.9, 18.22, 22.9, 20.72), ("dw", 22.9, 18.64, 24.9, 20.72), ("base", 24.9, 18.64, 25.9, 20.72), ("sinkbase", 25.9, 18.64, 28.9, 20.72), ("base", 28.9, 18.64, 31.06, 20.72),
-                ("base", 28.98, 17.7, 31.06, 18.64), ("range", 28.9, 15.2, 31.06, 17.7),
+                ("base", 28.98, 17.7, 31.06, 18.64), ("range", 28.9, 15.2, 31.06, 17.7), ("base", 28.9, 14.45, 31.06, 15.2),     # 9 in. filler base between the switch wall and the range (ASSUMED)
                 ("washer", 17.2, 11.76, 19.45, 14.51), ("dryer", 19.45, 11.76, 21.7, 14.51),     # 33 in. deep spaces: ventless dryer 32-1/4 in. (owner, 20 Dec 2026)
                 ("furnace", 12.505, 6.29, 14.1925, 8.71), ("wh", 15.23, 7.13), ("panel", 16.0, 11.8, 16.0, 13.05, -1, -0.3)],   # AH-B: 20-1/4 in. air handler against the west wall, its front at y 8.71, return drop on the closet's front wall (b390_mr.RET); 22 in. tank in a 24 in. pan (x 14.19 to 16.27) beside it
             furn=[("bed", 0.05, 7.2, "x+"), ("night", 0.05, 9.8, 1.55, 11.3), ("desk", 1.0, 11.81, 5.0, 13.81), ("dresser", 0.05, 0.54, 1.55, 3.54),
                   ("bed", 0.05, 24.89, "x+"), ("night", 0.05, 20.85, 1.55, 22.35), ("desk", 11.0, 25.39, 15.0, 27.39), ("dresser", 0.05, 14.6, 1.55, 17.6),      # bedroom 1: bed along the outside wall, before the projection
-                  ("couch", 19.2, 2.0, 22.2, 9.0, "x-"), ("tv", 28.2, 13.35, 30.9, 14.75), ("ctable", 24.5, 3.5, 26.5, 7.5), ("table", 28.2, 0.9, 30.9, 3.6)],     # TV and table where the video shows them
+                  ("couch", 19.2, 2.0, 22.2, 9.0, "x-"), ("tv", 27.95, 12.4, 29.85, 13.62), ("ctable", 24.5, 3.5, 26.5, 7.5), ("table", 28.2, 0.9, 30.9, 3.6)],     # TV (on the switch wall, beside the steps: photo) and table where the video shows them
             tagpos={"207": (16.6, 20.75), "204": (10.75, 7.55), "201": (9.25, 11.0)},
-            lead={16: (33.0, 3.9)},
+            nodev=[(29.8, 11.05, 32.2, 13.7)],          # the stepped corner (keynote 23: likely a post or an old chase): no electrical box or grille in its faces
+            lead={16: (33.0, 3.9), 23: (30.62, 11.8)},
             notes=[(1, (17.5, 3.0), "Bath 2, private to bedroom 2, where its old closet and the old furnace closet were: 60 in. tub, toilet, 36 in. vanity. Door is the old closet doorway widened to 2'-6\"."),
                    (2, (17.5, 4.6), "New 2x6 wet wall, tub valve here; wall kit not cut. Access from the chase: 22 x 22 in. removable panel AP on its face in closet 208's recess, about 2'-8\" from the valve (plumber to verify reach)."),
                    (3, (17.5, 1.35), "Not seen by the scan. Bath 2 is drawn 8'-6\" long and needs at least 7'-6\": open up and measure before ordering the tub."),
@@ -208,18 +219,19 @@ LV = {
                    (10, (3.9, 17.7), "Wall moves 11 in. south so tub, toilet and vanity each get full clearance. It may carry load: check first."),
                    (11, (8.0, 20.4), "Access panel AP for the tub valve: keep clear of furniture."),
                    (12, (11.6, 20.6), "Bedroom 1 door: existing opening, 2'-4\" door (the most that fits)."),
-                   (13, (16.6, 19.3), "Bedroom 1's closet, as today: about 2'-11\" x 3'-3\", under the top of the upper flat's stair (8 ft and up). Verify (scanned through the door). New 2'-6\" bifold."),
+                   (13, (16.6, 19.3), "Bedroom 1's closet as today, 2'-11\" x 3'-3\", under the upper flat's stair: verify. New 2'-6\" bifold."),
                    (14, (19.45, 16.6), "Washer, ventless dryer: 33 in. deep, flush with the wall ends each side (red). No doors: passage kept over 36 in."),
                    (15, (31.4, 7.8), "Flat entrance (existing: verify size and swing)."),
-                   (16, (31.3, 5.7), "Shape from the 3D scan (the phone-scan plan missed it or drew it at an angle): verify. Angled bay, a window each side of the door."),
-                   (16, (30.3, 12.6), ""), (16, (20.2, 10.4), ""),
+                   (16, (31.3, 5.7), "Bay shape from the 3D scan and photo: verify. A window each side of the door."),
+                   (16, (33.55, 11.95), ""), (16, (20.2, 10.4), ""),
                    (17, (32.2, 19.2), "Window over the counter (photo); the amber piece is wall behind the range: verify."),
                    (18, (29.4, 25.5), "Upper flat's entrance from the porch: 2'-8\" door, seen in the 3D scan."),
-                   (19, (22.2, 23.2), "Stair to the upper flat (existing, for reference): 7 risers, landing, then 9 risers passing over bedroom 1's closet."),
+                   (19, (22.2, 23.2), "Upper flat's stair (existing): 7 risers, landing, 9 risers over bedroom 1's closet."),
                    (20, (17.95, 10.65), "Closed-in space the scan could not see into: check when the walls are open."),
-                   (21, (8.9, 25.2), "Boxed-out section, 3'-1\" x 1'-4\". A closed box sits over it by the upper flat's kitchen and bath: most likely their drain stack or an old flue. Keep it."),
+                   (21, (8.9, 25.2), "Boxed-out section, 3'-1\" x 1'-4\"; a box over it upstairs: likely a drain stack or old flue. Keep it."),
                    (22, (7.9, 2.6), "Bedroom-side sizes from the 3D scan (the phone-scan plan was 6 to 11 in. off). Good to about 2 in.: tape-check."),
-                   (22, (5.0, 21.3), "")],
+                   (22, (5.0, 21.3), ""),
+                   (23, (28.5, 10.9), "Stepped corner (photo, 3D scan; +-3 in.): jogs 15 x 8 and 15 x 19 in. Likely a post or an old chase (box-out above it too): keep, open and verify.")],
             dims=[(10.25, 3.2, 16.24, 3.2, 0.3), (16.02, 0.54, 16.02, 5.54, 0.2), (10.7, 9.85, 10.7, 13.55, 0.25),
                   (5.27, 18.75, 12.27, 18.75, 0.5), (0.05, 19.2, 4.94, 19.2, 0.6), (10.25, 6.9, 12.255, 6.9, 0.5),
                   (0.05, 4.1, 9.65, 4.1, 0.4), (8.6, 0.54, 8.6, 13.81, 0.4), (0.05, 23.4, 15.9, 23.4, 0.55), (15.2, 19.63, 15.2, 27.39, 0.55)]),

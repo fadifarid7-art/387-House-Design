@@ -1,5 +1,16 @@
 # Panorama tour: how to resume
 
+22 Dec 2026 (owner: "for 390B this wall looks different than the render ... behind the TV there looks like two corners"): the Apt B living room's
+corner between the switch wall and the bay is redrawn from the photo and the 3D scan (build390 LV[4]; A-102 keynote 23): the 10 in. switch wall, then
+two steps out (jogs 15 x 8 in. and 15 x 19 in.) to the bay's angled wall, which now runs about 35 deg from (32.15, 11.16) to (34.6, 9.45) with a smaller
+window (about 1'-11"); TV moved onto the switch wall beside the steps; 9 in. filler base between the switch wall and the range. Devices: entry switch
+on the angled wall by the door, a receptacle under the window and one on the switch wall, data on the switch wall, nothing on the stepped faces; outside
+light at door 200 on the hinge side, doorbell button round the corner; S-B2 6 in. west, the kitchen supply onto the switch wall. tour.json: 124 nodes
+(441: 46, 390: 78): the old living-room viewpoint 390_1_15 was 4 in. from the new step and is gone, so the 390_1 ids after it moved down by one
+(old _16 -> _15 ... _22 -> _21): the entrance stair is now 390_1_18 (Apt C entrance) -> 390_1_17 (foot) -> _19 (flight 1) -> _20 (landing) -> _21
+(flight 2) -> 390_2_18. Images under img/ named 390_1_15 to 390_1_22 are stale (they show the old ids' views): re-render 390_1_15 to 390_1_21 and
+delete img/390_1_22*.jpg. Gates: PROBLEMS 0, FINDINGS 1 (WH-B).
+
 21 Dec 2026 (stairs, render notes 35-41, 48-52): the 390 stair walls are rebuilt flush, one plane per wall from the floor each starts on up to the attic
 (owner: "since we are gutting we can make this wall as flush as we need"), in build390 (plans) and so in the render data: the south wall at x 16.85 on the
 middle and upper floors and the attic (the upper-flat plan's 6 in. furring and the attic's 2-1/2 in. offset go), the entrance stair's upper flight closed by a
@@ -23,8 +34,9 @@ rail ends on a wall or newel, brackets on a wall and under the rail, balusters o
 floating, nothing in a wall; existing rise / run, widths and headroom as notes). The 34 viewpoints on a stair or in sight of one render in a STACKED scene
 (tour.json `stack`: levels 1-3 built at their own heights; render_panos builds one per level, about 2 to 3 min a viewpoint at 1536 / 16 on 4 CPU cores), so the
 well is continuous. Also: stair-well wall lights snapped to the wall face the stair sees (WL-4's upper copy was inside a wall); Apt B laundry pair 33 in. deep.
-Five new viewpoints ON the stairs (tour_nodes.stair_route): 390_1_20 flight 1 mid, 390_1_21 landing, 390_1_22 flight 2 mid (entrance stair), 390_2_20 landing,
-390_2_21 flight 2 mid (attic stair); the foot-to-top shortcut links are gone, so the tour climbs entrance 390_1_19 -> 390_1_18 -> _20 -> _21 -> _22 -> 390_2_18
+Five new viewpoints ON the stairs (tour_nodes.stair_route): 390_1_20 flight 1 mid, 390_1_21 landing, 390_1_22 flight 2 mid (entrance stair; since 22 Dec
+390_1_19, _20, _21), 390_2_20 landing, 390_2_21 flight 2 mid (attic stair); the foot-to-top shortcut links are gone, so the tour climbs entrance 390_1_19
+-> 390_1_18 -> _20 -> _21 -> _22 -> 390_2_18 (since 22 Dec: 390_1_18 -> 390_1_17 -> _19 -> _20 -> _21)
 -> 390_2_19 -> 390_2_20 -> 390_2_21 -> 390_3_15 -> 390_3_04. tour.json: 126 nodes (was 121; no existing id changed). The web viewer walks the stairs tread by
 tread (stepped surfaces, sub-steps, the eye eases up each riser and ducks under a low header), on and off a flight only at its ends. Gates: 390 PROBLEMS 0,
 FINDINGS 1 (WH-B service space; the 4 existing-stair items are now STAIR NOTES, accepted), 441 unchanged. Re-render every 390 stair-hall node with --force.
@@ -46,7 +58,7 @@ Render the remaining viewpoints (skips finished JPEGs, safe to rerun):
     cd existing/src && /home/user/venv_bpy/bin/python render_panos.py
 
 One level: `--level 390_1`. One node again: `--only 441_1_02 --force`.
-Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (126 nodes in tour.json, 20 Dec 2026).
+Order: 441_1, 390_0, 390_1, 441_0, 390_2, 390_3, 441_2 (124 nodes in tour.json, 22 Dec 2026).
 
 Status when paused: 441 first floor done; remaining levels rendering or pending.
 Next steps after rendering: independent QC pass against the data (checklist: cabinets and
