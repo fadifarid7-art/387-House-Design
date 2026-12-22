@@ -39,4 +39,12 @@ Writes `existing/tour/img/<id>.jpg` and `<id>_s.jpg` for all 124 nodes (441: 46,
 
 **6. Publish as a separate artifact** (not over the existing one). Upload `existing/tour/tour.html`, `existing/tour/tour.json` and the whole `existing/tour/img/` folder together, keeping the relative paths, as one new artifact. If the image set is too big for a single publish, split it over several publishes to the same artifact URL (each later publish adds files). Give me the link.
 
+**Optional A. Depth and normal maps** (for the review app; spec in `existing/tour/DEPTH_MAPS.md`). Step 4 writes them by default next to each picture: `<id>_depth.png` (16-bit) and `<id>_normal.png`, 2048 x 1024, about 10-15 s and 0.5 MB per node. `--no-depth` skips them, `--depth-res N` changes the width. A re-run without `--force` makes only the maps of nodes that have their picture already. They are not needed by `tour.html`; leave them out of the step 6 publish unless the review app is published with it.
+
+**Optional B. Lighting check** (only if I ask for it): night pictures and light-level (foot-candle) pictures lit by the designed fixtures alone, shown in the viewer as Night / Light levels next to Photo.
+```
+~/venv_bpy/bin/python render_panos.py --lighting --res 4096 --samples 64 --only 441_1_02 441_0_00 390_2_05     # or no --only for every node
+```
+Writes `<id>_night.jpg`, `<id>_fc.jpg` (and `_s` previews) and `img/lighting.json`, never `<id>.jpg`. Publish them with the rest of `img/`. Without `lighting.json` the viewer hides the buttons.
+
 **Finish** with: GPU check output, spot-test times, total render time, failures if any, and the artifact link.
