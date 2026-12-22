@@ -17,3 +17,6 @@ existing/tour/img/*_fc_s.jpg
 existing/tour/img/*_depth.png
 existing/tour/img/*_normal.png
 existing/tour/img/lighting.json
+
+# raw scans and site video (owner originals, too large for git)
+existing/scans/
