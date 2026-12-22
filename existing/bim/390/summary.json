@@ -130,7 +130,6 @@
   }
  },
  "notes": [
-  "data_390.json is older than build390.py: re-run export3d first if the layout changed",
   "390: export3d_390.ELEV = {3: 0.0, 4: 9.35, 5: 18.11, 6: 27.66} differs from the measured floor-to-floor; ELEV_390 = {3: 0.0, 4: 9.35, 5: 19.15, 6: 28.51} used"
  ]
 }
