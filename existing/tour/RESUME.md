@@ -5,7 +5,7 @@ corner between the switch wall and the bay is redrawn from the photo and the 3D 
 two steps out (jogs 15 x 8 in. and 15 x 19 in.) to the bay's angled wall, which now runs about 35 deg from (32.15, 11.16) to (34.6, 9.45) with a smaller
 window (about 1'-11"); TV moved onto the switch wall beside the steps; 9 in. filler base between the switch wall and the range. Devices: entry switch
 on the angled wall by the door, a receptacle under the window and one on the switch wall, data on the switch wall, nothing on the stepped faces; outside
-light at door 200 on the hinge side, doorbell button round the corner; S-B2 6 in. west, the kitchen supply onto the switch wall. tour.json: 124 nodes
+light at door 200 on the hinge side, doorbell button round the corner; S-B2 moved 6 in. (y 12.885 -> 12.385), the kitchen supply onto the switch wall. tour.json: 124 nodes
 (441: 46, 390: 78): the old living-room viewpoint 390_1_15 was 4 in. from the new step and is gone, so the 390_1 ids after it moved down by one
 (old _16 -> _15 ... _22 -> _21): the entrance stair is now 390_1_18 (Apt C entrance) -> 390_1_17 (foot) -> _19 (flight 1) -> _20 (landing) -> _21
 (flight 2) -> 390_2_18. Images under img/ named 390_1_15 to 390_1_22 are stale (they show the old ids' views): re-render 390_1_15 to 390_1_21 and

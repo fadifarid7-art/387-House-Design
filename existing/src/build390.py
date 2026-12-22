@@ -149,7 +149,7 @@ LV = {
                                # thick, then the wall steps out twice (jog 1: 15 in. side, 8 in. front; jog 2: 15 in. side, 19 in. front) to the bay's angled
                                # wall, which starts at (32.15, 11.16) and runs about 35 deg to the bay front at (34.6, 9.45). Likely a post where the bay header
                                # and the centre bearing wall land, or an old chase (the upper flat has a box-out over it): keynote 23.
-                               (27.95, 13.64, 31.4, 14.45), (31.06, 14.45, 31.4, 15.4),                                                    # switch wall; outside wall up to the scan's
+                               (27.95, 13.64, 31.4, 14.45), (31.06, 14.45, 31.4, 15.4),                                                    # switch wall; outside wall up to where the scan's takes over
                                [(29.87, 13.64), (29.87, 12.39), (30.54, 12.39), (30.54, 11.16), (32.15, 11.16), (34.6, 9.45), (34.6, 9.2), (34.93, 9.2),
                                 (34.93, 9.623), (31.4, 12.086), (31.4, 13.64)]]),                                                         # the two jogs and the bay's angled wall
             floor=[(0.05, 0.54, 9.65, 13.81), (0.05, 14.36, 5.9, 19.63), (0.05, 19.63, 15.9, 27.39), (6.22, 14.36, 12.27, 19.11), (10.25, 0.54, 18.74, 9.52), (10.25, 9.85, 16.0, 13.55),
